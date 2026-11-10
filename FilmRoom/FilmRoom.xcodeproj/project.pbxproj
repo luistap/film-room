@@ -1,0 +1,728 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 110;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A03BCCB530A2EC8F00C56875 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A03BCCB430A2EC8F00C56875 /* WidgetKit.framework */; };
+		A03BCCB730A2EC8F00C56875 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A03BCCB630A2EC8F00C56875 /* SwiftUI.framework */; };
+		A03BCCC630A2EC9100C56875 /* FilmRoomWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A03BCCB230A2EC8F00C56875 /* FilmRoomWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A03BCC9430A2EBCA00C56875 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A03BCC7E30A2EBC900C56875 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A03BCC8530A2EBC900C56875;
+			remoteInfo = FilmRoom;
+		};
+		A03BCC9E30A2EBCA00C56875 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A03BCC7E30A2EBC900C56875 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A03BCC8530A2EBC900C56875;
+			remoteInfo = FilmRoom;
+		};
+		A03BCCC430A2EC9100C56875 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A03BCC7E30A2EBC900C56875 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A03BCCB130A2EC8F00C56875;
+			remoteInfo = FilmRoomWidgetsExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A03BCCCB30A2EC9100C56875 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "";
+			dstSubfolder = PlugIns;
+			files = (
+				A03BCCC630A2EC9100C56875 /* FilmRoomWidgetsExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		A03BCC8630A2EBC900C56875 /* FilmRoom.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FilmRoom.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A03BCC9330A2EBCA00C56875 /* FilmRoomTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FilmRoomTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A03BCC9D30A2EBCA00C56875 /* FilmRoomUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FilmRoomUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A03BCCB230A2EC8F00C56875 /* FilmRoomWidgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FilmRoomWidgetsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A03BCCB430A2EC8F00C56875 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		A03BCCB630A2EC8F00C56875 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A03BCCC730A2EC9100C56875 /* Exceptions for "FilmRoomWidgets" folder in "FilmRoomWidgetsExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A03BCCB130A2EC8F00C56875 /* FilmRoomWidgetsExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A03BCC8830A2EBC900C56875 /* FilmRoom */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FilmRoom;
+			sourceTree = "<group>";
+		};
+		A03BCC9630A2EBCA00C56875 /* FilmRoomTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FilmRoomTests;
+			sourceTree = "<group>";
+		};
+		A03BCCA030A2EBCA00C56875 /* FilmRoomUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FilmRoomUITests;
+			sourceTree = "<group>";
+		};
+		A03BCCB830A2EC8F00C56875 /* FilmRoomWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A03BCCC730A2EC9100C56875 /* Exceptions for "FilmRoomWidgets" folder in "FilmRoomWidgetsExtension" target */,
+			);
+			path = FilmRoomWidgets;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A03BCC8330A2EBC900C56875 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		A03BCC9030A2EBCA00C56875 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		A03BCC9A30A2EBCA00C56875 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		A03BCCAF30A2EC8F00C56875 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				A03BCCB730A2EC8F00C56875 /* SwiftUI.framework in Frameworks */,
+				A03BCCB530A2EC8F00C56875 /* WidgetKit.framework in Frameworks */,
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A03BCC7D30A2EBC900C56875 = {
+			isa = PBXGroup;
+			children = (
+				A03BCC8830A2EBC900C56875 /* FilmRoom */,
+				A03BCC9630A2EBCA00C56875 /* FilmRoomTests */,
+				A03BCCA030A2EBCA00C56875 /* FilmRoomUITests */,
+				A03BCCB830A2EC8F00C56875 /* FilmRoomWidgets */,
+				A03BCCB330A2EC8F00C56875 /* Frameworks */,
+				A03BCC8730A2EBC900C56875 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A03BCC8730A2EBC900C56875 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A03BCC8630A2EBC900C56875 /* FilmRoom.app */,
+				A03BCC9330A2EBCA00C56875 /* FilmRoomTests.xctest */,
+				A03BCC9D30A2EBCA00C56875 /* FilmRoomUITests.xctest */,
+				A03BCCB230A2EC8F00C56875 /* FilmRoomWidgetsExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A03BCCB330A2EC8F00C56875 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				A03BCCB430A2EC8F00C56875 /* WidgetKit.framework */,
+				A03BCCB630A2EC8F00C56875 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A03BCC8530A2EBC900C56875 /* FilmRoom */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A03BCCA530A2EBCA00C56875 /* Build configuration list for PBXNativeTarget "FilmRoom" */;
+			buildPhases = (
+				A03BCC8230A2EBC900C56875 /* Sources */,
+				A03BCC8330A2EBC900C56875 /* Frameworks */,
+				A03BCC8430A2EBC900C56875 /* Resources */,
+				A03BCCCB30A2EC9100C56875 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A03BCCC530A2EC9100C56875 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A03BCC8830A2EBC900C56875 /* FilmRoom */,
+			);
+			name = FilmRoom;
+			productName = FilmRoom;
+			productReference = A03BCC8630A2EBC900C56875 /* FilmRoom.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A03BCC9230A2EBCA00C56875 /* FilmRoomTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A03BCCA830A2EBCA00C56875 /* Build configuration list for PBXNativeTarget "FilmRoomTests" */;
+			buildPhases = (
+				A03BCC8F30A2EBCA00C56875 /* Sources */,
+				A03BCC9030A2EBCA00C56875 /* Frameworks */,
+				A03BCC9130A2EBCA00C56875 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A03BCC9530A2EBCA00C56875 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A03BCC9630A2EBCA00C56875 /* FilmRoomTests */,
+			);
+			name = FilmRoomTests;
+			productName = FilmRoomTests;
+			productReference = A03BCC9330A2EBCA00C56875 /* FilmRoomTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A03BCC9C30A2EBCA00C56875 /* FilmRoomUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A03BCCAB30A2EBCA00C56875 /* Build configuration list for PBXNativeTarget "FilmRoomUITests" */;
+			buildPhases = (
+				A03BCC9930A2EBCA00C56875 /* Sources */,
+				A03BCC9A30A2EBCA00C56875 /* Frameworks */,
+				A03BCC9B30A2EBCA00C56875 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A03BCC9F30A2EBCA00C56875 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A03BCCA030A2EBCA00C56875 /* FilmRoomUITests */,
+			);
+			name = FilmRoomUITests;
+			productName = FilmRoomUITests;
+			productReference = A03BCC9D30A2EBCA00C56875 /* FilmRoomUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A03BCCB130A2EC8F00C56875 /* FilmRoomWidgetsExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A03BCCC830A2EC9100C56875 /* Build configuration list for PBXNativeTarget "FilmRoomWidgetsExtension" */;
+			buildPhases = (
+				A03BCCAE30A2EC8F00C56875 /* Sources */,
+				A03BCCAF30A2EC8F00C56875 /* Frameworks */,
+				A03BCCB030A2EC8F00C56875 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				A03BCCB830A2EC8F00C56875 /* FilmRoomWidgets */,
+			);
+			name = FilmRoomWidgetsExtension;
+			productName = FilmRoomWidgetsExtension;
+			productReference = A03BCCB230A2EC8F00C56875 /* FilmRoomWidgetsExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A03BCC7E30A2EBC900C56875 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2710;
+				LastUpgradeCheck = 2710;
+				TargetAttributes = {
+					A03BCC8530A2EBC900C56875 = {
+						CreatedOnToolsVersion = 27.1;
+					};
+					A03BCC9230A2EBCA00C56875 = {
+						CreatedOnToolsVersion = 27.1;
+						TestTargetID = A03BCC8530A2EBC900C56875;
+					};
+					A03BCC9C30A2EBCA00C56875 = {
+						CreatedOnToolsVersion = 27.1;
+						TestTargetID = A03BCC8530A2EBC900C56875;
+					};
+					A03BCCB130A2EC8F00C56875 = {
+						CreatedOnToolsVersion = 27.1;
+					};
+				};
+			};
+			buildConfigurationList = A03BCC8130A2EBC900C56875 /* Build configuration list for PBXProject "FilmRoom" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A03BCC7D30A2EBC900C56875;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A03BCC8730A2EBC900C56875 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A03BCC8530A2EBC900C56875 /* FilmRoom */,
+				A03BCC9230A2EBCA00C56875 /* FilmRoomTests */,
+				A03BCC9C30A2EBCA00C56875 /* FilmRoomUITests */,
+				A03BCCB130A2EC8F00C56875 /* FilmRoomWidgetsExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A03BCC8430A2EBC900C56875 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		A03BCC9130A2EBCA00C56875 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		A03BCC9B30A2EBCA00C56875 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		A03BCCB030A2EC8F00C56875 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A03BCC8230A2EBC900C56875 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		A03BCC8F30A2EBCA00C56875 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		A03BCC9930A2EBCA00C56875 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		A03BCCAE30A2EC8F00C56875 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A03BCC9530A2EBCA00C56875 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A03BCC8530A2EBC900C56875 /* FilmRoom */;
+			targetProxy = A03BCC9430A2EBCA00C56875 /* PBXContainerItemProxy */;
+		};
+		A03BCC9F30A2EBCA00C56875 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A03BCC8530A2EBC900C56875 /* FilmRoom */;
+			targetProxy = A03BCC9E30A2EBCA00C56875 /* PBXContainerItemProxy */;
+		};
+		A03BCCC530A2EC9100C56875 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A03BCCB130A2EC8F00C56875 /* FilmRoomWidgetsExtension */;
+			targetProxy = A03BCCC430A2EC9100C56875 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A03BCCA330A2EBCA00C56875 /* Debug configuration for PBXProject "FilmRoom" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = P28SS38JKB;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A03BCCA430A2EBCA00C56875 /* Release configuration for PBXProject "FilmRoom" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = P28SS38JKB;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A03BCCA630A2EBCA00C56875 /* Debug configuration for PBXNativeTarget "FilmRoom" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P28SS38JKB;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = utcs.FilmRoom;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A03BCCA730A2EBCA00C56875 /* Release configuration for PBXNativeTarget "FilmRoom" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P28SS38JKB;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = utcs.FilmRoom;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A03BCCA930A2EBCA00C56875 /* Debug configuration for PBXNativeTarget "FilmRoomTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P28SS38JKB;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = utcs.FilmRoomTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FilmRoom.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FilmRoom";
+			};
+			name = Debug;
+		};
+		A03BCCAA30A2EBCA00C56875 /* Release configuration for PBXNativeTarget "FilmRoomTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P28SS38JKB;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = utcs.FilmRoomTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FilmRoom.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FilmRoom";
+			};
+			name = Release;
+		};
+		A03BCCAC30A2EBCA00C56875 /* Debug configuration for PBXNativeTarget "FilmRoomUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P28SS38JKB;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = utcs.FilmRoomUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = FilmRoom;
+			};
+			name = Debug;
+		};
+		A03BCCAD30A2EBCA00C56875 /* Release configuration for PBXNativeTarget "FilmRoomUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P28SS38JKB;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = utcs.FilmRoomUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = FilmRoom;
+			};
+			name = Release;
+		};
+		A03BCCC930A2EC9100C56875 /* Debug configuration for PBXNativeTarget "FilmRoomWidgetsExtension" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P28SS38JKB;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FilmRoomWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = FilmRoomWidgets;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = utcs.FilmRoom.FilmRoomWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A03BCCCA30A2EC9100C56875 /* Release configuration for PBXNativeTarget "FilmRoomWidgetsExtension" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = P28SS38JKB;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = FilmRoomWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = FilmRoomWidgets;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = utcs.FilmRoom.FilmRoomWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A03BCC8130A2EBC900C56875 /* Build configuration list for PBXProject "FilmRoom" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A03BCCA330A2EBCA00C56875 /* Debug configuration for PBXProject "FilmRoom" */,
+				A03BCCA430A2EBCA00C56875 /* Release configuration for PBXProject "FilmRoom" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		A03BCCA530A2EBCA00C56875 /* Build configuration list for PBXNativeTarget "FilmRoom" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A03BCCA630A2EBCA00C56875 /* Debug configuration for PBXNativeTarget "FilmRoom" */,
+				A03BCCA730A2EBCA00C56875 /* Release configuration for PBXNativeTarget "FilmRoom" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		A03BCCA830A2EBCA00C56875 /* Build configuration list for PBXNativeTarget "FilmRoomTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A03BCCA930A2EBCA00C56875 /* Debug configuration for PBXNativeTarget "FilmRoomTests" */,
+				A03BCCAA30A2EBCA00C56875 /* Release configuration for PBXNativeTarget "FilmRoomTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		A03BCCAB30A2EBCA00C56875 /* Build configuration list for PBXNativeTarget "FilmRoomUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A03BCCAC30A2EBCA00C56875 /* Debug configuration for PBXNativeTarget "FilmRoomUITests" */,
+				A03BCCAD30A2EBCA00C56875 /* Release configuration for PBXNativeTarget "FilmRoomUITests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		A03BCCC830A2EC9100C56875 /* Build configuration list for PBXNativeTarget "FilmRoomWidgetsExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A03BCCC930A2EC9100C56875 /* Debug configuration for PBXNativeTarget "FilmRoomWidgetsExtension" */,
+				A03BCCCA30A2EC9100C56875 /* Release configuration for PBXNativeTarget "FilmRoomWidgetsExtension" */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A03BCC7E30A2EBC900C56875 /* Project object */;
+	validationLevel = 1;
+}
