@@ -89,7 +89,7 @@ Not used: home/away defensive splits, public betting percentages, ADP.
 - **Proposed.** Append-only snapshots with checksums; store raw responses; never
   overwrite.
 - **Proposed.** A player with no prop line has no market signal, not a zero.
-- **Proposed.** Backtests use one prop snapshot per game at kickoff − 60
+- **Decided (Nov 10).** Backtests use one prop snapshot per game at kickoff − 60
   minutes (after inactives at T−90), US books, 8 markets: passing yards,
   passing TDs, interceptions, rushing yards, receptions, receiving yards,
   anytime TD, kicker points. Changing this after the paid pull means paying
