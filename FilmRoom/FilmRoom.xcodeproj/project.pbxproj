@@ -10,6 +10,7 @@
 		A03BCCB530A2EC8F00C56875 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A03BCCB430A2EC8F00C56875 /* WidgetKit.framework */; };
 		A03BCCB730A2EC8F00C56875 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A03BCCB630A2EC8F00C56875 /* SwiftUI.framework */; };
 		A03BCCC630A2EC9100C56875 /* FilmRoomWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A03BCCB230A2EC8F00C56875 /* FilmRoomWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A03BCCE430A2EF9F00C56875 /* FilmRoomKit in Frameworks */ = {isa = PBXBuildFile; productRef = A03BCCE330A2EF9F00C56875 /* FilmRoomKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -97,6 +98,7 @@
 		A03BCC8330A2EBC900C56875 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				A03BCCE430A2EF9F00C56875 /* FilmRoomKit in Frameworks */,
 			);
 		};
 		A03BCC9030A2EBCA00C56875 /* Frameworks */ = {
@@ -172,6 +174,9 @@
 				A03BCC8830A2EBC900C56875 /* FilmRoom */,
 			);
 			name = FilmRoom;
+			packageProductDependencies = (
+				A03BCCE330A2EF9F00C56875 /* FilmRoomKit */,
+			);
 			productName = FilmRoom;
 			productReference = A03BCC8630A2EBC900C56875 /* FilmRoom.app */;
 			productType = "com.apple.product-type.application";
@@ -271,6 +276,9 @@
 			);
 			mainGroup = A03BCC7D30A2EBC900C56875;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A03BCCE230A2EF9F00C56875 /* XCLocalSwiftPackageReference "../FilmRoomKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A03BCC8730A2EBC900C56875 /* Products */;
 			projectDirPath = "";
@@ -726,6 +734,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A03BCCE230A2EF9F00C56875 /* XCLocalSwiftPackageReference "../FilmRoomKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../FilmRoomKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A03BCCE330A2EF9F00C56875 /* FilmRoomKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FilmRoomKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A03BCC7E30A2EBC900C56875 /* Project object */;
 	validationLevel = 1;
