@@ -89,6 +89,9 @@ calls.
 
 ## Plan (Nov 9)
 
+Current focus (Nov 10, Luis): the app's UI and design, done carefully;
+Luis expects to use the app himself if it turns out well.
+
 Two tracks meet at one contract: the engine writes a `WeekPayload` JSON per
 league and week, and the app, widgets and Live Activity render it. UI work
 starts on fixture payloads, so it doesn't wait for signals.
@@ -97,9 +100,9 @@ Engine (`engine/`):
 
 1. Done Nov 9: store, schedule, Odds API client and credit cap, prop-history
    backfill, live snapshot, parser; one real snapshot (WAS @ NYG, 7 credits).
-2. Prop history: Luis confirms the T−60 / 8-market rule in `DESIGN.md` and
-   buys one month of the $59 plan. Sample 2–3 games from 2023 week 1, then
-   the full pull (≤79K credits, likely ~70K), then back to free.
+2. Prop history: rule decided Nov 10 (`DESIGN.md`). Purchase on hold (Luis,
+   Nov 10): UI comes first. When bought: sample 2–3 games from 2023 week 1,
+   then the full pull (≤79K credits, likely ~70K), then back to free.
 3. Done Nov 10: ESPN live delay measured on MNF; fantasy points keep pace with
    ESPN's box score (`docs/research.md`).
 4. ESPN league client: rosters, matchups, scoring settings. Score from the
