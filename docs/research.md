@@ -1,0 +1,289 @@
+# Research notes — Nov 9, 2026
+
+Five research passes ran on Nov 9, 2026: iOS platform, league and live data,
+betting and prediction markets, matchup and weather data, and competitors and
+design. Labels:
+
+- **Checked** — confirmed against the source by the main session on Nov 9.
+- **Researched** — a research agent read the cited primary source; not
+  re-checked.
+- **Unverified** — secondhand or inferred; test before relying on it.
+
+## Apple platform
+
+- iOS, macOS and watchOS 27.2.1 shipped Nov 9, 2026. Xcode 27.2 needs macOS
+  Tahoe 26.6 or later. iOS 27 runs on iPhone 11 and later. *Researched* —
+  https://support.apple.com/en-us/100100
+- A Live Activity can be active for up to 8 hours. The system removes it from
+  the Lock Screen 4 hours after it ends (or at an earlier dismissal date).
+  Update and push data are capped at 4 KB combined. *Checked* —
+  https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities
+- Live Activities can't use the network. Updates come from the app or APNs.
+  Priority-10 pushes have an unpublished hourly budget; priority 5 doesn't
+  count. `NSSupportsLiveActivitiesFrequentUpdates` raises it, and the user can
+  turn it off. *Researched*
+- Push-to-start since iOS 17.2. iOS 18 adds broadcast channels (update and end
+  only; enabled in the developer portal). iOS 26 adds scheduled starts
+  (`startDate`, requires an `AlertConfiguration`). Starting about 10 in a short
+  time fails (Apple forum). *Researched*
+- Dynamic Island: iPhone 14 Pro and later, except 16e. With two activities
+  running, iOS shows both in minimal form. *Unverified* (second point).
+- Widgets: a frequently viewed widget gets about 40–70 reloads a day (every
+  15–60 minutes). Server-pushed widget reloads exist on iOS 26+
+  (`apns-push-type: widgets`) but are budgeted and opportunistic; one forum
+  report of HTTP 200 with no reload. *Researched* —
+  https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date
+- New in iOS 27: extra-large portrait widget, Live Activities in a landscape
+  Dynamic Island, StandBy shows the Lock Screen activity at 200%. Lock Screen
+  widgets render in grayscale. *Researched*
+- The paid program ($99/yr) is required for push, WeatherKit and TestFlight.
+  App Groups work on a free account; free profiles expire after 7 days.
+  *Researched* —
+  https://developer.apple.com/help/account/reference/supported-capabilities-ios
+- APNs: HTTP/2 to `api.push.apple.com`, token auth with a .p8 key (ES256 JWT,
+  refresh every 20–60 minutes), `apns-push-type: liveactivity`, topic
+  `<bundle>.push-type.liveactivity`. `content-state` must match the app's
+  `ContentState` with default JSON encoding. *Researched*
+- Mac: iPhone widgets can sit on the Mac desktop (iOS 17+, same Apple Account,
+  iPhone nearby). macOS Tahoe 26+ shows iPhone Live Activities in the menu bar;
+  clicking opens iPhone Mirroring. `MenuBarExtra` (macOS 13+) is the cheapest
+  native Mac view. *Researched*
+
+## League and live data
+
+- ESPN fantasy API base `https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/`.
+  The season endpoint returned 200 with `currentScoringPeriod` 9 on Nov 9.
+  *Checked*
+- League endpoint `/seasons/{yr}/segments/0/leagues/{id}?view=…`. Views:
+  `mTeam, mRoster, mMatchup, mSettings, mStandings`; `mMatchupScore` +
+  `mScoreboard` for box scores and live totals; `mDraftDetail`;
+  `mTransactions2`; `kona_player_info`; `kona_playercard`. Filters go in the
+  `X-Fantasy-Filter` header. *Researched* — https://github.com/cwendt94/espn-api
+  (espn-api 1.0.1, Oct 9 2026)
+- Private leagues return 401 `AUTH_LEAGUE_NOT_VISIBLE` without the `espn_s2`
+  and `SWID` cookies, copied from the browser. Cookie lifetime is undocumented.
+  Public leagues read without cookies. *Researched*
+- Live team totals: `totalPointsLive`, `totalProjectedPointsLive`. Player
+  actuals are `stats[]` entries with `statSourceId` 0. *Researched*
+- Live freshness, measured on MNF Nov 9 (BUF @ MIN, public league, 14
+  rostered players, 20 s polls of the fantasy endpoint and ESPN's game
+  summary; 132 min of continuous polling, 0 errors). *Checked*
+  - Fantasy points move with ESPN's box score, not behind it. Of 63 player
+    point changes: 41 in the same poll, 17 one or two polls earlier than the
+    box score, 5 one poll later.
+  - Team `totalPointsLive` moved in the same or next poll for all 49 starter
+    changes. Bench changes don't move it.
+  - ESPN's play-by-play shows a play a median 50 s after its `wallclock`
+    (10th–90th percentile 35–76 s, ±20 s from polling). The broadcast delay
+    was not measured.
+  - At kickoff every player gets a 0.0 entry before recording any stats. D/ST
+    has no box-score row, so it can't be timed this way.
+  - Gaps: the Mac slept from halftime to midway through the 4th quarter, so
+    the second half is thin. Log and scripts are in the session scratchpad
+    (`scripts/espn_live_lag.py`, `analyze_live_lag*.py`), not the project.
+  - For the Live Activity: polling every 30–60 s loses nothing to ESPN's own
+    delay.
+- Scoring settings: `scoringSettings.scoringItems[]`;
+  `rosterSettings.lineupSlotCounts`. *Researched*
+- Other teams' `TRADE_ACCEPT` rows come back without players; espn-api PR #704
+  (Sep 2026) fills them from `kona_playercard`. Past seasons' activity often
+  returns 404, and ESPN restricted historical data around Aug 2025 (fflr
+  README). *Researched*
+- ESPN's public site API (scoreboard, game summary with box score, injuries,
+  odds, win probability) observed with `max-age` 2–7 s; some User-Agent or IP
+  filtering. *Researched*
+- Yahoo's API now goes through a reviewed application; not needed. Sleeper
+  has documented player and trending endpoints, plus undocumented weekly stats
+  and projections with `pts_ppr`. nflverse updates nightly, not live.
+  *Researched*
+- Injury timing for Sunday games: practice reports Wed–Fri, game status Friday
+  4 PM ET, inactives 90 minutes before kickoff. Source is the 2015 policy text;
+  whether it's current is *Unverified*.
+
+### Luis's public league (read Nov 9, no cookies)
+
+- The league endpoint returned 200 without cookies. 10 teams, head-to-head
+  points. Scoring: receptions 1.0, interceptions −2, passing TD 4, passing yards
+  0.04 per yard. `previousSeasons` lists 2024 and 2025. *Checked*
+- Lineup slot counts: QB 1, RB 2, WR 2, TE 1, FLEX 2, D/ST 1, K 1, bench 7,
+  IR 1. Raw slot IDs 0, 2, 4, 6, 23, 16, 17, 20, 21; the name mapping follows
+  espn-api's constants. *Checked* (counts), *Researched* (mapping)
+- `view=mMatchupScore&view=mScoreboard&view=mRoster&scoringPeriodId=9` with a
+  matchup-period filter returns team `totalPointsLive` and per-player
+  `appliedStatTotal`. Per-player actuals (`statSourceId` 0) were empty before
+  kickoff. *Checked*
+- Interceptions are −2 here vs. −1 in Kalshi's Sleeper-based markets, so the two
+  can't be compared point for point. *Checked*
+- ESPN keeps past weekly projections for rostered players: `view=mBoxscore`
+  with `scoringPeriodId` returned a projection (`statSourceId` 1) and an
+  actual for 172 of 173 rostered players in 2026 week 1, and 173 of 175 in
+  2025 week 8 (`seasons/2025/...`; `leagueHistory` returned 404). Only the
+  final projection survives, not its mid-week changes. *Checked* Nov 9
+
+## Markets and expert rankings
+
+- Kalshi fantasy-point markets (series `KXNFLFFPTS`) read with no account and
+  settle on Sleeper's default full PPR (interceptions −1). *Checked* —
+  https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXNFLFFPTS
+- Kalshi also lists player yards, receptions and attempts markets; liquidity is
+  thin outside primetime games and the fantasy-point markets. Polymarket lists
+  props only for primetime games, with near-zero volume per market.
+  *Researched*
+- The Odds API: free 500 credits/mo, $30 for 20K, $59 for 100K. Historical
+  props from 2023-05-03 at 10× cost on paid plans. Terms allow storage and
+  in-app display. *Researched* — https://the-odds-api.com/
+- Historical event odds (paid plans only): 5-minute snapshots; cost = 10 ×
+  markets returned × regions; the historical events list costs 1. One
+  pre-kickoff snapshot of 7 prop markets (pass yds, pass TDs, INTs, rush yds,
+  receptions, rec yds, anytime TD), US region, for ~985 games (2023 season
+  through 2026 week 9) ≈ 70 credits/game ≈ 69K credits: one month of the
+  $59 plan. The $30 plan covers about one season. *Researched* (docs, Nov 9);
+  prop coverage for early 2023 games is unverified until sampled.
+- Billing counts markets returned, not requested: a live call for WAS @ NYG
+  (Nov 9, 2.5 days before kickoff) asked for 8 markets, got 7 (no kicker
+  points), and cost 7 credits. 5 books, 494 outcomes, 33 players with
+  anytime-TD prices. *Checked* (`engine`, `filmroom odds snapshot`)
+- The free tier returns player props. On Nov 9, `player_reception_yds` for
+  BUF @ MIN cost 1 credit (1 market × 1 region) and came back from 6 books
+  (DraftKings, FanDuel, BetOnline, BetRivers, BetMGM, Bovada) with prices.
+  `/sports` and `/events` cost 0 credits. A weekly snapshot of 6 markets across
+  about 15 games is about 90 credits. *Checked*
+- ESPN's core API serves DraftKings prop lines, mostly without prices; Disney's
+  terms forbid automated access. *Researched*
+- nflverse schedules: spread and total from 1999, moneylines and odds from
+  2006 (Pro-Football-Reference closing lines). Positive `spread_line` means the
+  home team is favored; ESPN's `spread` is the negative of it. Home implied
+  total = (total + `spread_line`)/2; away = (total − `spread_line`)/2.
+  *Researched*
+- Margin removal: power or Shin beat proportional scaling (Clarke et al. 2017;
+  Štrumbelj 2014). Prop lines sit near medians while yardage is right-skewed,
+  so the mean needs alternate lines or ladders. *Researched*
+- The only head-to-head test of props against expert projections found was
+  close to a tie (average error 4.76 vs. 4.84; a vendor grading its own
+  product). *Researched* —
+  https://www.parlaysavant.com/insights/can-vegas-betting-lines-beat-the-best-fantasy-rankings
+- No free public-betting data for props; evidence for fading the public exists
+  only for spreads. *Researched*
+- FantasyPros weekly consensus: DynastyProcess `files/db_fpecr_latest.csv`
+  includes weekly pages (`ppr-rb`, `ppr-wr`, `ppr-te`, `qb`, `k`, `dst`),
+  scraped 2026-11-06. *Checked* — https://github.com/dynastyprocess/data
+- History: `files/db_fpecr.parquet` (40 MB) keeps every scrape, with
+  `scrape_date`. Weekly pages have 15–20 scrape dates per season from 2020
+  through 2026-11-06. Scrape time is not kickoff time. *Checked* Nov 9
+- Kalshi keeps price history for settled `KXNFLFFPTS` markets: hourly
+  candlesticks (bid, ask, price, volume, open interest) came back for a Nov 8
+  market without an account. *Checked* Nov 9
+
+## Matchup data
+
+- nflverse participation `route` is the primary receiver's route type (SLANT,
+  GO, …), not his alignment; there is no alignment field. *Checked* —
+  https://nflreadr.nflverse.com/articles/dictionary_participation.html
+- Participation data, including man/zone and coverage type, is released after
+  the season (2025 file posted 2026-02-10). Usable for 2018–2025 backtests.
+  *Researched*
+- FTN charting is in-season with about a 48-hour lag and has no alignment or
+  coverage. License CC-BY-SA 4.0, attribution "FTN Data via nflverse". Rows
+  carry `date_pulled`. *Researched*
+- Free in-season defensive context: snap counts, injuries, dated depth charts,
+  weekly rosters, PFR defensive advanced stats. *Researched*
+- Paid alignment data: PFF, Fantasy Points Data Suite (about $200), SIS.
+  Razzball publishes slot/wide points allowed (last 6 games, source
+  undisclosed). *Researched* —
+  https://football.razzball.com/defensive-slot-vs-wide-ppg-allowed/
+- Evidence on matchup strength:
+  - Year-over-year correlation of points allowed: QB 0.27, RB 0.22, TE 0.16
+    (4for4, 2026-06-03).
+  - A defense's WR rank moves a team's WR points by about 0.09 per rank spot,
+    roughly 2.8 points best to worst (Fantasy Footballers, 2021).
+  - Wide windows with mild recency weighting predicted best; adjusting
+    defensive EPA for opponents slightly reduced its predictive power (Open
+    Source Football, 2020).
+  - League-wide home advantage is about 1.4–1.5 points and declining; no
+    evidence that team-specific defensive home/away splits are stable.
+
+  *Researched*
+
+## Weather
+
+- NWS `api.weather.gov`: free, US only, User-Agent required; gusts only in the
+  raw grid data. *Researched*
+- Open-Meteo: free for non-commercial use, 10k calls/day, global. Its Previous
+  Runs archive (from Jan 2024) gives forecasts as they stood before kickoff,
+  for backtests. *Researched* —
+  https://open-meteo.com/en/docs/previous-runs-api
+- WeatherKit: 500k calls/month with the paid membership; attribution required.
+  *Researched*
+- Retractable roofs are decided by 90 minutes before kickoff; a closed roof
+  can't reopen. *Researched*
+- nflverse `temp`/`wind` come from PFR, only for outdoor or open games, with
+  many gaps, including every outdoor game in weeks 5–9 of 2026 as of Nov 9.
+  The play-by-play `weather` text is usually present. Some international roof
+  labels are wrong (the MCG is labeled "dome"). *Researched*
+- Remaining 2026 international games: week 10 Munich, week 11 Mexico City,
+  both outside NWS coverage. *Researched*
+- Effects: games with sustained wind of 20+ mph finished 3.7 points under the
+  total on average since 2003 (Action Network). Rain moved stats by under 5%.
+  Snow matters but is rare; cold-weather evidence conflicts. Wind lowers
+  field-goal accuracy (Clark et al. 2013, direction only). *Researched*
+
+## Competitors
+
+- ESPN: IBM-powered insight categories, a trade analyzer, DraftKings odds; no
+  widgets or Live Activities found.
+- Yahoo: Live Activities for head-to-head matchups (auto-start), Trade Hub
+  showing league-mates' weaknesses; Plus $39.99/yr.
+- FantasyPros: Start/Sit Assistant, Trade Analyzer (shows other teams' needs),
+  Trade Finder.
+- 4for4: market-based projections in SharpStack ($79/mo), LeagueSync supports
+  ESPN.
+- Fantasy Points: Data Suite with alignment, coverage and route data ($200).
+- RotoBot: AI start/sit, syncs ESPN. Google AI Mode: no ESPN support.
+- Apple Sports: widgets and game Live Activities; no fantasy features.
+- Gaps: no product puts matchup, market, weather and league behavior on the
+  decision with evidence and uncertainty, and none suggests trade partners from
+  league-mates' actual behavior.
+
+*Researched*
+
+## Design references
+
+- Put a plain verdict sentence above the chart (Apple Weather pattern).
+- Pair every color with a shape so tinted and clear widget styles still read.
+- Label every signal with its freshness.
+- Show uncertainty with quantile dot plots (Kay et al., CHI '16).
+- Show expert vs. market rank as a dumbbell.
+- Use Liquid Glass only for controls and navigation.
+- Lock Screen widgets render in grayscale.
+- Make the Live Activity change with the phase, like Flighty: pregame, live,
+  final.
+- References:
+  - https://developer.apple.com/design/human-interface-guidelines/widgets
+  - https://developer.apple.com/design/human-interface-guidelines/live-activities
+  - https://developer.apple.com/design/human-interface-guidelines/charting-data
+  - https://developer.apple.com/videos/play/wwdc2025/278/
+  - https://developer.apple.com/videos/play/wwdc2026/223/
+
+*Researched*
+
+## Open-source references (GitHub, Nov 9)
+
+The `fantasyfootball` topic has 18 repos, mostly Fantasy Premier League or
+inactive. The useful material is under the `fantasy-football` topic (619 repos)
+and in Swift-language searches. Licenses read from the GitHub API. *Checked*
+
+| Repo | License | Why it matters |
+|---|---|---|
+| [AustinWinstanley/sleeper-companion](https://github.com/AustinWinstanley/sleeper-companion) | MIT | iOS Home and Lock Screen widgets for Sleeper matchups in SwiftUI, WidgetKit and AppIntents, no dependencies. League picker through an AppIntent, a trimmed player list to stay inside widget memory, "Cached" last-good scores. Best widget architecture reference. |
+| [singhprabhdeep/fantasy-football-my-roster-lab](https://github.com/singhprabhdeep/fantasy-football-my-roster-lab) | MIT | iOS app for Sleeper: start/sit with Strong/Lean/Toss-up confidence and published hit rates. Closest existing concept to Receipts; a reference for evaluation and a product to differentiate from. |
+| [zanebookbinder/fantasy-football-watch](https://github.com/zanebookbinder/fantasy-football-watch) | none | watchOS ESPN live matchup. An AWS Lambda holds the ESPN cookies so they never reach the device, the same pattern as our engine. Read only. |
+| [UlyssesZamora/FantasyTicker](https://github.com/UlyssesZamora/FantasyTicker) | none | macOS floating ESPN matchup window with possession and red-zone indicators for your players. Read only; idea for the Live Activity. |
+| [krmisystems/fantasy-football-manager](https://github.com/krmisystems/fantasy-football-manager) | MIT | Python ESPN client with session-cookie handling and legal-lineup logic. Reference for ESPN auth and endpoints. |
+| [dtcarls/fantasy_football_chat_bot](https://github.com/dtcarls/fantasy_football_chat_bot) | GPL-3.0 | ESPN to Discord/Slack/GroupMe: power rankings, trophies, matchup previews. Ideas for Luis's league newspaper; don't copy code. |
+| [uberfastman/fantasy-football-metrics-weekly-report](https://github.com/uberfastman/fantasy-football-metrics-weekly-report) | GPL-3.0 | Weekly PDF league reports for ESPN and other hosts (power rankings, luck). Newspaper ideas; don't copy code. |
+| [FantasyFootballAnalytics/ffanalytics](https://github.com/FantasyFootballAnalytics/ffanalytics) | not shown | R package that scrapes projections from several sites and averages them with uncertainty. A possible projection-consensus source. |
+| [mkreiser/ESPN-Fantasy-Football-API](https://github.com/mkreiser/ESPN-Fantasy-Football-API) | not checked | JavaScript ESPN client; another endpoint reference. |
+
+Reuse rules: a repo with no license is read-only for ideas. MIT code can be
+reused with attribution and the commit recorded (course rule). GPL code stays
+out unless this repo becomes GPL.

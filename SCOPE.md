@@ -1,0 +1,65 @@
+# Scope log
+
+The course guide says: "Scope can change. Record what changed and why."
+Newest entry first.
+
+## 2026-11-09 — Pivot from Regression Radar to Film Room
+
+**Before.** Regression Radar (`docs/proposal.md`, Oct 15, 2026): a local
+Streamlit app that predicts season-to-season regression and bounce-back for
+fantasy players, compares its calls with betting lines, FantasyPros consensus
+and ADP, and scores them on past seasons in a "time machine" demo.
+
+**After.** Film Room (working name): an iPhone app (SwiftUI, widgets, Live
+Activity) for Luis's ESPN leagues. It explains weekly start/sit and trade calls
+with evidence (role, matchup, betting market, weather, health, league-mate
+behavior), gives a verdict only when the signals agree, and grades its own
+calls in a Receipts tab. A Python engine computes the signals, freezes calls
+before kickoff, grades them after and runs the checks.
+
+**Why.**
+
+- The original scope read as separate features (season radar, market layer,
+  weekly mode) rather than one product.
+- The season-to-season radar pays off mainly at draft time. The decisions Luis
+  faces during the season are weekly lineups and trades.
+- Luis sets lineups and follows fantasy news on his phone. A phone app with
+  widgets and a Live Activity is what he would actually use, and the course
+  asks for a project with personal meaning.
+- Research on Nov 9 found no product that puts matchup, market, weather and
+  league behavior on the decision with evidence and uncertainty, and ESPN's own
+  app has no widgets or Live Activities (`docs/research.md`).
+
+**Carried over.**
+
+- Freeze calls before kickoff and grade them after. This is now the Receipts
+  tab and the demo's independent check.
+- Market vs. expert comparison, implied team totals and the spread sign check.
+- Fantasy points checked against ESPN's posted totals, a leakage alarm in
+  backtests, and planted-answer tests on synthetic data.
+- A `uv`-managed Python engine with a checksummed data snapshot so the checks
+  run offline.
+
+**Dropped or changed.**
+
+- Season-to-season regression radar: dropped for now; may return as a
+  draft-season feature.
+- ADP: dropped (a draft-time signal).
+- Streamlit UI: replaced by the iOS app.
+- ESPN unofficial API and cookies: previously rejected; now accepted for
+  read-only league access, which rosters, live scoring and league history need.
+- Home/away defensive splits and public betting percentages: dropped for lack
+  of evidence and data.
+- Slot vs. outside splits: deferred. Free target-location splits ship first.
+
+**Demo implications.**
+
+- Working path: the app in the iOS Simulator on a recorded week, showing This
+  Week, a player case and a Live Activity replaying a recorded game.
+- Staff run the engine and `check` on any machine; the app needs a Mac with
+  Xcode for the Simulator.
+- Independent checks: Receipts graded against real results; fantasy points
+  matched to ESPN's totals.
+- Fixtures: recorded ESPN, odds, Kalshi and weather responses.
+- Cases it can't handle (candidates): slot vs. outside matchups, players with
+  no prop lines, mid-week team changes.

@@ -1,0 +1,123 @@
+# Film Room — design decisions
+
+Luis owns what the app claims and how those claims are judged. Labels:
+
+- **Decided** — Luis confirmed it (date given).
+- **Proposed** — drafted from the Nov 9 research; needs Luis's OK before code
+  depends on it. Thresholds marked *calibrate* get fixed from backtests before
+  any live week is graded, and are not changed mid-season without a `SCOPE.md`
+  entry.
+
+Facts and sources behind these choices are in `docs/research.md`.
+
+## Product
+
+- **Decided (Nov 9).** iPhone first: native SwiftUI app, WidgetKit widgets,
+  ActivityKit Live Activity. Mac comes along through iPhone widgets on the
+  desktop and iPhone Live Activities in the macOS Tahoe menu bar; a SwiftUI
+  `MenuBarExtra` app can come later.
+- **Decided (Nov 9).** Both start/sit and trades. The value is the why and how,
+  not another ranking list.
+- **Decided (Nov 9).** A verdict appears only when the signals agree.
+  Otherwise the card says "No call", shows the evidence and names what would
+  settle it.
+- **Proposed.** The unit of advice is a *decision*: a contested lineup slot, a
+  questionable starter, or a trade. Settled starters collapse to one glyph.
+- **Proposed.** Agreement rule: give a verdict when the combined estimated edge
+  is at least *X* PPR points (*calibrate*) and no signal of medium or larger
+  strength points the other way. Weak and neutral signals don't block a verdict
+  but are shown.
+- **Proposed.** Each signal carries a direction (▲ ▼ ●), a strength (estimated
+  PPR points), a confidence (sample size and freshness) and a one-line reason.
+  Color is always paired with a shape.
+- **Proposed.** Tabs: This Week, Players, League, Receipts. A header switcher
+  picks the league.
+
+## Leagues and access
+
+- **Decided (Nov 9).** ESPN's unofficial fantasy API for rosters, lineups,
+  scoring settings, live points and history. No Yahoo API.
+- **Decided (Nov 9).** Multiple leagues. Public leagues read without login.
+  Private leagues need `espn_s2` and `SWID`, stored only as SOPS-encrypted files
+  under `secrets/` and read through `with-secrets`.
+- **Proposed.** Score from each league's own `scoringSettings` rather than a
+  hand-copied table. Keep a dated copy of ESPN's default PPR table only as a
+  test fixture.
+- **Proposed.** Pull each league's history (drafts, transactions, trades) once
+  and keep our own append-only copy.
+- **Proposed.** Poll ESPN live scoring only while games involving a rostered
+  starter are in progress, every 30–60 s, with backoff on errors.
+
+## Signals
+
+| Signal | Proposed method | Display |
+|---|---|---|
+| Role | Snap share, route participation, target share, carries, red-zone usage from nflverse; recent trend against the season | Trend arrow with games counted |
+| Matchup | Points allowed minus what those same opponents usually score (baseline from nflverse expected fantasy points). Shrink toward the league mean using split-half reliability measured on 2016–2025. Prior from season so far plus last season, mild recency decay. WR/TE shrunk harder than QB/RB. | Adjusted number with n and an interval; raw rank shown only next to the adjusted rank |
+| Matchup location | **Decided (Nov 9):** free target-location splits first (pass location × depth). Slot vs. outside deferred. | Left/middle/right × deep/short grid |
+| Market | Props → expected PPR: power or Shin margin removal, alternate lines or ladders to estimate the mean, anytime-TD odds → λ = −ln(1−p), rescaled to team implied TDs. Kalshi fantasy-point markets as a cross-check where volume is meaningful. | Market rank vs. FantasyPros consensus and ESPN projection (dumbbell) |
+| Weather | Flag sustained wind ≥ 15 mph, strong at ≥ 20 mph, and measurable snow. Rain and cold are minor notes. Retractable roof shown as a probability until 90 minutes before kickoff. | Flag glyph plus forecast time |
+| Health | Practice participation, game status, inactives at T−90 | Status chip |
+| League behavior (trades) | Roster need (lineup slots, byes, injuries), standings (buyer/seller), history (trade count, positions acquired, draft tendencies). With little history, need dominates and the card says so. | Suitor list with likelihood and reasons |
+
+Not used: home/away defensive splits, public betting percentages, ADP.
+
+## Evaluation
+
+- **Proposed.** Receipts: every call is saved with its inputs and timestamps
+  before its game's kickoff and graded after Tuesday stat corrections. Report
+  by signal and by position.
+- **Proposed.** Baselines: ESPN projection, FantasyPros weekly consensus, and
+  the player's trailing average. Market vs. experts is graded on disagreements
+  of at least *N* ranks (*calibrate*).
+- **Proposed.** Backtests on 2018–2025 rebuild each week from data that existed
+  then (FTN `date_pulled`, dated depth charts, Open-Meteo Previous Runs). A
+  deliberately leaky backtest must fail the check.
+- **Proposed.** Paired comparisons on the same inputs; choose the bar before
+  running (course measurement practice).
+- **Proposed checks** (`check` command):
+  1. Fantasy points match ESPN's totals for a sample of players and D/STs.
+  2. Implied totals favor the favorite (nflverse `spread_line` positive means
+     home favored; ESPN's sign is the opposite).
+  3. Leakage alarm on a broken time split.
+  4. Planted answers in synthetic data; no skill on pure noise.
+  5. Forecasts compared with recorded game conditions.
+  6. Prop-to-points conversion calibration.
+
+## Data rules
+
+- **Proposed.** Append-only snapshots with checksums; store raw responses; never
+  overwrite.
+- **Proposed.** A player with no prop line has no market signal, not a zero.
+- **Proposed.** Backtests use one prop snapshot per game at kickoff − 60
+  minutes (after inactives at T−90), US books, 8 markets: passing yards,
+  passing TDs, interceptions, rushing yards, receptions, receiving yards,
+  anytime TD, kicker points. Changing this after the paid pull means paying
+  again.
+- **Proposed.** Kalshi fantasy-point markets settle on Sleeper full PPR
+  (interceptions −1); compare in ranks or convert before using against ESPN
+  scoring.
+- **Proposed.** Maintain our own stadium table (coordinates, roof, field
+  orientation, altitude); override nflverse's international roof labels.
+- **Proposed.** Free data first: ESPN, nflverse, FantasyPros via DynastyProcess,
+  Kalshi, NWS, Open-Meteo, The Odds API free tier. Optional paid: Odds API
+  $30/mo, one $59 month for a 2023–2025 props backfill.
+
+## Platform
+
+- **Proposed.** Deployment target iOS 26 (widget push and scheduled Live
+  Activities). Luis's iPhone 14 Pro Max runs iOS 27.
+- **Proposed.** Live Activities: one per league matchup. Sunday uses two (about
+  12:50–7:45 PM, then 8:10–11:45 PM) because of the 8-hour cap; Thursday and
+  Monday use one each. Started by push-to-start, updated by push from the
+  engine (APNs token auth). Phases: pregame, live, final. Alert only on lead
+  changes.
+- **Proposed.** Widgets carry pregame content (iOS refreshes them every 15–60
+  minutes); a widget push requests a refresh when lines or injury news change.
+- **Proposed.** The engine runs on Luis's Mac or the school Linux machine and
+  sends pushes to Apple directly. Whether ESPN blocks cloud hosts is unknown.
+
+## Out of scope for now
+
+Yahoo API, an X/Twitter feed, public betting percentages, home/away defensive
+splits, the season-long regression radar, ADP, Android.
