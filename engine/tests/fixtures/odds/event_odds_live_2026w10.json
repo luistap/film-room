@@ -1,0 +1,164 @@
+{
+ "id": "74d39e19225caf211ad2c8eb4110179f",
+ "sport_key": "americanfootball_nfl",
+ "sport_title": "NFL",
+ "commence_time": "2026-11-13T01:15:00Z",
+ "home_team": "New York Giants",
+ "away_team": "Washington Commanders",
+ "bookmakers": [
+  {
+   "key": "draftkings",
+   "title": "DraftKings",
+   "markets": [
+    {
+     "key": "player_anytime_td",
+     "last_update": "2026-11-10T01:22:19Z",
+     "outcomes": [
+      {
+       "name": "Yes",
+       "description": "Cam Skattebo",
+       "price": 120
+      },
+      {
+       "name": "Yes",
+       "description": "Malik Nabers",
+       "price": 150
+      },
+      {
+       "name": "Yes",
+       "description": "Rachaad White",
+       "price": 170
+      },
+      {
+       "name": "Yes",
+       "description": "Isaiah Likely",
+       "price": 180
+      }
+     ]
+    },
+    {
+     "key": "player_pass_interceptions",
+     "last_update": "2026-11-10T01:22:19Z",
+     "outcomes": [
+      {
+       "name": "Over",
+       "description": "Jayden Daniels",
+       "price": -104,
+       "point": 0.5
+      },
+      {
+       "name": "Under",
+       "description": "Jayden Daniels",
+       "price": -123,
+       "point": 0.5
+      },
+      {
+       "name": "Over",
+       "description": "J.J. McCarthy",
+       "price": -147,
+       "point": 0.5
+      },
+      {
+       "name": "Under",
+       "description": "J.J. McCarthy",
+       "price": 115,
+       "point": 0.5
+      }
+     ]
+    },
+    {
+     "key": "player_reception_yds",
+     "last_update": "2026-11-10T01:22:19Z",
+     "outcomes": [
+      {
+       "name": "Over",
+       "description": "Malik Nabers",
+       "price": -113,
+       "point": 66.5
+      },
+      {
+       "name": "Under",
+       "description": "Malik Nabers",
+       "price": -111,
+       "point": 66.5
+      },
+      {
+       "name": "Over",
+       "description": "Isaiah Likely",
+       "price": -113,
+       "point": 47.5
+      },
+      {
+       "name": "Under",
+       "description": "Isaiah Likely",
+       "price": -111,
+       "point": 47.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "fanduel",
+   "title": "FanDuel",
+   "markets": [
+    {
+     "key": "player_anytime_td",
+     "last_update": "2026-11-10T01:22:52Z",
+     "outcomes": [
+      {
+       "name": "Yes",
+       "description": "Cam Skattebo",
+       "price": 125
+      },
+      {
+       "name": "Yes",
+       "description": "Rachaad White",
+       "price": 160
+      },
+      {
+       "name": "Yes",
+       "description": "Malik Nabers",
+       "price": 160
+      },
+      {
+       "name": "Yes",
+       "description": "Isaiah Likely",
+       "price": 190
+      }
+     ]
+    },
+    {
+     "key": "player_reception_yds",
+     "last_update": "2026-11-10T01:22:52Z",
+     "outcomes": [
+      {
+       "name": "Over",
+       "description": "Darnell Mooney",
+       "price": -114,
+       "point": 15.5
+      },
+      {
+       "name": "Under",
+       "description": "Darnell Mooney",
+       "price": -114,
+       "point": 15.5
+      },
+      {
+       "name": "Over",
+       "description": "Chig Okonkwo",
+       "price": -114,
+       "point": 33.5
+      },
+      {
+       "name": "Under",
+       "description": "Chig Okonkwo",
+       "price": -114,
+       "point": 33.5
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

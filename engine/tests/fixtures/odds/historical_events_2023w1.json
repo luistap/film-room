@@ -1,0 +1,13 @@
+{
+  "timestamp": "2023-09-07T23:15:00Z",
+  "previous_timestamp": "2023-09-07T23:10:00Z",
+  "next_timestamp": "2023-09-07T23:20:00Z",
+  "data": [
+    {"id": "evt_det_kc", "sport_key": "americanfootball_nfl", "sport_title": "NFL",
+     "commence_time": "2023-09-08T00:20:00Z", "home_team": "Kansas City Chiefs", "away_team": "Detroit Lions"},
+    {"id": "evt_car_atl", "sport_key": "americanfootball_nfl", "sport_title": "NFL",
+     "commence_time": "2023-09-10T17:00:00Z", "home_team": "Atlanta Falcons", "away_team": "Carolina Panthers"},
+    {"id": "evt_week2_det_sea", "sport_key": "americanfootball_nfl", "sport_title": "NFL",
+     "commence_time": "2023-09-17T17:00:00Z", "home_team": "Detroit Lions", "away_team": "Seattle Seahawks"}
+  ]
+}

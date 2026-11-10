@@ -1,0 +1,30 @@
+{
+  "timestamp": "2023-09-07T23:15:00Z",
+  "previous_timestamp": "2023-09-07T23:10:00Z",
+  "next_timestamp": "2023-09-07T23:20:00Z",
+  "data": {
+    "id": "evt_det_kc",
+    "sport_key": "americanfootball_nfl",
+    "sport_title": "NFL",
+    "commence_time": "2023-09-08T00:20:00Z",
+    "home_team": "Kansas City Chiefs",
+    "away_team": "Detroit Lions",
+    "bookmakers": [
+      {"key": "draftkings", "title": "DraftKings", "last_update": "2023-09-07T23:14:41Z",
+       "markets": [
+         {"key": "player_pass_yds", "last_update": "2023-09-07T23:14:41Z",
+          "outcomes": [
+            {"name": "Over", "description": "Jared Goff", "price": -115, "point": 254.5},
+            {"name": "Under", "description": "Jared Goff", "price": -105, "point": 254.5}]},
+         {"key": "player_anytime_td", "last_update": "2023-09-07T23:14:41Z",
+          "outcomes": [
+            {"name": "Yes", "description": "Amon-Ra St. Brown", "price": 110}]}]},
+      {"key": "fanduel", "title": "FanDuel", "last_update": "2023-09-07T23:13:02Z",
+       "markets": [
+         {"key": "player_pass_yds", "last_update": "2023-09-07T23:13:02Z",
+          "outcomes": [
+            {"name": "Over", "description": "Jared Goff", "price": -112, "point": 252.5},
+            {"name": "Under", "description": "Jared Goff", "price": -108, "point": 252.5}]}]}
+    ]
+  }
+}
