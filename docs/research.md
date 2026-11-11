@@ -128,8 +128,8 @@ design. Labels:
     (`TRADE_PROPOSAL`, status `CANCELED`) do include players and teams.
     Counts: 2025 had 17 accepts, 98 declines, 73 canceled proposals; 2026
     through week 10 had 34, 71, 97.
-  - Proposals between other managers are private in ESPN's app. Whether the
-    app uses them is Luis's call; until then, use completed trades only.
+  - Proposals between other managers are private in ESPN's app. Decided
+    (Luis, Nov 11): use offers only when they involve Luis.
   - Completed trades can be rebuilt: `mBoxscore` per week keeps each team's
     roster for that week (`rosterForCurrentScoringPeriod`), and a player who
     changes teams without a waiver or free-agent add was traded. This gave

@@ -32,3 +32,21 @@ Luis (Nov 10): likes how the insights look modern with the dark-ish look.
 - Caution for us: it uses pink/red and mint green as plain data colors. In
   Film Room, green and red mean favorable and unfavorable, so charts and
   accents use other hues.
+
+## 03 — ESPN Matchup tab (`refs/03-espn-matchup.png`)
+
+Luis (Nov 11): every fantasy app has this and Film Room needs one. ESPN shows
+it all week once matchups refresh Wednesday morning, not just on game days.
+The screenshot is from his private league.
+
+- Header: both teams' pictures large, the live score huge with the
+  projection under it, team name, manager and record, then win-probability
+  bars.
+- A row of the league's other matchups above it ("League Scores").
+- One row per lineup slot: one team left, the other right, the slot label in
+  a center column, projections facing the middle; each player has an NFL team
+  mark, opponent and kickoff, and Q or BYE tags.
+- An NFL scores drawer pinned at the bottom.
+- Differences for us: ESPN draws Q and BYE in red; we keep them orange
+  (heads-up) so red only means unfavorable. ESPN doesn't keep you on a fixed
+  side; we always should. Add headshots and our signal glyphs on your rows.

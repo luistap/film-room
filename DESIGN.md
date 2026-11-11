@@ -35,11 +35,17 @@ Facts and sources behind these choices are in `docs/research.md`.
 - **Proposed.** Tabs: This Week, Roster, League, Receipts. A header switcher
   picks the league.
 - **Decided (Nov 11).** The second tab is your own roster, not every player.
-- **Proposed.** The League tab centers on a trade map (Luis's idea, Nov 11):
-  managers as logos, trades as lines, a week slider to replay the season,
-  tap a manager for their card (partners, positions moved, timing, history
-  with you). Suitors ("who would want my player") live on that card.
-  Concepts are on page 2 of the design canvas.
+- **Decided (Nov 11).** The League tab leads with a trade map (Luis's idea):
+  managers as logos, trades as lines, full screen in the spirit of Snap Map.
+  Tapping a manager opens their card (partners, positions moved, timing,
+  history with you); suitors ("who would want my player") live on that card.
+  Layout and style are still being explored on the design canvas. The
+  separate timeline view is dropped.
+- **Decided (Nov 11).** Declined and withdrawn trade offers are used only
+  when they involve Luis; other managers' offers stay private.
+- **Decided (Nov 11).** A head-to-head matchup screen like ESPN's Matchup tab,
+  available all week once matchups refresh Wednesday morning and live on game
+  days. Where it sits in the tabs is open.
 
 ## Visual design
 
