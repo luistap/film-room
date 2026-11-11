@@ -47,12 +47,19 @@ Facts and sources behind these choices are in `docs/research.md`.
   available all week once matchups refresh Wednesday morning and live on game
   days. It lives inside This Week behind a "Calls | Matchup" switch; tabs stay
   This Week, Roster, League, Receipts.
-- **Decided (Nov 11).** The trade map fills the screen with floating controls
-  (league switcher, season, recenter on you, map style, week stepper with
-  replay) and a bottom sheet that peeks with a summary and pulls up into a
-  trade feed. It pans and zooms; zooming into a line opens the trades between
-  that pair, with headshots. Round 3 on the design canvas compares four
-  styles: clean network, islands, playbook, round table.
+- **Decided (Nov 11).** The trade map fills the screen and pans and zooms. No
+  peeking summary sheet and no trade feed (both dropped Nov 11); the screen is
+  the map plus the tab bar. Which other floating controls stay is open.
+- **Decided (Nov 11).** Map style: Playbook (chalkboard, faint yard lines,
+  one chalk stroke per trade, hand-lettered names). Round 3 on the design
+  canvas has the other three styles for reference.
+- **Decided (Nov 11).** Tapping a manager's logo: the camera zooms in on that
+  manager, then a manager sheet rises to about three quarters of the screen
+  with an X at its top right. Tapping the X closes the sheet and zooms back
+  out to the whole league.
+- **Decided (Nov 11).** The manager sheet is long and scrolls. It leads with
+  the manager's picture (ESPN team logo), team name and the manager's real
+  name from ESPN; the sections below are open.
 
 ## Visual design
 
