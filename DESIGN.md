@@ -48,8 +48,9 @@ Facts and sources behind these choices are in `docs/research.md`.
   days. It lives inside This Week behind a "Calls | Matchup" switch; tabs stay
   This Week, Roster, League, Receipts.
 - **Decided (Nov 11).** The trade map fills the screen and pans and zooms. No
-  peeking summary sheet and no trade feed (both dropped Nov 11); the screen is
-  the map plus the tab bar. Which other floating controls stay is open.
+  peeking summary sheet and no trade feed (both dropped Nov 11). On top of the
+  map: league switcher and season at the top, a "center on me" button, a week
+  stepper with replay near the bottom, and the tab bar. No map-style button.
 - **Decided (Nov 11).** Map style: Playbook (chalkboard, faint yard lines,
   one chalk stroke per trade, hand-lettered names). Round 3 on the design
   canvas has the other three styles for reference.
@@ -59,7 +60,16 @@ Facts and sources behind these choices are in `docs/research.md`.
   out to the whole league.
 - **Decided (Nov 11).** The manager sheet is long and scrolls. It leads with
   the manager's picture (ESPN team logo), team name and the manager's real
-  name from ESPN; the sections below are open.
+  name from ESPN, then: season (record, standing, points for and against,
+  last five), history with you (head-to-head across seasons, trades with you,
+  offers between you), trade habits (count, partners, positions sent and
+  received, weeks), roster and needs (starters with headshots, thin spots,
+  which of your bench players fit).
+- **Decided (Nov 11).** Tapping a line between two managers works like a logo
+  tap: zoom to the pair, then the same three-quarter sheet lists their trades
+  week by week.
+- **Decided (Nov 11).** Mockups may show league mates' real names.
+- Round 4 on the design canvas is a working Playbook prototype of all this.
 
 ## Visual design
 

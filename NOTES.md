@@ -134,7 +134,9 @@ runtime doesn't offer that model):
    (Nov 11). Round 2 (Nov 11, page 2 of the canvas): This Week with
    headshots and logos, and League trade-map concepts on real 2025–26
    trades. Round 3 (Nov 11, page 3): the full-screen trade map in four
-   styles, plus zoom-into-a-pair and the trade feed; waiting on Luis's pick.
+   styles, plus zoom-into-a-pair and the trade feed; Luis picked Playbook.
+   Round 4 (Nov 11, page 4): a working Playbook prototype (tap a manager or a
+   line to zoom and open the sheet, X to zoom out, week replay).
    Next round after the map: This Week with the Calls | Matchup switch.
    Engine work continues in parallel (Luis, Nov 10).
 3. `WeekPayload` contract and fixtures built from real league data; Swift
