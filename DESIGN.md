@@ -45,7 +45,14 @@ Facts and sources behind these choices are in `docs/research.md`.
   when they involve Luis; other managers' offers stay private.
 - **Decided (Nov 11).** A head-to-head matchup screen like ESPN's Matchup tab,
   available all week once matchups refresh Wednesday morning and live on game
-  days. Where it sits in the tabs is open.
+  days. It lives inside This Week behind a "Calls | Matchup" switch; tabs stay
+  This Week, Roster, League, Receipts.
+- **Decided (Nov 11).** The trade map fills the screen with floating controls
+  (league switcher, season, recenter on you, map style, week stepper with
+  replay) and a bottom sheet that peeks with a summary and pulls up into a
+  trade feed. It pans and zooms; zooming into a line opens the trades between
+  that pair, with headshots. Round 3 on the design canvas compares four
+  styles: clean network, islands, playbook, round table.
 
 ## Visual design
 

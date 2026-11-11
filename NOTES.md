@@ -133,7 +133,10 @@ runtime doesn't offer that model):
    Ledger) built Nov 10 on real week 10 league data; Luis picked Glass
    (Nov 11). Round 2 (Nov 11, page 2 of the canvas): This Week with
    headshots and logos, and League trade-map concepts on real 2025–26
-   trades. Engine work continues in parallel (Luis, Nov 10).
+   trades. Round 3 (Nov 11, page 3): the full-screen trade map in four
+   styles, plus zoom-into-a-pair and the trade feed; waiting on Luis's pick.
+   Next round after the map: This Week with the Calls | Matchup switch.
+   Engine work continues in parallel (Luis, Nov 10).
 3. `WeekPayload` contract and fixtures built from real league data; Swift
    decode tests and Python tests read the same files.
 4. Design system plus a gallery screen: every component in every state,
