@@ -18,6 +18,8 @@ Facts and sources behind these choices are in `docs/research.md`.
   `MenuBarExtra` app can come later.
 - **Decided (Nov 9).** Both start/sit and trades. The value is the why and how,
   not another ranking list.
+- **Decided (Nov 10).** Trades means "who would want my player" (suitors) for
+  now. A trade builder is deferred.
 - **Decided (Nov 9).** A verdict appears only when the signals agree.
   Otherwise the card says "No call", shows the evidence and names what would
   settle it.
@@ -40,10 +42,15 @@ Facts and sources behind these choices are in `docs/research.md`.
 - **Decided (Nov 10).** Signal colors follow ESPN's habit: favorable is green,
   unfavorable is red (a true red, not the orange-leaning coral of the Nov 9
   concept page).
-- **Proposed.** The middle has no color, as on ESPN. Color strength follows
-  signal strength; weak signals stay gray. Orange is used only for heads-up
-  states (questionable tag, moved line, stale data) and never means "a bit
-  bad".
+- **Decided (Nov 10).** The middle has no color, as on ESPN.
+- **Proposed.** Color strength follows signal strength: strong signals get a
+  filled chip, moderate ones colored text, weak ones stay gray. Orange is used
+  only for heads-up states (questionable tag, bye, moved line, stale data) and
+  never means "a bit bad". Values: green `#30D158`, red `#FF5468` (a true red
+  that still passes 4.5:1 on the card gray), orange `#FF9F0A`.
+- Round 1 of the look (Slate, Glass, Ledger) is on the design canvas:
+  https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt. References and what we
+  take from them: `design/references.md`.
 
 ## Leagues and access
 

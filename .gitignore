@@ -13,6 +13,9 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 
+# Other apps' screenshots used as design references (notes: design/references.md)
+design/refs/
+
 # macOS
 .DS_Store
 

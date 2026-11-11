@@ -129,7 +129,9 @@ runtime doesn't offer that model):
    the app and widget targets.
 2. Design concepts before app code (Luis, Nov 10): pick a look, then 2–3
    proposals per screen on real league data, then glance surfaces, flows and
-   states. Choices go into `DESIGN.md`.
+   states. Choices go into `DESIGN.md`. Round 1 (look: Slate, Glass,
+   Ledger) built Nov 10 on real week 10 league data; waiting on Luis's pick.
+   Engine work continues in parallel (Luis, Nov 10).
 3. `WeekPayload` contract and fixtures built from real league data; Swift
    decode tests and Python tests read the same files.
 4. Design system plus a gallery screen: every component in every state,
