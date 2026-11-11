@@ -33,6 +33,18 @@ Facts and sources behind these choices are in `docs/research.md`.
 - **Proposed.** Tabs: This Week, Players, League, Receipts. A header switcher
   picks the league.
 
+## Visual design
+
+- **Decided (Nov 10).** Dark first. Light mode is supported but designed
+  second.
+- **Decided (Nov 10).** Signal colors follow ESPN's habit: favorable is green,
+  unfavorable is red (a true red, not the orange-leaning coral of the Nov 9
+  concept page).
+- **Proposed.** The middle has no color, as on ESPN. Color strength follows
+  signal strength; weak signals stay gray. Orange is used only for heads-up
+  states (questionable tag, moved line, stale data) and never means "a bit
+  bad".
+
 ## Leagues and access
 
 - **Decided (Nov 9).** ESPN's unofficial fantasy API for rosters, lineups,
