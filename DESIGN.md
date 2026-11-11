@@ -32,13 +32,24 @@ Facts and sources behind these choices are in `docs/research.md`.
 - **Proposed.** Each signal carries a direction (▲ ▼ ●), a strength (estimated
   PPR points), a confidence (sample size and freshness) and a one-line reason.
   Color is always paired with a shape.
-- **Proposed.** Tabs: This Week, Players, League, Receipts. A header switcher
+- **Proposed.** Tabs: This Week, Roster, League, Receipts. A header switcher
   picks the league.
+- **Decided (Nov 11).** The second tab is your own roster, not every player.
+- **Proposed.** The League tab centers on a trade map (Luis's idea, Nov 11):
+  managers as logos, trades as lines, a week slider to replay the season,
+  tap a manager for their card (partners, positions moved, timing, history
+  with you). Suitors ("who would want my player") live on that card.
+  Concepts are on page 2 of the design canvas.
 
 ## Visual design
 
 - **Decided (Nov 10).** Dark first. Light mode is supported but designed
   second.
+- **Decided (Nov 11).** The Glass look: a dark base with soft light behind
+  translucent cards, big rounded numbers, a week strip.
+- **Decided (Nov 11).** Photos are part of the look: player headshots
+  everywhere a player appears, and manager pictures (ESPN team logos, since
+  ESPN has no member photos).
 - **Decided (Nov 10).** Signal colors follow ESPN's habit: favorable is green,
   unfavorable is red (a true red, not the orange-leaning coral of the Nov 9
   concept page).

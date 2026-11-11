@@ -119,6 +119,38 @@ design. Labels:
   actual for 172 of 173 rostered players in 2026 week 1, and 173 of 175 in
   2025 week 8 (`seasons/2025/...`; `leagueHistory` returned 404). Only the
   final projection survives, not its mid-week changes. *Checked* Nov 9
+- Trade history without login (public league, Nov 11). *Checked*
+  - `mTransactions2` per `scoringPeriodId` works for 2025 and 2026; 2024
+    returns 401 on both `seasons/2024` and `leagueHistory`.
+  - Completed trades show up only as `TRADE_ACCEPT` records with no player
+    items, and the proposal they point to is not returned. Declines
+    (`TRADE_DECLINE`) also have no items. Canceled proposals
+    (`TRADE_PROPOSAL`, status `CANCELED`) do include players and teams.
+    Counts: 2025 had 17 accepts, 98 declines, 73 canceled proposals; 2026
+    through week 10 had 34, 71, 97.
+  - Proposals between other managers are private in ESPN's app. Whether the
+    app uses them is Luis's call; until then, use completed trades only.
+  - Completed trades can be rebuilt: `mBoxscore` per week keeps each team's
+    roster for that week (`rosterForCurrentScoringPeriod`), and a player who
+    changes teams without a waiver or free-agent add was traded. This gave
+    24 trades for 2025 and 37 for 2026, a little under ESPN's own per-team
+    `transactionCounter.trades` (HUZI 29 vs 21 rebuilt in 2026): two trades
+    between the same teams in one week merge, and quick flips are missed.
+  - `mRoster` with `scoringPeriodId` returns today's roster for every week.
+    Today's roster entries carry `acquisitionType` (`DRAFT`, `ADD`, `TRADE`)
+    and `acquisitionDate`; box-score roster entries don't.
+  - `communication/?view=kona_league_communication` (the activity feed)
+    returns 401.
+- Pictures (Nov 11). *Checked*
+  - Player headshots:
+    `a.espncdn.com/i/headshots/nfl/players/full/{playerId}.png` (the fantasy
+    player ID); the `combiner/i?img=…&w=192&h=140` resizer returns a
+    transparent PNG.
+  - ESPN's data has no member photos. Each team has a `logo`: 8 of 10 are
+    ESPN stock SVGs on `g.espncdn.com`; 2 are custom uploads on
+    `mystique-api.fantasy.espn.com`, which return 401 without login.
+  - Headshots and logos belong to ESPN and the NFL; fine for personal use and
+    the class demo, not for an App Store release without a license.
 
 ## Markets and expert rankings
 
