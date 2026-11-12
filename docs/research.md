@@ -181,6 +181,21 @@ actual points. The engine's ESPN client should reproduce it. *Checked* Nov 12
   - They disagree on 497 pairs. ESPN is right on 52.9% of those (95%
     interval 48.3–57.7%, so still not distinguishable from a tie), worth
     +0.82 points per disagreement. *Checked*
+- ESPN's default PPR league keeps past weekly projections for every player,
+  not just rostered ones. *Checked* Nov 12
+  - The call: `seasons/{S}/segments/0/leaguedefaults/3?view=kona_player_info&scoringPeriodId={W}`
+    with an `X-Fantasy-Filter` header. No league ID or login needed.
+  - Week 5 of 2018, 2019, 2022 and 2025: of the 400 most-owned QB/RB/WR/TE,
+    396–399 have a projection (`statSourceId` 1) and an actual. This
+    includes free agents.
+  - 2016 and 2017 return 404.
+  - 2025 week 5: all 374 players also in Luis's league read had identical
+    projections, so his league's scoring matches ESPN's default PPR (that
+    week).
+  - *Unverified:* whether the 2018–2024 numbers are the projections as they
+    stood before kickoff or were recomputed later. Check that their
+    close-call accuracy sits near the 55% measured in 2025–26; the
+    plausibility alarm flags anything far above it.
 - `filmroom backtest leakcheck` (Nov 12) caught both planted leaks:
   - stats stamped a day before kickoff, caught by the game-clock guard;
   - a feature built from the week's own points plus noise, which was right

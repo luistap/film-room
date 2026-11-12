@@ -91,7 +91,12 @@ Facts and sources behind these choices are in `docs/research.md`.
   selects the pair. A tap that lands near two bundles zooms in on that spot
   without opening a sheet, as Apple Maps does with clustered pins. Partners
   in the manager sheet's trading clip also open the pair sheet.
-- **Proposed (Nov 12, round 8).** The pair sheet, in order:
+- **Decided (Nov 12).** Multi-trade pair sheets look like round 8's 2025
+  board: capped at about four fifths, scrolling, with the contents below.
+  The ambiguous-tap zoom is also decided (Luis liked both). Still open: a
+  season with only two trades either goes to four fifths or sizes to its
+  content (about 73% in round 8's 2026 board).
+- **Decided (Nov 12, round 8).** The pair sheet, in order:
   1. a header: you ⇄ them, the trade count and the season;
   2. head to head that season;
   3. one card per trade, newest first, with headshots on both sides;
@@ -99,13 +104,13 @@ Facts and sources behind these choices are in `docs/research.md`.
 
   A season with several trades adds a chalk panel of what went each way by
   position, including players who went there and came back.
-- **Proposed (Nov 12, round 8).** Each trade carries a "started since"
+- **Decided (Nov 12, round 8).** Each trade carries a "started since"
   tally: points the players scored in each team's starting lineup after the
   trade, while they stayed, through the end of the season. A season with
   several trades shows the net, circled with the marker. When one side of a
   rebuilt trade is unknown, the card says "Not in ESPN's data" and skips the
   tally. It never guesses.
-- **Proposed (Nov 12, round 8).** On a tap near two bundles, the map zooms
+- **Decided (Nov 12, round 8).** On a tap near two bundles, the map zooms
   about 1.8× and lights the candidate bundles while dimming the rest. Glass
   chips name each candidate; tapping a bundle or a chip opens that pair.
   Past seasons' maps keep each manager's spot from the current season.
@@ -217,6 +222,12 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   pick beats ESPN's pick on the pairs where they disagree, with the 95%
   interval (resampling whole weeks) above 50%. Conviction levels must also
   rank in order (4 of 4 hits more often than 3 of 4, and so on).
+- **Proposed (Nov 12).** ESPN's past projections exist for every player,
+  2018–2026, through ESPN's default PPR league (`docs/research.md`). That
+  makes the ESPN comparison league-wide rather than limited to Luis's
+  league. For league-wide tests, a pair is two players at the same position
+  in the same week, both projected 5+ and under 3 points apart; Luis's
+  league stays the "would it have helped me" view.
 - **Decided (Nov 12).** Seasons are split three ways:
   - tune on 2018–2024 (props: 2023–24);
   - run 2025 once;

@@ -80,7 +80,9 @@ Other backtest guidance, agreed with Luis:
 - **Intervals:** resample whole weeks, because players in the same week and
   game are correlated.
 
-**Power caveat (raised with Luis on Nov 12, after he approved the bar):**
+**Power caveat (raised with Luis on Nov 12; resolved the same day, pending
+the loader, because ESPN keeps past projections for every player from 2018
+on):**
 
 - ESPN's past projections exist only for players rostered in his league, and
   only for 2025 onward.
@@ -150,9 +152,13 @@ Design track:
 Engine track (`NOTES.md` "Plan" has the full list):
 
 1. Finish steps 4–5 (in flight).
-2. Check whether ESPN returns past weekly projections for players nobody
-   rostered (`kona_player_info` with a past `scoringPeriodId`). If yes, the
-   ESPN baseline covers every player for 2025–26.
+2. Load ESPN's past projections for every player, 2018–2026, from the
+   default PPR league (checked Nov 12; `docs/research.md`). Store them raw
+   and stamp them at kickoff with the same allowance as closing lines.
+   - First confirm that 2018–2024 close-call accuracy sits near 55%, i.e.
+     that the projections weren't recomputed with hindsight.
+   - This answers the power caveat: the ESPN comparison becomes
+     league-wide.
 3. Build signals one at a time, each tested alone against the baselines
    before it joins the agreement rule:
    - role;
@@ -173,9 +179,17 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 ## Open questions for Luis
 
 1. **Where the scratch work should live.** See the next section.
-2. **The Odds API key.** Luis pasted it into the Nov 9 chat, so it sits in
-   that session's transcript. Rotation was offered then and he never
-   answered.
+   - On Nov 12 a copy into `design/gen/` was blocked by the auto-mode
+     permission check: the folder holds raw league files, including other
+     managers' private offers.
+   - Luis's go-ahead is pending. He wants every design kept, and the canvas
+     itself keeps them.
+2. **The Odds API key.** Luis pasted it into the Nov 9 chat. On Nov 12 the
+   current key was found 6 times in this session's transcript under
+   `~/.claude/projects/` (a count only; the key wasn't printed).
+   - It hasn't expired. Rotating it is optional.
+   - Recommended before buying paid credits. Luis edits
+     `secrets/odds-api.env` with `sops` himself.
 3. **The pair-sheet rule** (after round 8), and everything else still marked
    Proposed in `DESIGN.md`:
    - the agreement-rule threshold;
