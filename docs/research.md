@@ -152,6 +152,26 @@ design. Labels:
   - Headshots and logos belong to ESPN and the NFL; fine for personal use and
     the class demo, not for an App Store release without a license.
 
+### Baseline: ESPN's projection on close calls (Nov 12)
+
+One-off measurement from the stored `mBoxscore` weeks (2025 weeks 1–17,
+2026 weeks 1–9), rostered players only, ESPN's final weekly projection vs.
+actual points. The engine's ESPN client should reproduce it. *Checked* Nov 12
+
+- QB/RB/WR/TE player-weeks projected at 3+ points: 3,235. Only 41% beat
+  their projection (QB 48%, RB 40%, WR 40%, TE 44%); the median player
+  finished 1.75 points under it. Excluding the 2.2% who scored 0 changes
+  little (42%). Points are right-skewed, so a projection is beaten less than
+  half the time, and "under" calls look good without any skill.
+- Close calls: two RB, WR or TE on the same fantasy team and week, same
+  position, both projected 5+. When the projections were under 3 points
+  apart (2,034 pairs), the higher projection outscored the other 55.1% of the
+  time (95% interval 52.6–57.6%, resampling whole weeks). Gap 3–5 points:
+  62.9% (1,032 pairs).
+- Paired against a trailing four-game average on the same 1,062 close pairs:
+  ESPN 54.4%, trailing average 53.6%. They disagreed on 373 pairs and ESPN won
+  191 of them, which can't be told apart from a tie.
+
 ## Markets and expert rankings
 
 - Kalshi fantasy-point markets (series `KXNFLFFPTS`) read with no account and

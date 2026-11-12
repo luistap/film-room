@@ -72,15 +72,25 @@ Facts and sources behind these choices are in `docs/research.md`.
   Luis liked round 5's chalk scouting notes and drawn draft habits (Nov 12);
   round 7 has two directions in the new system (a scouting file, and the
   same facts as clips).
+- **Decided (Nov 12).** The manager sheet uses round 7's clips direction:
+  the manager's season as a tape on top, then the facts as clips that open
+  in place (trading, draft, you, suitor; the draft clip holds the drawn
+  draft habits), then the first five picks.
 - **Decided (Nov 12).** While a sheet is open, the map's top switchers fade
   out. The suitor line ("needs WR, your Meyers fits") stays on the manager
   sheet for now.
-- **Open (Nov 12).** Short sheets: always about four fifths, or sized to
-  their content. Luis wants to see examples; round 7 shows a one-trade pair
-  both ways.
 - **Decided (Nov 11).** Tapping a line between two managers works like a logo
   tap: zoom to the pair, then the same three-quarter sheet lists their trades
   week by week.
+- **Decided (Nov 12).** A pair with one trade gets a short sheet sized to its
+  content (round 7). A pair with several trades opens them all together in a
+  longer sheet that scrolls.
+- **Proposed (Nov 12).** One sheet rule for the app: a sheet is as tall as
+  its content, up to about four fifths of the screen, and scrolls inside
+  beyond that. The pair's strokes form one bundle and a tap anywhere on it
+  selects the pair. A tap that lands near two bundles zooms in on that spot
+  without opening a sheet, as Apple Maps does with clustered pins. Partners
+  in the manager sheet's trading clip also open the pair sheet.
 - **Decided (Nov 11).** Mockups may show league mates' real names.
 - Round 4 on the design canvas is a working Playbook prototype of all this.
 
@@ -118,14 +128,17 @@ Facts and sources behind these choices are in `docs/research.md`.
 - **Decided (Nov 12).** A little of the stocks feel: player rows and clips
   get small trend lines and ▲▼ changes like a ticker, and calls read like
   analyst calls with a conviction level. Football stays the main feel.
-- **Proposed.** Three inks keep the mix from getting busy. Type for every
-  number, name and label. Chalk explains (plays, formations, arrows between
-  things, tallies, habits) and appears only on chalkboard panels and the
-  league map. The marker points at the one thing that decides a screen (one
-  or two marks, five words at most) and appears only on film surfaces.
-- **Proposed.** Trend line: the player's last five weeks of actual points,
-  dashed to this week's projection; byes and outs are hollow dots on the
-  baseline. ▲▼ compares the projection with the five-week average.
+- **Decided (Nov 12).** This Week and Matchup as drawn in round 7, and the
+  round 7 kit, which includes the two rules below.
+- **Decided (Nov 12, with the kit).** Three inks keep the mix from getting
+  busy. Type for every number, name and label. Chalk explains (plays,
+  formations, arrows between things, tallies, habits) and appears only on
+  chalkboard panels and the league map. The marker points at the one thing
+  that decides a screen (one or two marks, five words at most) and appears
+  only on film surfaces.
+- **Decided (Nov 12, with the kit).** Trend line: the player's last five
+  weeks of actual points, dashed to this week's projection; byes and outs
+  are hollow dots on the baseline. ▲▼ compares the projection with the five-week average.
   Conviction: how many signals agree, shown as filled pips (3 of 4).
 - **Proposed.** Liquid Glass is for chrome only (tab bar, switchers, X,
   segmented controls); content surfaces are plain fills or textures. Apple's

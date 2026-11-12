@@ -88,7 +88,10 @@ calls.
 ## Plan (Nov 9)
 
 Current focus (Nov 10, Luis): the app's UI and design, done carefully;
-Luis expects to use the app himself if it turns out well.
+Luis expects to use the app himself if it turns out well. Nov 12: Luis also
+wants to start backtesting signals and calls now (engine steps 4–6). First
+baseline (ESPN's projection on close calls in his league) is in
+`docs/research.md`.
 
 Two tracks meet at one contract: the engine writes a `WeekPayload` JSON per
 league and week, and the app, widgets and Live Activity render it. UI work
@@ -147,9 +150,11 @@ runtime doesn't offer that model):
    not in git). Nov 12: Luis picked Film Room with some Chalk Talk.
    Round 7 (page 7): This Week, Matchup and a kit in that mix, two
    manager-sheet directions (plus one on a quiet manager), and a short
-   sheet at 4/5 vs sized to content. Next: Luis picks a manager sheet and
-   the short-sheet rule; then the remaining screens in the system. The
-   SwiftUI look lab waits until Luis asks (Nov 12).
+   sheet at 4/5 vs sized to content. Nov 12: Luis approved This Week,
+   Matchup and the kit, picked the clips manager sheet, and kept the short
+   sheet for one-trade pairs (several trades: a longer scrolling sheet).
+   Next: the remaining screens in the system. The SwiftUI look lab waits
+   until Luis asks (Nov 12).
    Engine work continues in parallel (Luis, Nov 10).
 3. `WeekPayload` contract and fixtures built from real league data; Swift
    decode tests and Python tests read the same files.
