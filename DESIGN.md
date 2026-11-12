@@ -91,6 +91,24 @@ Facts and sources behind these choices are in `docs/research.md`.
   selects the pair. A tap that lands near two bundles zooms in on that spot
   without opening a sheet, as Apple Maps does with clustered pins. Partners
   in the manager sheet's trading clip also open the pair sheet.
+- **Proposed (Nov 12, round 8).** The pair sheet, in order:
+  1. a header: you ⇄ them, the trade count and the season;
+  2. head to head that season;
+  3. one card per trade, newest first, with headshots on both sides;
+  4. canceled offers by week, only when the pair includes Luis.
+
+  A season with several trades adds a chalk panel of what went each way by
+  position, including players who went there and came back.
+- **Proposed (Nov 12, round 8).** Each trade carries a "started since"
+  tally: points the players scored in each team's starting lineup after the
+  trade, while they stayed, through the end of the season. A season with
+  several trades shows the net, circled with the marker. When one side of a
+  rebuilt trade is unknown, the card says "Not in ESPN's data" and skips the
+  tally. It never guesses.
+- **Proposed (Nov 12, round 8).** On a tap near two bundles, the map zooms
+  about 1.8× and lights the candidate bundles while dimming the rest. Glass
+  chips name each candidate; tapping a bundle or a chip opens that pair.
+  Past seasons' maps keep each manager's spot from the current season.
 - **Decided (Nov 11).** Mockups may show league mates' real names.
 - Round 4 on the design canvas is a working Playbook prototype of all this.
 
