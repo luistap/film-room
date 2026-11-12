@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trade map — Playbook prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B7ADFF;text-decoration:none}a:hover{color:#D4CDFF}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 430px; height: 932px; position: relative; overflow: hidden; background: #181B1D; color: #F4F4F7; font-family: -apple-system, system-ui, 'SF Pro Text', 'Helvetica Neue', sans-serif; font-variant-numeric: tabular-nums">
+
+  <div style="position: absolute; left: 0; top: 0; width: 430px; height: 932px; transform-origin: 0 0; transform: {{cam}}; transition: transform 480ms cubic-bezier(0.2, 0.8, 0.2, 1)">
+    <svg width="430" height="932" viewBox="0 0 430 932" aria-hidden="true" style="position: absolute; left: 0; top: 0; overflow: visible">
+      <defs>
+        <filter id="chalk" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"></feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+        </filter>
+        <filter id="grain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" stitchTiles="stitch"></feTurbulence>
+          <feColorMatrix type="saturate" values="0"></feColorMatrix>
+        </filter>
+        <pattern id="hash" width="10" height="10.4" patternUnits="userSpaceOnUse">
+          <path d="M0 0.5 H9" stroke="rgba(237,237,228,0.12)" stroke-width="1.2"></path>
+        </pattern>
+        <pattern id="ez" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <path d="M0 0 V14" stroke="rgba(237,237,228,0.05)" stroke-width="2"></path>
+        </pattern>
+        <radialGradient id="board" cx="45%" cy="40%" r="75%">
+          <stop offset="0" stop-color="#23282B"></stop>
+          <stop offset="1" stop-color="#16191B"></stop>
+        </radialGradient>
+      </defs>
+      <rect x="-430" y="-932" width="1290" height="2796" fill="url(#board)"></rect>
+      <rect x="-430" y="-932" width="1290" height="2796" filter="url(#grain)" opacity="0.07"></rect>
+      <rect x="-430" y="78" width="1290" height="52" fill="url(#ez)"></rect>
+      <rect x="-430" y="650" width="1290" height="52" fill="url(#ez)"></rect>
+      <path d="M-400 130 H830 M-400 182 H830 M-400 234 H830 M-400 286 H830 M-400 338 H830 M-400 442 H830 M-400 494 H830 M-400 546 H830 M-400 598 H830 M-400 650 H830" stroke="rgba(237,237,228,0.10)" stroke-width="1.5" filter="url(#chalk)"></path>
+      <path d="M-400 390 H830" stroke="rgba(237,237,228,0.16)" stroke-width="2" filter="url(#chalk)"></path>
+      <rect x="152" y="130" width="9" height="520" fill="url(#hash)"></rect>
+      <rect x="270" y="130" width="9" height="520" fill="url(#hash)"></rect>
+      <g fill="rgba(237,237,228,0.13)" font-family="Caveat, 'Marker Felt', cursive" font-size="20" font-weight="700" text-anchor="middle">
+        <text x="24" y="188">10</text><text x="24" y="240">20</text><text x="24" y="292">30</text><text x="24" y="344">40</text><text x="24" y="396">50</text><text x="24" y="448">40</text><text x="24" y="500">30</text><text x="24" y="552">20</text><text x="24" y="604">10</text>
+      </g>
+      <g fill="none" stroke-linecap="round" filter="url(#chalk)">
+        <path d="{{paths.dim}}" stroke="rgba(237,237,228,0.14)" stroke-width="1.4"></path>
+        <path d="{{paths.base}}" stroke="rgba(237,237,228,0.62)" stroke-width="1.5"></path>
+        <path d="{{paths.bright}}" stroke="rgba(250,250,240,0.95)" stroke-width="2"></path>
+        <path d="{{paths.mine}}" stroke="{{accent}}" stroke-width="2.1"></path>
+      </g>
+    </svg>
+
+    <sc-for list="{{hits}}" as="h" hint-placeholder-count="21">
+      <button onClick="{{h.pick}}" aria-label="{{h.label}}" style="position: absolute; left: {{h.x}}px; top: {{h.y}}px; width: 34px; height: 34px; border-radius: 17px; background: rgba(0,0,0,0); pointer-events: {{h.pe}}"></button>
+    </sc-for>
+
+    <button onClick="{{n1.pick}}" aria-label="LT, you" style="position: absolute; left: {{n1.l}}px; top: {{n1.t}}px; width: {{n1.s}}px; height: {{n1.s}}px; border-radius: 50%; overflow: hidden; background: #2A2E31; box-shadow: 0 0 0 {{n1.rw}}px {{n1.ring}}; opacity: {{n1.op}}; transition: all 300ms ease"><img src="/_blob/50e7579f4d68623ff876545a99f796dc" alt="" style="width: 100%; height: 100%; display: block"></button>
+    <button onClick="{{n2.pick}}" aria-label="LLT" style="position: absolute; left: {{n2.l}}px; top: {{n2.t}}px; width: {{n2.s}}px; height: {{n2.s}}px; border-radius: 50%; overflow: hidden; background: #2A2E31; box-shadow: 0 0 0 {{n2.rw}}px {{n2.ring}}; opacity: {{n2.op}}; transition: all 300ms ease"><img src="/_blob/c6ed15b11d00c6476d0c84df1fc0cb15" alt="" style="width: 100%; height: 100%; display: block"></button>
+    <button onClick="{{n3.pick}}" aria-label="KTT" style="position: absolute; left: {{n3.l}}px; top: {{n3.t}}px; width: {{n3.s}}px; height: {{n3.s}}px; border-radius: 50%; overflow: hidden; background: #2A2E31; box-shadow: 0 0 0 {{n3.rw}}px {{n3.ring}}; opacity: {{n3.op}}; transition: all 300ms ease"><img src="/_blob/41211c6ebea0ddf09c49c99735741385" alt="" style="width: 100%; height: 100%; display: block"></button>
+    <button onClick="{{n4.pick}}" aria-label="JST" style="position: absolute; left: {{n4.l}}px; top: {{n4.t}}px; width: {{n4.s}}px; height: {{n4.s}}px; border-radius: 50%; overflow: hidden; background: #2A2E31; box-shadow: 0 0 0 {{n4.rw}}px {{n4.ring}}; opacity: {{n4.op}}; transition: all 300ms ease"><img src="/_blob/d95c961895298325f7fb167e14500adc" alt="" style="width: 100%; height: 100%; display: block"></button>
+    <button onClick="{{n5.pick}}" aria-label="HUZI" style="position: absolute; left: {{n5.l}}px; top: {{n5.t}}px; width: {{n5.s}}px; height: {{n5.s}}px; border-radius: 50%; overflow: hidden; background: #2A2E31; box-shadow: 0 0 0 {{n5.rw}}px {{n5.ring}}; opacity: {{n5.op}}; transition: all 300ms ease"><img src="/_blob/f7018c1547630abb80d4044610caead0" alt="" style="width: 100%; height: 100%; display: block"></button>
+    <button onClick="{{n6.pick}}" aria-label="666" style="position: absolute; left: {{n6.l}}px; top: {{n6.t}}px; width: {{n6.s}}px; height: {{n6.s}}px; border-radius: 50%; overflow: hidden; background: #2A2E31; box-shadow: 0 0 0 {{n6.rw}}px {{n6.ring}}; opacity: {{n6.op}}; transition: all 300ms ease"><img src="/_blob/1ddaba06fb5cc47a8a1e5e1efc202b24" alt="" style="width: 100%; height: 100%; display: block"></button>
+    <button onClick="{{n7.pick}}" aria-label="CCS" style="position: absolute; left: {{n7.l}}px; top: {{n7.t}}px; width: {{n7.s}}px; height: {{n7.s}}px; border-radius: 50%; overflow: hidden; background: #2A2E31; box-shadow: 0 0 0 {{n7.rw}}px {{n7.ring}}; opacity: {{n7.op}}; transition: all 300ms ease"><img src="/_blob/cd9a881f2bf197ddd280d93635de0c11" alt="" style="width: 100%; height: 100%; display: block"></button>
+    <button onClick="{{n8.pick}}" aria-label="DDT" style="position: absolute; left: {{n8.l}}px; top: {{n8.t}}px; width: {{n8.s}}px; height: {{n8.s}}px; border-radius: 50%; overflow: hidden; background: #2A2E31; box-shadow: 0 0 0 {{n8.rw}}px {{n8.ring}}; opacity: {{n8.op}}; transition: all 300ms ease"><img src="/_blob/be333be78248ad2bf771a79b31d9689b" alt="" style="width: 100%; height: 100%; display: block"></button>
+    <button onClick="{{n9.pick}}" aria-label="BkB" style="position: absolute; left: {{n9.l}}px; top: {{n9.t}}px; width: {{n9.s}}px; height: {{n9.s}}px; border-radius: 50%; overflow: hidden; background: #2A2E31; box-shadow: 0 0 0 {{n9.rw}}px {{n9.ring}}; opacity: {{n9.op}}; transition: all 300ms ease; display: flex; align-items: center; justify-content: center; font-family: Caveat, 'Marker Felt', cursive; font-size: 17px; font-weight: 700; color: #EDEDE4">BkB</button>
+    <button onClick="{{n10.pick}}" aria-label="WIN" style="position: absolute; left: {{n10.l}}px; top: {{n10.t}}px; width: {{n10.s}}px; height: {{n10.s}}px; border-radius: 50%; overflow: hidden; background: #2A2E31; box-shadow: 0 0 0 {{n10.rw}}px {{n10.ring}}; opacity: {{n10.op}}; transition: all 300ms ease; display: flex; align-items: center; justify-content: center; font-family: Caveat, 'Marker Felt', cursive; font-size: 17px; font-weight: 700; color: #EDEDE4">WIN</button>
+
+    <span style="position: absolute; left: 62px; top: {{n1.lt}}px; width: 72px; text-align: center; font-family: Caveat, 'Marker Felt', cursive; font-size: 21px; font-weight: 700; color: {{accent}}; opacity: {{n1.op}}; pointer-events: none">you</span>
+    <span style="position: absolute; left: 62px; top: {{n2.lt}}px; width: 72px; text-align: center; font-family: Caveat, 'Marker Felt', cursive; font-size: 19px; font-weight: 700; color: #DCDCD2; opacity: {{n2.op}}; pointer-events: none">LLT</span>
+    <span style="position: absolute; left: 60px; top: {{n3.lt}}px; width: 72px; text-align: center; font-family: Caveat, 'Marker Felt', cursive; font-size: 19px; font-weight: 700; color: #DCDCD2; opacity: {{n3.op}}; pointer-events: none">KTT</span>
+    <span style="position: absolute; left: 20px; top: {{n4.lt}}px; width: 72px; text-align: center; font-family: Caveat, 'Marker Felt', cursive; font-size: 19px; font-weight: 700; color: #DCDCD2; opacity: {{n4.op}}; pointer-events: none">JST</span>
+    <span style="position: absolute; left: 179px; top: {{n5.lt}}px; width: 72px; text-align: center; font-family: Caveat, 'Marker Felt', cursive; font-size: 21px; font-weight: 700; color: #EDEDE4; opacity: {{n5.op}}; pointer-events: none">HUZI</span>
+    <span style="position: absolute; left: 298px; top: {{n6.lt}}px; width: 72px; text-align: center; font-family: Caveat, 'Marker Felt', cursive; font-size: 19px; font-weight: 700; color: #DCDCD2; opacity: {{n6.op}}; pointer-events: none">666</span>
+    <span style="position: absolute; left: 190px; top: {{n7.lt}}px; width: 72px; text-align: center; font-family: Caveat, 'Marker Felt', cursive; font-size: 19px; font-weight: 700; color: #DCDCD2; opacity: {{n7.op}}; pointer-events: none">CCS</span>
+    <span style="position: absolute; left: 302px; top: {{n8.lt}}px; width: 72px; text-align: center; font-family: Caveat, 'Marker Felt', cursive; font-size: 19px; font-weight: 700; color: #DCDCD2; opacity: {{n8.op}}; pointer-events: none">DDT</span>
+  </div>
+
+  <div aria-hidden="true" style="position: absolute; top: 11px; left: 152px; width: 126px; height: 37px; border-radius: 20px; background: #000000; z-index: 9"></div>
+
+  <div style="position: absolute; left: 16px; right: 16px; top: 54px; display: flex; align-items: center; justify-content: space-between; z-index: 4; opacity: {{chromeOp}}; pointer-events: {{chromePe}}; transition: opacity 250ms ease">
+    <button aria-label="Switch league" style="display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px 0 5px; border-radius: 21px; background: rgba(26,30,32,0.72); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); border: 1px solid rgba(255,255,255,0.12); font-size: 15px; font-weight: 600">
+      <img src="/_blob/50e7579f4d68623ff876545a99f796dc" alt="" style="width: 32px; height: 32px; border-radius: 16px; background: #2A2A30">
+      LA CRIB CUP v4
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B4B4BC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+    <button aria-label="Season" style="display: flex; align-items: center; gap: 6px; height: 42px; padding: 0 14px; border-radius: 21px; background: rgba(26,30,32,0.72); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); border: 1px solid rgba(255,255,255,0.12); font-size: 15px; font-weight: 600">
+      2026
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B4B4BC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+  </div>
+
+  <div style="position: absolute; right: 16px; top: 108px; z-index: 4; opacity: {{chromeOp}}; pointer-events: {{chromePe}}; transition: opacity 250ms ease">
+    <button onClick="{{meTap}}" aria-label="Center on you" style="width: 44px; height: 44px; border-radius: 22px; background: rgba(26,30,32,0.72); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; color: {{meColor}}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"></path></svg>
+    </button>
+  </div>
+
+  <div style="position: absolute; right: 16px; top: 766px; display: flex; gap: 8px; z-index: 4; opacity: {{chromeOp}}; pointer-events: {{chromePe}}; transition: opacity 250ms ease">
+    <button onClick="{{play}}" aria-label="Replay the season week by week" style="width: 44px; height: 44px; border-radius: 22px; background: rgba(26,30,32,0.72); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; color: {{playColor}}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"></path></svg>
+    </button>
+    <div style="height: 44px; border-radius: 22px; background: rgba(26,30,32,0.72); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; gap: 2px; padding: 0 4px; font-size: 14px; font-weight: 600">
+      <button onClick="{{prev}}" aria-label="Previous week" style="width: 34px; height: 36px; display: flex; align-items: center; justify-content: center; color: #B4B4BC"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+      <span style="padding: 0 2px; min-width: 58px; text-align: center">{{weekLbl}}</span>
+      <button onClick="{{next}}" aria-label="Next week" style="width: 34px; height: 36px; display: flex; align-items: center; justify-content: center; color: #B4B4BC"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+    </div>
+  </div>
+
+  <nav aria-label="Tabs" style="position: absolute; left: 20px; right: 20px; bottom: 24px; height: 64px; border-radius: 32px; background: rgba(40,42,44,0.72); backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 5px; box-sizing: border-box; z-index: 5">
+    <a href="#" style="color: #B4B4BC; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 500"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>This Week</a>
+    <a href="#" style="color: #B4B4BC; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 500"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Roster</a>
+    <a href="#" aria-current="page" style="border-radius: 27px; background: rgba(255,255,255,0.12); color: #F4F4F7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7"></path><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"></path></svg>League</a>
+    <a href="#" style="color: #B4B4BC; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 500"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>Receipts</a>
+  </nav>
+
+  <section aria-label="Details" style="position: absolute; left: 0; right: 0; top: 186px; height: 746px; z-index: 7; transform: translateY({{sheetY}}); transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1); border-radius: 30px 30px 0 0; background: rgba(21,24,26,0.97); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); border-top: 1px solid rgba(255,255,255,0.14); box-shadow: 0 -10px 40px rgba(0,0,0,0.5)">
+    <button onClick="{{close}}" aria-label="Close" style="position: absolute; right: 16px; top: 16px; width: 34px; height: 34px; border-radius: 17px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; z-index: 2">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F4F4F7" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+    <div style="height: 746px; overflow-y: auto; box-sizing: border-box; padding: 20px 20px 60px; display: flex; flex-direction: column; gap: 18px">
+
+      <sc-if value="{{isMgr}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; align-items: center; gap: 14px; padding-right: 40px">
+          <sc-if value="{{m.hasLogo}}" hint-placeholder-val="{{true}}"><img src="{{m.logo}}" alt="" style="width: 72px; height: 72px; flex-shrink: 0; border-radius: 36px; background: #2A2E31; box-shadow: 0 0 0 2.5px rgba(237,237,228,0.85)"></sc-if>
+          <sc-if value="{{m.noLogo}}" hint-placeholder-val="{{false}}"><span style="width: 72px; height: 72px; flex-shrink: 0; border-radius: 36px; background: {{m.bg}}; color: {{m.fg}}; display: flex; align-items: center; justify-content: center; font-family: Caveat, 'Marker Felt', cursive; font-size: 26px; font-weight: 700; box-shadow: 0 0 0 2.5px rgba(237,237,228,0.85)">{{m.ab}}</span></sc-if>
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <span style="font-family: Caveat, 'Marker Felt', cursive; font-size: 30px; font-weight: 700; line-height: 1.05; color: #EDEDE4">{{m.team}}</span>
+            <span style="font-size: 15px; font-weight: 600">{{m.mgr}}</span>
+            <span style="font-size: 13px; color: #9E9EA8">{{m.line}}</span>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px">
+          <div style="border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 700; color: #9E9EA8">POINTS FOR</span><span style="font-size: 18px; font-weight: 600">{{m.pf}}</span></div>
+          <div style="border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 700; color: #9E9EA8">AGAINST</span><span style="font-size: 18px; font-weight: 600">{{m.pa}}</span></div>
+          <div style="border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 11px; font-weight: 700; color: #9E9EA8">LAST 5</span>
+            <span style="display: flex; gap: 4px"><sc-for list="{{m.l5}}" as="r" hint-placeholder-count="5"><span style="width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgba(237,237,228,0.45); background: {{r.bg}}; color: {{r.fg}}; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{r.r}}</span></sc-for></span>
+          </div>
+        </div>
+
+        <sc-if value="{{m.notYou}}" hint-placeholder-val="{{true}}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <h3 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.7px; color: #9E9EA8">HISTORY WITH YOU</h3>
+            <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif; font-size: 34px; font-weight: 600">{{m.h2hBig}}</span><span style="font-size: 14px; color: #B4B4BC">{{m.h2hTxt}}</span></div>
+            <sc-for list="{{m.games}}" as="g" hint-placeholder-count="2">
+              <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto 26px; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.07); font-size: 14px">
+                <span style="color: #B4B4BC">{{g.lbl}}</span><span style="font-weight: 600">{{g.score}}</span><span style="text-align: right; font-weight: 800; color: {{g.color}}">{{g.r}}</span>
+              </div>
+            </sc-for>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08)">
+              <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{m.wyTxt}}</span><span style="font-size: 12px; color: #9E9EA8">{{m.wySub}}</span></span>
+              <sc-if value="{{m.hasPairBtn}}" hint-placeholder-val="{{true}}"><button onClick="{{m.pairYou}}" style="flex-shrink: 0; padding: 7px 12px; border-radius: 14px; background: rgba(255,255,255,0.10); font-size: 13px; font-weight: 600">See trades</button></sc-if>
+            </div>
+            <sc-if value="{{m.hasOff}}" hint-placeholder-val="{{true}}"><span style="font-size: 13px; color: #9E9EA8">{{m.offTxt}}</span></sc-if>
+          </div>
+        </sc-if>
+
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <h3 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.7px; color: #9E9EA8">TRADE HABITS</h3>
+          <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: ui-rounded, 'SF Pro Rounded', -apple-system, system-ui, sans-serif; font-size: 34px; font-weight: 600">{{m.t26}}</span><span style="display: flex; flex-direction: column"><span style="font-size: 14px; color: #D8D8DE">trades in 2026 · {{m.rankTxt}}</span><span style="font-size: 12px; color: #9E9EA8">{{m.t25}}</span></span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{m.partners}}" as="p" hint-placeholder-count="4">
+              <span style="display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 16px; background: rgba(255,255,255,0.06); font-size: 13px; font-weight: 600; color: {{p.color}}">
+                <sc-if value="{{p.hasLogo}}" hint-placeholder-val="{{true}}"><img src="{{p.logo}}" alt="" style="width: 24px; height: 24px; border-radius: 12px; background: #2A2E31"></sc-if>
+                <sc-if value="{{p.noLogo}}" hint-placeholder-val="{{false}}"><span style="width: 24px; height: 24px; border-radius: 12px; background: {{p.bg}}; color: {{p.fg}}; font-size: 8px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{p.ab}}</span></sc-if>
+                {{p.ab}} {{p.n}}
+              </span>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08)">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #9E9EA8"><span>SENT</span><span>PLAYERS MOVED</span><span>GOT</span></div>
+            <sc-for list="{{m.pos}}" as="q" hint-placeholder-count="4">
+              <div style="display: grid; grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 12px">
+                <span style="display: flex; justify-content: flex-end; align-items: center; gap: 6px; color: #B4B4BC">{{q.out}}<span style="height: 8px; width: {{q.ow}}px; border-radius: 4px; background: rgba(237,237,228,0.35)"></span></span>
+                <span style="text-align: center; font-weight: 700">{{q.p}}</span>
+                <span style="display: flex; align-items: center; gap: 6px"><span style="height: 8px; width: {{q.iw}}px; border-radius: 4px; background: rgba(237,237,228,0.85)"></span>{{q.inn}}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; align-items: flex-end; gap: 12px">
+            <span style="font-size: 12px; color: #9E9EA8; width: 92px; flex-shrink: 0">Trades by week, 1 to 9</span>
+            <div aria-hidden="true" style="flex-grow: 1; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); align-items: end; gap: 4px; height: 44px">
+              <sc-for list="{{m.weeks}}" as="w" hint-placeholder-count="9"><span style="height: {{w.h}}px; border-radius: 3px; background: {{accent}}; opacity: {{w.op}}"></span></sc-for>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px">
+            <h3 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.7px; color: #9E9EA8">FIRST FIVE PICKS · 2026</h3>
+            <span style="font-size: 12px; color: #9E9EA8">{{m.keptTxt}}</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+            <sc-for list="{{m.picks}}" as="k" hint-placeholder-count="5">
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0">
+                <span style="position: relative; width: 60px; height: 60px; margin-bottom: 3px">
+                  <img src="{{k.head}}" alt="" style="width: 60px; height: 60px; border-radius: 30px; object-fit: cover; object-position: 50% 12%; background: rgba(255,255,255,0.08); box-shadow: 0 0 0 1.5px {{k.ring}}; opacity: {{k.op}}; display: block">
+                  <sc-if value="{{k.gone}}" hint-placeholder-val="{{true}}">
+                    <span style="position: absolute; right: -5px; bottom: -3px; width: 26px; height: 26px; border-radius: 13px; overflow: hidden; box-shadow: 0 0 0 2.5px #15181A; background: {{k.to.bg}}; color: {{k.to.fg}}; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 800">
+                      <sc-if value="{{k.to.hasLogo}}" hint-placeholder-val="{{true}}"><img src="{{k.to.logo}}" alt="" style="width: 26px; height: 26px; display: block"></sc-if>
+                      <sc-if value="{{k.to.noLogo}}" hint-placeholder-val="{{false}}">{{k.to.ab}}</sc-if>
+                    </span>
+                  </sc-if>
+                </span>
+                <span style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600">{{k.last}}</span>
+                <span style="font-size: 11px; font-weight: 600; color: {{k.subColor}}; white-space: nowrap">{{k.sub}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isPair}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; align-items: center; gap: 14px; padding-right: 40px">
+          <span style="display: flex">
+            <sc-if value="{{pr.A.hasLogo}}" hint-placeholder-val="{{true}}"><img src="{{pr.A.logo}}" alt="" style="width: 56px; height: 56px; border-radius: 28px; background: #2A2E31; box-shadow: 0 0 0 2.5px rgba(237,237,228,0.85)"></sc-if>
+            <sc-if value="{{pr.A.noLogo}}" hint-placeholder-val="{{false}}"><span style="width: 56px; height: 56px; border-radius: 28px; background: {{pr.A.bg}}; color: {{pr.A.fg}}; display: flex; align-items: center; justify-content: center; font-family: Caveat, cursive; font-size: 20px; font-weight: 700; box-shadow: 0 0 0 2.5px rgba(237,237,228,0.85)">{{pr.A.ab}}</span></sc-if>
+            <sc-if value="{{pr.B.hasLogo}}" hint-placeholder-val="{{true}}"><img src="{{pr.B.logo}}" alt="" style="width: 56px; height: 56px; margin-left: -12px; border-radius: 28px; background: #2A2E31; box-shadow: 0 0 0 2.5px rgba(237,237,228,0.85)"></sc-if>
+            <sc-if value="{{pr.B.noLogo}}" hint-placeholder-val="{{false}}"><span style="width: 56px; height: 56px; margin-left: -12px; border-radius: 28px; background: {{pr.B.bg}}; color: {{pr.B.fg}}; display: flex; align-items: center; justify-content: center; font-family: Caveat, cursive; font-size: 20px; font-weight: 700; box-shadow: 0 0 0 2.5px rgba(237,237,228,0.85)">{{pr.B.ab}}</span></sc-if>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-family: Caveat, 'Marker Felt', cursive; font-size: 32px; font-weight: 700; line-height: 1.05; color: #EDEDE4">{{pr.title}}</span>
+            <span style="font-size: 13px; color: #9E9EA8">{{pr.sub}}</span>
+          </span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: #9E9EA8"><span>{{pr.aLbl}}</span><span>{{pr.bLbl}}</span></div>
+        <sc-for list="{{pr.rows}}" as="t" hint-placeholder-count="3">
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) 50px minmax(0, 1fr); align-items: center; gap: 8px; padding: 12px; border-radius: 18px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); font-size: 14px; font-weight: 600; line-height: 1.35">
+            <span>{{t.aGot}}</span>
+            <span style="justify-self: center; padding: 3px 8px; border-radius: 10px; background: rgba(255,255,255,0.10); font-size: 11px; font-weight: 700">{{t.wk}}</span>
+            <span style="text-align: right">{{t.bGot}}</span>
+          </div>
+        </sc-for>
+        <span style="font-size: 12px; color: #9E9EA8">Rebuilt from ESPN rosters, so a side can come up empty when a player was flipped or dropped before the next week's roster.</span>
+      </sc-if>
+    </div>
+  </section>
+
+  <div aria-hidden="true" style="position: absolute; bottom: 8px; left: 145px; width: 140px; height: 5px; border-radius: 3px; background: #F4F4F7; z-index: 9"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#8B7CFF","options":["#8B7CFF","#6C8CFF","#4FA3FF","#E8E8EE"]},"$preview":{"width":430,"height":932}}'>
+class Component extends DCLogic {
+  componentWillUnmount() {
+    clearTimeout(this._t);
+    clearInterval(this._play);
+  }
+  go(now, later, delay) {
+    clearTimeout(this._t);
+    this.setState(now);
+    if (later) this._t = setTimeout(() => this.setState(later), delay);
+  }
+  renderVals() {
+    // Real 2026 data: positions on the board, rebuilt trades [week, teamA, teamB, toA, toB], managers from ESPN,
+    // DR = each team's first five 2026 draft picks [last name, pos, round, headshot blob, team now (0 = free agent)] and how many of 17 picks are still on the team.
+    const D = {"P":{"1":[98,548],"2":[98,168],"3":[96,286],"4":[56,414],"5":[215,400],"6":[334,520],"7":[226,192],"8":[338,288],"9":[378,406],"10":[196,640]},"E":[[1,5,98,548,180.2,492.7,215,400],[1,6,98,548,220.5,571.8,334,520],[1,10,98,548,132.3,609.7,196,640],[2,3,98,168,78.1,226.7,96,286],[2,5,98,168,193.6,265.3,215,400],[3,4,96,286,55.5,343.6,56,414],[3,5,96,286,137.3,362,215,400],[3,6,96,286,149.5,469.6,334,520],[3,7,96,286,146,218.2,226,192],[3,8,96,286,217.3,248.3,338,288],[4,5,56,414,137.7,432.4,215,400],[4,8,56,414,176.8,305.9,338,288],[5,6,215,400,255.3,479,334,520],[5,7,215,400,253.8,297.8,226,192],[5,8,215,400,294.4,363.7,338,288],[5,9,215,400,295.5,429.1,378,406],[5,10,215,400,167.1,517,196,640],[6,8,334,520,298.9,403.4,338,288],[7,9,226,192,267.8,323.3,378,406],[8,9,338,288,376.9,340.6,378,406],[8,10,338,288,323.3,486.7,196,640],[2,10,98,168,71.5,419.7,196,640],[6,10,334,520,245.8,557.9,196,640],[1,8,98,548,259.6,456.4,338,288],[3,9,96,286,217.8,391.1,378,406]],"T":[[1,5,10,["J. Jacobs","T. McLaurin"],["B. Thomas"]],[1,3,7,["A. Thielen"],["D. Prescott"]],[1,3,5,["K. Pitts Sr."],["T. Hockenson"]],[1,1,5,["D. Swift"],["B. Hall","K. Coleman"]],[2,1,5,["T. Hockenson"],["I. Pacheco"]],[2,2,5,[],["G. Pickens"]],[2,5,7,["E. Engram"],[]],[2,2,10,["J. Addison"],[]],[2,5,10,[],["R. Harvey"]],[3,5,10,["T. Henderson","C. Lamb"],["C. Hubbard","K. Coleman"]],[3,6,10,[],["B. Irving"]],[3,5,6,[],["T. McLaurin","A. Brown","D. Jones"]],[3,1,8,["H. Fannin"],[]],[4,3,5,["B. Hall","G. Pickens"],["A. Jeanty","D. Mooney"]],[4,5,10,["B. Irving","B. Thomas"],["M. Nabers","T. Henderson"]],[4,3,9,["J. Williams"],["T. Pollard"]],[4,1,5,["C. Williams"],["E. Ayomanor"]],[5,1,5,["J. Jacobs","C. Lamb"],["C. Olave","N. Collins","K. Williams"]],[5,2,5,["I. Pacheco"],["R. Doubs"]],[6,5,10,["C. Brown"],["R. Doubs","J. Croskey-Merritt"]],[7,5,6,["T. McLaurin"],["K. Vidal"]],[8,1,5,["E. Egbuka","K. Williams"],["K. Boutte","C. Lamb"]],[9,3,5,["K. Boutte"],["J. Williams"]],[9,3,7,["K. Hunt"],[]]],"M":{"1":{"ab":"LT","team":"LT","mgr":"Luis Tapia","rec":"8-1","seed":1,"pf":1302.8,"pa":1139.5,"l5":"LWWWW","r25":8,"h2h":"0-0","games":[],"t25":6,"wy":null,"off":0,"in":{"WR":1,"RB":2},"out":{"WR":1,"RB":3}},"2":{"ab":"LLT","team":"Ceedeez nuts on your face","mgr":"Larry Harrison","rec":"6-3","seed":4,"pf":1250.4,"pa":1154.5,"l5":"WWWLL","r25":3,"h2h":"2-0","games":[[2025,14,"W",121.2,102.4],[2026,3,"W",146.7,108.2]],"t25":3,"wy":{"2025":[],"2026":[]},"off":0,"in":{"RB":1},"out":{"TE":1}},"3":{"ab":"KTT","team":"Wakanda Warriors","mgr":"Kj Chestnutt","rec":"3-6","seed":10,"pf":978,"pa":1195.7,"l5":"LLLWL","r25":2,"h2h":"1-2","games":[[2025,4,"L",108.9,208.5],[2025,13,"L",111.4,118.9],[2026,6,"W",149,93.1]],"t25":6,"wy":{"2025":[],"2026":[]},"off":1,"in":{"WR":6,"RB":3,"TE":2,"QB":1,"D/ST":1},"out":{"WR":6,"RB":2,"QB":1,"K":1}},"4":{"ab":"JST","team":"All Gibbs No Brakes","mgr":"Justin Viloria","rec":"4-5","seed":5,"pf":1205,"pa":1225.9,"l5":"WLWWW","r25":null,"h2h":"1-0","games":[[2026,2,"W",147,104.5]],"t25":0,"wy":{"2025":[],"2026":[]},"off":1,"in":{"RB":2,"WR":3},"out":{"RB":2,"WR":2,"QB":1}},"5":{"ab":"HUZI","team":"Huzzi","mgr":"Huzayfah Syed","rec":"3-6","seed":8,"pf":1068.2,"pa":1129.5,"l5":"WLLLL","r25":1,"h2h":"1-1","games":[[2025,1,"L",102.2,113.7],[2026,9,"W",132.8,110]],"t25":18,"wy":{"2025":[1,2,4,5,8],"2026":[1,2]},"off":23,"in":{"RB":12,"TE":3,"WR":15,"QB":3},"out":{"TE":2,"WR":15,"RB":10,"QB":2}},"6":{"ab":"666","team":"GrangersYeast","mgr":"Ethan Earle","rec":"3-6","seed":7,"pf":1084.3,"pa":1180.4,"l5":"WWLLW","r25":5,"h2h":"2-1","games":[[2025,6,"W",172.3,87.1],[2025,8,"L",114.2,130.6],[2026,7,"W",143,137]],"t25":3,"wy":{"2025":[],"2026":[1]},"off":0,"in":{"RB":3,"WR":7},"out":{"WR":6,"RB":5}},"7":{"ab":"CCS","team":"Durieisfat","mgr":"Ray Grasso","rec":"6-3","seed":2,"pf":1290.8,"pa":1094.3,"l5":"WLWWL","r25":4,"h2h":"0-3","games":[[2025,5,"L",123.9,149.9],[2025,7,"L",102.5,195.1],[2026,5,"L",122.5,180.8]],"t25":3,"wy":{"2025":[],"2026":[]},"off":1,"in":{"WR":3},"out":{"WR":2,"RB":1}},"8":{"ab":"DDT","team":"BigBro","mgr":"Durie Quad","rec":"6-3","seed":3,"pf":1440,"pa":1141.3,"l5":"LLWWW","r25":7,"h2h":"1-1","games":[[2025,12,"L",115.1,184.4],[2026,1,"W",158.8,157.7]],"t25":1,"wy":{"2025":[3],"2026":[]},"off":1,"in":{"TE":2,"WR":4,"RB":7,"QB":1,"K":1},"out":{"RB":6,"TE":4,"WR":5,"QB":1,"D/ST":1}},"9":{"ab":"BkB","team":"Blitzkrieg Bums","mgr":"Souce H","rec":"3-6","seed":9,"pf":1034.8,"pa":1290.3,"l5":"LWLLL","r25":10,"h2h":"2-1","games":[[2025,2,"L",137.8,155.6],[2025,11,"W",123.1,68],[2025,16,"W",117.7,93.1]],"t25":1,"wy":{"2025":[],"2026":[]},"off":3,"in":{"RB":2},"out":{"RB":2,"WR":2}},"10":{"ab":"WIN","team":"Winner","mgr":"Brock B","rec":"3-6","seed":6,"pf":1108,"pa":1211,"l5":"LWLLW","r25":9,"h2h":"6-0","games":[[2025,3,"W",143.6,103.8],[2025,10,"W",185.1,132.8],[2025,15,"W",158.6,129.6],[2025,17,"W",124.7,79.7],[2026,4,"W",168.7,164.6],[2026,8,"W",134.4,83.6]],"t25":7,"wy":{"2025":[],"2026":[2]},"off":0,"in":{"RB":1,"WR":1},"out":{"WR":1,"RB":2}}},"L":{"1":"/_blob/50e7579f4d68623ff876545a99f796dc","2":"/_blob/c6ed15b11d00c6476d0c84df1fc0cb15","3":"/_blob/41211c6ebea0ddf09c49c99735741385","4":"/_blob/d95c961895298325f7fb167e14500adc","5":"/_blob/f7018c1547630abb80d4044610caead0","6":"/_blob/1ddaba06fb5cc47a8a1e5e1efc202b24","7":"/_blob/cd9a881f2bf197ddd280d93635de0c11","8":"/_blob/be333be78248ad2bf771a79b31d9689b"},"DR":{"1":{"k":10,"n":17,"top":[["Cook","RB",1,"db29505c8ae546a8ad82573c62947201",6],["Walker","RB",2,"454568f0c3d0d51c60102056603ddd14",1],["Allen","QB",3,"5c53b8d1b3d63d221554c5dd8ed79c62",1],["Wilson","WR",4,"8ff984f288dca9cd5116b658b71fb84a",1],["Flowers","WR",5,"59fd163d97836e6f094cfa94d76df29c",1]]},"2":{"k":9,"n":17,"top":[["Smith-Njigba","WR",1,"3112c197897fa77afd6e41a569285d3b",2],["McBride","TE",2,"d285c8d16e9778dcc31f5843091bad92",2],["McMillan","WR",3,"9ccbfd9fef0d1d2dc4420d77bcab4c4a",2],["Dart","QB",4,"138bb18c6dd442004e0d113b03c8adbf",0],["Wilson","WR",5,"7588b89ff871eec3af4c292592f6577e",2]]},"3":{"k":4,"n":17,"top":[["Taylor","RB",1,"e47fad96aea277246afd18a203f0f616",9],["Achane","RB",2,"599dc913501a9b253ee09ceb8bf7587c",0],["Jackson","QB",3,"b9bc004f2461b9e22922b0c805e67788",5],["Pickens","WR",4,"a0d1662f1c4bf54436d814c189620d2d",5],["Odunze","WR",5,"ab5a7e00555a26c270a08f636c5d9129",3]]},"4":{"k":11,"n":17,"top":[["Gibbs","RB",1,"130d87b8332ada41e4bbd3127fbd8c53",4],["Rice","WR",2,"80c0f7adbf969e5b17fb212f1990b5e0",3],["Jacobs","RB",3,"742549430c52ec4fd610da5711f50ce8",4],["Waddle","WR",4,"b32d01fcccc91669e4a824cbf5c07729",4],["Maye","QB",5,"dc04e8986211b74a3fafd430d0dd0379",4]]},"5":{"k":2,"n":17,"top":[["Lamb","WR",1,"6a442e49b6812a6a3ecfef627968c27a",8],["Jefferson","WR",2,"230657f20cb3b099a992cce41f707eb1",6],["Love","RB",3,"2eeebeb73415888c08a3f031ae3b6c5f",3],["Collins","WR",4,"a69c8af9fdef0a740cb491ae36e0dbda",10],["Judkins","RB",5,"394c4a7e7e8da90843d59b5179e9c2de",2]]},"6":{"k":5,"n":17,"top":[["Nacua","WR",1,"dfee995a98cb931df8f5aaadf597ada3",6],["Barkley","RB",2,"40b3964f770a02acf44b65501bb6323e",5],["Hampton","RB",3,"de44821ad41f2002dc8c37758a9813c9",5],["Smith","WR",4,"00484278e2e7ea551eb747d1d3294727",1],["Egbuka","WR",5,"3868ba0c4a1308f16ef150e202a03ebe",3]]},"7":{"k":12,"n":17,"top":[["Chase","WR",1,"a14a47eee0ddb20695c64c4a695c8b29",7],["Bowers","TE",2,"c61a517b89b71b1b5a8caaa91d3294f6",7],["Olave","WR",3,"1cda3968d092ae33c16f89de173951bc",7],["Skattebo","RB",4,"8c12d7269948f2433e1547ebc55d0dc5",7],["Moore","WR",5,"39477bb224f4eb703ce4d2f09d5e0a10",7]]},"8":{"k":4,"n":17,"top":[["Robinson","RB",1,"542e12cacef4164a58c908479ac6fe5a",8],["Henry","RB",2,"41ed2ab24acdfaf13bc4a03595913a65",9],["Brown","WR",3,"40638485cfcce0a4bb5aaf1358463c6f",5],["Etienne","RB",4,"143c186941e13bf1a3679c1c00fb126b",6],["McConkey","WR",5,"af51149ef5e466b4332be83f903786e3",8]]},"9":{"k":6,"n":17,"top":[["Brown","WR",1,"1342aff7ffc75af66228783457631106",9],["Jeanty","RB",2,"b6729b7ec3ab99ed8a8b16096db7a282",5],["London","WR",3,"3b1149a4e22c07f62959a3714678e1b3",3],["Williams","RB",4,"ee8cb560b873cc894ea9d642faab563d",9],["Stafford","QB",5,"6773aeb9a0473f74f838c723d27966fa",6]]},"10":{"k":9,"n":17,"top":[["McCaffrey","RB",1,"89b4658e08afed21afaf8e3ce4d6372c",10],["Brown","RB",2,"956840829d877468fa902e6cffed8ab7",10],["Nabers","WR",3,"4e3f05181621790f3ced4c304eefe305",10],["Williams","RB",4,"0fdad55fccc6828c4f8186c693cd363a",1],["Hall","RB",5,"bc06fae9a7e66b723cbcc4506cd6886e",10]]}}};
+    const st = this.state || {};
+    const focus = st.focus || 0;
+    const pair = st.pair || '';
+    const phase = st.phase || 'idle';
+    const week = st.week || 10;
+    const meZoom = !!st.meZoom;
+    const accent = this.props.accent ?? '#8B7CFF';
+    const P = D.P, M = D.M, L = D.L;
+    const AB = {};
+    Object.keys(M).forEach((k) => { AB[k] = M[k].ab; });
+    const key = (a, b) => Math.min(a, b) + '-' + Math.max(a, b);
+    const idle = phase === 'idle';
+    const openMgr = (i) => this.go({ focus: i, pair: '', meZoom: false, phase: 'zoom' }, { phase: 'open' }, 460);
+    const openPair = (k) => this.go({ pair: k, focus: 0, meZoom: false, phase: 'zoom' }, { phase: 'open' }, 460);
+
+    const cnt = {}, pc = {};
+    for (let i = 1; i <= 10; i++) cnt[i] = 0;
+    D.T.filter((t) => t[0] <= week).forEach((t) => {
+      cnt[t[1]]++; cnt[t[2]]++;
+      const k = key(t[1], t[2]);
+      pc[k] = (pc[k] || 0) + 1;
+    });
+    const pa = pair ? pair.split('-').map(Number) : [];
+
+    const paths = { dim: '', base: '', bright: '', mine: '' };
+    const hits = [];
+    D.E.forEach((e) => {
+      const a = e[0], b = e[1], k = key(a, b), n = pc[k] || 0;
+      if (!n) return;
+      const x0 = e[2], y0 = e[3], cx = e[4], cy = e[5], x1 = e[6], y1 = e[7];
+      const len = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / len, ny = (x1 - x0) / len;
+      const mine = a === 1 || b === 1;
+      let g;
+      if (focus) g = (a === focus || b === focus) ? (mine ? 'mine' : 'bright') : 'dim';
+      else if (pair) g = k === pair ? (mine ? 'mine' : 'bright') : 'dim';
+      else g = mine ? 'mine' : 'base';
+      for (let i = 0; i < n; i++) {
+        const o = (i - (n - 1) / 2) * 4.5;
+        paths[g] += 'M' + (x0 + nx * o).toFixed(1) + ' ' + (y0 + ny * o).toFixed(1) + ' Q' + (cx + nx * o).toFixed(1) + ' ' + (cy + ny * o).toFixed(1) + ' ' + (x1 + nx * o).toFixed(1) + ' ' + (y1 + ny * o).toFixed(1) + ' ';
+      }
+      const mx = 0.25 * x0 + 0.5 * cx + 0.25 * x1, my = 0.25 * y0 + 0.5 * cy + 0.25 * y1;
+      hits.push({ x: Math.round(mx - 17), y: Math.round(my - 17), pe: idle && !meZoom ? 'auto' : 'none', label: AB[a] + ' and ' + AB[b] + ', ' + n + (n === 1 ? ' trade' : ' trades'), pick: () => openPair(k) });
+    });
+    Object.keys(paths).forEach((g) => { if (!paths[g]) paths[g] = 'M0 0'; });
+
+    const rad = (i) => (cnt[i] ? Math.min(36, 14 + 4.5 * Math.sqrt(cnt[i])) : 12);
+    const vals = {};
+    for (let i = 1; i <= 10; i++) {
+      const x = P[i][0], y = P[i][1];
+      const r = rad(i);
+      let on = true;
+      if (focus) on = i === focus || !!pc[key(i, focus)];
+      else if (pair) on = pa.indexOf(i) >= 0;
+      vals['n' + i] = {
+        l: Math.round(x - r), t: Math.round(y - r), s: Math.round(2 * r), lt: Math.round(y + r - 1),
+        op: on ? 1 : 0.28,
+        rw: i === focus ? 4 : (i === 1 ? 3 : 2.5),
+        ring: i === 1 ? accent : (i === focus ? '#FAFAF0' : 'rgba(237,237,228,0.85)'),
+        pick: () => openMgr(i)
+      };
+    }
+
+    // Fit the tapped manager (or pair), with name labels, into the strip of map left above the sheet:
+    // y 52 (below the Dynamic Island) to 180 (sheet top 186 less a margin).
+    const fit = (ids) => {
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      ids.forEach((i) => {
+        const r = rad(i);
+        x0 = Math.min(x0, P[i][0] - r); x1 = Math.max(x1, P[i][0] + r);
+        y0 = Math.min(y0, P[i][1] - r); y1 = Math.max(y1, P[i][1] + r + 24);
+      });
+      const z = Math.max(0.3, Math.min(1.6, 380 / (x1 - x0), 128 / (y1 - y0)));
+      return [z, 215 - z * (x0 + x1) / 2, 116 - z * (y0 + y1) / 2];
+    };
+    let s = 1, tx = 0, ty = 0;
+    if (focus) {
+      [s, tx, ty] = fit([focus]);
+    } else if (pair) {
+      [s, tx, ty] = fit(pa);
+    } else if (meZoom) {
+      s = 1.6; tx = 215 - s * P[1][0]; ty = 430 - s * P[1][1];
+    }
+    const cam = 'translate(' + tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
+
+    const ord = (n) => n + ((n % 10 === 1 && n !== 11) ? 'st' : (n % 10 === 2 && n !== 12) ? 'nd' : (n % 10 === 3 && n !== 13) ? 'rd' : 'th');
+    const mono = { 9: ['#3A3346', '#E4DDF5'], 10: ['#2F3A36', '#DDF0E8'] };
+    const face = (id) => ({ ab: AB[id], logo: L[id] || '', hasLogo: !!L[id], noLogo: !L[id], bg: (mono[id] || ['#2A2E31', '#EDEDE4'])[0], fg: (mono[id] || ['#2A2E31', '#EDEDE4'])[1] });
+    const full = {};
+    D.T.forEach((t) => { full[t[1]] = (full[t[1]] || 0) + 1; full[t[2]] = (full[t[2]] || 0) + 1; });
+
+    let m = { l5: [], games: [], partners: [], pos: [], weeks: [], picks: [] };
+    if (focus) {
+      const g = M[focus];
+      const mineN = full[focus] || 0;
+      const rank = 1 + Object.keys(full).filter((k) => full[k] > mineN).length;
+      const tied = Object.keys(full).filter((k) => full[k] === mineN).length > 1;
+      const partners = {};
+      D.T.forEach((t) => {
+        if (t[1] === focus || t[2] === focus) {
+          const o = t[1] === focus ? t[2] : t[1];
+          partners[o] = (partners[o] || 0) + 1;
+        }
+      });
+      const plist = Object.keys(partners).map(Number).sort((p, q) => partners[q] - partners[p])
+        .map((id) => Object.assign(face(id), { n: partners[id], color: id === 1 ? accent : '#F4F4F7' }));
+      const weeks = [];
+      for (let w = 1; w <= 9; w++) {
+        const n = D.T.filter((t) => t[0] === w && (t[1] === focus || t[2] === focus)).length;
+        weeks.push({ h: 4 + n * 8, op: n ? 1 : 0.25 });
+      }
+      const ps = ['QB', 'RB', 'WR', 'TE'];
+      const maxPos = Math.max(1, Math.max.apply(null, ps.map((p) => Math.max(g.in[p] || 0, g.out[p] || 0))));
+      const pos = ps.map((p) => ({ p, inn: g.in[p] || 0, out: g.out[p] || 0, iw: Math.round(((g.in[p] || 0) / maxPos) * 100), ow: Math.round(((g.out[p] || 0) / maxPos) * 100) }));
+      const h = g.h2h.split('-').map(Number);
+      const dr = D.DR[focus];
+      const picks = dr.top.map((x) => {
+        const to = x[4], gone = to !== focus;
+        return {
+          last: x[0], head: '/_blob/' + x[3], gone, op: gone ? 0.9 : 1,
+          ring: gone ? 'rgba(237,237,228,0.25)' : 'rgba(237,237,228,0.85)',
+          to: to ? face(to) : { ab: 'FA', logo: '', hasLogo: false, noLogo: true, bg: '#3A3D40', fg: '#D8D8DE' },
+          sub: 'R' + x[2] + (!gone ? ' · kept' : to === 1 ? ' → you' : to ? ' → ' + AB[to] : ' · dropped'),
+          subColor: gone && to === 1 ? accent : '#9E9EA8'
+        };
+      });
+      const wy = g.wy || { 2025: [], 2026: [] };
+      const wyN = wy['2025'].length + wy['2026'].length;
+      m = Object.assign(face(focus), {
+        team: g.team, mgr: g.mgr, notYou: focus !== 1,
+        line: g.rec + ' · ' + ord(g.seed) + (g.r25 === 1 ? ' · won 2025' : g.r25 ? ' · ' + ord(g.r25) + ' in 2025' : ''),
+        pf: g.pf.toFixed(1), pa: g.pa.toFixed(1),
+        l5: g.l5.split('').map((r) => ({ r, bg: r === 'W' ? 'rgba(237,237,228,0.92)' : 'rgba(0,0,0,0)', fg: r === 'W' ? '#15171A' : '#B4B4BC' })),
+        h2hBig: h[0] + '–' + h[1],
+        h2hTxt: (!h[0] && !h[1]) ? 'You haven’t played yet' : h[0] > h[1] ? 'You lead the series' : h[0] < h[1] ? 'They lead the series' : 'The series is even',
+        games: g.games.slice().reverse().map((x) => ({ lbl: x[0] + ' · Week ' + x[1], score: x[3].toFixed(1) + ' – ' + x[4].toFixed(1), r: x[2], color: x[2] === 'W' ? '#30D158' : x[2] === 'L' ? '#FF5468' : '#B4B4BC' })),
+        wyTxt: wyN ? wyN + (wyN === 1 ? ' trade with you' : ' trades with you') : 'No trades with you yet',
+        wySub: [wy['2025'].length ? '2025: week ' + wy['2025'].join(', ') : '', wy['2026'].length ? '2026: week ' + wy['2026'].join(', ') : ''].filter(Boolean).join(' · '),
+        hasPairBtn: wy['2026'].length > 0,
+        pairYou: () => openPair(key(1, focus)),
+        offTxt: g.off + (g.off === 1 ? ' more offer between you was withdrawn' : ' more offers between you were withdrawn'),
+        hasOff: g.off > 0,
+        t26: full[focus] || 0,
+        rankTxt: (tied ? 'tied for ' : '') + (rank === 1 ? 'most in the league' : ord(rank) + ' most'),
+        t25: focus === 4 ? 'New manager this season' : (g.t25 ? g.t25 + ' in 2025' : 'None in 2025'),
+        partners: plist, pos, weeks, picks,
+        keptTxt: dr.k + ' of ' + dr.n + ' picks still ' + (focus === 1 ? 'yours' : 'on the team')
+      });
+    }
+
+    let pr = { A: {}, B: {}, rows: [] };
+    if (pair) {
+      const a = pa[0], b = pa[1];
+      const rows = D.T.filter((t) => key(t[1], t[2]) === pair)
+        .map((t) => ({ wk: 'WK ' + t[0], aGot: (t[1] === a ? t[3] : t[4]).join(', ') || '—', bGot: (t[1] === a ? t[4] : t[3]).join(', ') || '—' }));
+      pr = { A: face(a), B: face(b), title: AB[a] + ' ⇄ ' + AB[b], sub: rows.length + (rows.length === 1 ? ' trade' : ' trades') + ' in 2026, oldest first', rows, aLbl: (a === 1 ? 'YOU' : AB[a].toUpperCase()) + ' GOT', bLbl: (b === 1 ? 'YOU' : AB[b].toUpperCase()) + ' GOT' };
+    }
+
+    const prev = () => { clearInterval(this._play); this.setState({ week: Math.max(1, week - 1), playing: false }); };
+    const next = () => { clearInterval(this._play); this.setState({ week: Math.min(10, week + 1), playing: false }); };
+    const play = () => {
+      clearInterval(this._play);
+      let w = 1;
+      this.setState({ week: 1, playing: true });
+      this._play = setInterval(() => {
+        w += 1;
+        if (w > 10) { clearInterval(this._play); this.setState({ playing: false }); return; }
+        this.setState({ week: w });
+      }, 650);
+    };
+
+    return Object.assign({
+      accent, cam, paths, hits, m, pr,
+      isMgr: !!focus && phase !== 'idle', isPair: !!pair && phase !== 'idle',
+      sheetY: phase === 'open' ? '0%' : '105%',
+      chromeOp: idle ? 1 : 0, chromePe: idle ? 'auto' : 'none',
+      close: () => this.go({ phase: 'closing' }, { phase: 'idle', focus: 0, pair: '' }, 340),
+      prev, next, play,
+      meTap: () => this.setState({ meZoom: !meZoom }),
+      meColor: meZoom ? accent : '#F4F4F7',
+      playColor: st.playing ? accent : '#F4F4F7',
+      weekLbl: week === 10 ? 'Now' : 'Week ' + week
+    }, vals);
+  }
+}
+</script>
+</body>
+</html>

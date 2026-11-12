@@ -1,0 +1,63 @@
+# Design generator
+
+This code draws the boards on the design canvas:
+https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt. The canvas is the
+durable copy of every published board, with its own version history.
+
+Only the code is in git. It came over from the Nov 12 session's scratchpad.
+Rounds 1–4 were hand-written or one-off boards, so they live only on the
+canvas.
+
+This folder is the generator's root (`S` in the scripts). Paths resolve
+relative to it, so the layout matters.
+
+| Path | What | In git |
+|---|---|---|
+| `sysgen/` | Rounds 6–8 (see below) | yes |
+| `r5/` | Round 5 `gen.js`; `dc.js`, a local runner for `<x-dc>` boards (renders Playbook-Live state, `blobMap()`); draft analysis | code only |
+| `geo/` | Round 3 map layout (`geo.py`, which produces `geo.json`) | code only |
+| `r8/pair_data.py` | Builds `r8/pair.json` for the pair sheets: `python3 r8/pair_data.py .` | yes |
+| `look/project/Playbook-Live.dc.html` | The hand-written interactive map board | yes |
+| `look/project/*` (the rest) | Working copy of the canvas: `canvas.json` and generated boards; the publish source | no |
+| `trades/` | ESPN pulls: box scores, transactions, drafts, names. The transactions hold **other managers' private offers**; never commit them | no |
+| `dl_assets/` | ESPN headshots and team logos (ESPN/NFL-owned; personal and demo use only) | no |
+| `r5/*.json`, `r7/`, `r8/pair.json`, `geo/geo.json` | Derived data | no |
+| `out*/`, `node_modules/` | Previews and dependencies | no |
+
+The `sysgen/` files:
+- `core.js`: data, asset ids, chrome, and the rough.js and perfect-freehand
+  helpers.
+- `a_sideline.js` to `d_scout.js`, `kits.js`, `maps.js`, `boards.js` and
+  `build.js`: round 6.
+- `r7.js` and `build7.js`: round 7.
+- `r8.js` and `build8.js`: round 8.
+
+## Run
+
+```sh
+cd sysgen && npm ci          # rough.js and perfect-freehand, local to this folder
+node build8.js [filter]      # boards -> ../look/project, previews -> out8/
+```
+
+Previews are headless Chrome screenshots at 430 px wide by the board's
+height. Open every PNG and fix overlaps and clipping before publishing. A
+board's height in the generator must equal its `h` in `canvas.json`.
+
+## Publish
+
+Use the Artifact tool:
+- `url`: the canvas;
+- `root`: this folder's `look/`;
+- `file_path`: `look/project/canvas.json`;
+- `files`: `{"project/canvas.json": "project/canvas.json", "project/X.dc.html": "project/X.dc.html", …}`.
+
+Files left out of `files` are kept. For a new round, add a page to `pages`
+in `canvas.json`, set each new board's `page`, add notes and set
+`launch.page`.
+
+If the publish is refused because the canvas changed (Luis moves things on
+it), read `project/canvas.json` from the artifact, merge your changes onto
+it and publish again. Never force.
+
+SVG filter ids are page-global. Boards that embed the Playbook-Live map
+strip prefix theirs (`mx-chalk`, `mx-grain`).

@@ -1,0 +1,35 @@
+# Only code is tracked here. Everything else in this folder is local working
+# state: ESPN pulls (including other managers' private offers, which must
+# never be committed), downloaded images, previews and the canvas working
+# copy. The canvas keeps every published board with its own history:
+# https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt
+/*
+!/.gitignore
+!/README.md
+
+!/sysgen/
+/sysgen/*
+!/sysgen/*.js
+!/sysgen/package.json
+!/sysgen/package-lock.json
+
+!/r5/
+/r5/*
+!/r5/*.js
+!/r5/*.py
+
+!/geo/
+/geo/*
+!/geo/*.py
+
+!/r8/
+/r8/*
+!/r8/*.py
+!/r8/Playbook-Live-2025.dc.html
+
+# The hand-written interactive map board; the other boards are generated.
+!/look/
+/look/*
+!/look/project/
+/look/project/*
+!/look/project/Playbook-Live.dc.html

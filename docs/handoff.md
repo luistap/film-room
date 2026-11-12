@@ -178,18 +178,15 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 
 ## Open questions for Luis
 
-1. **Where the scratch work should live.** See the next section.
-   - On Nov 12 a copy into `design/gen/` was blocked by the auto-mode
-     permission check: the folder holds raw league files, including other
-     managers' private offers.
-   - Luis's go-ahead is pending. He wants every design kept, and the canvas
-     itself keeps them.
-2. **The Odds API key.** Luis pasted it into the Nov 9 chat. On Nov 12 the
-   current key was found 6 times in this session's transcript under
-   `~/.claude/projects/` (a count only; the key wasn't printed).
-   - It hasn't expired. Rotating it is optional.
-   - Recommended before buying paid credits. Luis edits
-     `secrets/odds-api.env` with `sops` himself.
+1. **Scratch work:** settled Nov 12. It moved to `design/gen/` (see "Where
+   things live").
+   - Every new round goes onto the same canvas as a new page; Luis wants
+     every design kept.
+   - `design/gen/` will also be pushed to the course repo once that remote
+     exists. League mates' names in the generator code and boards would go
+     with it, so check with Luis first.
+2. **The Odds API key:** settled. It was pasted into the Nov 9 chat. Luis
+   chose not to rotate it (Nov 12). Don't raise it again.
 3. **The pair-sheet rule** (after round 8), and everything else still marked
    Proposed in `DESIGN.md`:
    - the agreement-rule threshold;
@@ -215,44 +212,19 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 | Engine data | `data/` (gitignored): `raw/<source>/` append-only plus `tables/` |
 | Design reference screenshots | `design/refs/` (gitignored); notes in `design/references.md` |
 
-### Scratch work at risk
+### The design generator (moved out of scratch Nov 12)
 
-Everything below sits in this session's scratchpad (call it `S`):
-`/private/tmp/claude-501/-Users-luis-regression-radar/321b916c-cbaf-4845-9d23-a2abdab9bd7a/scratchpad`.
-
-The risks:
-
-- A new session gets a different scratchpad. It can still read `S` by its
-  absolute path while that path exists.
-- `/private/tmp` is wiped on reboot.
-
-What's there:
-
-| Path under `S` | What it is | Can it be rebuilt? |
-|---|---|---|
-| `look/project/` | Local copy of every canvas file (`canvas.json` and 44 `.dc.html` boards); the publish source | Yes, from the canvas (`Artifact` read, `path: project/<file>`) |
-| `sysgen/` | Round 6–7 generator: `core.js` (data, asset ids, chrome, rough.js and perfect-freehand helpers), `a_sideline`/`b_chalk`/`c_film`/`d_scout`/`kits`/`maps`/`boards` + `build.js` (round 6), `r7.js` + `build7.js` (round 7), `node_modules`, previews in `out/` and `out7/` | No. The code exists only here |
-| `r5/` | Round 5 generator (`gen.js`, `build.py`); `dc.js`, a local runner for x-dc boards (renders `Playbook-Live` state, `blobMap()`); draft data; `pid_blob.json` | No |
-| `geo/` | Round 3 map layout (`geo.py`, `geo.json`) | No |
-| `trades/` | ESPN pulls: `box_2025_01–17`, `box_2026_01–10` (weekly rosters, projections, actuals), `raw_tx_*` (transactions, **including other managers' private offers**), drafts, teams, rebuilt trades | Box scores: yes, already re-fetched into `data/raw/espn` (Nov 12). Transactions and drafts: public endpoints for 2025–26, not yet in the engine |
-| `r7/` | `weekly2026.json`, `results2026.json` (derived) | Yes |
-| `r8/` | `pair_data.py` → `pair.json` (round 8 pair data), `canvas.before.json` backup | Yes, from `trades/` |
-| `week10/`, `league.json`, `espn_season.json` | Raw league responses. **They contain the league ID** | Yes |
-| `dl_assets/` | ESPN headshots (`heads`–`heads4`) and team logos. ESPN/NFL-owned images, for personal and demo use only | Yes; also in the canvas asset store |
-| `dl/` | `db_fpecr.parquet` (FantasyPros archive), `nfldata/games.csv` | Yes |
-| `bt/baseline.py` | Nov 12 baseline, scratch version | Replaced by `filmroom backtest baseline` |
-| `scripts/` | One-off ESPN and Odds probes (live lag, past projections, trade rebuild) | Reference only |
-| `film-room.html` | Source of the Nov 9 concept page | Yes, from the artifact |
-
-**Proposal (Luis decides):**
-
-- **Generator code** (`sysgen/*.js`, `r5/dc.js`, `r5/gen.js`, `geo/geo.py`,
-  `package.json`) goes into git under `design/gen/`. It is reusable source,
-  not one-off scratch. `node_modules/`, previews and images are ignored.
-- **ESPN pulls and images** go under `data/` (already gitignored), e.g.
-  `data/scratch/` and `data/assets/`.
-- **The raw transaction files never go into git,** because they hold other
-  managers' private offers.
+- **Code:** in git under `design/gen/`. Its README covers the layout,
+  setup, build and publish steps.
+- **Data:** the generator's data (ESPN pulls, images, derived JSON, the
+  canvas working copy) sits beside the code in `design/gen/`, gitignored
+  there. The raw transaction files hold other managers' private offers and
+  must never be committed.
+- **The original scratchpad**
+  (`/private/tmp/claude-501/-Users-luis-regression-radar/321b916c-cbaf-4845-9d23-a2abdab9bd7a/scratchpad`)
+  is now only a leftover, and a reboot wipes it.
+- **Not moved:** `scripts/`, `bt/` and `probe/` (one-off probes, superseded
+  by the engine). `S` in the section below now means `design/gen/`.
 
 ## How the canvas is built and published
 

@@ -93,9 +93,9 @@ Facts and sources behind these choices are in `docs/research.md`.
   in the manager sheet's trading clip also open the pair sheet.
 - **Decided (Nov 12).** Multi-trade pair sheets look like round 8's 2025
   board: capped at about four fifths, scrolling, with the contents below.
-  The ambiguous-tap zoom is also decided (Luis liked both). Still open: a
-  season with only two trades either goes to four fifths or sizes to its
-  content (about 73% in round 8's 2026 board).
+  The ambiguous-tap zoom is also decided (Luis liked both). A sheet shorter
+  than the cap (one or two trades) sizes to its content, as in round 8's
+  2026 board.
 - **Decided (Nov 12, round 8).** The pair sheet, in order:
   1. a header: you ⇄ them, the trade count and the season;
   2. head to head that season;
