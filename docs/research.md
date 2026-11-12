@@ -298,6 +298,72 @@ design. Labels:
 
 *Researched*
 
+## Look and drawing libraries (Nov 11)
+
+For the app-wide look (round 6) and the Playbook / chalk style. Existence
+and licenses come from search results and READMEs, not from building
+anything yet. *Researched*
+
+- **Native first (iOS 26/27).** Standard tab bars, toolbars and partial-height
+  sheets adopt Liquid Glass automatically. Partial sheets float inset as
+  glass; a large detent turns opaque. `presentationBackground` overrides the
+  glass, so avoid it unless a sheet should be the chalkboard.
+  - Close button: `Button(role: .close)` draws the standard glass X.
+    Availability is assumed to be iOS 26 from its sibling `.confirm` role;
+    not checked.
+  - Grabber: hidden with `presentationDragIndicator(.hidden)`.
+  - Zoom transitions: a source view can morph into a sheet with
+    `matchedTransitionSource` + `.navigationTransition(.zoom)`. Reported
+    glitchy in early betas.
+  - iOS 27 reports (secondary sources): a user Liquid Glass opacity slider,
+    and no opt-out from Liquid Glass. Check the WWDC26 "What's new in
+    SwiftUI" session before relying on it.
+  - Apple's guidance keeps glass for controls and navigation, not content.
+  - Sources:
+    - https://nilcoalescing.com/blog/PresentingLiquidGlassSheetsInSwiftUI
+    - https://nilcoalescing.com/blog/AddACloseButtonToSwiftUIModalsOnIOS26
+    - https://developer.apple.com/documentation/swiftui/buttonrole/close
+    - https://developer.apple.com/videos/play/wwdc2026/269
+- **Native type covers three of the four round 6 systems:**
+  - SF Pro Condensed and Compressed (font width);
+  - New York (serif font design);
+  - SF Mono.
+  Only hand lettering needs a bundled font (Caveat, Kalam, Gochi Hand,
+  Cabin Sketch, Permanent Marker; open licenses on Google Fonts, to
+  confirm per font before bundling).
+- **Shaders:** [twostraws/Inferno](https://github.com/twostraws/Inferno)
+  is a set of Metal fragment shaders for SwiftUI (noise, gradients,
+  transitions), copied into the project as `.metal` files. Use it for chalk
+  grain and film grain. WWDC26 session 322 shows noise-driven layer effects.
+  Caveat: only one image argument per shader, so generate noise in the
+  shader.
+- **Sketchy shapes:** [Rough.js](https://github.com/rough-stuff/rough) (MIT)
+  draws hand-drawn lines, circles and hachure fills; round 6 used it to
+  generate the chalk marks. On iOS:
+  [onmyway133/RoughSwift](https://github.com/onmyway133/RoughSwift) (MIT,
+  SwiftUI since 2.0) runs rough.js inside JavaScriptCore. Porting the few
+  functions we need is likely lighter.
+- **Pressure strokes:**
+  [steveruizok/perfect-freehand](https://github.com/steveruizok/perfect-freehand)
+  (MIT, used by tldraw) turns points into a tapered stroke outline. Round 6
+  used it for the telestrator marks. There is no Swift port (Dart and React
+  Native ports exist). The source is small and dependency-free, so a port is
+  realistic.
+- **Particles:** [twostraws/Vortex](https://github.com/twostraws/Vortex), for
+  chalk dust.
+- **Effects:** [EmergeTools/Pow](https://github.com/EmergeTools/Pow) (MIT,
+  open-sourced by Emerge Tools) has transitions and change effects, for a
+  verdict landing or a stamp.
+- **Graph layout:** [SwiftGraphs/Grape](https://github.com/SwiftGraphs/Grape)
+  (MIT) does force-directed layout and drawing in SwiftUI. Only useful if the
+  trade map lays itself out instead of using fixed positions.
+- **Play diagrams:** nothing reusable for American football X's and O's
+  turned up. `chalktalk` on PyPI draws plays as SVG but wasn't checked
+  further. The lineup-as-formation board in round 6 is our own layout.
+- **Canvas approximations:** web Liquid Glass libraries use SVG displacement
+  and work only in Chromium. Not worth it for mockups; the real check is a
+  SwiftUI look lab on the phone.
+
 ## Open-source references (GitHub, Nov 9)
 
 The `fantasyfootball` topic has 18 repos, mostly Fantasy Premier League or

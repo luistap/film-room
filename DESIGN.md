@@ -55,16 +55,20 @@ Facts and sources behind these choices are in `docs/research.md`.
   one chalk stroke per trade, hand-lettered names). Round 3 on the design
   canvas has the other three styles for reference.
 - **Decided (Nov 11).** Tapping a manager's logo: the camera zooms in on that
-  manager, then a manager sheet rises to about three quarters of the screen
+  manager, then a manager sheet rises to about four fifths of the screen
   with an X at its top right. Tapping the X closes the sheet and zooms back
   out to the whole league.
-- **Decided (Nov 11).** The manager sheet is long and scrolls. It leads with
-  the manager's picture (ESPN team logo), team name and the manager's real
-  name from ESPN, then: season (record, standing, points for and against,
-  last five), history with you (head-to-head across seasons, trades with you,
+- **Decided (Nov 11).** Every sheet in the app: no grabber bar at the top;
+  an X button closes it (top right unless a screen has a reason otherwise);
+  about four fifths of the screen tall.
+- **Decided (Nov 11).** The manager sheet scrolls. It leads with the
+  manager's picture (ESPN team logo), team name and the manager's real name
+  from ESPN, then: season (record, standing, points for and against, last
+  five), history with you (head-to-head across seasons, trades with you,
   offers between you), trade habits (count, partners, positions sent and
-  received, weeks), roster and needs (starters with headshots, thin spots,
-  which of your bench players fit).
+  received, weeks). No roster section (dropped Nov 11; a roster view belongs
+  elsewhere if we build one). A short drafted-players strip with headshots
+  replaces it; what "most drafted" means is being explored in round 5.
 - **Decided (Nov 11).** Tapping a line between two managers works like a logo
   tap: zoom to the pair, then the same three-quarter sheet lists their trades
   week by week.
@@ -92,6 +96,17 @@ Facts and sources behind these choices are in `docs/research.md`.
 - Round 1 of the look (Slate, Glass, Ledger) is on the design canvas:
   https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt. References and what we
   take from them: `design/references.md`.
+- **Open (Nov 11).** The app-wide system: one set of tokens and components
+  that every screen follows, so screens stop being designed one at a time.
+  Round 6 shows four candidates: Sideline (Glass with one chalk note per
+  screen), Chalk Talk (the whole app is the board; lineup drawn as a play),
+  Film Room (game film: condensed type, score bugs, season scrubber,
+  telestrator marks) and Scouting Report (printed report: serif, mono,
+  rules, stamps). All four keep native Liquid Glass chrome, the signal
+  colors above, violet for you, and photos.
+- **Proposed.** Liquid Glass is for chrome only (tab bar, switchers, X,
+  segmented controls); content surfaces are plain fills or textures. Apple's
+  guidance says so, and reports say iOS 27 removes the opt-out.
 
 ## Leagues and access
 

@@ -136,8 +136,17 @@ runtime doesn't offer that model):
    trades. Round 3 (Nov 11, page 3): the full-screen trade map in four
    styles, plus zoom-into-a-pair and the trade feed; Luis picked Playbook.
    Round 4 (Nov 11, page 4): a working Playbook prototype (tap a manager or a
-   line to zoom and open the sheet, X to zoom out, week replay).
-   Next round after the map: This Week with the Calls | Matchup switch.
+   line to zoom and open the sheet, X to zoom out, week replay); updated
+   Nov 11 to the new sheet rules (no grabber, 4/5 tall, no roster section).
+   Round 5 (Nov 11, page 5): four manager-sheet directions and three
+   readings of "most drafted". Round 6 (Nov 11, page 6): the whole look as
+   four complete systems (Sideline, Chalk Talk, Film Room, Scouting
+   Report), each on This Week, Matchup and the map, plus a kit board, so
+   later screens follow a chosen system instead of being designed one by
+   one. Boards are generated from one component set (scratch generator,
+   not in git). Next: Luis picks a system; then This Week and Matchup in
+   it, and a small SwiftUI look lab for what the canvas can't show
+   (Liquid Glass, shaders, motion).
    Engine work continues in parallel (Luis, Nov 10).
 3. `WeekPayload` contract and fixtures built from real league data; Swift
    decode tests and Python tests read the same files.
