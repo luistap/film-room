@@ -144,9 +144,12 @@ runtime doesn't offer that model):
    Report), each on This Week, Matchup and the map, plus a kit board, so
    later screens follow a chosen system instead of being designed one by
    one. Boards are generated from one component set (scratch generator,
-   not in git). Next: Luis picks a system; then This Week and Matchup in
-   it, and a small SwiftUI look lab for what the canvas can't show
-   (Liquid Glass, shaders, motion).
+   not in git). Nov 12: Luis picked Film Room with some Chalk Talk.
+   Round 7 (page 7): This Week, Matchup and a kit in that mix, two
+   manager-sheet directions (plus one on a quiet manager), and a short
+   sheet at 4/5 vs sized to content. Next: Luis picks a manager sheet and
+   the short-sheet rule; then the remaining screens in the system. The
+   SwiftUI look lab waits until Luis asks (Nov 12).
    Engine work continues in parallel (Luis, Nov 10).
 3. `WeekPayload` contract and fixtures built from real league data; Swift
    decode tests and Python tests read the same files.

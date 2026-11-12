@@ -69,6 +69,15 @@ Facts and sources behind these choices are in `docs/research.md`.
   received, weeks). No roster section (dropped Nov 11; a roster view belongs
   elsewhere if we build one). A short drafted-players strip with headshots
   replaces it; what "most drafted" means is being explored in round 5.
+  Luis liked round 5's chalk scouting notes and drawn draft habits (Nov 12);
+  round 7 has two directions in the new system (a scouting file, and the
+  same facts as clips).
+- **Decided (Nov 12).** While a sheet is open, the map's top switchers fade
+  out. The suitor line ("needs WR, your Meyers fits") stays on the manager
+  sheet for now.
+- **Open (Nov 12).** Short sheets: always about four fifths, or sized to
+  their content. Luis wants to see examples; round 7 shows a one-trade pair
+  both ways.
 - **Decided (Nov 11).** Tapping a line between two managers works like a logo
   tap: zoom to the pair, then the same three-quarter sheet lists their trades
   week by week.
@@ -80,7 +89,8 @@ Facts and sources behind these choices are in `docs/research.md`.
 - **Decided (Nov 10).** Dark first. Light mode is supported but designed
   second.
 - **Decided (Nov 11).** The Glass look: a dark base with soft light behind
-  translucent cards, big rounded numbers, a week strip.
+  translucent cards, big rounded numbers, a week strip. Superseded Nov 12 by
+  the Film Room system below; glass stays for chrome.
 - **Decided (Nov 11).** Photos are part of the look: player headshots
   everywhere a player appears, and manager pictures (ESPN team logos, since
   ESPN has no member photos).
@@ -96,14 +106,27 @@ Facts and sources behind these choices are in `docs/research.md`.
 - Round 1 of the look (Slate, Glass, Ledger) is on the design canvas:
   https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt. References and what we
   take from them: `design/references.md`.
-- **Open (Nov 11).** The app-wide system: one set of tokens and components
-  that every screen follows, so screens stop being designed one at a time.
-  Round 6 shows four candidates: Sideline (Glass with one chalk note per
-  screen), Chalk Talk (the whole app is the board; lineup drawn as a play),
-  Film Room (game film: condensed type, score bugs, season scrubber,
-  telestrator marks) and Scouting Report (printed report: serif, mono,
-  rules, stamps). All four keep native Liquid Glass chrome, the signal
-  colors above, violet for you, and photos.
+- **Decided (Nov 12).** The app-wide system is Film Room with some Chalk
+  Talk (picked from the four round 6 candidates). Film Room is the base:
+  near-black with grain, condensed broadcast type, the season scrubber, and
+  calls as "clips to review" (kept as round 6 drew them). From Chalk Talk:
+  the lineup drawn on the board ("7 of 10 set"), chalk arrows and
+  annotations, and the symmetrical scoreboard with big pictures at the top
+  of Matchup. Matchup below the scoreboard is Film Room's tale of the tape.
+  Both chalk and the white telestrator marker are used. Round 7 on the
+  canvas shows This Week, Matchup and a kit in this system.
+- **Decided (Nov 12).** A little of the stocks feel: player rows and clips
+  get small trend lines and ▲▼ changes like a ticker, and calls read like
+  analyst calls with a conviction level. Football stays the main feel.
+- **Proposed.** Three inks keep the mix from getting busy. Type for every
+  number, name and label. Chalk explains (plays, formations, arrows between
+  things, tallies, habits) and appears only on chalkboard panels and the
+  league map. The marker points at the one thing that decides a screen (one
+  or two marks, five words at most) and appears only on film surfaces.
+- **Proposed.** Trend line: the player's last five weeks of actual points,
+  dashed to this week's projection; byes and outs are hollow dots on the
+  baseline. ▲▼ compares the projection with the five-week average.
+  Conviction: how many signals agree, shown as filled pips (3 of 4).
 - **Proposed.** Liquid Glass is for chrome only (tab bar, switchers, X,
   segmented controls); content surfaces are plain fills or textures. Apple's
   guidance says so, and reports say iOS 27 removes the opt-out.
