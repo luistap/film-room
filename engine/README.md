@@ -36,10 +36,47 @@ uv run filmroom odds export      # all stored props -> ../data/tables/props.parq
 that many credits. Backfill is resumable: games already stored with the same
 snapshot time, markets and regions are skipped.
 
+## ESPN league
+
+`ESPN_LEAGUE_ID_PUBLIC` comes from `../secrets/espn.env`. The ID is never
+printed or written to the manifest (URLs are stored with `{league}`); the raw
+bodies contain it and stay in `../data/`.
+
+```sh
+with-secrets ../secrets/espn.env -- uv run filmroom espn pull   # box scores, every completed week (2025-now)
+uv run filmroom espn export                                     # -> ../data/tables/espn_player_weeks.parquet
+```
+
+## nflverse
+
+```sh
+uv run filmroom nflverse pull    # games.csv, players, and per season 2018-2026: weekly stats, snaps, injuries, weekly rosters
+```
+
+Completed seasons are fetched once; the current season is re-fetched each run
+and kept as a new version.
+
+## Backtests
+
+Calls are rebuilt from what was public before their lock (kickoff - 60
+minutes; a pair locks at the earlier kickoff). Every source carries an
+`available_at` stamp, features read it only through `filmroom.pit`, and
+stats are also checked against the game clock.
+
+```sh
+uv run filmroom backtest baseline    # ESPN projection on close calls; vs. a point-in-time trailing average
+uv run filmroom backtest leakcheck   # planted leaks must trip the alarms (DESIGN.md check 3)
+```
+
 ## Layout
 
 - `src/filmroom/store.py`: append-only raw store with checksums
 - `src/filmroom/schedule.py`: nflverse schedule and kickoff times (UTC)
 - `src/filmroom/odds/`: API client and credit budget, history backfill, parser
+- `src/filmroom/espn/`: league client (raw store, redacted URLs) and box-score parser
+- `src/filmroom/nflverse.py`: release-file loaders and the `available_at` stamping rules
+- `src/filmroom/pit.py`: point-in-time views, allowances, the game-clock guard
+- `src/filmroom/backtest/`: close-pair grading with week-resampled intervals, the
+  plausibility alarm, and the league baseline
 - `tests/fixtures/`: small local copies of each service's responses (see the
   README in each folder for which are real and which follow the docs)

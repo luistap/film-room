@@ -186,6 +186,40 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   deliberately leaky backtest must fail the check.
 - **Proposed.** Paired comparisons on the same inputs; choose the bar before
   running (course measurement practice).
+- **Decided (Nov 12).** What a call is and when it's right:
+  - The graded unit is a start/sit pair: two players at the same position on
+    the same fantasy team and week.
+  - The pick is right if that player outscored the other. Ties are dropped.
+  - Points gained per call are reported alongside.
+  - "Beats his projection" calls are not graded on their own: only 41% of
+    players beat ESPN's projection, so "under" looks right for free.
+- **Decided (Nov 12).** Every signal locks at kickoff − 60 minutes. A pair
+  locks at the earlier of its two kickoffs.
+- **Decided (Nov 12).** The bar, set before running: on held-out 2025, our
+  pick beats ESPN's pick on the pairs where they disagree, with the 95%
+  interval (resampling whole weeks) above 50%. Conviction levels must also
+  rank in order (4 of 4 hits more often than 3 of 4, and so on).
+- **Decided (Nov 12).** Seasons are split three ways:
+  - tune on 2018–2024 (props: 2023–24);
+  - run 2025 once;
+  - keep 2026 weeks 1–9 as a second untouched check, then Receipts.
+- **Decided (Nov 12).** Free data first. Buy the $59 props month once the
+  harness works.
+- **Proposed (Nov 12).** Stamping rules for when data became public, in
+  `engine/src/filmroom/nflverse.py`:
+
+  | Data | Stamped at |
+  |---|---|
+  | Stats and snaps | kickoff + 1 day |
+  | Final injury status | kickoff − 24 h |
+  | Game-day inactives | kickoff − 90 min |
+  | Closing lines | kickoff |
+
+  Closing lines are used through a named 60-minute allowance that is
+  printed with every result, as a stand-in for the line at the lock.
+- **Proposed (Nov 12).** Plausibility alarm: a method right more than 65% of
+  the time on 300+ close calls (projections under 3 points apart) is treated
+  as a leak. ESPN gets 55% on these.
 - **Proposed checks** (`check` command):
   1. Fantasy points match ESPN's totals for a sample of players and D/STs.
   2. Implied totals favor the favorite (nflverse `spread_line` positive means

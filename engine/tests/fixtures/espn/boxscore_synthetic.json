@@ -1,0 +1,126 @@
+{
+ "id": 0,
+ "seasonId": 2026,
+ "scoringPeriodId": 3,
+ "schedule": [
+  {
+   "matchupPeriodId": 1,
+   "home": {
+    "teamId": 1
+   },
+   "away": {
+    "teamId": 2
+   }
+  },
+  {
+   "matchupPeriodId": 3,
+   "home": {
+    "teamId": 1,
+    "rosterForCurrentScoringPeriod": {
+     "entries": [
+      {
+       "lineupSlotId": 4,
+       "playerId": 101,
+       "playerPoolEntry": {
+        "player": {
+         "id": 101,
+         "fullName": "Receiver Alpha",
+         "defaultPositionId": 3,
+         "stats": [
+          {
+           "scoringPeriodId": 3,
+           "statSourceId": 0,
+           "statSplitTypeId": 1,
+           "appliedTotal": 18.4
+          },
+          {
+           "scoringPeriodId": 3,
+           "statSourceId": 1,
+           "statSplitTypeId": 1,
+           "appliedTotal": 12.1
+          },
+          {
+           "scoringPeriodId": 0,
+           "statSourceId": 0,
+           "statSplitTypeId": 0,
+           "appliedTotal": 55.0
+          },
+          {
+           "scoringPeriodId": 2,
+           "statSourceId": 0,
+           "statSplitTypeId": 1,
+           "appliedTotal": 7.0
+          }
+         ]
+        }
+       }
+      },
+      {
+       "lineupSlotId": 20,
+       "playerId": 102,
+       "playerPoolEntry": {
+        "player": {
+         "id": 102,
+         "fullName": "Runner Bravo",
+         "defaultPositionId": 2,
+         "stats": [
+          {
+           "scoringPeriodId": 3,
+           "statSourceId": 1,
+           "statSplitTypeId": 1,
+           "appliedTotal": 9.0
+          }
+         ]
+        }
+       }
+      },
+      {
+       "lineupSlotId": 20,
+       "playerId": 103,
+       "playerPoolEntry": {
+        "player": {
+         "id": 103,
+         "fullName": "Tight End Charlie",
+         "defaultPositionId": 4,
+         "stats": []
+        }
+       }
+      }
+     ]
+    }
+   },
+   "away": {
+    "teamId": 2,
+    "rosterForCurrentScoringPeriod": {
+     "entries": [
+      {
+       "lineupSlotId": 16,
+       "playerId": -16001,
+       "playerPoolEntry": {
+        "player": {
+         "id": -16001,
+         "fullName": "Defense Delta D/ST",
+         "defaultPositionId": 16,
+         "stats": [
+          {
+           "scoringPeriodId": 3,
+           "statSourceId": 0,
+           "statSplitTypeId": 1,
+           "appliedTotal": 9.0
+          },
+          {
+           "scoringPeriodId": 3,
+           "statSourceId": 1,
+           "statSplitTypeId": 1,
+           "appliedTotal": 6.0
+          }
+         ]
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

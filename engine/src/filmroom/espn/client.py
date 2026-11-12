@@ -1,0 +1,97 @@
+"""ESPN fantasy league client.
+
+The league ID is a secret (``ESPN_LEAGUE_ID_PUBLIC`` via ``with-secrets``). It
+is never printed, never written to the manifest, and never put in an error
+message: URLs are recorded with ``{league}`` in its place. Response bodies do
+contain it (ESPN echoes the ``id``); they stay in the gitignored data folder.
+"""
+
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass
+from typing import Any
+
+import httpx
+
+from filmroom.store import RawStore
+
+BASE = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{season}/segments/0/leagues/{league}"
+USER_AGENT = "Mozilla/5.0 (Film Room engine)"
+
+
+class EspnError(RuntimeError):
+    """An ESPN read failed. The message never contains the league ID."""
+
+
+@dataclass
+class EspnLeague:
+    league_id: str
+    store: RawStore
+    client: httpx.Client | None = None
+    pause: float = 0.4  # seconds between calls; ESPN has no published rate limit
+
+    def __post_init__(self) -> None:
+        if not self.league_id:
+            raise EspnError("no league ID; run under with-secrets ../secrets/espn.env")
+        self._owned = self.client is None
+        self.client = self.client or httpx.Client(
+            headers={"User-Agent": USER_AGENT}, timeout=30, follow_redirects=True
+        )
+        self._last = 0.0
+
+    def close(self) -> None:
+        if self._owned and self.client is not None:
+            self.client.close()
+
+    def redact(self, text: str) -> str:
+        return text.replace(self.league_id, "{league}")
+
+    def get(self, season: int, params: list[tuple[str, str]], kind: str, meta: dict) -> Any:
+        wait = self.pause - (time.monotonic() - self._last)
+        if wait > 0:
+            time.sleep(wait)
+        url = BASE.format(season=season, league=self.league_id)
+        try:
+            resp = self.client.get(url, params=params)
+        except httpx.HTTPError as e:  # messages can carry the URL
+            raise EspnError(self.redact(f"{kind} {season}: {type(e).__name__}: {e}")) from None
+        finally:
+            self._last = time.monotonic()
+        shown = self.redact(str(resp.request.url))
+        self.store.put(
+            resp.content,
+            kind=kind,
+            url=shown,
+            status=resp.status_code,
+            meta={"season": season, **meta},
+        )
+        if resp.status_code != 200:
+            raise EspnError(f"{kind} {season} {meta}: HTTP {resp.status_code}")
+        return resp.json()
+
+    def settings(self, season: int) -> Any:
+        """Scoring and roster settings plus the league status (current week)."""
+        return self.get(season, [("view", "mSettings"), ("view", "mStatus")], "espn_settings", {})
+
+    def boxscore(self, season: int, week: int) -> Any:
+        """Every team's roster for the week, with ESPN's final projection and the actual."""
+        return self.get(
+            season,
+            [("view", "mBoxscore"), ("scoringPeriodId", str(week))],
+            "espn_boxscore",
+            {"week": week},
+        )
+
+
+def last_completed_week(status: dict[str, Any]) -> int:
+    """The last scoring period that is over, from ``status`` in an mStatus read.
+
+    During the season ``latestScoringPeriod`` is the week in progress; once the
+    season is over every week up to ``finalScoringPeriod`` is complete.
+    """
+    final = int(status.get("finalScoringPeriod") or 17)
+    if status.get("isActive") is False:
+        return final
+    latest = int(status.get("latestScoringPeriod") or 0)
+    return max(0, min(latest - 1, final))

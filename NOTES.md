@@ -1,7 +1,8 @@
 # Film Room — project notes
 
-Start here in a new agent session: "Read ~/film-room/NOTES.md, SCOPE.md,
-DESIGN.md and docs/research.md." The project is **Film Room** (working name);
+Start here in a new agent session: "Read ~/film-room/NOTES.md, then
+docs/handoff.md, then DESIGN.md and docs/research.md." (`SCOPE.md` records
+why the scope changed.) The project is **Film Room** (working name);
 it started as Regression Radar (see `SCOPE.md`). The folder was renamed from
 `~/regression-radar` to `~/film-room` on Nov 9, 2026.
 
@@ -108,10 +109,20 @@ Engine (`engine/`):
    ESPN's box score (`docs/research.md`).
 4. ESPN league client: rosters, matchups, scoring settings. Score from the
    league's settings and match ESPN's totals (check 1). Archive each league's
-   drafts, transactions and trades once.
+   drafts, transactions and trades once. Started Nov 12: box scores for
+   every completed week (2025–26) go into the raw store, with the league ID
+   kept out of the manifest and errors. Still to do: settings-based
+   scoring with check 1, plus drafts and transactions.
 5. History loaders (nflverse stats, participation and injuries; ESPN past
    projections; FantasyPros archive; Kalshi candles; Open-Meteo Previous
    Runs) and a point-in-time backtest harness with the leakage alarm.
+   Started Nov 12. The nflverse loaders (stats, snaps, injuries, weekly
+   rosters, players; 2018–2026) carry `available_at` stamps, and
+   `filmroom.pit` adds views, allowances and the game-clock guard. Close-pair
+   grading uses week-resampled intervals, and the plausibility alarm,
+   `backtest baseline` and `backtest leakcheck` (check 3) are in. Still to
+   do: FantasyPros, Kalshi, Open-Meteo and depth charts, plus checking
+   whether ESPN returns past projections for unrostered players.
 6. Signals v1 (role, matchup with shrinkage, market, weather, health).
    Calibrate the agreement rule on 2023–24, confirm on held-out 2025. Then the
    `WeekPayload` writer.

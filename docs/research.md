@@ -171,6 +171,20 @@ actual points. The engine's ESPN client should reproduce it. *Checked* Nov 12
 - Paired against a trailing four-game average on the same 1,062 close pairs:
   ESPN 54.4%, trailing average 53.6%. They disagreed on 373 pairs and ESPN won
   191 of them, which can't be told apart from a tie.
+- Engine rebuild (Nov 12, `filmroom backtest baseline`). A fresh ESPN pull
+  into the raw store reproduces every number above exactly. Every RB/WR/TE
+  player-week projected 5+ (2,771) matched an nflverse ID and kickoff
+  through `roster_weekly`'s `espn_id`. *Checked*
+- The trailing average was then rebuilt point-in-time from nflverse, using
+  every game rather than only rostered weeks, as of each pair's lock:
+  - 1,327 pairs where both methods pick: ESPN 54.6%, trailing average 52.4%.
+  - They disagree on 497 pairs. ESPN is right on 52.9% of those (95%
+    interval 48.3–57.7%, so still not distinguishable from a tie), worth
+    +0.82 points per disagreement. *Checked*
+- `filmroom backtest leakcheck` (Nov 12) caught both planted leaks:
+  - stats stamped a day before kickoff, caught by the game-clock guard;
+  - a feature built from the week's own points plus noise, which was right
+    87.7% of the time, caught by the plausibility alarm. *Checked*
 
 ## Markets and expert rankings
 
