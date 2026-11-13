@@ -206,6 +206,104 @@ def cmd_espn_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def defaults_store() -> RawStore:
+    return RawStore(data_dir() / "raw" / "espn_defaults")
+
+
+def coming_week(games: pl.DataFrame, season: int, now) -> int:
+    """The first regular-season week with a game that hasn't kicked off."""
+    ahead = games.filter(
+        (pl.col("season") == season) & (pl.col("game_type") == "REG") & (pl.col("kickoff") > now)
+    )
+    if ahead.is_empty():
+        sys.exit(f"no {season} regular-season games left to snapshot")
+    return int(ahead["week"].min())
+
+
+def cmd_defaults_pull(args: argparse.Namespace) -> int:
+    from filmroom.espn.defaults import DefaultsError, EspnDefaults, latest_reads
+
+    espn = EspnDefaults(defaults_store())
+    have = latest_reads(espn.store)
+    current = current_season()
+    try:
+        for season in parse_seasons(args.seasons):
+            if season in have and season != current and not args.refresh:
+                print(f"{season}: already stored")
+                continue
+            rec = espn.players(season, 1, purpose="history")
+            print(f"{season}: stored ({rec.size:,} bytes)")
+    except DefaultsError as e:
+        print(f"stopped: {e}", file=sys.stderr)
+        return 1
+    finally:
+        espn.close()
+    return 0
+
+
+def cmd_defaults_snapshot(args: argparse.Namespace) -> int:
+    """Save the coming week's projections before kickoff, for the rewrite check."""
+    from filmroom.espn.defaults import DefaultsError, EspnDefaults, player_weeks
+
+    now = utc_now()
+    season = current_season()
+    games = nflverse.games(nflverse_store())
+    week = args.week or coming_week(games, season, now)
+    started = games.filter(
+        (pl.col("season") == season) & (pl.col("week") == week) & (pl.col("kickoff") <= now)
+    ).height
+    espn = EspnDefaults(defaults_store())
+    try:
+        rec = espn.players(season, week, purpose=f"snapshot week {week}")
+    except DefaultsError as e:
+        print(f"stopped: {e}", file=sys.stderr)
+        return 1
+    finally:
+        espn.close()
+    rows = player_weeks(espn.store.read_json(rec), season)
+    n = sum(r["week"] == week and r["projected"] is not None for r in rows)
+    print(f"{season} week {week}: {n} players with a projection, saved {rec.fetched_at}")
+    if started:
+        print(f"note: {started} week-{week} game(s) had already kicked off")
+    return 0
+
+
+def cmd_defaults_export(args: argparse.Namespace) -> int:
+    from filmroom.espn.defaults import stored_player_weeks
+
+    df = stored_player_weeks(defaults_store(), nflverse.games(nflverse_store()))
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    df.write_parquet(out)
+    seasons = df["season"].unique().sort().to_list()
+    weeks = df.select("season", "week").unique().height
+    print(f"{df.height} player-weeks in {weeks} weeks, seasons {seasons} -> {out}")
+    return 0
+
+
+def cmd_defaults_compare(args: argparse.Namespace) -> int:
+    """The forward half of the recomputation check (docs/research.md)."""
+    from filmroom.espn.defaults import DefaultsError, rewrite_check
+
+    season = args.season or current_season()
+    try:
+        r = rewrite_check(defaults_store(), nflverse.games(nflverse_store()), season, args.week)
+    except DefaultsError as e:
+        sys.exit(str(e))
+    print(
+        f"{season} week {args.week}: snapshots {', '.join(r.snapshots)}; after the week {r.after}"
+    )
+    print(f"  players with a snapshot before their kickoff: {r.compared}")
+    print(f"  unchanged: {r.identical}")
+    print(f"  ruled out after the snapshot (projection went to 0): {r.ruled_out}")
+    print(f"  other changes: {r.changed}, mean size {r.mean_abs_change:.2f} pts")
+    if r.corr_with_outcome is not None:
+        print(
+            f"  correlation of those changes with (actual - snapshot): {r.corr_with_outcome:+.2f}"
+        )
+    return 0
+
+
 def cmd_nflverse_pull(args: argparse.Namespace) -> int:
     store = nflverse_store()
     seasons = parse_seasons(args.seasons)
@@ -256,6 +354,54 @@ def cmd_backtest_baseline(args: argparse.Namespace) -> int:
         grade.check_plausible(*name)
     print("  allowances used: " + (", ".join(sorted(allowances)) or "none"))
     return 0
+
+
+def cmd_backtest_history(args: argparse.Namespace) -> int:
+    from filmroom.backtest import grade, history
+    from filmroom.espn.defaults import PROJECTION_ALLOWANCE, stamped, stored_player_weeks
+    from filmroom.espn.parse import stored_player_weeks as league_player_weeks
+    from filmroom.pit import LeakageError
+
+    seasons = parse_seasons(args.seasons)
+    store = nflverse_store()
+    games = nflverse.games(store)
+    pw = stored_player_weeks(defaults_store(), games).filter(pl.col("season").is_in(seasons))
+    if pw.is_empty():
+        sys.exit("no ESPN default-league seasons stored; run `filmroom espn defaults pull` first")
+    print("ESPN's projection, every player (default PPR league), finished weeks only")
+    print("QB/RB/WR/TE projected 5+: mean miss, correlation, share beating the projection;")
+    print("pairs: same position and week, RB/WR/TE, both projected 5+\n")
+    print("season weeks players  miss   corr  beat  close (gap < 3)                    gap 3-5")
+    alarms = []
+    for r in history.by_season(pw):
+        print(
+            f"{r.season}  {r.weeks:5} {r.players:7}  {r.mae:4.2f}  {r.corr:5.3f}  {r.beat:4.0%}"
+            f"  {r.close}  {r.wide.rate:5.1%}"
+        )
+        try:
+            grade.check_plausible(f"{r.season} close calls", r.close)
+        except LeakageError as e:
+            alarms.append(str(e))
+    league = league_player_weeks(espn_store())
+    if not league.is_empty():
+        a = history.league_agreement(pw, league)
+        print(
+            f"\nsame player and week in Luis's league box scores: {a.identical} of {a.compared} "
+            f"projections identical (largest difference {a.max_abs_diff:.2f})"
+        )
+    rosters = nflverse.load(store, "rosters_weekly", seasons)
+    live = pw.filter(
+        pl.col("position").is_in(["QB", "RB", "WR", "TE"]) & (pl.col("projected") >= 5)
+    )
+    st = stamped(live, rosters, games)
+    print(
+        f"stamped at kickoff through nflverse rosters: {st.height} of {live.height} "
+        f"QB/RB/WR/TE player-weeks projected 5+"
+    )
+    print(f"allowance when used as a feature: {PROJECTION_ALLOWANCE.why}")
+    for msg in alarms:
+        print(f"ALARM: {msg}")
+    return 1 if alarms else 0
 
 
 def cmd_backtest_leakcheck(args: argparse.Namespace) -> int:
@@ -322,6 +468,26 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--out", default=str(data_dir() / "tables" / "espn_player_weeks.parquet"))
     sp.set_defaults(func=cmd_espn_export)
 
+    df = espn.add_parser(
+        "defaults", help="ESPN's default PPR league: every player's projections"
+    ).add_subparsers(dest="defaults_cmd", required=True)
+    sp = df.add_parser("pull", help="store each season's projections and actuals")
+    sp.add_argument("--seasons", default=f"2018-{current_season()}")
+    sp.add_argument("--refresh", action="store_true", help="re-read past seasons already stored")
+    sp.set_defaults(func=cmd_defaults_pull)
+    sp = df.add_parser("snapshot", help="save the coming week's projections before kickoff")
+    sp.add_argument("--week", type=int, help="default: the first week with games to come")
+    sp.set_defaults(func=cmd_defaults_snapshot)
+    sp = df.add_parser("export", help="write finished weeks as player-weeks")
+    sp.add_argument(
+        "--out", default=str(data_dir() / "tables" / "espn_default_player_weeks.parquet")
+    )
+    sp.set_defaults(func=cmd_defaults_export)
+    sp = df.add_parser("compare", help="pre-kickoff snapshots vs. ESPN's numbers after the week")
+    sp.add_argument("--week", type=int, required=True)
+    sp.add_argument("--season", type=int)
+    sp.set_defaults(func=cmd_defaults_compare)
+
     nv = sub.add_parser("nflverse", help="nflverse data").add_subparsers(
         dest="nflverse_cmd", required=True
     )
@@ -335,6 +501,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp = bt.add_parser("baseline", help="ESPN projection vs. a trailing average on close calls")
     sp.add_argument("--seasons", default=f"2025-{current_season()}")
     sp.set_defaults(func=cmd_backtest_baseline)
+    sp = bt.add_parser("history", help="ESPN's projection league-wide, season by season")
+    sp.add_argument("--seasons", default=f"2018-{current_season()}")
+    sp.set_defaults(func=cmd_backtest_history)
     sp = bt.add_parser("leakcheck", help="planted leaks must trip the alarms (check 3)")
     sp.add_argument("--seasons", default=f"2025-{current_season()}")
     sp.set_defaults(func=cmd_backtest_leakcheck)

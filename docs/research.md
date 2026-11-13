@@ -192,10 +192,52 @@ actual points. The engine's ESPN client should reproduce it. *Checked* Nov 12
   - 2025 week 5: all 374 players also in Luis's league read had identical
     projections, so his league's scoring matches ESPN's default PPR (that
     week).
-  - *Unverified:* whether the 2018–2024 numbers are the projections as they
-    stood before kickoff or were recomputed later. Check that their
-    close-call accuracy sits near the 55% measured in 2025–26; the
-    plausibility alarm flags anything far above it.
+  - Loaded Nov 12 (`filmroom espn defaults pull`): one read per season
+    (`limit` 3000, slots QB/RB/WR/TE/K/D/ST) returns every player's
+    projection and actual for every week, about 1,100 players and 11–25 MB.
+    2018–2026 is 9 calls and 154,028 finished player-weeks in 150 weeks. A
+    read during a season also carries last season's numbers and projections
+    for every week still to come, so the parser keeps the read's own
+    season and only weeks that were over. *Checked*
+  - Every rostered player-week in Luis's league box scores (4,534 in
+    2025–26) has the identical projection here, so the league-wide history
+    stands in for his league's. *Checked*
+- Were the 2018–2024 projections recomputed after the games? Not
+  wholesale. *Checked* Nov 12 (`filmroom backtest history`):
+
+  | Season | Close calls right (gap < 3) | Mean miss | Correlation |
+  |---|---|---|---|
+  | 2018 | 57.0% (56.1–57.8) | 5.66 | 0.555 |
+  | 2019 | 57.1% (56.4–57.7) | 5.72 | 0.524 |
+  | 2020 | 56.7% (55.9–57.4) | 5.67 | 0.540 |
+  | 2021 | 57.1% (56.4–57.8) | 5.66 | 0.532 |
+  | 2022 | 56.5% (55.9–57.3) | 5.54 | 0.512 |
+  | 2023 | 56.0% (55.2–56.9) | 5.43 | 0.527 |
+  | 2024 | 57.1% (56.4–57.6) | 5.58 | 0.521 |
+  | 2025 | 57.0% (56.1–57.8) | 5.57 | 0.527 |
+  | 2026 (wk 1–9) | 56.3% (55.3–57.2) | 5.60 | 0.536 |
+
+  - League-wide pairs: same position and week, RB/WR/TE, both projected 5+,
+    under 3 points apart; 36,000–44,000 pairs a season, intervals from
+    resampling weeks. Miss and correlation are over QB/RB/WR/TE projected
+    5+.
+  - Hindsight (knowing who got hurt, who sat, who broke a long one) would
+    lift the older seasons above the recent ones. None moves, and all sit
+    far under the 65% alarm. Every season, 39–43% of players beat their
+    projection, the same skew as in Luis's league.
+  - League-wide close calls run about 2 points above his league's 55.1%.
+    Pairs here can be any two players at a position, not two on one roster.
+  - What this can't rule out: every season, 2025–26 included, recomputed the
+    same way, or small touch-ups before kickoff. The forward check covers
+    that. `filmroom espn defaults snapshot` saved week 10 of 2026 before
+    Thursday's kickoff, at 23:58Z and 00:05Z on Nov 12–13, with 686 players
+    projected. A Sunday-morning snapshot follows. After the week,
+    `filmroom espn defaults compare --week 10` checks whether ESPN's stored
+    numbers still equal the last snapshot before each player's game.
+    *Pending*
+  - ESPN `proTeamId` → team: espn-api's map agrees with nflverse's 2026
+    weekly rosters for all 32 teams (677 of 681 players; the other 4 moved
+    recently). *Checked*
 - `filmroom backtest leakcheck` (Nov 12) caught both planted leaks:
   - stats stamped a day before kickoff, caught by the game-clock guard;
   - a feature built from the week's own points plus noise, which was right

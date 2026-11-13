@@ -47,6 +47,23 @@ with-secrets ../secrets/espn.env -- uv run filmroom espn pull   # box scores, ev
 uv run filmroom espn export                                     # -> ../data/tables/espn_player_weeks.parquet
 ```
 
+### ESPN's default league (every player, 2018 on)
+
+No league ID or login: ESPN's default PPR league keeps every player's weekly
+projection and actual. One read per season.
+
+```sh
+uv run filmroom espn defaults pull              # 2018-now; past seasons once, the current one each run
+uv run filmroom espn defaults export            # -> ../data/tables/espn_default_player_weeks.parquet
+uv run filmroom espn defaults snapshot          # the coming week's projections, before kickoff
+uv run filmroom espn defaults compare --week 10 # snapshots vs. ESPN's numbers once the week is over
+```
+
+`snapshot` and `compare` are the forward check that ESPN doesn't rewrite a
+projection after the game. Take a snapshot shortly before each kickoff window
+(Thursday evening, Sunday about 10:30 AM CT), run `pull` after Monday's
+game, then `compare`.
+
 ## nflverse
 
 ```sh
@@ -66,6 +83,7 @@ stats are also checked against the game clock.
 ```sh
 uv run filmroom backtest baseline    # ESPN projection on close calls; vs. a point-in-time trailing average
 uv run filmroom backtest leakcheck   # planted leaks must trip the alarms (DESIGN.md check 3)
+uv run filmroom backtest history     # ESPN's projection league-wide, per season, 2018 on
 ```
 
 ## Layout
@@ -73,10 +91,11 @@ uv run filmroom backtest leakcheck   # planted leaks must trip the alarms (DESIG
 - `src/filmroom/store.py`: append-only raw store with checksums
 - `src/filmroom/schedule.py`: nflverse schedule and kickoff times (UTC)
 - `src/filmroom/odds/`: API client and credit budget, history backfill, parser
-- `src/filmroom/espn/`: league client (raw store, redacted URLs) and box-score parser
+- `src/filmroom/espn/`: league client (raw store, redacted URLs) and box-score parser;
+  `defaults.py` reads ESPN's default league (every player) and runs the rewrite check
 - `src/filmroom/nflverse.py`: release-file loaders and the `available_at` stamping rules
 - `src/filmroom/pit.py`: point-in-time views, allowances, the game-clock guard
 - `src/filmroom/backtest/`: close-pair grading with week-resampled intervals, the
-  plausibility alarm, and the league baseline
+  plausibility alarm, the league baseline, and the league-wide history
 - `tests/fixtures/`: small local copies of each service's responses (see the
   README in each folder for which are real and which follow the docs)

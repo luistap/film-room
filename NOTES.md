@@ -121,8 +121,12 @@ Engine (`engine/`):
    `filmroom.pit` adds views, allowances and the game-clock guard. Close-pair
    grading uses week-resampled intervals, and the plausibility alarm,
    `backtest baseline` and `backtest leakcheck` (check 3) are in. Still to
-   do: FantasyPros, Kalshi, Open-Meteo and depth charts, plus checking
-   whether ESPN returns past projections for unrostered players.
+   do: FantasyPros, Kalshi, Open-Meteo and depth charts. ESPN's past
+   projections for every player, 2018–2026, loaded Nov 12 from ESPN's
+   default PPR league (`filmroom espn defaults pull`, `backtest history`):
+   56–57% on close calls every season, no sign of hindsight. A forward check
+   on 2026 week 10 is pending: snapshots before kickoff, compared after the
+   week.
 6. Signals v1 (role, matchup with shrinkage, market, weather, health).
    Calibrate the agreement rule on 2023–24, confirm on held-out 2025. Then the
    `WeekPayload` writer.

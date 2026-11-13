@@ -227,7 +227,12 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   makes the ESPN comparison league-wide rather than limited to Luis's
   league. For league-wide tests, a pair is two players at the same position
   in the same week, both projected 5+ and under 3 points apart; Luis's
-  league stays the "would it have helped me" view.
+  league stays the "would it have helped me" view. Loaded Nov 12: every
+  season 2018–2026 gets 56–57% of these close calls right, with no sign of
+  hindsight in the older seasons. The 2025 test therefore has about 36,600
+  close pairs instead of about 1,300. ESPN's projection is stamped at
+  kickoff and used at the lock through a named 60-minute allowance, like
+  closing lines.
 - **Decided (Nov 12).** Seasons are split three ways:
   - tune on 2018–2024 (props: 2023–24);
   - run 2025 once;
