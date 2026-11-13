@@ -33,3 +33,7 @@
 !/look/project/
 /look/project/*
 !/look/project/Playbook-Live.dc.html
+
+!/r9/
+/r9/*
+!/r9/*.py

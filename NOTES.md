@@ -168,7 +168,10 @@ runtime doesn't offer that model):
    sheet at 4/5 vs sized to content. Nov 12: Luis approved This Week,
    Matchup and the kit, picked the clips manager sheet, and kept the short
    sheet for one-trade pairs (several trades: a longer scrolling sheet).
-   Next: the remaining screens in the system. The SwiftUI look lab waits
+   Round 8 (page 8, Nov 12): the multi-trade pair sheet, decided the same
+   day. Round 9 (page 9, Nov 12): Player case in two layouts, Roster and
+   Receipts, on real league data; Luis's verdict pending. Next: glance
+   surfaces, states, light mode. The SwiftUI look lab waits
    until Luis asks (Nov 12).
    Engine work continues in parallel (Luis, Nov 10).
 3. `WeekPayload` contract and fixtures built from real league data; Swift

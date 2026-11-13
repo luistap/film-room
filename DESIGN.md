@@ -116,6 +116,27 @@ Facts and sources behind these choices are in `docs/research.md`.
   Past seasons' maps keep each manager's spot from the current season.
 - **Decided (Nov 11).** Mockups may show league mates' real names.
 - Round 4 on the design canvas is a working Playbook prototype of all this.
+- **Proposed (Nov 12, round 9).** Tapping a clip opens its Player case as a
+  sheet over This Week (the sheet rule: 4/5 tall, X, scrolls). Two layouts
+  of the same call are on the canvas:
+  - A, the case as film: face-off, the evidence strongest first (each
+    signal with its source and freshness), and a chalk board of how both
+    players score;
+  - B, a tale of the tape like Matchup: one row per measure, with a bar
+    leaning toward the player it favors.
+
+  Both name the lock time and where the call gets graded.
+- **Proposed (Nov 12, round 9).** Roster: ticker rows grouped by position.
+  A chalk panel shows each position's depth against the league: every
+  team's best starters' ESPN projection a week, averaged over the rest of
+  the regular season, so byes count. A row carries its suitors: teams in the
+  bottom three at that position whose starters he would beat by a point or
+  more a week. This is need only until standings and trade history join it.
+- **Proposed (Nov 12, round 9).** Receipts lists the start/sit calls
+  actually made: same position, one started, one benched. Each shows the
+  pick, both scores and a ✓/✗ stamp with the margin, and a chalk panel
+  states the grading rules. Until Film Room makes calls, ESPN's projection
+  stands in as the caller.
 
 ## Visual design
 

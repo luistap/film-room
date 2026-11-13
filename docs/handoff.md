@@ -29,12 +29,18 @@ working style) into `NOTES.md` and trim this file.
     trend-line and conviction definitions;
   - the clips manager sheet;
   - a short sheet for one-trade pairs.
-- **Round 8 is published:** the multi-trade pair sheet (page r8). Luis's verdict is pending.
+- **Round 8 is decided** (the multi-trade pair sheet, `DESIGN.md`).
+- **Round 9 is published** (page r9, canvas Version 34): Player case in two
+  layouts, Roster, Receipts. Luis's verdict is pending; its choices are
+  Proposed (round 9) in `DESIGN.md`.
 - **Engine: backtesting has started (Nov 12).**
   - The first parts of steps 4–5 of the `NOTES.md` engine plan are done (see In flight).
   - A first baseline is in `docs/research.md` ("Baseline: ESPN's projection
     on close calls"): on close same-position pairs, ESPN's higher projection
     wins 55%.
+  - ESPN's past projections for every player, 2018–2026, are loaded. Every
+    season gets 56–57% of league-wide close calls, so the older seasons show
+    no sign of being recomputed with hindsight.
 - **App code:** only the Xcode templates and the `FilmRoomKit` skeleton.
   - The SwiftUI look lab waits until Luis asks.
   - App screens come after design.
@@ -80,9 +86,8 @@ Other backtest guidance, agreed with Luis:
 - **Intervals:** resample whole weeks, because players in the same week and
   game are correlated.
 
-**Power caveat (raised with Luis on Nov 12; resolved the same day, pending
-the loader, because ESPN keeps past projections for every player from 2018
-on):**
+**Power caveat (raised with Luis on Nov 12; resolved the same day: the
+league-wide ESPN history gives 2025 about 36,600 close pairs):**
 
 - ESPN's past projections exist only for players rostered in his league, and
   only for 2025 onward.
@@ -113,15 +118,37 @@ on):**
   - 49 tests pass. See `engine/README.md` and `docs/research.md`.
   - Still to do: FantasyPros, Kalshi, Open-Meteo and depth-chart loaders,
     and the check on ESPN projections for unrostered players.
-- **Round 8, the multi-trade pair sheet (published Nov 12, page r8, canvas Version 32).**
+- **ESPN's default league: every player's projections, 2018–2026 (done Nov 12).**
+  - `filmroom espn defaults pull | export | snapshot | compare` and
+    `filmroom backtest history`; 58 tests pass. Results are in
+    `docs/research.md`.
+  - The forward check is pending. Week 10 snapshots were taken Nov 12 at
+    5:58 and 6:05 PM CT, before Thursday's kickoff. **Luis runs
+    `cd ~/film-room/engine && uv run filmroom espn defaults snapshot`
+    Sunday Nov 15 around 10:30 AM CT.** After Monday's game (Tuesday is
+    fine), run `uv run filmroom espn defaults pull`, then
+    `uv run filmroom espn defaults compare --week 10`. Record the result
+    in `docs/research.md`.
+- **Round 9 (published Nov 12, page r9, canvas Version 34).** Four boards:
+  `Case-Film` (A) and `Case-Tape` (B) for clip 03, `Roster`, `Receipts`.
+  - Generator: `S/sysgen/r9.js` and `build9.js`, with data from
+    `S/r9/r9_data.py`, giving `r9.json`. Uses the engine's tables (run with
+    `uv run --project ../../engine`).
+  - Made up: the ▲1.8 edge, each signal's points, the props, and
+    conviction. Everything else is ESPN or nflverse.
+  - With the real role and matchup inputs, clip 03 is "2 of 4"
+    (round 7 said 3 of 4).
+  - Receipts: ESPN as the stand-in caller on the 15 start/sit calls Luis
+    made in weeks 1–9. ESPN was right on 7, and he started its pick 14
+    times.
+- **Round 8, the multi-trade pair sheet (published Nov 12, page r8, canvas Version 32; decided).**
   Three boards:
   - `Pair8-2026`: You ⇄ HUZI 2026, 2 trades, sized to content (about 73%).
   - `Pair8-2025`: 2025, 5 trades, capped at 4/5. The whole scroll is drawn
     with the screen edge marked.
   - `Pair8-Tap`: the ambiguous-tap zoom on KTT ⇄ HUZI crossing JST ⇄ DDT.
 
-  Its choices are recorded as Proposed (round 8) in `DESIGN.md`. Luis's
-  verdict is pending.
+  Luis decided it Nov 12 (`DESIGN.md`).
   - Generator: `S/sysgen/r8.js` and `build8.js`, with data from
     `S/r8/pair_data.py`, giving `pair.json`.
   - All facts come from ESPN data. The one exception: the 2025 map reuses
@@ -129,36 +156,30 @@ on):**
   - In both 2026 trades, Luis's side reads "Not in ESPN's data". The trade
     records carry no players, and nothing Huzzi sent appeared on his weekly
     roster.
-- **Known nit, not fixed:** round 7 clip 03 says "’25 lost by 11.5". The
-  unrounded margin is 11.56, so it should read 11.6.
+- **Known nits, not fixed:**
+  - Round 7's manager sheet, clip 03, says "’25 lost by 11.5". The
+    unrounded margin is 11.56, so it should read 11.6.
+  - Round 7's This Week clip 03 draws Meyers's projection as 12.7; ESPN had
+    11.6.
 
 ## Next, in order
 
 Design track:
 
-1. Luis reviews round 8. Record the pair-sheet rule (it is Proposed now).
-2. Next screens in the Film Room + chalk system, built from the round 7 kit:
-   - Player case;
-   - Roster, with ticker rows: trend line, and ▲▼ vs. the five-week
-     average;
-   - Receipts.
-3. Then:
+1. Luis reviews round 9: pick case layout A or B, and confirm Roster and
+   Receipts. Record the choices in `DESIGN.md`.
+2. Then:
    - the glance surfaces: home and Lock Screen widgets, Dynamic Island and
      Live Activity phases;
    - the states: No call, bye, questionable, live, final, empty, stale;
    - light mode, which comes second.
-4. The SwiftUI look lab, only when Luis asks.
+3. The SwiftUI look lab, only when Luis asks.
 
 Engine track (`NOTES.md` "Plan" has the full list):
 
 1. Finish steps 4–5 (in flight).
-2. Load ESPN's past projections for every player, 2018–2026, from the
-   default PPR league (checked Nov 12; `docs/research.md`). Store them raw
-   and stamp them at kickoff with the same allowance as closing lines.
-   - First confirm that 2018–2024 close-call accuracy sits near 55%, i.e.
-     that the projections weren't recomputed with hindsight.
-   - This answers the power caveat: the ESPN comparison becomes
-     league-wide.
+2. ESPN's past projections for every player: loaded Nov 12, backward
+   check passed. Finish the forward check on week 10 (In flight).
 3. Build signals one at a time, each tested alone against the baselines
    before it joins the agreement rule:
    - role;
@@ -206,7 +227,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 | What | Where |
 |---|---|
 | Repo | `~/film-room` (GitHub `luistap/film-room`, private) |
-| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r8, opens on r8) |
+| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r9, opens on r9) |
 | Concept page (Nov 9) | https://claude.ai/artifact/CqjLcmHNxPGuRZjjY6YZkT |
 | Secrets | `secrets/odds-api.env`, `secrets/espn.env` (SOPS); run with `with-secrets FILE -- CMD` |
 | Engine data | `data/` (gitignored): `raw/<source>/` append-only plus `tables/` |
@@ -247,7 +268,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
     `r5/pid_blob.json`.
   - Local preview copies are in `K.LOCAL` and `blobMap()`.
 - **Generate and look:**
-  - Run `cd S/sysgen && node build7.js [filter]`.
+  - Run `cd S/sysgen && node build9.js [filter]` (or the round's own build).
   - It writes boards to `look/project/` and previews to `out7/`: headless
     Chrome screenshots at 430 × board height, plus checks for tag balance,
     unfilled `{{holes}}` and blobs with no local copy.
@@ -296,6 +317,8 @@ Decisions are in `DESIGN.md`. The rounds, briefly:
 | 5 | Four manager-sheet directions | Liked the chalk scouting notes and drawn draft habits |
 | 6 | Four whole systems (Sideline, Chalk Talk, Film Room, Scouting Report) | Film Room with some Chalk Talk |
 | 7 | The mix: This Week, Matchup, kit, two manager sheets, pair sheet tall vs. fit | All approved; clips sheet; fit for one-trade pairs |
+| 8 | Multi-trade pair sheet, ambiguous tap | Decided as drawn |
+| 9 | Player case (A film, B tape), Roster, Receipts | Pending |
 
 What Luis has reacted to:
 
