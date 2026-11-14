@@ -142,6 +142,22 @@ Facts and sources behind these choices are in `docs/research.md`.
   pick, both scores and a ✓/✗ stamp with the margin, and a chalk panel
   states the grading rules. Until Film Room makes calls, ESPN's projection
   stands in as the caller.
+- **Decided (Nov 14, round 10).** Widgets by size: small shows the
+  matchup; medium and the Lock Screen set lead with the calls. No widget
+  shows a live score, because iOS refreshes widgets only every 15–60
+  minutes; during games they show a locked state and the score lives in
+  the Live Activity.
+- **Proposed (Nov 14, round 10).** Large carries the matchup, every clip,
+  and your starters by kickoff window. During games, every widget shows who
+  is playing now, who is done and who is later, worked out from the kickoff
+  schedule (done = 3½ hours after kickoff), so it stays right between
+  refreshes. Before a lock, a countdown replaces the lock time.
+- **Proposed (Nov 14, round 10).** Two directions for medium: A in film
+  type only (the call, its edge and conviction, then the heads-ups), and B
+  with a small chalk panel (the face-off before the lock, the kickoff
+  windows during games). The Lock Screen set is a rectangular call, two
+  gauges and an inline line; it renders in grayscale, so ▲, pips and gauges
+  carry every signal.
 
 ## Visual design
 

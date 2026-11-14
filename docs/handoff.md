@@ -33,6 +33,9 @@ working style) into `NOTES.md` and trim this file.
 - **Round 9 is decided (Nov 14)** (page r9, canvas Version 38): Player case
   uses layout B with A's gray-out and "How they score"; Roster and
   Receipts as drawn (`DESIGN.md`).
+- **Round 10 is published** (page r10, canvas Version 40): the widgets.
+  Luis's verdict is pending; its choices are under round 10 in
+  `DESIGN.md`.
 - **Engine: backtesting has started (Nov 12).**
   - The first parts of steps 4–5 of the `NOTES.md` engine plan are done (see In flight).
   - A first baseline is in `docs/research.md` ("Baseline: ESPN's projection
@@ -129,6 +132,17 @@ league-wide ESPN history gives 2025 about 36,600 close pairs):**
     fine), run `uv run filmroom espn defaults pull`, then
     `uv run filmroom espn defaults compare --week 10`. Record the result
     in `docs/research.md`.
+- **Round 10, the widgets (published Nov 14, page r10, canvas Version 40).**
+  Nine boards in three rows (Wednesday 9:00a, Sunday 7:00a before the first
+  lock, Sunday 1:20p during games), each row with `W-<moment>-Home`
+  (medium A, medium B, small), `W-<moment>-Large` and `W-<moment>-Lock`.
+  - Generator: `S/sysgen/r10.js` and `build10.js`, with data from
+    `S/r10/r10_data.py`, giving `r10.json` (the Nov 10 lineup and
+    projections, records, week 9's result, kickoffs).
+  - Made up: the ▲1.8 edge and pips, the three moments, the wallpaper and
+    the blank app tiles.
+  - iOS 27's extra-large portrait widget is not drawn; its exact size is
+    not in `docs/research.md`.
 - **Round 9 (published Nov 12, page r9; decided Nov 14, canvas Version 38).**
   Five boards: `Case-Film` (A) and `Case-Tape` (B) for clip 03, `Roster`,
   `Receipts`, and `Case`, the decided case (B with A's gray-out and
@@ -168,12 +182,13 @@ league-wide ESPN history gives 2025 about 36,600 close pairs):**
 
 Design track:
 
-1. Next:
-   - the glance surfaces: home and Lock Screen widgets, Dynamic Island and
-     Live Activity phases;
+1. Luis reviews round 10: pick medium A or B, and confirm the rest.
+   Record the choices in `DESIGN.md`.
+2. Next:
+   - Dynamic Island and Live Activity phases (pregame, live, final);
    - the states: No call, bye, questionable, live, final, empty, stale;
    - light mode, which comes second.
-2. The SwiftUI look lab, only when Luis asks.
+3. The SwiftUI look lab, only when Luis asks.
 
 Engine track (`NOTES.md` "Plan" has the full list):
 
@@ -227,7 +242,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 | What | Where |
 |---|---|
 | Repo | `~/film-room` (GitHub `luistap/film-room`, private) |
-| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r9, opens on r9) |
+| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r10, opens on r10) |
 | Concept page (Nov 9) | https://claude.ai/artifact/CqjLcmHNxPGuRZjjY6YZkT |
 | Secrets | `secrets/odds-api.env`, `secrets/espn.env` (SOPS); run with `with-secrets FILE -- CMD` |
 | Engine data | `data/` (gitignored): `raw/<source>/` append-only plus `tables/` |
@@ -268,7 +283,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
     `r5/pid_blob.json`.
   - Local preview copies are in `K.LOCAL` and `blobMap()`.
 - **Generate and look:**
-  - Run `cd S/sysgen && node build9.js [filter]` (or the round's own build).
+  - Run `cd S/sysgen && node build10.js [filter]` (or the round's own build).
   - It writes boards to `look/project/` and previews to `out7/`: headless
     Chrome screenshots at 430 × board height, plus checks for tag balance,
     unfilled `{{holes}}` and blobs with no local copy.

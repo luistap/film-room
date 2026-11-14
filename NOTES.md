@@ -171,7 +171,10 @@ runtime doesn't offer that model):
    Round 8 (page 8, Nov 12): the multi-trade pair sheet, decided the same
    day. Round 9 (page 9, Nov 12): Player case in two layouts, Roster and
    Receipts, on real league data. Nov 14: Luis picked case layout B with
-   two parts of A, and approved Roster and Receipts. Next: glance
+   two parts of A, and approved Roster and Receipts. Round 10 (page 10,
+   Nov 14): home and Lock Screen widgets at three moments of the week;
+   Luis's verdict pending. Next: Dynamic Island and Live Activity, then the
+   rest of the glance
    surfaces, states, light mode. The SwiftUI look lab waits
    until Luis asks (Nov 12).
    Engine work continues in parallel (Luis, Nov 10).

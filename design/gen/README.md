@@ -13,11 +13,12 @@ relative to it, so the layout matters.
 
 | Path | What | In git |
 |---|---|---|
-| `sysgen/` | Rounds 6–8 (see below) | yes |
+| `sysgen/` | Rounds 6–10 (see below) | yes |
 | `r5/` | Round 5 `gen.js`; `dc.js`, a local runner for `<x-dc>` boards (renders Playbook-Live state, `blobMap()`); draft analysis | code only |
 | `geo/` | Round 3 map layout (`geo.py`, which produces `geo.json`) | code only |
 | `r8/pair_data.py` | Builds `r8/pair.json` for the pair sheets: `python3 r8/pair_data.py .` | yes |
 | `r9/r9_data.py` | Builds `r9/r9.json` (case, roster, depth, suitors, receipts) from the engine's tables: `uv run --project ../../engine python -I r9/r9_data.py .` | yes |
+| `r10/r10_data.py` | Builds `r10/r10.json` (lineup, matchup, kickoffs) for the widgets; needs `r9/r9.json`: `uv run --project ../../engine python -I r10/r10_data.py .` | yes |
 | `look/project/Playbook-Live.dc.html` | The hand-written interactive map board | yes |
 | `look/project/*` (the rest) | Working copy of the canvas: `canvas.json` and generated boards; the publish source | no |
 | `trades/` | ESPN pulls: box scores, transactions, drafts, names. The transactions hold **other managers' private offers**; never commit them | no |
@@ -34,12 +35,13 @@ The `sysgen/` files:
 - `r8.js` and `build8.js`: round 8.
 - `r9.js` and `build9.js`: round 9. Content is laid out in flow, and `build9.js`
   measures each board's height in headless Chrome before framing it.
+- `r10.js` and `build10.js`: round 10, the widgets (fixed 430 × 932 screens).
 
 ## Run
 
 ```sh
 cd sysgen && npm ci          # rough.js and perfect-freehand, local to this folder
-node build9.js [filter]      # boards -> ../look/project, previews -> out9/ (build8.js etc. for older rounds)
+node build10.js [filter]     # boards -> ../look/project, previews -> out10/ (build9.js etc. for older rounds)
 ```
 
 Previews are headless Chrome screenshots at 430 px wide by the board's
