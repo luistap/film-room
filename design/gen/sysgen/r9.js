@@ -176,7 +176,7 @@ function caseFilm() {
 
 // B · the case as a tale of the tape: chalk scoreboard, then rows that lean toward whoever they favor
 function tapeScore(o = {}) {
-  const w = 394, h = 168;
+  const w = 394, h = 168, cap = o.big ? 11.5 : 9.5;
   const inner = `<div style="position: absolute; left: 10px; top: 12px">${ringImg(headId(A.pid, A.name), 64, C.green, { seed: 3 })}</div>
 <div style="position: absolute; right: 10px; top: 12px">${ringImg(headId(Bm.pid, Bm.name), 64, T.chalk, { seed: 6, img: o.gray ? GRAY : '' })}</div>
 <div style="position: absolute; left: 94px; right: 94px; top: 18px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline">
@@ -184,14 +184,16 @@ function tapeScore(o = {}) {
   <span style="font-family: ${T.hand}; font-size: 22px; font-weight: 700; color: ${T.chalkMuted}; padding: 0 4px">vs</span>
   <span style="font-family: ${T.cond}; font-size: 38px; font-weight: 800; line-height: 1; color: ${T.sub}; text-align: right">${f1(Bm.proj10)}</span>
 </div>
-<div style="position: absolute; left: 96px; right: 96px; top: 62px; display: flex; justify-content: center">${mono('ESPN proj · wk 10', { size: 9.5 })}</div>
+<div style="position: absolute; left: 96px; right: 96px; top: 62px; display: flex; justify-content: center">${mono('ESPN proj · wk 10', { size: cap })}</div>
 <div style="position: absolute; left: 12px; top: 98px; font-family: ${T.hand}; font-size: 19px; font-weight: 700; color: ${T.chalk}; line-height: 1.05">Jameson<br><span style="font-size: 16px; color: ${T.chalkMuted}">Munich · ${kickA}</span></div>
 <div style="position: absolute; right: 12px; top: 98px; font-family: ${T.hand}; font-size: 19px; font-weight: 700; color: ${T.chalkSub}; line-height: 1.05; text-align: right">Meyers<br><span style="font-size: 16px; color: ${T.chalkMuted}">@ TEN · ${kickB}</span></div>
 ${chalkSvg(w, h, strokePaths(rPath('M150 118 Q130 128 112 120', { seed: 5 }).concat([arrowHead(110, 119, Math.PI + 0.3, 8)]), C.green, 2, chalkAttr(0.9)))}
 <div style="position: absolute; left: 152px; right: 120px; top: 104px; text-align: center; font-family: ${T.hand}; font-size: 22px; font-weight: 700; color: ${C.green}">start him</div>`;
   return board(h, inner);
 }
-function tapeRows() {
+// o.big: the decided case's larger labels (Luis, Nov 14); without it, round 9's B as proposed
+function tapeRows(o = {}) {
+  const z = o.big ? { row: 12.5, sig: 11, sigCol: T.muted, rank: 11.5, head: 11.5 } : { row: 10, sig: 8.5, sigCol: '#5A5A60', rank: 9, head: 9.5 };
   const rows = [
     ['ESPN proj', 'wk 10', f1(A.proj10), f1(Bm.proj10), A.proj10, Bm.proj10],
     ['Last 5 avg', 'trend', f1(A.avg5), f1(Bm.avg5), A.avg5, Bm.avg5],
@@ -209,9 +211,9 @@ function tapeRows() {
     const col = !strong ? '#5A5A60' : rel > 0 ? C.green : C.red;
     const len = Math.min(1, Math.abs(rel) / 0.5) * 150;
     return `<div style="position: relative; display: grid; grid-template-columns: minmax(0,1fr) 104px minmax(0,1fr); align-items: center; height: ${RH}px">
-  <span style="text-align: right; padding-right: 6px"><span style="font-family: ${T.cond}; font-size: 24px; font-weight: 700">${a}</span>${ra ? mono(' ' + ra, { size: 9 }) : ''}</span>
-  <span style="display: flex; flex-direction: column; align-items: center; gap: 1px"><span style="font-family: ${T.mono}; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; color: ${T.sub}; text-transform: uppercase; white-space: nowrap">${l}</span>${mono(sig, { size: 8.5, color: '#5A5A60' })}</span>
-  <span style="padding-left: 6px"><span style="font-family: ${T.cond}; font-size: 24px; font-weight: 700; color: ${T.sub}">${b}</span>${rb ? mono(' ' + rb, { size: 9 }) : ''}</span>
+  <span style="text-align: right; padding-right: 6px"><span style="font-family: ${T.cond}; font-size: 24px; font-weight: 700">${a}</span>${ra ? mono(' ' + ra, { size: z.rank }) : ''}</span>
+  <span style="display: flex; flex-direction: column; align-items: center; gap: 1px"><span style="font-family: ${T.mono}; font-size: ${z.row}px; font-weight: 700; letter-spacing: 0.8px; color: ${T.sub}; text-transform: uppercase; white-space: nowrap">${l}</span>${mono(sig, { size: z.sig, color: z.sigCol })}</span>
+  <span style="padding-left: 6px"><span style="font-family: ${T.cond}; font-size: 24px; font-weight: 700; color: ${T.sub}">${b}</span>${rb ? mono(' ' + rb, { size: z.rank }) : ''}</span>
   <span style="position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255,255,255,0.05)"></span>
   ${len ? `<span style="position: absolute; bottom: 0; height: 2px; ${rel > 0 ? 'right: 50%' : 'left: 50%'}; width: ${len.toFixed(0)}px; background: ${col}"></span>` : ''}
 </div>`;
@@ -219,7 +221,7 @@ function tapeRows() {
   // marker: the two role rows that decide it
   const loop = markerSvg(394, 2 * RH + 20, markerLoop(197, RH + 4, 196, RH - 2, { size: 4, seed: 6, rot: -2.8, turns: 1.08 }), `left: 0; top: ${2 * RH - 4}px`);
   return `<div style="position: relative">
-  <div style="display: flex; justify-content: space-between; align-items: end; height: 22px; margin-bottom: 6px">${mono('Jameson W.', { color: T.ink, w: 700 })}${mono('Tale of the tape', { size: 9.5 })}${mono('Meyers', { color: T.sub, w: 700 })}</div>
+  <div style="display: flex; justify-content: space-between; align-items: end; height: 22px; margin-bottom: 6px">${mono('Jameson W.', { color: T.ink, w: 700 })}${mono('Tale of the tape', { size: z.head })}${mono('Meyers', { color: T.sub, w: 700 })}</div>
   <div style="position: relative">${html}${loop}</div>
   ${markerNote('the deep role', `right: -10px; top: ${4 * RH + 46}px; transform: rotate(-4deg)`, 16)}
 </div>`;
@@ -257,9 +259,9 @@ function caseTape() {
 function caseDecided() {
   return `<div style="display: flex; flex-direction: column; gap: 16px">
   ${caseHeader()}
-  ${tapeScore({ gray: true })}
+  ${tapeScore({ gray: true, big: true })}
   ${callLine()}
-  ${tapeRows()}
+  ${tapeRows({ big: true })}
   <div style="display: flex; flex-wrap: wrap; gap: 6px">${F.chip('g', '▲ Role +' + f1(CASE.role))}${F.chip('g', '▲ Market +' + f1(CASE.market))}${F.chip('n', '▼ Matchup −' + f1(-CASE.matchup))}</div>
   ${scoreBoard()}
   ${caseFooter()}
@@ -472,4 +474,4 @@ function boards() {
   ].map((b) => ({ ...b, families }));
 }
 
-module.exports = { boards, B9, REC, CASE };
+module.exports = { boards, B9, REC, CASE, headId, GRAY };
