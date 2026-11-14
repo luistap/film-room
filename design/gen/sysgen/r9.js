@@ -74,11 +74,13 @@ function caseFooter() {
 </div>`;
 }
 
+const GRAY = 'filter: grayscale(1) brightness(0.9); opacity: 0.8'; // the player you are not starting
+
 // A · the case as film: face-off, then the evidence strongest first, then how they score on the board
 function faceoff() {
   const side = (s, pick) => `<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
     <div style="position: relative; height: 118px; border-radius: 10px; overflow: hidden; background: #1A1A1D; ${pick ? `box-shadow: inset 0 3px 0 ${C.green}` : ''}">
-      <img src="${blob(headId(s.pid, s.name))}" alt="" style="position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 168px; height: 122px; object-fit: cover; object-position: 50% 10%; ${pick ? '' : 'filter: grayscale(1) brightness(0.9); opacity: 0.8'}">
+      <img src="${blob(headId(s.pid, s.name))}" alt="" style="position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 168px; height: 122px; object-fit: cover; object-position: 50% 10%; ${pick ? '' : GRAY}">
     </div>
     <span style="font-family: ${T.cond}; font-size: 24px; font-weight: 800; line-height: 1; text-transform: uppercase; ${pick ? '' : `color: ${T.sub}`}">${short(s.name)}</span>
     <span style="display: flex; flex-direction: column; gap: 1px">${mono(`${s.nfl} ${s.name === A.name ? 'vs' : s.home ? 'v' : '@'} ${s.opp}`, { size: 9.5 })}${mono(`Sun ${s.name === A.name ? kickA + ' · Munich' : kickB}`, { size: 9.5 })}</span>
@@ -136,15 +138,15 @@ function allowedBars() {
 }
 function scoreBoard() {
   // chalk dot plot: each 2026 game as a dot on 0-30, ESPN's week 10 projection as a tick
-  const w = 394, h = 196, x0 = 92, x1 = 372, x = (v) => x0 + (Math.min(v, 30) / 30) * (x1 - x0);
+  const w = 394, h = 206, x0 = 92, x1 = 372, x = (v) => x0 + (Math.min(v, 30) / 30) * (x1 - x0);
   const lane = (s, y, col, seed) => {
     const dots = s.weeks.map((v, i) => (v == null ? '' : `<circle cx="${x(v).toFixed(1)}" cy="${(y + ((i % 3) - 1) * 6).toFixed(1)}" r="4.2" fill="${col}" ${chalkAttr(0.85)}></circle>`)).join('');
     const tick = strokePaths(rLine(x(s.proj10), y - 16, x(s.proj10), y + 16, { seed, roughness: 0.8 }), T.chalk, 2, chalkAttr(0.9));
     const axis = strokePaths(rLine(x0, y, x1, y, { seed: seed + 3, roughness: 0.6 }), T.chalk, 1.2, chalkAttr(0.3));
     return axis + tick + dots;
   };
-  const yA = 70, yB = 136;
-  const ticks = [0, 10, 20, 30].map((v) => `<div style="position: absolute; left: ${x(v) - 12}px; top: 164px; width: 24px; text-align: center; font-family: ${T.hand}; font-size: 15px; font-weight: 700; color: ${T.chalkMuted}">${v}</div>`).join('');
+  const yA = 80, yB = 146;
+  const ticks = [0, 10, 20, 30].map((v) => `<div style="position: absolute; left: ${x(v) - 12}px; top: 174px; width: 24px; text-align: center; font-family: ${T.hand}; font-size: 15px; font-weight: 700; color: ${T.chalkMuted}">${v}</div>`).join('');
   const inner = `${chalkSvg(w, h, lane(A, yA, T.chalk, 3) + lane(Bm, yB, 'rgba(237,237,228,0.55)', 7))}
 <div style="position: absolute; left: 14px; top: 10px">${chalkHead('How they score · 2026', { w: 210, size: 24 })}</div>
 <div style="position: absolute; left: 14px; top: ${yA - 12}px; font-family: ${T.hand}; font-size: 20px; font-weight: 700; color: ${T.chalk}">Jameson</div>
@@ -173,10 +175,10 @@ function caseFilm() {
 }
 
 // B · the case as a tale of the tape: chalk scoreboard, then rows that lean toward whoever they favor
-function tapeScore() {
+function tapeScore(o = {}) {
   const w = 394, h = 168;
   const inner = `<div style="position: absolute; left: 10px; top: 12px">${ringImg(headId(A.pid, A.name), 64, C.green, { seed: 3 })}</div>
-<div style="position: absolute; right: 10px; top: 12px">${ringImg(headId(Bm.pid, Bm.name), 64, T.chalk, { seed: 6 })}</div>
+<div style="position: absolute; right: 10px; top: 12px">${ringImg(headId(Bm.pid, Bm.name), 64, T.chalk, { seed: 6, img: o.gray ? GRAY : '' })}</div>
 <div style="position: absolute; left: 94px; right: 94px; top: 18px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline">
   <span style="font-family: ${T.cond}; font-size: 38px; font-weight: 800; line-height: 1">${f1(A.proj10)}</span>
   <span style="font-family: ${T.hand}; font-size: 22px; font-weight: 700; color: ${T.chalkMuted}; padding: 0 4px">vs</span>
@@ -246,6 +248,20 @@ function caseTape() {
   ${tapeRows()}
   <div style="display: flex; flex-wrap: wrap; gap: 6px">${F.chip('g', '▲ Role +' + f1(CASE.role))}${F.chip('g', '▲ Market +' + f1(CASE.market))}${F.chip('n', '▼ Matchup −' + f1(-CASE.matchup))}</div>
   ${weeklyTape()}
+  ${caseFooter()}
+</div>`;
+}
+
+// Decided (Nov 14): B, with A's gray-out of the other player and A's "How they score" board
+// in place of B's weekly bars (same games, drawn as A's chalk dot plot)
+function caseDecided() {
+  return `<div style="display: flex; flex-direction: column; gap: 16px">
+  ${caseHeader()}
+  ${tapeScore({ gray: true })}
+  ${callLine()}
+  ${tapeRows()}
+  <div style="display: flex; flex-wrap: wrap; gap: 6px">${F.chip('g', '▲ Role +' + f1(CASE.role))}${F.chip('g', '▲ Market +' + f1(CASE.market))}${F.chip('n', '▼ Matchup −' + f1(-CASE.matchup))}</div>
+  ${scoreBoard()}
   ${caseFooter()}
 </div>`;
 }
@@ -450,6 +466,7 @@ function boards() {
   return [
     { file: 'Case-Film.dc.html', title: 'Player case · A · the case as film', flow: caseFilm(), wrap: (h, c) => sheetWrap('Player case', h, c), pad: '20px 18px 40px' },
     { file: 'Case-Tape.dc.html', title: 'Player case · B · tale of the tape', flow: caseTape(), wrap: (h, c) => sheetWrap('Player case', h, c), pad: '20px 18px 40px' },
+    { file: 'Case.dc.html', title: 'Player case · decided · B with A’s gray-out and How they score', flow: caseDecided(), wrap: (h, c) => sheetWrap('Player case', h, c), pad: '20px 18px 40px' },
     { file: 'Roster.dc.html', title: 'Roster', flow: rosterFlow(), wrap: (h, c) => tabWrap(1, h, c), pad: '0', width: 394 },
     { file: 'Receipts.dc.html', title: 'Receipts', flow: receiptsFlow(), wrap: (h, c) => tabWrap(3, h, c), pad: '0', width: 394 },
   ].map((b) => ({ ...b, families }));

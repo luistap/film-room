@@ -170,7 +170,8 @@ runtime doesn't offer that model):
    sheet for one-trade pairs (several trades: a longer scrolling sheet).
    Round 8 (page 8, Nov 12): the multi-trade pair sheet, decided the same
    day. Round 9 (page 9, Nov 12): Player case in two layouts, Roster and
-   Receipts, on real league data; Luis's verdict pending. Next: glance
+   Receipts, on real league data. Nov 14: Luis picked case layout B with
+   two parts of A, and approved Roster and Receipts. Next: glance
    surfaces, states, light mode. The SwiftUI look lab waits
    until Luis asks (Nov 12).
    Engine work continues in parallel (Luis, Nov 10).

@@ -52,7 +52,7 @@ const chalkNote = (t) => `<div style="display: flex; gap: 10px; align-items: bas
 function ringImg(id, size, col = T.chalk, o = {}) {
   const pad = 6, s = size + pad * 2;
   const ds = rCircle(s / 2, s / 2, size + 6, { seed: o.seed || 4, roughness: 1.3 });
-  return `<span style="position: relative; width: ${s}px; height: ${s}px; flex-shrink: 0; display: inline-block"><img src="${blob(id)}" alt="" style="position: absolute; left: ${pad}px; top: ${pad}px; width: ${size}px; height: ${size}px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; background: rgba(255,255,255,0.08)"><svg aria-hidden="true" width="${s}" height="${s}" style="position: absolute; left: 0; top: 0; overflow: visible">${strokePaths(ds, col, 2, chalkAttr(0.85))}</svg></span>`;
+  return `<span style="position: relative; width: ${s}px; height: ${s}px; flex-shrink: 0; display: inline-block"><img src="${blob(id)}" alt="" style="position: absolute; left: ${pad}px; top: ${pad}px; width: ${size}px; height: ${size}px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; background: rgba(255,255,255,0.08); ${o.img || ''}"><svg aria-hidden="true" width="${s}" height="${s}" style="position: absolute; left: 0; top: 0; overflow: visible">${strokePaths(ds, col, 2, chalkAttr(0.85))}</svg></span>`;
 }
 function ringLogo(abbrev, size, col = T.chalk, o = {}) {
   const pad = 7, s = size + pad * 2;

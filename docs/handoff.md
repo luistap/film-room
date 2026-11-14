@@ -30,9 +30,9 @@ working style) into `NOTES.md` and trim this file.
   - the clips manager sheet;
   - a short sheet for one-trade pairs.
 - **Round 8 is decided** (the multi-trade pair sheet, `DESIGN.md`).
-- **Round 9 is published** (page r9, canvas Version 34): Player case in two
-  layouts, Roster, Receipts. Luis's verdict is pending; its choices are
-  Proposed (round 9) in `DESIGN.md`.
+- **Round 9 is decided (Nov 14)** (page r9, canvas Version 38): Player case
+  uses layout B with A's gray-out and "How they score"; Roster and
+  Receipts as drawn (`DESIGN.md`).
 - **Engine: backtesting has started (Nov 12).**
   - The first parts of steps 4–5 of the `NOTES.md` engine plan are done (see In flight).
   - A first baseline is in `docs/research.md` ("Baseline: ESPN's projection
@@ -129,8 +129,10 @@ league-wide ESPN history gives 2025 about 36,600 close pairs):**
     fine), run `uv run filmroom espn defaults pull`, then
     `uv run filmroom espn defaults compare --week 10`. Record the result
     in `docs/research.md`.
-- **Round 9 (published Nov 12, page r9, canvas Version 34).** Four boards:
-  `Case-Film` (A) and `Case-Tape` (B) for clip 03, `Roster`, `Receipts`.
+- **Round 9 (published Nov 12, page r9; decided Nov 14, canvas Version 38).**
+  Five boards: `Case-Film` (A) and `Case-Tape` (B) for clip 03, `Roster`,
+  `Receipts`, and `Case`, the decided case (B with A's gray-out and
+  "How they score").
   - Generator: `S/sysgen/r9.js` and `build9.js`, with data from
     `S/r9/r9_data.py`, giving `r9.json`. Uses the engine's tables (run with
     `uv run --project ../../engine`).
@@ -166,14 +168,12 @@ league-wide ESPN history gives 2025 about 36,600 close pairs):**
 
 Design track:
 
-1. Luis reviews round 9: pick case layout A or B, and confirm Roster and
-   Receipts. Record the choices in `DESIGN.md`.
-2. Then:
+1. Next:
    - the glance surfaces: home and Lock Screen widgets, Dynamic Island and
      Live Activity phases;
    - the states: No call, bye, questionable, live, final, empty, stale;
    - light mode, which comes second.
-3. The SwiftUI look lab, only when Luis asks.
+2. The SwiftUI look lab, only when Luis asks.
 
 Engine track (`NOTES.md` "Plan" has the full list):
 
