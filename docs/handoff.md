@@ -1,8 +1,9 @@
-# Session handoff — Nov 12, 2026
+# Session handoff — Nov 14, 2026
 
-Written at the end of a long session that was compacted several times. To
-start a fresh session, paste: "Read ~/film-room/NOTES.md, then
-docs/handoff.md, then DESIGN.md and docs/research.md."
+Written at the end of the Nov 12–14 session (rounds 9 and 10, ESPN's
+league-wide projections). To start a fresh session, paste: "Read
+~/film-room/NOTES.md, then docs/handoff.md, then DESIGN.md and
+docs/research.md." and add the task (see Next, in order).
 
 This file doesn't repeat those docs:
 
@@ -33,9 +34,10 @@ working style) into `NOTES.md` and trim this file.
 - **Round 9 is decided (Nov 14)** (page r9, canvas Version 38): Player case
   uses layout B with A's gray-out and "How they score"; Roster and
   Receipts as drawn (`DESIGN.md`).
-- **Round 10 is published** (page r10, canvas Version 40): the widgets.
-  Luis's verdict is pending; its choices are under round 10 in
-  `DESIGN.md`.
+- **Round 10 is decided (Nov 14)** (page r10, canvas Version 41): the
+  widgets. Medium uses direction B (chalk panel); the large widget keeps
+  the kickoff-window strip. The during-games rule and the Lock Screen set
+  are still Proposed (`DESIGN.md`).
 - **Engine: backtesting has started (Nov 12).**
   - The first parts of steps 4–5 of the `NOTES.md` engine plan are done (see In flight).
   - A first baseline is in `docs/research.md` ("Baseline: ESPN's projection
@@ -47,10 +49,10 @@ working style) into `NOTES.md` and trim this file.
 - **App code:** only the Xcode templates and the `FilmRoomKit` skeleton.
   - The SwiftUI look lab waits until Luis asks.
   - App screens come after design.
-- **Git:** `main`, 11+ commits ahead of `origin`. Luis pushes; agents commit
-  locally only.
+- **Git:** `main`, 20+ commits ahead of `origin`, working tree clean. Luis
+  pushes; agents commit locally only.
 
-### Decided Nov 12 (backtests) — check these reached `DESIGN.md`
+### Decided Nov 12 (backtests) — recorded in `DESIGN.md`
 
 Luis said yes to all five recommendations:
 
@@ -89,17 +91,9 @@ Other backtest guidance, agreed with Luis:
 - **Intervals:** resample whole weeks, because players in the same week and
   game are correlated.
 
-**Power caveat (raised with Luis on Nov 12; resolved the same day: the
-league-wide ESPN history gives 2025 about 36,600 close pairs):**
-
-- ESPN's past projections exist only for players rostered in his league, and
-  only for 2025 onward.
-- The 2025 test against ESPN is therefore one league-season: about 1,300
-  close pairs, and a few hundred where we disagree.
-- That can miss a small real edge. About 800 disagreements are needed to see
-  a 55–45 edge, about 200 for 60–40.
-- First check whether ESPN returns past projections for non-rostered players
-  (see the to-do list). If it does, the problem goes away.
+**Power caveat: resolved Nov 12.** His league alone gave 2025 about 1,300
+close pairs, too few to see a small edge. ESPN's default league has every
+player's projection from 2018 on, which gives 2025 about 36,600.
 
 ## In flight
 
@@ -126,13 +120,17 @@ league-wide ESPN history gives 2025 about 36,600 close pairs):**
     `filmroom backtest history`; 58 tests pass. Results are in
     `docs/research.md`.
   - The forward check is pending. Week 10 snapshots were taken Nov 12 at
-    5:58 and 6:05 PM CT, before Thursday's kickoff. **Luis runs
-    `cd ~/film-room/engine && uv run filmroom espn defaults snapshot`
-    Sunday Nov 15 around 10:30 AM CT.** After Monday's game (Tuesday is
-    fine), run `uv run filmroom espn defaults pull`, then
-    `uv run filmroom espn defaults compare --week 10`. Record the result
-    in `docs/research.md`.
-- **Round 10, the widgets (published Nov 14, page r10, canvas Version 40).**
+    5:58 and 6:05 PM CT, before Thursday's kickoff.
+  - **Luis runs `cd ~/film-room/engine && uv run filmroom espn defaults snapshot`
+    on Sunday Nov 15 around 10:30 AM CT.**
+  - **On Tuesday Nov 17 or later** (after Monday night's game), an agent
+    runs, from `engine/`, `uv run filmroom espn defaults pull`, then
+    `uv run filmroom espn defaults compare --week 10`, and records the
+    result in `docs/research.md` (the forward-check entry marked
+    *Pending*). Identical projections mean ESPN doesn't rewrite them after
+    the games. Changed ones need a look before the backtests rely on
+    ESPN's history. No secrets are needed: the default league is public.
+- **Round 10, the widgets (published Nov 14, page r10; decided Nov 14, canvas Version 41).**
   Nine boards in three rows (Wednesday 9:00a, Sunday 7:00a before the first
   lock, Sunday 1:20p during games), each row with `W-<moment>-Home`
   (medium A, medium B, small), `W-<moment>-Large` and `W-<moment>-Lock`.
@@ -143,6 +141,8 @@ league-wide ESPN history gives 2025 about 36,600 close pairs):**
     the blank app tiles.
   - iOS 27's extra-large portrait widget is not drawn; its exact size is
     not in `docs/research.md`.
+  - Luis picked medium B (the middle widget on the Home boards) and kept
+    the large widget's kickoff strip. A canvas note records it.
 - **Round 9 (published Nov 12, page r9; decided Nov 14, canvas Version 38).**
   Five boards: `Case-Film` (A) and `Case-Tape` (B) for clip 03, `Roster`,
   `Receipts`, and `Case`, the decided case (B with A's gray-out and
@@ -177,24 +177,37 @@ league-wide ESPN history gives 2025 about 36,600 close pairs):**
     unrounded margin is 11.56, so it should read 11.6.
   - Round 7's This Week clip 03 draws Meyers's projection as 12.7; ESPN had
     11.6.
+  - Round 7's This Week shows LT's projected total as 138.3 (margin +6.5).
+    ESPN's player projections add up to 138.2 (+6.4), which round 10 uses.
 
 ## Next, in order
 
 Design track:
 
-1. Luis reviews round 10: pick medium A or B, and confirm the rest.
-   Record the choices in `DESIGN.md`.
-2. Next:
-   - Dynamic Island and Live Activity phases (pregame, live, final);
-   - the states: No call, bye, questionable, live, final, empty, stale;
-   - light mode, which comes second.
-3. The SwiftUI look lab, only when Luis asks.
+1. **Round 11: Dynamic Island and the Live Activity**, on the same canvas
+   as page r11. It completes the glance surfaces (round 10's widgets point
+   to the Live Activity for the score). Ask Luis first:
+   - which phases to draw (pregame, live, final, per `DESIGN.md`
+     Platform), and which surfaces: Lock Screen activity, Dynamic Island
+     compact, minimal and expanded, StandBy;
+   - how many directions;
+   - what the live state leads with: the score, or the calls as they play
+     out;
+   - Sunday needs two activities because of the 8-hour cap (Proposed in
+     `DESIGN.md`); whether to show the handover.
+
+   Real data for week 10 is in `design/gen/r10/r10.json` and the Nov 10
+   league read. There are no live scores yet, so live numbers will be made
+   up and must be labeled.
+2. Then the states: No call, bye, questionable, live, final, empty, stale.
+3. Then light mode.
+4. The SwiftUI look lab, only when Luis asks.
 
 Engine track (`NOTES.md` "Plan" has the full list):
 
-1. Finish steps 4–5 (in flight).
-2. ESPN's past projections for every player: loaded Nov 12, backward
-   check passed. Finish the forward check on week 10 (In flight).
+1. **Tuesday Nov 17 or later:** finish the forward check on week 10 (In
+   flight). Needs Luis's Sunday snapshot.
+2. Finish steps 4–5 (in flight).
 3. Build signals one at a time, each tested alone against the baselines
    before it joins the agreement rule:
    - role;
@@ -242,7 +255,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 | What | Where |
 |---|---|
 | Repo | `~/film-room` (GitHub `luistap/film-room`, private) |
-| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r10, opens on r10) |
+| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r10, opens on r10; Version 41) |
 | Concept page (Nov 9) | https://claude.ai/artifact/CqjLcmHNxPGuRZjjY6YZkT |
 | Secrets | `secrets/odds-api.env`, `secrets/espn.env` (SOPS); run with `with-secrets FILE -- CMD` |
 | Engine data | `data/` (gitignored): `raw/<source>/` append-only plus `tables/` |
@@ -268,7 +281,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
   (`https://claude.ai/artifact/QKN21svewxgyPb6SYRqWnd`). Our files live
   under `project/`.
 - **`canvas.json`** holds:
-  - `pages` (r1–r7);
+  - `pages` (r1–r10);
   - `boards`, keyed by file name with `x, y, w, h, title, page`; boards with
     no `page` are on r1;
   - `order`, `notes`, and `launch: {view, page}`.
@@ -284,7 +297,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
   - Local preview copies are in `K.LOCAL` and `blobMap()`.
 - **Generate and look:**
   - Run `cd S/sysgen && node build10.js [filter]` (or the round's own build).
-  - It writes boards to `look/project/` and previews to `out7/`: headless
+  - It writes boards to `look/project/` and previews to `outN/`: headless
     Chrome screenshots at 430 × board height, plus checks for tag balance,
     unfilled `{{holes}}` and blobs with no local copy.
   - Open the PNGs with Read and fix what you see before publishing.
@@ -310,9 +323,12 @@ App track: after design. `NOTES.md` "App" steps 3–7.
     the Playbook-Live map strip prefix theirs (`mx-chalk`, `mx-grain`).
   - **Two logos have no image.** BkB and WIN have custom logos that return
     401, so they use monograms (`MONO` in `core.js`).
-  - **Nobody has seen the live canvas render.** All checks so far are local
-    Chrome renders, so say so in reports. Luis's screenshots are the real
-    check.
+  - **Local renders only.** The agent's checks are local Chrome renders, so
+    say so in reports. Luis reviews on the live canvas; his comments and
+    screenshots are the real check.
+  - **The watch drops.** The session's live watch on the canvas can lose
+    its connection. Publishes still go through, and a publish over a newer
+    `canvas.json` is refused, so on refusal read and merge.
 - **Look ingredients:**
   - Fonts: Barlow Condensed, JetBrains Mono, Permanent Marker, Caveat.
   - Libraries: rough.js for chalk, perfect-freehand for the marker.
@@ -333,7 +349,8 @@ Decisions are in `DESIGN.md`. The rounds, briefly:
 | 6 | Four whole systems (Sideline, Chalk Talk, Film Room, Scouting Report) | Film Room with some Chalk Talk |
 | 7 | The mix: This Week, Matchup, kit, two manager sheets, pair sheet tall vs. fit | All approved; clips sheet; fit for one-trade pairs |
 | 8 | Multi-trade pair sheet, ambiguous tap | Decided as drawn |
-| 9 | Player case (A film, B tape), Roster, Receipts | Pending |
+| 9 | Player case (A film, B tape), Roster, Receipts | B, with A's gray-out and "How they score"; bigger labels; Roster and Receipts as drawn |
+| 10 | Widgets: small, medium (A film type, B chalk panel), large, Lock Screen; three moments | Medium B; large keeps the kickoff strip |
 
 What Luis has reacted to:
 
@@ -349,6 +366,8 @@ What Luis has reacted to:
     middle;
   - dark first.
 - **Wants:**
+  - text big enough to read: he picked round 9's B over A because A had a
+    lot of small text, and asked for B's 9 px labels to be bumped;
   - the look settled as one system, so screens aren't iterated one by one;
   - the app to feel "special", because he expects to use it himself;
   - no rushing.

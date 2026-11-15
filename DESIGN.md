@@ -147,17 +147,19 @@ Facts and sources behind these choices are in `docs/research.md`.
   shows a live score, because iOS refreshes widgets only every 15–60
   minutes; during games they show a locked state and the score lives in
   the Live Activity.
-- **Proposed (Nov 14, round 10).** Large carries the matchup, every clip,
-  and your starters by kickoff window. During games, every widget shows who
+- **Decided (Nov 14, round 10).** Medium uses direction B: the call in
+  film type beside a small chalk panel (the face-off before the lock, with
+  the player you are not starting grayed out; the kickoff windows during
+  games). Direction A (film type only) is kept on the canvas as the record.
+- **Decided (Nov 14, round 10).** Large carries the matchup, every clip,
+  and, at the bottom, the strip of your starters by kickoff window (Luis
+  kept the strip).
+- **Proposed (Nov 14, round 10).** During games, every widget shows who
   is playing now, who is done and who is later, worked out from the kickoff
   schedule (done = 3½ hours after kickoff), so it stays right between
-  refreshes. Before a lock, a countdown replaces the lock time.
-- **Proposed (Nov 14, round 10).** Two directions for medium: A in film
-  type only (the call, its edge and conviction, then the heads-ups), and B
-  with a small chalk panel (the face-off before the lock, the kickoff
-  windows during games). The Lock Screen set is a rectangular call, two
-  gauges and an inline line; it renders in grayscale, so ▲, pips and gauges
-  carry every signal.
+  refreshes. Before a lock, a countdown replaces the lock time. The Lock
+  Screen set is a rectangular call, two gauges and an inline line; it
+  renders in grayscale, so ▲, pips and gauges carry every signal.
 
 ## Visual design
 

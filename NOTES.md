@@ -173,7 +173,8 @@ runtime doesn't offer that model):
    Receipts, on real league data. Nov 14: Luis picked case layout B with
    two parts of A, and approved Roster and Receipts. Round 10 (page 10,
    Nov 14): home and Lock Screen widgets at three moments of the week;
-   Luis's verdict pending. Next: Dynamic Island and Live Activity, then the
+   Nov 14: Luis picked medium B (chalk panel) and kept the large widget's
+   kickoff strip. Next: Dynamic Island and Live Activity, then the
    rest of the glance
    surfaces, states, light mode. The SwiftUI look lab waits
    until Luis asks (Nov 12).
