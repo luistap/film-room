@@ -36,6 +36,25 @@ design. Labels:
 - New in iOS 27: extra-large portrait widget, Live Activities in a landscape
   Dynamic Island, StandBy shows the Lock Screen activity at 200%. Lock Screen
   widgets render in grayscale. *Researched*
+- Live Activity sizes and behavior from Apple's HIG (Specifications, change log
+  Oct 13, 2026; read Nov 14). *Checked* —
+  https://developer.apple.com/design/human-interface-guidelines/live-activities
+  - Sizes for a 430 × 932 iPhone (the 14 Pro Max):
+    - compact: 62.33 × 36.67 on each side of the camera;
+    - minimal: 36.67–45 wide, 36.67 tall;
+    - expanded and Lock Screen: 408 wide, 84–160 tall;
+    - limited width (the landscape island): 28 × 28.
+  - The Lock Screen's standard margin is 14 pt. Only the Lock Screen
+    presentation can take a custom background; the island is always black.
+  - An activity that ends leaves the Dynamic Island at once. It stays on
+    the Lock Screen, the Mac menu bar and the Watch Smart Stack for up to
+    4 hours; the HIG suggests 15–30 minutes.
+  - StandBy shows the minimal view; a tap shows the Lock Screen view at 2×,
+    red-tinted in Night Mode.
+  - Alerts show the expanded view.
+  - With several activities, up to three appear in minimal form.
+  - CarPlay and Apple Watch combine compact leading and trailing by default.
+  - The HIG prefers one activity that rotates through events over several.
 - The paid program ($99/yr) is required for push, WeatherKit and TestFlight.
   App Groups work on a free account; free profiles expire after 7 days.
   *Researched* —

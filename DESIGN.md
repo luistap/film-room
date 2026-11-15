@@ -334,7 +334,10 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   12:50–7:45 PM, then 8:10–11:45 PM) because of the 8-hour cap; Thursday and
   Monday use one each. Started by push-to-start, updated by push from the
   engine (APNs token auth). Phases: pregame, live, final. Alert only on lead
-  changes.
+  changes. Week 10 shows the split has to move when there is an
+  international morning game: Luis's Sunday runs from the 9:30 AM ET Munich
+  kickoff to the end of SNF. Splitting between the early and late windows
+  would keep both activities under 8 hours (round 11; not decided).
 - **Proposed.** Widgets carry pregame content (iOS refreshes them every 15–60
   minutes); a widget push requests a refresh when lines or injury news change.
 - **Proposed.** The engine runs on Luis's Mac or the school Linux machine and

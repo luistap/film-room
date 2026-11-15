@@ -174,10 +174,12 @@ runtime doesn't offer that model):
    two parts of A, and approved Roster and Receipts. Round 10 (page 10,
    Nov 14): home and Lock Screen widgets at three moments of the week;
    Nov 14: Luis picked medium B (chalk panel) and kept the large widget's
-   kickoff strip. Next: Dynamic Island and Live Activity, then the
-   rest of the glance
-   surfaces, states, light mode. The SwiftUI look lab waits
-   until Luis asks (Nov 12).
+   kickoff strip. Round 11 (page 11, Nov 14): the Live Activity on the
+   Lock Screen in two directions (A score first, B calls first) at five
+   moments of week 10, plus the island's compact and minimal views.
+   Live numbers are made up until the week 10 logger's real ones replace
+   them (after Monday night, Nov 16). Next: states, then light mode. The
+   SwiftUI look lab waits until Luis asks (Nov 12).
    Engine work continues in parallel (Luis, Nov 10).
 3. `WeekPayload` contract and fixtures built from real league data; Swift
    decode tests and Python tests read the same files.

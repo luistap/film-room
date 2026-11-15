@@ -287,4 +287,4 @@ function boards() {
   ]).map((b) => ({ ...b, families, h: 932 }));
 }
 
-module.exports = { boards, MOMENTS, WINDOWS, D };
+module.exports = { boards, MOMENTS, WINDOWS, D, cond, body, cap, face, lockGlyph, WALL, statusBar, phone, ct, f1 };
