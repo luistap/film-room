@@ -797,7 +797,8 @@ def cmd_endpoint_dev(args: argparse.Namespace) -> int:
         tuned_after_seeing="no",
         source=f"filmroom backtest endpoint dev --rule {rule.name}",
     )
-    for line in endpoint.dev_report(df, rule, record=record):
+    base = endpoint.RULES[args.base]
+    for line in endpoint.dev_report(df, rule, base=base, record=record):
         print(line)
     return 0
 
@@ -1243,6 +1244,11 @@ def build_parser() -> argparse.ArgumentParser:
             sp.add_argument("--log", action="store_true", help="append to experiment-log.csv")
         if name == "screen":
             sp.add_argument("--input", required=True, help="the new input's column, e.g. fp_gap")
+        if name == "dev":
+            sp.add_argument(
+                "--base", choices=sorted(RULES), default=CANDIDATE.name,
+                help="also judge the rule against this one on the same pairs",
+            )  # fmt: skip
         sp.set_defaults(func=func)
     sp.add_argument(
         "--positions", required=True, help="Luis's decision (Nov 17): QB,RB,WR,TE,K,D/ST"

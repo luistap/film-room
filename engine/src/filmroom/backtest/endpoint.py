@@ -847,6 +847,12 @@ def dev_report(
             out.append(f"    pooled, {name}: {e}")
             rec("endpoint-dev", f"{rule.name} vs {base.name}, same pairs", name, e, e.n)
     p = judged(chk, w, rule.positions, fallback=rule.fallback)
+    every = grade.accuracy(p, "rule", B=500)
+    grade.check_plausible(rule.name, every)  # raises LeakageError above 65% on 300+ pairs
+    out.append(
+        f"  plausibility: the rule is right on {every.rate:.1%} of all {every.n} close pairs "
+        f"(ESPN {grade.accuracy(p, 'espn', B=500).rate:.1%}); the alarm is 65%"
+    )
     for s in CHECK:
         out.append(f"  {s}: {endpoint(p.filter(pl.col('season') == s), B=B)}")
     masked = p.filter(~pl.col("same_lock")).height
