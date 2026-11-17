@@ -404,6 +404,36 @@ def cmd_backtest_history(args: argparse.Namespace) -> int:
     return 1 if alarms else 0
 
 
+def cmd_backtest_explore(args: argparse.Namespace) -> int:
+    """Signal tests on the tuning seasons: ESPN's miss and close calls (backtest/explore.py)."""
+    from filmroom.backtest import explore
+    from filmroom.espn.defaults import PROJECTION_ALLOWANCE, stored_player_weeks
+
+    seasons = parse_seasons(args.seasons)
+    explore.check_tuning(seasons)
+    store = nflverse_store()
+    games = nflverse.games(store)
+    pw = stored_player_weeks(defaults_store(), games)
+    rosters = nflverse.load(store, "rosters_weekly", seasons)
+    pf, used = explore.player_frame(pw, rosters, games, seasons)
+    pf = explore.add_context(
+        pf,
+        nflverse.load(store, "stats_week", seasons),
+        rosters,
+        nflverse.load(store, "injuries", seasons),
+        games,
+    )
+    if args.out:
+        pf.write_parquet(args.out)
+    for line in explore.report(pf):
+        print(line)
+    print("\nallowances:")
+    print(f"  ESPN projection: {PROJECTION_ALLOWANCE.why}")
+    for name, a in used.items():
+        print(f"  {name}: {a.why}")
+    return 0
+
+
 def cmd_backtest_leakcheck(args: argparse.Namespace) -> int:
     from filmroom.backtest import baseline
 
@@ -504,6 +534,10 @@ def build_parser() -> argparse.ArgumentParser:
     sp = bt.add_parser("history", help="ESPN's projection league-wide, season by season")
     sp.add_argument("--seasons", default=f"2018-{current_season()}")
     sp.set_defaults(func=cmd_backtest_history)
+    sp = bt.add_parser("explore", help="signal tests on 2018-2024: ESPN's miss and close calls")
+    sp.add_argument("--seasons", default="2018-2024")
+    sp.add_argument("--out", help="also write the player-week frame to this parquet file")
+    sp.set_defaults(func=cmd_backtest_explore)
     sp = bt.add_parser("leakcheck", help="planted leaks must trip the alarms (check 3)")
     sp.add_argument("--seasons", default=f"2025-{current_season()}")
     sp.set_defaults(func=cmd_backtest_leakcheck)

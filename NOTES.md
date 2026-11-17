@@ -124,9 +124,12 @@ Engine (`engine/`):
    do: FantasyPros, Kalshi, Open-Meteo and depth charts. ESPN's past
    projections for every player, 2018–2026, loaded Nov 12 from ESPN's
    default PPR league (`filmroom espn defaults pull`, `backtest history`):
-   56–57% on close calls every season, no sign of hindsight. A forward check
-   on 2026 week 10 is pending: snapshots before kickoff, compared after the
-   week.
+   56–57% on close calls every season, no sign of hindsight. Forward check
+   on 2026 week 10 (Nov 17): no rewrite for Thursday-night players; Sunday
+   needs a Sunday snapshot. Nov 17: `backtest explore` tests game lines,
+   wind, matchup and vacated volume against ESPN on 2018–2024. The game
+   line for QBs is the first input that beats ESPN on close calls; RB/WR/TE
+   don't move yet.
 6. Signals v1 (role, matchup with shrinkage, market, weather, health).
    Calibrate the agreement rule on 2023–24, confirm on held-out 2025. Then the
    `WeekPayload` writer.

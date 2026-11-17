@@ -265,7 +265,15 @@ actual points. The engine's ESPN client should reproduce it. *Checked* Nov 12
     projected. A Sunday-morning snapshot follows. After the week,
     `filmroom espn defaults compare --week 10` checks whether ESPN's stored
     numbers still equal the last snapshot before each player's game.
-    *Pending*
+  - Forward check run Nov 17 (after a fresh `defaults pull`): 555 players
+    had a snapshot before their kickoff. The 43 Thursday-night players,
+    snapshotted about 70 minutes before kickoff: 40 unchanged, 1 ruled out
+    (projection to 0), 2 moved by under 0.5 points, so no sign of a
+    post-game rewrite. Sunday's snapshot wasn't taken, so the other 512 were
+    compared with Thursday's numbers: 335 unchanged, 18 ruled out, the rest
+    moved (largest 26 points), as Thursday-to-Sunday news would. Those can't
+    tell news from rewriting. A Sunday snapshot is needed for that.
+    *Checked* (Thursday players only)
   - ESPN `proTeamId` → team: espn-api's map agrees with nflverse's 2026
     weekly rosters for all 32 teams (677 of 681 players; the other 4 moved
     recently). *Checked*
@@ -273,6 +281,56 @@ actual points. The engine's ESPN client should reproduce it. *Checked* Nov 12
   - stats stamped a day before kickoff, caught by the game-clock guard;
   - a feature built from the week's own points plus noise, which was right
     87.7% of the time, caught by the plausibility alarm. *Checked*
+
+### Signal tests on the tuning seasons (Nov 17)
+
+`filmroom backtest explore` (`engine/src/filmroom/backtest/explore.py`).
+Player-weeks projected 5+ in ESPN's default PPR league, 2018–2024 only (2025
+and 2026 weeks 1–9 stay held out): QB 3,613, RB 6,398, WR 10,394, TE 3,504,
+K 3,471. Each input is read at the player's lock through `filmroom.pit`.
+Slopes are points per unit with 95% intervals from resampling weeks.
+Close-call tests fit their weights on 2018–2021 and are judged on
+2022–2024. *Checked*
+
+- **Game lines** (nflverse closing lines; team implied total = (total ±
+  spread)/2; 60-minute allowance, since closing lines settle at kickoff):
+  - Raw: each point of team implied total is worth +0.74 fantasy points for
+    a QB, +0.30 WR, +0.25 RB, +0.25 TE, +0.16 K.
+  - ESPN's miss, holding its projection fixed, per implied point: QB +0.45
+    (0.29–0.59), WR +0.09 (0.02–0.16), RB +0.08 (0.01–0.16), TE +0.06 and K
+    +0.05 (both include 0). ESPN under-reacts to the line, most for QBs. The
+    spread adds nothing beyond the implied total (except K, +0.06 per point
+    favored). The game total explains less than the team's share of it.
+  - By implied total, ESPN's mean miss runs from −1.9 (QB) and −1.1 to
+    −1.3 (RB, WR) in games under 17 implied points, to about 0 to +0.6
+    above 26. ESPN over-projects players in low-scoring games.
+  - Close calls, 2022–2024: ESPN's QB projection nudged by +0.47 per
+    implied point wins 58.1% of the 1,569 QB pairs where it disagrees with
+    ESPN (95% CI 54.5–61.6%), +1.5 points per disagreement. QB close calls
+    overall go from 55.9% to 58.2%. RB/WR/TE: 51.0% on 7,141 disagreements
+    (49.4–52.6), not distinguishable from ESPN. K: 53.0% (49.5–56.5).
+  - Picking by implied total alone loses to ESPN (45% of disagreements).
+- **Wind**, game-time (nflverse/PFR): an upper bound, because what happened
+  replaces a forecast. Outdoors or open roof, 15+ mph, holding projection and
+  implied total fixed: QB −1.1 (−2.2 to −0.1), TE −0.9, WR −0.6, K −0.6, each
+  interval just excluding 0. About 7% of player-weeks qualify. Close calls
+  with wind added: QB 57.8% of disagreements (54.1–61.2), K 53.4%
+  (50.1–56.8), WR/TE 50.5%. Needs forecast data (Open-Meteo Previous Runs)
+  before it counts.
+- **Matchup** (PPR points the defense allowed to the position in earlier
+  weeks of the season, relative to the league, shrunk by n/(n+4)), as points
+  = projection × relative allowance: TE +0.21 (0.06–0.37) and RB +0.13
+  (0.00–0.26) per point beyond ESPN, holding implied total fixed. WR and QB
+  ≈ 0. Close calls: 50.4% of 2,545 disagreements, no gain.
+- **Vacated volume** (target or carry share of teammates who played the
+  team's last game and are out now): ESPN's miss ≈ 0 for QB, RB and WR; TE
+  +2.5 per unit of share (0.3–4.8, noisy). Close calls: 50.8%, no gain.
+  ESPN's final projection already absorbs most absences.
+- **All four together** (implied, spread, matchup, vacated) on RB/WR/TE close
+  calls: 50.9% of 8,515 disagreements (49.3–52.6).
+- Reading: on RB/WR/TE, ESPN already prices most free public inputs. The
+  clear gap is the line for QBs, then wind (pending forecasts) and possibly
+  matchup for TE and RB. None of this has touched 2025.
 
 ## Markets and expert rankings
 

@@ -147,6 +147,10 @@ def games_frame(text: str) -> pl.DataFrame:
                 "kickoff": kickoff[r["game_id"]],
                 "spread_line": _num(r, "spread_line"),
                 "total_line": _num(r, "total_line"),
+                # game-time conditions from Pro-Football-Reference: known only after kickoff
+                "roof": r.get("roof") or None,
+                "wind": _num(r, "wind"),
+                "temp": _num(r, "temp"),
             }
         )
     return pl.DataFrame(rows).with_columns(pl.col("kickoff").dt.replace_time_zone("UTC"))

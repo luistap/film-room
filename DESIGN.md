@@ -251,11 +251,21 @@ Facts and sources behind these choices are in `docs/research.md`.
 | Matchup | Points allowed minus what those same opponents usually score (baseline from nflverse expected fantasy points). Shrink toward the league mean using split-half reliability measured on 2016–2025. Prior from season so far plus last season, mild recency decay. WR/TE shrunk harder than QB/RB. | Adjusted number with n and an interval; raw rank shown only next to the adjusted rank |
 | Matchup location | **Decided (Nov 9):** free target-location splits first (pass location × depth). Slot vs. outside deferred. | Left/middle/right × deep/short grid |
 | Market | Props → expected PPR: power or Shin margin removal, alternate lines or ladders to estimate the mean, anytime-TD odds → λ = −ln(1−p), rescaled to team implied TDs. Kalshi fantasy-point markets as a cross-check where volume is meaningful. | Market rank vs. FantasyPros consensus and ESPN projection (dumbbell) |
+| Game environment | Team implied total from the game's spread and total (closing lines until at-the-lock lines are collected). Nudges ESPN's projection by a per-position weight fit on the tuning seasons. | Implied total next to the league average, ▲/▼ |
 | Weather | Flag sustained wind ≥ 15 mph, strong at ≥ 20 mph, and measurable snow. Rain and cold are minor notes. Retractable roof shown as a probability until 90 minutes before kickoff. | Flag glyph plus forecast time |
 | Health | Practice participation, game status, inactives at T−90 | Status chip |
 | League behavior (trades) | Roster need (lineup slots, byes, injuries), standings (buyer/seller), history (trade count, positions acquired, draft tendencies). With little history, need dominates and the card says so. | Suitor list with likelihood and reasons |
 
 Not used: home/away defensive splits, public betting percentages, ADP.
+
+- **Proposed (Nov 17).** First evidence from `filmroom backtest explore`
+  (2018–2024 only; details in `docs/research.md`): ESPN under-reacts to the
+  game line, most for QBs (+0.45 points per implied point beyond its
+  projection). Nudging ESPN's QB projection by the implied total won 58% of
+  QB close-call disagreements in 2022–2024 (95% CI 54.5–61.6%). On RB/WR/TE,
+  lines, matchup and vacated volume did not beat ESPN. Wind looks real but
+  was tested on game-time weather, so it waits for forecasts. Nothing here
+  has touched 2025.
 
 ## Evaluation
 

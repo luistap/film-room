@@ -240,16 +240,24 @@ Design track:
 
 Engine track (`NOTES.md` "Plan" has the full list):
 
-1. **Tuesday Nov 17 or later:** finish the forward check on week 10 (In
-   flight). Needs Luis's Sunday snapshot.
-2. Finish steps 4–5 (in flight).
-3. Build signals one at a time, each tested alone against the baselines
-   before it joins the agreement rule:
-   - role;
-   - matchup, with shrinkage;
-   - game lines → implied totals;
-   - health;
-   - weather (2024 onward only).
+1. Done Nov 17: the week 10 forward check. Thursday-night players show no
+   post-game rewrite; Sunday players need a Sunday snapshot, which wasn't
+   taken (`docs/research.md`). Take Thursday and Sunday snapshots every
+   week from now on, ideally from the scheduled job in item 3.
+2. Done Nov 17: first signal tests, `filmroom backtest explore` (2018–2024
+   only). ESPN under-reacts to the game line for QBs (58% of QB close-call
+   disagreements, 2022–2024). RB/WR/TE: lines, matchup and vacated volume
+   don't beat ESPN. Wind looks real on game-time weather. Results in
+   `docs/research.md`, evidence note in `DESIGN.md` Signals.
+3. Next, on free data (no sourcing needed):
+   - Open-Meteo Previous Runs forecasts, so wind is tested as known at the lock;
+   - FantasyPros weekly consensus (DynastyProcess) as the second baseline;
+   - nflverse play-by-play: pace, pass rate over expected, red-zone use, for
+     role and QB signals;
+   - check whether Sleeper's public projections keep history (another app to beat);
+   - a game-lines snapshot job (Odds API free tier, about 3 credits a call)
+     plus the ESPN snapshots, on the Mac or a UTCS lab machine (Luis
+     deciding, Nov 17).
 4. Tune the agreement rule and conviction on 2018–2024. Write the thresholds
    into `DESIGN.md` (they are marked *calibrate* there). Run 2025 once, then
    check on 2026 weeks 1–9.
