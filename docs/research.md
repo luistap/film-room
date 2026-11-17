@@ -368,6 +368,120 @@ Close-call tests fit their weights on 2018–2021 and are judged on
   "the apps" in general means beating FantasyPros' consensus too, and
   nothing tested so far does. None of this has touched 2025.
 
+### Free-data signal tests, second batch (Nov 17)
+
+How it was run:
+- Command: `filmroom backtest more --frame data/derived/pf_2018_2024.parquet`
+  (`engine/src/filmroom/backtest/explore_more.py`). The frame comes from
+  `backtest explore --out`.
+- Same player-weeks, same rules: weights fit on 2018–2021, judged on 2022–2024
+  close pairs where the nudged projection and ESPN disagree.
+- Full output: `data/derived/more_2018_2024.txt`.
+
+*Checked*
+
+**Forecast weather, known at the lock**
+- Source: Open-Meteo Previous Runs, JMA global model, the "previous day"
+  forecast (a run from 24 hours before kickoff), averaged over the kickoff
+  hour and the two after it. Stamped kickoff − 18 h. 395 calls cover all
+  1,307 outdoor games, 2018–2024.
+- The forecast tracks game-time wind at r = 0.57. It's a coarse grid, so it
+  runs lower than stadium readings.
+- ESPN's miss per mph of forecast wind, holding projection and implied
+  total fixed:
+  - QB −0.09 (−0.15 to −0.04);
+  - WR −0.065 (−0.09 to −0.04);
+  - K −0.06 (−0.09 to −0.03);
+  - RB and TE ≈ 0.
+- So a 15 mph forecast costs a WR about 1 point and a QB about 1.4 points
+  beyond what ESPN already takes off.
+- Rain, per mm over the first three hours: WR −0.19 (−0.33 to −0.09), K −0.15.
+- Close calls, 2022–2024, the line nudge plus forecast wind:
+  - K: 55.4% of 2,706 disagreements (51.7–59.3), up from 53.0% with the line
+    alone;
+  - QB: 57.7% (54.2–60.7), about the same as the line alone;
+  - WR/TE: 51.8% (49.9–53.7), borderline.
+- The forecast does as well as game-time wind or better, because it's a
+  number rather than a 15 mph flag. Wind now counts as known at the lock.
+  Retractable roofs still use their game-time open/closed state.
+
+**Pace and pass rate over expected**
+- Source: nflverse play-by-play, from the team's earlier games, shrunk by
+  n/(n+3).
+- RB/WR/TE: 49.0% of 4,641 disagreements, so no gain. The small slopes (TE
+  +0.08 per expected play, WR/TE −0.05 to −0.10 per PROE point) don't carry
+  over to close calls.
+- QB: 58.9% of only 336 disagreements (52.8–64.8).
+
+**Red-zone opportunities** (targets plus carries inside the 20, per game)
+- RB/WR/TE: 48.6% of 1,253 disagreements. ESPN prices them in.
+
+**Expected fantasy points** (ffverse/ffopportunity, last four games)
+- RB/WR/TE: 49.5% of 2,447, so no gain. ESPN isn't fooled by lucky or
+  unlucky production.
+- QB: 55.3% (49.7–60.7).
+- The model was trained on 2006–2020 plays, so the 2018–2020 features are
+  partly in-sample for it.
+
+**QB, adding one input at a time to the line nudge** (same rows)
+
+| Line nudge plus | Disagreements | Nudge right | 95% CI |
+|---|---|---|---|
+| nothing | 1,290 | 57.9% | 54.3–61.7 |
+| red-zone opportunities | 1,274 | 60.1% | 56.5–63.6 |
+| expected points | — | 58.4% | — |
+| pace | — | 57.7% | — |
+
+- The red-zone result is +2.1 points per disagreement, driven by goal-line
+  rushers (Hurts 3.2 red-zone carries a game, Fields, Allen, Daniels).
+- That's a lead, not yet a paired win over the line alone.
+- Everything free together for QBs: 60.6% of 1,202 (57.0–64.2). RB/WR/TE:
+  50.8%.
+
+**Sleeper's projections** (Rotowire's numbers, 2018–2024 archive)
+- Coverage: 25,583 of 27,380 player-weeks.
+- On its own it ties ESPN: 50.1% of 59,297 RB/WR/TE disagreements, QB 50.7%.
+  Mean absolute error 5.48 vs ESPN's 5.40.
+- So the archive doesn't look rewritten with results; a rewritten archive
+  would beat ESPN easily.
+- Every 2022+ row was still last modified after kickoff. The scheduled tick
+  now saves Sleeper before each lock; that settles it in a week or two.
+
+**A consensus of apps**
+- Method: ESPN, Sleeper, and FantasyPros' rank turned into points (the ESPN
+  projection at that rank that week).
+- Rows: 2020–2024, all three known before the lock, 11,516 player-weeks.
+- Averaging the three, 2022–2024:
+
+| Group | Average of | Right vs ESPN | 95% CI | Right vs FantasyPros | 95% CI |
+|---|---|---|---|---|---|
+| RB/WR/TE | all three | 53.1% of 8,500 | 51.2–54.9 | 51.5% of 6,985 | 50.1–53.0 |
+| QB | ESPN and FantasyPros | 59.0% of 836 | 54.5–63.4 | 53.5% | 49.0–58.3 |
+| QB | all three, line-nudged | 54.6% | — | 52.1% | — |
+
+- RB/WR/TE is the first result that beats both ESPN and FantasyPros alone.
+  The gain is small (+0.6 points per disagreement): averaging similar
+  forecasts cancels some of each one's noise.
+
+**Multiple testing**
+- About 40 close-call comparisons have now been judged on 2022–2024. At 95%,
+  about 2 would clear 50% by chance.
+- Results with intervals far above 50% hold up to that; single results near
+  the line don't:
+  - far above: the QB line nudge, QB with red-zone use;
+  - near the line: K with wind, the RB/WR/TE consensus.
+- The fix is the held-out 2025 run. Freeze a short list of rules first, then
+  run 2025 once.
+
+**Reading**
+- ESPN prices usage, pace, red-zone work and expected points for RB/WR/TE.
+- What beats it there, and FantasyPros' consensus too, is combining apps,
+  and only slightly.
+- For QBs the line, red-zone rushing and wind add up to the clearest edge.
+- Next tests: practice reports and injury designations, props (paid), and
+  the paired test of line + red zone vs the line alone. The edge-research
+  report has the full list.
+
 ## Markets and expert rankings
 
 - Kalshi fantasy-point markets (series `KXNFLFFPTS`) read with no account and

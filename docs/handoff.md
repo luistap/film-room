@@ -286,30 +286,29 @@ Engine track (`NOTES.md` "Plan" has the full list):
    consensus (`filmroom fantasypros pull`) ties ESPN on close calls and
    ties the line-nudged ESPN on QBs. Results in `docs/research.md`,
    evidence note in `DESIGN.md` Signals.
-3. Next, on free data (no sourcing needed):
-   - Open-Meteo Previous Runs forecasts, so wind is tested as known at the lock;
-   - nflverse play-by-play: pace, pass rate over expected, red-zone use, for
-     role and QB signals;
-   - check whether Sleeper's public projections keep history (another app to beat);
-   - Sleeper's public projections (they keep past weeks, e.g. 2022 week 5
-     with PPR points from Rotowire and modified times): another app to
-     test, after a rewrite check like ESPN's;
-   - the scheduled job: built Nov 17, not yet running. Luis picked the
-     lab host `corn-flakes.cs.utexas.edu` (user `luistap`) and said to
-     hold off on buying an Odds API month.
-     - `filmroom tick` runs from cron every 15 minutes. Before each lock
-       (0–15 min ahead) it saves every game's spread and total
-       (2 credits) and ESPN's default-league projections.
-     - `odds lines` also runs once a day at 10:00 ET.
-     - That's about 130 credits a month of the free 500. 490 were left
-       after the first run.
-     - `ops/lab/README.md` has the setup steps and risks; `ops/lab/pull`
-       brings the snapshots to the Mac.
-     - Blocked on Luis:
-       - `gh auth login` on the host;
-       - an OK to run `~/dotfiles/setup` there;
-       - a push of `main`.
-4. Tune the agreement rule and conviction on 2018–2024. Write the thresholds
+3. Done Nov 17, free data (`filmroom backtest more`; `docs/research.md`
+   "Free-data signal tests, second batch"):
+   - forecast wind (Open-Meteo, JMA day-ahead) is real and known at the lock;
+   - pace, PROE, red zone and expected points don't beat ESPN on RB/WR/TE;
+   - averaging ESPN, Sleeper and FantasyPros does, slightly (53.1% vs ESPN,
+     51.5% vs FantasyPros);
+   - QB: the line plus red-zone rushing reached 60%;
+   - Sleeper's archive ties ESPN, so it doesn't look rewritten. The tick now
+     snapshots Sleeper before each lock for the forward check.
+   - the scheduled job: running on the Mac since Nov 17 (launchd,
+     `ops/mac/install`). Luis pinned the lab host (`corn-flakes`) for
+     later and said to hold off on buying an Odds API month.
+     - `filmroom tick` runs on the quarter hour. Before each lock (0–15
+       min ahead) it saves every game's spread and total (2 credits),
+       ESPN's default-league projections and Sleeper's projections.
+     - `odds lines` also runs once a day at 10:00 ET. The first launchd
+       run, Nov 17 10:13Z: 13 games, 106 book quotes, 488 credits left.
+     - That's about 130 credits a month of the free 500.
+     - A sleeping Mac misses ticks; the log shows the gaps. `ops/README.md`
+       has the details and the pinned lab setup.
+4. Freeze a short candidate rule (`DESIGN.md` Signals, Nov 17 second batch)
+   and the edge-research report's next tests, then tune the agreement rule
+   and conviction on 2018–2024. Write the thresholds
    into `DESIGN.md` (they are marked *calibrate* there). Run 2025 once, then
    check on 2026 weeks 1–9.
 5. Buy the props month, backfill per the Nov 10 rule, add the market signal.
@@ -351,7 +350,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 |---|---|
 | Repo | `~/film-room` (GitHub `luistap/film-room`, private) |
 | Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r13, opens on r12; Version 50, r12 picks marked) |
-| Scheduled snapshots (lab cron) | `ops/lab/` (job, crontab, pull, README); host `corn-flakes.cs.utexas.edu`; log `~/film-room/data/logs/job.log` there |
+| Scheduled snapshots | `ops/job`, `ops/mac/install` (launchd, running), `ops/lab/` (cron, pinned), `ops/README.md`; log `data/logs/job.log` |
 | Concept page (Nov 9) | https://claude.ai/artifact/CqjLcmHNxPGuRZjjY6YZkT |
 | Secrets | `secrets/odds-api.env`, `secrets/espn.env` (SOPS); run with `with-secrets FILE -- CMD` |
 | Engine data | `data/` (gitignored): `raw/<source>/` append-only plus `tables/` |

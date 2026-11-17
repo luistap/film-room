@@ -282,7 +282,7 @@ Facts and sources behind these choices are in `docs/research.md`.
 | Matchup location | **Decided (Nov 9):** free target-location splits first (pass location × depth). Slot vs. outside deferred. | Left/middle/right × deep/short grid |
 | Market | Props → expected PPR: power or Shin margin removal, alternate lines or ladders to estimate the mean, anytime-TD odds → λ = −ln(1−p), rescaled to team implied TDs. Kalshi fantasy-point markets as a cross-check where volume is meaningful. | Market rank vs. FantasyPros consensus and ESPN projection (dumbbell) |
 | Game environment | Team implied total from the game's spread and total (closing lines until at-the-lock lines are collected). Nudges ESPN's projection by a per-position weight fit on the tuning seasons. | Implied total next to the league average, ▲/▼ |
-| Weather | Flag sustained wind ≥ 15 mph, strong at ≥ 20 mph, and measurable snow. Rain and cold are minor notes. Retractable roof shown as a probability until 90 minutes before kickoff. | Flag glyph plus forecast time |
+| Weather | Flag sustained wind ≥ 15 mph, strong at ≥ 20 mph, and measurable snow. Rain and cold are minor notes. Retractable roof shown as a probability until 90 minutes before kickoff. The backtest uses Open-Meteo day-ahead forecasts (JMA, 2018+), as known at the lock (Nov 17). | Flag glyph plus forecast time |
 | Health | Practice participation, game status, inactives at T−90 | Status chip |
 | League behavior (trades) | Roster need (lineup slots, byes, injuries), standings (buyer/seller), history (trade count, positions acquired, draft tendencies). With little history, need dominates and the card says so. | Suitor list with likelihood and reasons |
 
@@ -298,6 +298,24 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   weekly consensus is about as good as ESPN on close calls, and on QBs it
   matches the line-nudged ESPN, so beating "the apps" will take more than
   these inputs. Nothing here has touched 2025.
+- **Proposed (Nov 17, second batch; `filmroom backtest more`, details in
+  `docs/research.md`).**
+  - Wind can now be measured as known at the lock, from Open-Meteo's
+    day-ahead forecasts. ESPN under-adjusts by about −0.09 points per mph
+    for QBs and −0.065 for WRs.
+  - Pace, pass rate over expected, red-zone use and expected fantasy points
+    don't beat ESPN on RB/WR/TE.
+  - What does, slightly: averaging ESPN, Sleeper and FantasyPros. It won
+    53.1% of disagreements with ESPN and 51.5% with FantasyPros, 2022–2024,
+    both intervals above 50%.
+  - For QBs, the line nudge plus red-zone rushing reached 60%.
+  - Candidate rule for the one 2025 run:
+    - RB/WR/TE: the three-app average;
+    - QB: the three-app average nudged by implied total, red-zone rushing
+      and forecast wind;
+    - K: nudged by the line and forecast wind.
+
+    Freeze it before 2025 is touched.
 
 ## Evaluation
 

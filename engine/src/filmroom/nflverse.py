@@ -35,12 +35,16 @@ from filmroom.schedule import EASTERN, GAMES_CSV_URL, parse_games_csv
 from filmroom.store import RawStore
 
 RELEASES = "https://github.com/nflverse/nflverse-data/releases/download"
+FFOPPORTUNITY = "https://github.com/ffverse/ffopportunity/releases/download/latest-data"
 FILES = {
     "stats_week": "stats_player/stats_player_week_{season}.parquet",
     "snap_counts": "snap_counts/snap_counts_{season}.parquet",
     "injuries": "injuries/injuries_{season}.parquet",
     "rosters_weekly": "weekly_rosters/roster_weekly_{season}.parquet",
     "players": "players/players.parquet",
+    "pbp": "pbp/play_by_play_{season}.parquet",
+    # expected fantasy points per player-week (ffverse/ffopportunity, built on nflverse pbp)
+    "ffopportunity": FFOPPORTUNITY + "/ep_weekly_{season}.parquet",
 }
 STATS_LAG = timedelta(days=1)
 INJURY_LEAD = timedelta(hours=24)
@@ -69,7 +73,7 @@ def fetch(
             if season in have and not refresh:
                 continue
             path = FILES[name].format(season=season)
-            url = f"{RELEASES}/{path}"
+            url = path if path.startswith("https://") else f"{RELEASES}/{path}"
             resp = client.get(url)
             store.put(
                 resp.content,
@@ -105,14 +109,16 @@ def _latest(store: RawStore, k: str) -> dict:
     return out
 
 
-def load(store: RawStore, name: str, seasons: Iterable[int | None]) -> pl.DataFrame:
-    """Newest stored copy of each season's file, concatenated."""
+def load(
+    store: RawStore, name: str, seasons: Iterable[int | None], columns: list[str] | None = None
+) -> pl.DataFrame:
+    """Newest stored copy of each season's file, concatenated (``columns`` only, if given)."""
     latest = _latest(store, kind(name))
     frames = []
     for season in seasons:
         if season not in latest:
             raise FileNotFoundError(f"{name} {season} is not stored; run `filmroom nflverse pull`")
-        frames.append(pl.read_parquet(io.BytesIO(store.read(latest[season]))))
+        frames.append(pl.read_parquet(io.BytesIO(store.read(latest[season])), columns=columns))
     return pl.concat(frames, how="diagonal_relaxed")
 
 
@@ -149,6 +155,8 @@ def games_frame(text: str) -> pl.DataFrame:
                 "total_line": _num(r, "total_line"),
                 # game-time conditions from Pro-Football-Reference: known only after kickoff
                 "roof": r.get("roof") or None,
+                "stadium_id": r.get("stadium_id") or None,
+                "stadium": r.get("stadium") or None,
                 "wind": _num(r, "wind"),
                 "temp": _num(r, "temp"),
             }
