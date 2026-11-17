@@ -130,6 +130,13 @@ Engine (`engine/`):
    wind, matchup and vacated volume against ESPN on 2018–2024. The game
    line for QBs is the first input that beats ESPN on close calls; RB/WR/TE
    don't move yet.
+   Nov 17 (evening): the combined test is set up (`backtest endpoint dev |
+   freeze | confirm`), with D/ST and the Questionable tag in the harness
+   and inputs read at each pair's lock. Pooled on 2022–2024 it wins 53.3%
+   of 9,821 disagreements; power for a 2025-only run at that rate is about
+   43%, so the freeze waits for more edge. Coverage, route and location
+   matchups were screened (`backtest coverage`) and none beat ESPN. Every
+   test is logged in `docs/experiment-log.csv`.
 6. Signals v1 (role, matchup with shrinkage, market, weather, health).
    Calibrate the agreement rule on 2023–24, confirm on held-out 2025. Then the
    `WeekPayload` writer.

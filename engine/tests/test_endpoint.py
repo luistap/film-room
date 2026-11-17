@@ -1,0 +1,174 @@
+"""The combined test: D/ST rows, the Questionable tag, pair-lock reading, the pooled
+statistic and the freeze/confirm guards."""
+
+import json
+import subprocess
+from datetime import UTC, datetime, timedelta
+
+import polars as pl
+import pytest
+
+from filmroom.backtest import endpoint
+from filmroom.backtest.endpoint import Rule, Weight
+
+SUN_1PM = datetime(2023, 10, 8, 17, tzinfo=UTC)
+SUN_425 = datetime(2023, 10, 8, 20, 25, tzinfo=UTC)
+
+
+def games():
+    return pl.DataFrame(
+        {"game_id": ["g1", "g2"], "season": [2019, 2023], "week": [5, 5],
+         "game_type": ["REG", "REG"], "kickoff": [SUN_1PM, SUN_1PM],
+         "home": ["OAK", "KC"], "away": ["CHI", "LV"], "spread_line": [3.0, 7.0],
+         "total_line": [44.0, 48.0], "roof": ["outdoors"] * 2, "wind": [5.0, 5.0]}
+    )  # fmt: skip
+
+
+def test_dst_ids_map_to_nflverse_teams_with_the_raiders_moved():
+    pw = pl.DataFrame(
+        {"season": [2019, 2023], "week": [5, 5], "espn_id": [-16013, -16013],
+         "name": ["Raiders D/ST"] * 2, "position": ["D/ST"] * 2, "projected": [6.0, 7.0],
+         "actual": [3.0, 9.0]}
+    )  # fmt: skip
+    d = endpoint.with_dst_lines(endpoint.dst_rows(pw, games(), [2019, 2023]), games())
+    rows = d.sort("season").select("season", "team", "opponent", "opp_implied").rows()
+    # 2019: OAK at home, favored by 3 in a 44 total -> CHI implied 20.5
+    # 2023: LV away, KC favored by 7 in a 48 total -> KC implied 27.5
+    assert rows == [(2019, "OAK", "CHI", 20.5), (2023, "LV", "KC", 27.5)]
+
+
+def pair_frame(q_b_at: datetime):
+    """Two WRs a week: A at 1 PM, B at 4:25 PM; B is Questionable."""
+    base = {"season": [2023, 2023], "week": [5, 5], "position": ["WR", "WR"],
+            "espn_id": [1, 2], "projected": [10.0, 10.5], "actual": [12.0, 8.0],
+            "lock": [SUN_1PM - timedelta(hours=1), SUN_425 - timedelta(hours=1)],
+            "q_tag": [0.0, 1.0], "q_tag_at": [SUN_1PM - timedelta(days=1), q_b_at]}  # fmt: skip
+    return pl.DataFrame(base)
+
+
+W = {"WR": {"q_tag": Weight(weight=-2.0, raw=-2.0, se=0.3, mean=0.1)}}
+
+
+def test_an_input_public_by_the_pair_lock_moves_the_pick():
+    p = endpoint.judged(pair_frame(SUN_425 - timedelta(days=1)), W, ["WR"])
+    row = p.row(0, named=True)
+    assert row["pair_lock"] == SUN_1PM - timedelta(hours=1)
+    assert row["b_score"] == pytest.approx(10.5 - 2.0 * (1.0 - 0.1))
+    assert (row["espn_right"], row["rule_right"]) == (False, True)
+
+
+def test_an_input_not_yet_public_at_the_pair_lock_counts_as_unknown():
+    # B's report lands after A's lock (say a Thursday game vs a Sunday report)
+    p = endpoint.judged(pair_frame(SUN_1PM), W, ["WR"])
+    assert p["b_score"][0] == pytest.approx(10.5)  # mean in, mean out: no nudge
+    assert p["rule_right"][0] == p["espn_right"][0]
+
+
+def test_the_pooled_rate_has_a_week_cluster_interval():
+    rows = []
+    for wk in range(1, 11):
+        for i in range(10):
+            rule_right = i < (9 if wk % 2 else 3)  # 60% overall, lumpy by week
+            rows.append({"season": 2023, "week": wk, "rule_right": rule_right,
+                         "espn_right": not rule_right, "a_actual": 10.0,
+                         "b_actual": 8.0})  # fmt: skip
+    e = endpoint.endpoint(pl.DataFrame(rows), B=500)
+    assert (e.n, e.weeks, e.rate) == (100, 10, pytest.approx(0.6))
+    assert e.t_lo < 0.6 < e.t_hi and e.deff > 1  # weeks differ, so clustering widens it
+
+
+def test_t_quantile():
+    assert endpoint.t_quantile(0.975, 17) == pytest.approx(2.1098, abs=0.002)
+    assert endpoint.t_quantile(0.975, 8) == pytest.approx(2.3060, abs=0.005)
+
+
+RULE = Rule("t", {"WR": ("q_tag",)})
+
+
+def test_a_freeze_needs_luiss_decisions():
+    with pytest.raises(ValueError, match="decisions are missing"):
+        endpoint.preregistration(RULE, W, {"positions": ["WR"]}, commit="abc")
+
+
+def frozen(tmp_path):
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    for k, v in (("user.email", "t@example.com"), ("user.name", "t")):
+        subprocess.run(["git", "config", k, v], cwd=tmp_path, check=True)
+    pre = endpoint.preregistration(
+        RULE, W, {"positions": ["WR"], "confirm_seasons": "2025", "goal": "right_more_often"},
+        commit="abc",
+    )  # fmt: skip
+    path = tmp_path / "prereg.json"
+    path.write_text(json.dumps(pre, indent=1))
+    return pre, path
+
+
+def commit(tmp_path):
+    subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "commit", "-qm", "freeze"], cwd=tmp_path, check=True)
+
+
+def test_confirm_refuses_an_uncommitted_freeze(tmp_path):
+    _, path = frozen(tmp_path)
+    with pytest.raises(PermissionError, match="not committed"):
+        endpoint.check_confirm(path, tmp_path, tmp_path / "log.csv")
+
+
+def test_confirm_refuses_an_edited_freeze(tmp_path):
+    pre, path = frozen(tmp_path)
+    pre["rule"]["WR"]["q_tag"]["weight"] = -5.0
+    path.write_text(json.dumps(pre, indent=1))
+    commit(tmp_path)
+    with pytest.raises(PermissionError, match="hash"):
+        endpoint.check_confirm(path, tmp_path, tmp_path / "log.csv")
+
+
+def test_confirm_runs_once(tmp_path):
+    pre, path = frozen(tmp_path)
+    commit(tmp_path)
+    log = tmp_path / "log.csv"
+    assert endpoint.check_confirm(path, tmp_path, log)["hash"] == pre["hash"]
+    endpoint.append_log(log, kind="confirm", config_hash=pre["hash"])
+    with pytest.raises(PermissionError, match="runs once"):
+        endpoint.check_confirm(path, tmp_path, log)
+
+
+def test_the_explore_frame_still_refuses_held_out_seasons():
+    from filmroom.backtest import explore
+
+    with pytest.raises(ValueError, match="held out"):
+        explore.player_frame(pl.DataFrame(), pl.DataFrame(), pl.DataFrame(), [2025])
+
+
+def test_benjamini_hochberg_keeps_the_small_ones():
+    from filmroom.backtest import coverage
+
+    assert coverage.bh([0.001, 0.02, 0.04, 0.5], q=0.10) == [True, True, True, False]
+    assert coverage.bh([0.2, 0.3], q=0.10) == [False, False]
+
+
+def test_coverage_plays_score_targets_and_cells():
+    from filmroom.backtest import coverage
+
+    g = pl.DataFrame({"game_id": ["g1"], "kickoff": [SUN_1PM]})
+    pbp = pl.DataFrame(
+        {"game_id": ["g1"] * 2, "play_id": [1.0, 2.0], "season": [2021] * 2, "week": [3] * 2,
+         "season_type": ["REG"] * 2, "posteam": ["KC"] * 2, "defteam": ["LV"] * 2,
+         "pass": [1, 1], "receiver_player_id": ["WR1", None], "complete_pass": [1, 0],
+         "yards_gained": [22, -7], "pass_touchdown": [1, 0], "air_yards": [18.0, None],
+         "pass_location": ["left", None]}
+    )  # fmt: skip
+    part = pl.DataFrame(
+        {"nflverse_game_id": ["g1"], "play_id": [1], "defense_man_zone_type": ["MAN_COVERAGE"],
+         "defense_coverage_type": ["COVER_1"], "route": [" GO "], "was_pressure": [False]}
+    )  # fmt: skip
+    p = coverage.plays(pbp, part, g).sort("play_id")
+    first = p.row(0, named=True)
+    assert (first["ppr"], first["cell"], first["route"], first["man"]) == (
+        pytest.approx(1 + 2.2 + 6),
+        "left deep",
+        "GO",
+        1.0,
+    )
+    assert p.row(1, named=True)["target"] is False  # a sack: a dropback, not a target
+    assert p["available_at"][0] == SUN_1PM + timedelta(days=1)

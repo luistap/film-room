@@ -279,7 +279,7 @@ Facts and sources behind these choices are in `docs/research.md`.
 |---|---|---|
 | Role | Snap share, route participation, target share, carries, red-zone usage from nflverse; recent trend against the season | Trend arrow with games counted |
 | Matchup | Points allowed minus what those same opponents usually score (baseline from nflverse expected fantasy points). Shrink toward the league mean using split-half reliability measured on 2016–2025. Prior from season so far plus last season, mild recency decay. WR/TE shrunk harder than QB/RB. | Adjusted number with n and an interval; raw rank shown only next to the adjusted rank |
-| Matchup location | **Decided (Nov 9):** free target-location splits first (pass location × depth). Slot vs. outside deferred. | Left/middle/right × deep/short grid |
+| Matchup location | **Decided (Nov 9):** free target-location splits first (pass location × depth). Slot vs. outside deferred. **Proposed (Nov 17): context only, not in the call.** A defense's points allowed by location cell or by route type don't carry over from weeks 1–9 to 10–18 (r = 0.02), and fit features built from them don't beat ESPN (`docs/research.md`, "Coverage, routes and target location"). | Left/middle/right × deep/short grid |
 | Market | Props → expected PPR: power or Shin margin removal, alternate lines or ladders to estimate the mean, anytime-TD odds → λ = −ln(1−p), rescaled to team implied TDs. Kalshi fantasy-point markets as a cross-check where volume is meaningful. | Market rank vs. FantasyPros consensus and ESPN projection (dumbbell) |
 | Game environment | Team implied total from the game's spread and total (closing lines until at-the-lock lines are collected). Nudges ESPN's projection by a per-position weight fit on the tuning seasons. | Implied total next to the league average, ▲/▼ |
 | Weather | Flag sustained wind ≥ 15 mph, strong at ≥ 20 mph, and measurable snow. Rain and cold are minor notes. Retractable roof shown as a probability until 90 minutes before kickoff. The backtest uses Open-Meteo day-ahead forecasts (JMA, 2018+), as known at the lock (Nov 17). | Flag glyph plus forecast time |
@@ -287,6 +287,16 @@ Facts and sources behind these choices are in `docs/research.md`.
 | League behavior (trades) | Roster need (lineup slots, byes, injuries), standings (buyer/seller), history (trade count, positions acquired, draft tendencies). With little history, need dominates and the card says so. | Suitor list with likelihood and reasons |
 
 Not used: home/away defensive splits, public betting percentages, ADP.
+
+- **Proposed (Nov 17, evening). Coverage is context, not a call input, for
+  now.**
+  - Screened on 2018–2021 and checked on 2022–2024: man/zone fit, route fit,
+    location fit, man rate and pressure. None beat ESPN on close calls.
+  - Defense scheme is a stable trait (man rate r = 0.76 half to half), and
+    receivers have a modest man/zone tilt (r = 0.32). Both are worth
+    showing on the matchup sheet, labeled "not in the call".
+  - Live coverage data is paid (the free file is published after the
+    season). Slot vs outside isn't in any free data.
 
 - **Proposed (Nov 17).** First evidence from `filmroom backtest explore`
   (2018–2024 only; details in `docs/research.md`): ESPN under-reacts to the
@@ -345,6 +355,22 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     - should 2025 and 2026 weeks 1–9 be one test?
     - is the goal "right more often" or "more points"? They can conflict
       once picks use the chance of outscoring.
+- **Proposed (Nov 17, evening; set up as Luis asked).** The combined test
+  exists: `filmroom backtest endpoint dev | freeze | confirm`
+  (`docs/research.md`, "The combined test, set up").
+  - D/ST and the Questionable tag are in the harness.
+  - Every input is read at the pair's lock. An input not yet public then
+    counts as unknown.
+  - Every test goes in `docs/experiment-log.csv`.
+  - On 2022–2024 the candidate rule wins 53.3% of 9,821 pooled
+    disagreements (51.2–55.4).
+  - The pooled design effect is about 4, not 2, so a 2025-only run would
+    pass only about 43% of the time at that rate.
+  - Don't freeze yet. First add earlier lines (the AusSportsBetting opening
+    and closing archive), the three-app average once Sleeper clears its
+    rewrite check, and props.
+  - `confirm` won't run without a committed freeze carrying Luis's three
+    decisions.
 - **Decided (Nov 12).** What a call is and when it's right:
   - The graded unit is a start/sit pair: two players at the same position on
     the same fantasy team and week.

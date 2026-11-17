@@ -482,6 +482,131 @@ How it was run:
   the paired test of line + red zone vs the line alone. The edge-research
   report has the full list.
 
+### The combined test, set up (Nov 17, evening)
+
+`filmroom backtest endpoint dev` (`engine/src/filmroom/backtest/endpoint.py`).
+Every test is logged in `docs/experiment-log.csv`: 60 rows, 48 of them
+judged on 2022–2024.
+
+**What it does**
+- **One pooled score.** Close pairs at every position the rule calls, pooled
+  into one number: the share of disagreements with ESPN that the rule gets
+  right. The bar is the one decided Nov 12, a 95% week-bootstrap lower bound
+  above 50%. A cluster-robust t interval (G − 1 df) is printed beside it.
+- **D/ST is in the harness.** Teams come from the ESPN D/ST id; the
+  opponent's implied total is read at the lock. 2,246 D/ST player-weeks are
+  projected 5+.
+- **The Questionable tag is in.** It comes from the final injury report,
+  stamped kickoff − 24 h.
+- **Inputs are read at the pair's lock.** A pair locks at the earlier
+  kickoff − 60 (the DESIGN rule; edge-research §3.8 item 1). An input not
+  public by then takes its fit-season mean, so it nudges nothing:
+  - the later game's closing line counts as not yet public;
+  - so does a Sunday player's Friday report in a Thursday pair.
+
+  70% of pairs cross kickoff windows.
+- **Freeze and confirm.**
+  - `freeze` refits on 2018–2024, shrinks each slope by its reliability,
+    and writes `docs/preregistration/endpoint-2025.json` with a hash.
+  - `confirm` refuses the run unless that file is committed, unedited and
+    has Luis's three decisions, and it runs once (checked against the log).
+  - Neither has been run.
+
+**Results.** The candidate is fit on 2018–2021 and judged on 2022–2024. Its
+inputs:
+- QB: line, forecast wind, red-zone use, Q tag;
+- RB/WR/TE: Q tag;
+- K: line and forecast wind;
+- D/ST: opponent's implied total.
+
+| Pool or group | Right on disagreements | 95% CI | Disagreements | Design effect |
+|---|---|---|---|---|
+| All six positions | 53.3% | 51.2–55.4 | 9,821 | 4.4 |
+| QB/RB/WR/TE only | 53.5% | 50.9–56.0 | 5,530 | 3.4 |
+| QB | 55.4% | 52.1–58.4 | 2,000 | 2.0 |
+| RB/WR/TE | 52.4% | 49.1–55.6 | 3,530 | 4.0 |
+| K | 53.2% | 49.7–57.0 | 2,820 | 4.0 |
+| D/ST | 52.6% | 48.5–56.8 | 1,471 | 2.6 |
+| All six, same-lock pairs only | 55.5% | 52.8–58.0 | 2,818 | 2.0 |
+| All six, closing lines allowed earlier the same day | 54.1% | 52.0–56.2 | 9,467 | 4.0 |
+
+- **Stable by season.** Each season's model is fit on the seasons before
+  it: 2021 52.9%, 2022 53.3%, 2023 53.6%, 2024 53.4%.
+- **Reading at the pair lock costs the line-based rules most.** In 1 PM vs
+  4:25 PM pairs, the later game's line is treated as unknown, though in
+  practice a near-identical line was posted. QB drops from about 58% to
+  55%. Earlier lines would recover most of it: a free archive of opening and
+  closing lines (AusSportsBetting), or a lines-at-the-lock pull.
+- **Power is worse than planned.** The pooled design effect is about 4, not
+  2: pairs share players and weeks. At the dev rate (53.3%):
+  - 2025 alone gives about 3,300 disagreements and **43% power**;
+  - 2025 with 2026 weeks 1–9 gives about 59%;
+  - if the edge shrinks by a third on new data (the usual winner's curse),
+    power is 22% and 31%.
+
+  Freezing now would most likely fail even if the edge is real. The rule
+  needs more edge before the freeze: earlier lines, the three-app average
+  once Sleeper clears the rewrite check, props.
+
+### Coverage, routes and target location: screened (Nov 17, evening)
+
+`filmroom backtest coverage --check` (`engine/src/filmroom/backtest/coverage.py`).
+
+**Data.** NGS participation through nflverse gives, for 2018–2024, each
+pass play's man or zone call, coverage shell, the targeted receiver's route
+and pressure. Coverage is known on about 38% of plays through 2022 and 50%
+after.
+- The file is published after the season (the 2026 file returns 404,
+  checked), so live use needs a paid charting feed.
+- Pass location and depth from play-by-play are free in-season.
+- **Slot vs outside alignment is in none of the free data.**
+
+**League context, 2018–2021, PPR per target.**
+- By coverage shell: Cover 0 2.67, Cover 4 1.70, Cover 1 1.69, Cover 3 1.68,
+  Cover 2 1.63, Cover 6 1.60, 2-man 1.39.
+- By route: wheel and post 2.37, corner 2.32, go 1.99, cross 1.87,
+  slant 1.70, in 1.65, angle 1.58, screen 1.58, flat 1.56, out 1.52,
+  hitch 1.49.
+
+**Does it persist?** Weeks 1–9 vs 10–18 of the same season, 2018–2021:
+
+| Measure | Split-half r | Units |
+|---|---|---|
+| Defense man rate | +0.76 | 128 defense-seasons |
+| Defense pressure rate | +0.31 | 128 |
+| Receiver's target share vs man minus vs zone | +0.32 | 270 receiver-seasons |
+| Defense's points per target allowed on a route type | +0.02 | 1,216 defense-season-routes |
+| Defense's points per target allowed in a location cell | +0.02 | 601 defense-season-cells |
+
+- **Scheme is a real trait.** A defense's man rate in the first half
+  predicts its second half well, and receivers have a modest, real man/zone
+  tilt.
+- **"Where a defense is vulnerable" is noise.** Points allowed by route or
+  by field location don't carry over from one half-season to the next. A
+  defense sees about 35 targets a game spread over a dozen routes, so a few
+  big plays decide its route numbers.
+
+**Does it beat ESPN?** ESPN's miss on each feature, holding the projection
+and the team's implied total fixed. The screen used 2018–2021 only, with
+Benjamini–Hochberg at q = 0.10 over 12 slopes:
+- **Out:**
+  - the receiver's man/zone tilt against this defense's man rate (WR +0.03
+    points per SD, TE −0.16);
+  - route fit (WR +0.01, TE −0.16, RB +0.23);
+  - WR/TE target-location fit;
+  - QB vs man rate;
+  - QB vs pressure rate.
+- **Passed the screen:** WR vs a man-heavy defense (+0.31 points per SD) and
+  RB target location (+0.44).
+- **Both failed on 2022–2024 close calls:**
+  - WR man rate: 49.7% of 3,512 disagreements (47.7–51.5);
+  - RB location: 46.3% of 1,606 (43.2–49.6), worse than ESPN.
+
+**Reading.** Coverage and route data describe the game well. They don't
+predict where ESPN's number is wrong. For the app this is context: show it,
+label it "not in the call". The decided "Matchup location" grid (DESIGN.md,
+Signals) shows the same noise, so it belongs in context too.
+
 ## Markets and expert rankings
 
 - Kalshi fantasy-point markets (series `KXNFLFFPTS`) read with no account and

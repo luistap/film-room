@@ -440,6 +440,14 @@ Two pointers only:
 - **Test.** Only if cheap. The harness matchup test (points allowed, shrunk)
   already shows no gain.
 - **Expected effect.** About 0.
+- **Tested Nov 17 (evening), `filmroom backtest coverage --check`.**
+  - None beat ESPN: man/zone fit, route fit and location fit; WR vs
+    man-heavy defenses (49.7% of 3,512 disagreements); RB location (46.3%).
+  - The defense's route and location allowances don't persist half to half
+    (r = 0.02).
+  - Man rate does (0.76), and so does a receiver's man/zone target-share
+    tilt (0.32).
+  - Details in `docs/research.md`.
 
 ### 1.12 Pass rush and OL matchups [P4]
 

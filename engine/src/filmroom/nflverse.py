@@ -43,6 +43,11 @@ FILES = {
     "rosters_weekly": "weekly_rosters/roster_weekly_{season}.parquet",
     "players": "players/players.parquet",
     "pbp": "pbp/play_by_play_{season}.parquet",
+    # per play: coverage (man/zone, shell), the targeted receiver's route, pass rushers;
+    # published after the season, so a backtest-only source
+    "participation": "pbp_participation/pbp_participation_{season}.parquet",
+    # FTN charting (2022+): play action, screens, blitzers, catchable/contested balls
+    "ftn": "ftn_charting/ftn_charting_{season}.parquet",
     # expected fantasy points per player-week (ffverse/ffopportunity, built on nflverse pbp)
     "ffopportunity": FFOPPORTUNITY + "/ep_weekly_{season}.parquet",
 }

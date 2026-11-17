@@ -323,13 +323,30 @@ Engine track (`NOTES.md` "Plan" has the full list):
      - That's about 130 credits a month of the free 500.
      - A sleeping Mac misses ticks; the log shows the gaps. `ops/README.md`
        has the details and the pinned lab setup.
-4. Follow `docs/edge-research.md` §4 (written Nov 17 by a research agent;
-   D/ST and the pair-lock check re-run by the main session):
-   - the evaluation plan first: pooled pre-registered endpoint, pair lock,
-     experiment log; Luis's three decisions are in `DESIGN.md` Evaluation;
-   - D/ST (opponent implied total) and the Questionable tag into the harness;
-   - FantasyPros' Sunday archive as the baseline;
+4. Done Nov 17 (evening), following `docs/edge-research.md` §4:
+   - **The combined test.** `filmroom backtest endpoint dev | freeze |
+     confirm` (`backtest/endpoint.py`):
+     - D/ST and the Questionable tag are in the harness;
+     - inputs are read at the pair's lock; unknown inputs nudge nothing.
+   - **Pooled result, 2022–2024.** 53.3% of 9,821 disagreements
+     (51.2–55.4), design effect 4.4. A 2025-only run would have about 43%
+     power, so don't freeze yet.
+   - **Experiment log.** Every test since Nov 17 is in
+     `docs/experiment-log.csv` (60 rows, 48 judged on 2022–2024). Append a
+     row for every new look.
+   - **Coverage, route and location matchups.** Screened
+     (`backtest coverage --check`); none beat ESPN.
+   - **Not run:** `freeze` and `confirm`. `confirm` refuses to run without
+     a committed freeze carrying Luis's three decisions (`DESIGN.md`
+     Evaluation).
+5. Next: raise the edge before any freeze.
+   - Earlier lines for cross-window pairs. AusSportsBetting's opening and
+     closing xlsx needs a browser download by Luis.
+   - The three-app average as the RB/WR/TE and QB baseline, after the
+     Sleeper rewrite check (week 11 lock snapshots vs the archive).
+   - FantasyPros' Sunday archive, once Luis has read their terms.
    - P(A>B) picks.
+   - Screen new signals on 2018–2021 only.
 
    Then freeze one rule, tune the agreement rule and conviction on
    2018–2024, and run 2025 once. Write the thresholds

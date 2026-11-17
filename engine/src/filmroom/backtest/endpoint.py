@@ -1,0 +1,672 @@
+"""The combined test: one pooled, pre-registered endpoint for the held-out run.
+
+DESIGN.md (Evaluation, proposed Nov 17) and docs/edge-research.md §3.6-3.8.
+
+The rule. Per position, ESPN's projection plus slopes on inputs, fit on past seasons.
+In a close pair the rule picks the player with the higher score.
+
+The endpoint. Close pairs (same season, week and position; both projected 5+ by ESPN;
+under 3 points apart; actual points differ) at every position the rule calls, pooled.
+On the pairs where the rule and ESPN pick differently: the share the rule gets right,
+with a 95% interval from resampling whole weeks (the bar decided Nov 12). A
+cluster-robust t interval with G - 1 degrees of freedom is printed beside it as a check
+for few weeks (edge-research §3.7).
+
+Pair lock. A pair locks at the earlier of its two kickoffs, minus 60 minutes (decided
+Nov 12). Every input carries the time it became public (``{input}_at``). An input that
+wasn't public by the pair's lock counts as unknown: it takes its fit-season mean, which
+nudges nothing. ESPN's projection and the closing lines keep their named 60-minute
+allowances, which cover a player's own lock only, so in a pair across kickoff windows
+the later game's line is unknown at the earlier lock.
+
+Inputs and stamps:
+
+- ``implied``, ``spread``: the team's closing line (kickoff; 60-minute allowance).
+- ``opp_implied``: the opponent's implied total, for D/ST (same stamp).
+- ``q_tag``: the final injury report lists him Questionable (kickoff - 24 h).
+- ``fc_wind``: Open-Meteo's day-ahead forecast for the game window (kickoff - 18 h).
+- ``rz_pg``: his red-zone targets plus carries per team game in earlier weeks of the
+  season (play-by-play, kickoff + 1 day; known by the week's first lock).
+
+The held-out run happens once, from a frozen pre-registration file (``freeze``), and
+``check_confirm`` refuses it unless that file is committed, unchanged, has Luis's
+decisions filled in and hasn't been run.
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import math
+import random
+import subprocess
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import polars as pl
+
+from filmroom import nflverse
+from filmroom.backtest import grade
+from filmroom.backtest.explore import (
+    CHECK,
+    FIT,
+    LINES,
+    MIN_PROJ,
+    TUNE,
+    WEEK,
+    centered,
+    ols,
+    team_lines,
+)
+from filmroom.espn.defaults import PRO_TEAMS
+from filmroom.pit import LOCK_BEFORE_KICKOFF, Sources
+
+POSITIONS = ("QB", "RB", "WR", "TE", "K", "D/ST")
+SKILL = ("QB", "RB", "WR", "TE")
+MAX_GAP = 3.0
+DST_ID_BASE = 16000  # ESPN's D/ST player id is -(16000 + proTeamId)
+
+
+@dataclass(frozen=True)
+class Rule:
+    """Which inputs nudge ESPN's projection, per position."""
+
+    name: str
+    features: Mapping[str, tuple[str, ...]]
+
+    @property
+    def positions(self) -> tuple[str, ...]:
+        return tuple(self.features)
+
+
+# The Nov 17 candidate: every input whose ESPN-miss slope held up on 2018-2024 and whose
+# data is free and stamped. Not frozen; the three-app average joins once the Sleeper
+# rewrite check and the FantasyPros terms are settled (edge-research §4).
+CANDIDATE = Rule(
+    "candidate-nov17",
+    {
+        "QB": ("implied", "spread", "fc_wind", "rz_pg", "q_tag"),
+        "RB": ("q_tag",),
+        "WR": ("q_tag",),
+        "TE": ("q_tag",),
+        "K": ("implied", "spread", "fc_wind"),
+        "D/ST": ("opp_implied",),
+    },
+)
+
+
+# ---------- inputs ----------
+
+
+def dst_rows(pw: pl.DataFrame, g: pl.DataFrame, seasons: Sequence[int]) -> pl.DataFrame:
+    """ESPN's D/ST player-weeks with their NFL team (from the D/ST id), kickoff and lock."""
+    team = (
+        (-pl.col("espn_id") - DST_ID_BASE)
+        .cast(pl.Int64)
+        .replace_strict(PRO_TEAMS, default=None, return_dtype=pl.String)
+    )
+    # nflverse writes the Raiders as OAK through 2019
+    team = pl.when((team == "LV") & (pl.col("season") <= 2019)).then(pl.lit("OAK")).otherwise(team)
+    tg = nflverse.team_games(g.filter(pl.col("game_type") == "REG")).select(
+        "season", "week", "team", "kickoff"
+    )
+    return (
+        pw.filter(
+            (pl.col("position") == "D/ST")
+            & pl.col("season").is_in(list(seasons))
+            & (pl.col("projected") >= MIN_PROJ)
+            & pl.col("actual").is_not_null()
+        )
+        .with_columns(
+            pl.col("season").cast(pl.Int32),
+            pl.col("week").cast(pl.Int64),
+            pl.col("espn_id").cast(pl.Int64),
+            team=team,
+        )
+        .join(tg.with_columns(pl.col("season").cast(pl.Int32)), on=["season", "week", "team"])
+        .with_columns(lock=pl.col("kickoff") - LOCK_BEFORE_KICKOFF)
+    )
+
+
+def with_dst_lines(dst: pl.DataFrame, g: pl.DataFrame) -> pl.DataFrame:
+    """The D/ST's game and its opponent's implied total, read at the lock."""
+    src = Sources()
+    src.add("lines", team_lines(g.filter(pl.col("game_type") == "REG")), allowance=LINES)
+    cols = ["season", "week", "team", "game_id", "opponent", "implied", "spread", "total_line"]
+    parts = []
+    for (lock,), grp in dst.group_by(["lock"], maintain_order=True):
+        view = src.at(lock).view("lines").select(*cols, "roof", "wind", "windy")
+        mine = view.select(
+            "season", "week", "team", "game_id", "opponent", "implied", "spread", "roof", "wind"
+        )
+        theirs = view.select("season", "week", team="opponent", opp_implied="implied")
+        parts.append(
+            grp.join(mine, on=["season", "week", "team"]).join(
+                theirs, on=["season", "week", "team"]
+            )
+        )
+    return pl.concat(parts, how="vertical_relaxed").with_columns(
+        miss=pl.col("actual") - pl.col("projected")
+    )
+
+
+def with_q_tag(pf: pl.DataFrame, injuries: pl.DataFrame, g: pl.DataFrame) -> pl.DataFrame:
+    """``q_tag`` (1 = Questionable on the final report) and ``q_tag_at``, read at each
+    player's lock. Players not on the report get 0, known from the report's stamp."""
+    ints = [pl.col("season").cast(pl.Int64), pl.col("week").cast(pl.Int64)]
+    rep = nflverse.stamp_by_team_week(injuries.with_columns(ints), g, nflverse.INJURY_LEAD)
+    src = Sources()
+    src.add("injuries", rep.select("season", "week", "gsis_id", "report_status", "available_at"))
+    parts = []
+    for (lock,), grp in pf.group_by(["lock"], maintain_order=True):
+        view = (
+            src.at(lock)
+            .view("injuries")
+            .filter(pl.col("report_status") == "Questionable")
+            .select("season", "week", "gsis_id", q=pl.lit(1.0))
+            .unique()
+        )
+        parts.append(grp.join(view, on=["season", "week", "gsis_id"], how="left"))
+    out = pl.concat(parts, how="vertical_relaxed")
+    return out.with_columns(
+        q_tag=pl.col("q").fill_null(0.0), q_tag_at=pl.col("kickoff") - nflverse.INJURY_LEAD
+    ).drop("q")
+
+
+def with_forecast_wind(pf: pl.DataFrame, fc: pl.DataFrame) -> pl.DataFrame:
+    """``fc_wind`` and ``fc_wind_at`` from the game's day-ahead forecast; null when no
+    forecast was stored (unknown)."""
+    f = fc.select("game_id", fc_wind="fc_wind", fc_wind_at="available_at")
+    return pf.join(f, on="game_id", how="left")
+
+
+def with_red_zone(pf: pl.DataFrame, team: pl.DataFrame, player: pl.DataFrame) -> pl.DataFrame:
+    """``rz_pg``: red-zone targets plus carries per team game, earlier weeks this season,
+    read at the week's first lock; null before the team has played."""
+    src = Sources()
+    src.add("team", team, after_game=True)
+    src.add("player", player, after_game=True)
+    parts = []
+    for (season, week), wk in pf.group_by(list(WEEK), maintain_order=True):
+        first = wk["lock"].min()
+        snap = src.at(first)
+        before = (pl.col("season") == season) & (pl.col("week") < week)
+        n = snap.view("team").filter(before).group_by("team").agg(n_games=pl.len())
+        rz = (
+            snap.view("player")
+            .filter(before)
+            .group_by("team", "player_id")
+            .agg(rz_total=pl.col("rz").sum())
+        )
+        parts.append(
+            wk.join(n, on="team", how="left")
+            .join(rz, left_on=["team", "gsis_id"], right_on=["team", "player_id"], how="left")
+            .with_columns(
+                rz_pg=pl.when(pl.col("n_games") > 0).then(
+                    pl.col("rz_total").fill_null(0) / pl.col("n_games")
+                ),
+                rz_pg_at=pl.lit(first),
+            )
+            .drop("n_games", "rz_total")
+        )
+    return pl.concat(parts, how="vertical_relaxed")
+
+
+def frame(
+    pf: pl.DataFrame,
+    dst: pl.DataFrame,
+    injuries: pl.DataFrame,
+    fc: pl.DataFrame,
+    team: pl.DataFrame,
+    player: pl.DataFrame,
+    g: pl.DataFrame,
+) -> pl.DataFrame:
+    """Every input with its public time, for QB/RB/WR/TE/K (``pf`` from
+    ``explore.player_frame``) and D/ST (``with_dst_lines``)."""
+    keep = [
+        "season", "week", "espn_id", "name", "position", "projected", "actual", "miss",
+        "team", "gsis_id", "game_id", "opponent", "kickoff", "lock", "implied", "spread",
+    ]  # fmt: skip
+    skill = pf.select(keep).with_columns(opp_implied=pl.lit(None, pl.Float64))
+    skill = with_q_tag(skill, injuries, g)
+    d = dst.with_columns(
+        name=pl.col("name") if "name" in dst.columns else pl.lit(None, pl.String),
+        gsis_id=pl.lit(None, pl.String),
+        q_tag=pl.lit(0.0),
+        q_tag_at=pl.col("lock"),
+    ).select(*keep, "opp_implied", "q_tag", "q_tag_at")
+    out = pl.concat(
+        [skill.select(d.columns), d.select(d.columns)], how="vertical_relaxed"
+    ).with_columns(
+        implied_at=pl.col("lock"),
+        spread_at=pl.col("lock"),
+        opp_implied_at=pl.col("lock"),
+    )
+    out = with_forecast_wind(out, fc)
+    return with_red_zone(out, team, player)
+
+
+# ---------- fitting and scoring ----------
+
+
+@dataclass(frozen=True)
+class Weight:
+    weight: float  # points per unit, used for scoring
+    raw: float  # the fitted slope before shrinkage
+    se: float  # from resampling weeks
+    mean: float  # fit-season mean: the value an unknown input takes
+
+
+Fitted = dict[str, dict[str, Weight]]
+
+
+def fit(
+    df: pl.DataFrame, rule: Rule, seasons: Iterable[int], *, B: int = 0, shrink: bool = False
+) -> Fitted:
+    """Per position, ESPN's miss on its centered projection and the rule's inputs. With
+    ``shrink``, each slope is multiplied by its reliability, 1 - SE^2 / slope^2 (floored
+    at 0; edge-research §3.5). Unknown inputs are filled with the mean before fitting."""
+    d0 = df.filter(pl.col("season").is_in(list(seasons)))
+    out: Fitted = {}
+    for pos, feats in rule.features.items():
+        d = d0.filter(pl.col("position") == pos)
+        means = {f: float(d[f].cast(pl.Float64).mean() or 0.0) for f in feats}
+        d = d.with_columns(pl.col(f).cast(pl.Float64).fill_null(means[f]) for f in feats)
+        d = centered(d, ["projected", *feats])
+        _, coefs = ols(d, "miss", ["projected_c", *(f"{f}_c" for f in feats)], B=B)
+        out[pos] = {}
+        for f, c in zip(feats, coefs[2:], strict=True):
+            se = (c.hi - c.lo) / 3.92 if B else float("nan")
+            rel = max(0.0, 1.0 - se**2 / c.est**2) if (shrink and c.est) else 1.0
+            out[pos][f] = Weight(c.est * rel, c.est, se, means[f])
+    return out
+
+
+LINE_INPUTS = ("implied", "spread", "opp_implied")
+# Sensitivity only: closing lines used at an earlier lock the same day. Stands in for the
+# line that was posted then (an opening-and-closing archive would replace it).
+SAME_DAY_LINES = {f: timedelta(hours=12) for f in LINE_INPUTS}
+
+
+def _value(
+    prefix: str, f: str, w: Weight, lock: pl.Expr, allow: Mapping[str, timedelta]
+) -> pl.Expr:
+    x = pl.col(f"{prefix}{f}").cast(pl.Float64)
+    known = pl.col(f"{prefix}{f}_at") <= lock + allow.get(f, timedelta(0))
+    return pl.when(known & x.is_not_null()).then(x).otherwise(pl.lit(w.mean))
+
+
+def score_pairs(
+    pairs: pl.DataFrame, weights: Fitted, allow: Mapping[str, timedelta] | None = None
+) -> pl.DataFrame:
+    """``a_score``/``b_score``: ESPN's projection plus the nudges, each input read at the
+    pair's lock (``pair_lock``), plus any named extra ``allow`` per input."""
+    allow = allow or {}
+    lock = pl.col("pair_lock")
+    out = {}
+    for side in ("a_", "b_"):
+        expr = pl.col(f"{side}projected")
+        for pos, ws in weights.items():
+            nudge = sum(
+                ((_value(side, f, w, lock, allow) - w.mean) * w.weight for f, w in ws.items()),
+                pl.lit(0.0),
+            )
+            expr = (
+                pl.when(pl.col("position") == pos)
+                .then(pl.col(f"{side}projected") + nudge)
+                .otherwise(expr)
+            )
+        out[f"{side}score"] = expr
+    return pairs.with_columns(**out)
+
+
+def pairs_for(df: pl.DataFrame, positions: Sequence[str]) -> pl.DataFrame:
+    """Close pairs at ``positions`` with the pair's lock and ESPN's pick."""
+    p = grade.close_pairs(
+        df, group=("season", "week", "position"), positions=positions, min_proj=MIN_PROJ,
+        max_gap=MAX_GAP,
+    ).filter(pl.col("gap") < MAX_GAP)  # fmt: skip
+    p = p.with_columns(
+        pair_lock=pl.min_horizontal("a_lock", "b_lock"),
+        same_lock=pl.col("a_lock") == pl.col("b_lock"),
+    )
+    return grade.with_pick(p, "espn", "projected")
+
+
+def judged(
+    df: pl.DataFrame,
+    weights: Fitted,
+    positions: Sequence[str],
+    allow: Mapping[str, timedelta] | None = None,
+) -> pl.DataFrame:
+    p = score_pairs(pairs_for(df, positions), weights, allow)
+    return grade.with_pick(p, "rule", "score")
+
+
+# ---------- the endpoint statistic ----------
+
+
+def t_quantile(p: float, dof: int) -> float:
+    """Student t quantile (Cornish-Fisher expansion; good to about 0.01 for dof >= 5)."""
+    z = _norm_ppf(p)
+    g1 = (z**3 + z) / 4
+    g2 = (5 * z**5 + 16 * z**3 + 3 * z) / 96
+    g3 = (3 * z**7 + 19 * z**5 + 17 * z**3 - 15 * z) / 384
+    g4 = (79 * z**9 + 776 * z**7 + 1482 * z**5 - 1920 * z**3 - 945 * z) / 92160
+    v = float(dof)
+    return z + g1 / v + g2 / v**2 + g3 / v**3 + g4 / v**4
+
+
+def _norm_ppf(p: float) -> float:
+    lo, hi = -10.0, 10.0
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        if 0.5 * math.erfc(-mid / math.sqrt(2)) < p:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+@dataclass(frozen=True)
+class Endpoint:
+    n: int  # disagreements
+    weeks: int
+    rate: float
+    boot: grade.Rate  # 95% week bootstrap (the decided bar)
+    t_lo: float  # cluster-robust t interval, G - 1 dof
+    t_hi: float
+    deff: float  # design effect: cluster variance / independent variance
+    pts: float  # points gained per disagreement
+    pairs: int  # pairs where both pick
+
+    @property
+    def n_eff(self) -> float:
+        return self.n / self.deff if self.deff else float("nan")
+
+    @property
+    def passes(self) -> bool:
+        return self.boot.lo > 0.5
+
+    def __str__(self) -> str:
+        return (
+            f"{self.rate:5.1%} of {self.n} disagreements (week bootstrap "
+            f"{self.boot.lo:.1%}-{self.boot.hi:.1%}; cluster t {self.t_lo:.1%}-{self.t_hi:.1%}; "
+            f"{self.weeks} weeks, deff {self.deff:.1f}, n_eff {self.n_eff:.0f}; "
+            f"{self.pts:+.2f} pts per disagreement; {self.pairs} pairs)"
+        )
+
+
+def endpoint(pairs: pl.DataFrame, *, B: int = 2000, seed: int = 7) -> Endpoint:
+    r, e = pl.col("rule_right"), pl.col("espn_right")
+    both = pairs.filter(r.is_not_null() & e.is_not_null())
+    dis = both.filter(r != e)
+    margin = (pl.col("a_actual") - pl.col("b_actual")).abs()
+    pts = dis.select(pl.when(r).then(margin).otherwise(-margin).mean()).item()
+    boot = grade.week_bootstrap(dis, r, B=B, seed=seed)
+    agg = dis.group_by(WEEK).agg(h=r.cast(pl.Int64).sum(), k=pl.len())
+    G, n = agg.height, dis.height
+    if n == 0 or G < 2:
+        nan = float("nan")
+        return Endpoint(n, G, nan, boot, nan, nan, nan, nan, both.height)
+    p = dis.select(r.cast(pl.Float64).mean()).item()
+    resid = agg.select(((pl.col("h") - p * pl.col("k")) ** 2).sum()).item()
+    var_c = G / (G - 1) * resid / n**2
+    var_i = p * (1 - p) / n
+    half = t_quantile(0.975, G - 1) * math.sqrt(var_c)
+    return Endpoint(
+        n=n,
+        weeks=G,
+        rate=p,
+        boot=boot,
+        t_lo=p - half,
+        t_hi=p + half,
+        deff=var_c / var_i if var_i else float("nan"),
+        pts=float(pts) if pts is not None else float("nan"),
+        pairs=both.height,
+    )
+
+
+def power(rate: float, n: int, deff: float, z: float = 1.96) -> float:
+    """Chance the 95% lower bound clears 50% if the true rate is ``rate`` on ``n``
+    disagreements with design effect ``deff`` (normal approximation)."""
+    se = math.sqrt(rate * (1 - rate) * deff / n)
+    return 0.5 * math.erfc(-((rate - 0.5) / se - z) / math.sqrt(2))
+
+
+# ---------- dev report (2018-2024 only) ----------
+
+GROUPS = {"QB": ("QB",), "RB/WR/TE": ("RB", "WR", "TE"), "K": ("K",), "D/ST": ("D/ST",)}
+POOLS = {"all six positions": POSITIONS, "QB/RB/WR/TE only": SKILL}
+
+
+def _weights_line(weights: Fitted) -> list[str]:
+    out = []
+    for pos, ws in weights.items():
+        parts = ", ".join(
+            f"{f} {w.weight:+.3f}"
+            + (f" (raw {w.raw:+.3f}, se {w.se:.3f})" if not math.isnan(w.se) else "")
+            for f, w in ws.items()
+        )
+        out.append(f"    {pos}: {parts}")
+    return out
+
+
+def dev_report(df: pl.DataFrame, rule: Rule = CANDIDATE, *, B: int = 2000) -> list[str]:
+    """The candidate rule on the tuning seasons: fit 2018-2021, judge 2022-2024; then
+    each season fit on the seasons before it; then the weights a freeze would use."""
+    seasons = sorted(df["season"].unique().to_list())
+    if seasons and seasons[-1] >= 2025:
+        raise ValueError("dev_report reads 2018-2024 only; the held-out run is `confirm`")
+    out = [
+        f"rule {rule.name}: " + "; ".join(f"{p} {'+'.join(fs)}" for p, fs in rule.features.items())
+    ]
+    counts = df.group_by("position").agg(n=pl.len()).sort("position")
+    out.append("player-weeks projected 5+: " + "  ".join(
+        f"{r['position']} {r['n']}" for r in counts.iter_rows(named=True)
+    ))  # fmt: skip
+    w = fit(df, rule, FIT)
+    chk = df.filter(pl.col("season").is_in(list(CHECK)))
+    out.append("\n1. FIT 2018-2021, JUDGED ON 2022-2024 (every input read at the pair's lock)")
+    out += _weights_line(w)
+    for name, pos in POOLS.items():
+        p = judged(chk, w, [x for x in pos if x in rule.positions])
+        out.append(f"  pooled, {name}: {endpoint(p, B=B)}")
+        out.append(f"    same-lock pairs only: {endpoint(p.filter(pl.col('same_lock')), B=B)}")
+    for name, pos in GROUPS.items():
+        p = judged(chk, w, [x for x in pos if x in rule.positions])
+        out.append(f"  {name}: {endpoint(p, B=B)}")
+    p = judged(chk, w, rule.positions)
+    for s in CHECK:
+        out.append(f"  {s}: {endpoint(p.filter(pl.col('season') == s), B=B)}")
+    masked = p.filter(~pl.col("same_lock")).height
+    out.append(
+        f"  pairs across kickoff windows (later player's line, report or forecast may be "
+        f"unknown at the pair lock): {masked} of {p.height}"
+    )
+    out.append("  sensitivity, closing lines allowed at an earlier lock the same day (12 h):")
+    for name, pos in POOLS.items():
+        q = judged(chk, w, [x for x in pos if x in rule.positions], SAME_DAY_LINES)
+        out.append(f"    pooled, {name}: {endpoint(q, B=B)}")
+    e = endpoint(p, B=B)
+    per = e.n / len(CHECK)
+    out.append(
+        "  power for the held-out run at this rate and design effect (and at 2/3 of the edge):"
+    )
+    for label, n in (("2025", per), ("2025 + 2026 weeks 1-9", per * 1.5)):
+        shrunk = 0.5 + (e.rate - 0.5) * 2 / 3
+        out.append(
+            f"    {label}: ~{n:.0f} disagreements; power {power(e.rate, int(n), e.deff):.0%} "
+            f"at {e.rate:.1%}, {power(shrunk, int(n), e.deff):.0%} at {shrunk:.1%}"
+        )
+
+    out.append("\n2. ROLLING ORIGIN (fit on every season before, judge one season)")
+    for s in range(2021, 2025):
+        ws = fit(df, rule, range(2018, s))
+        p = judged(df.filter(pl.col("season") == s), ws, rule.positions)
+        out.append(f"  {s}: {endpoint(p, B=B)}")
+
+    out.append("\n3. WHAT A FREEZE WOULD USE (refit on 2018-2024, slopes shrunk by reliability)")
+    out += _weights_line(fit(df, rule, TUNE, B=500, shrink=True))
+    return out
+
+
+# ---------- freeze and confirm ----------
+
+PREREG_DIR = Path("docs/preregistration")
+LOG = Path("docs/experiment-log.csv")
+DECISIONS = ("positions", "confirm_seasons", "goal")
+GOALS = ("right_more_often", "more_points")
+
+
+def _canonical(obj: dict) -> bytes:
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+
+
+def config_hash(prereg: dict) -> str:
+    body = {k: v for k, v in prereg.items() if k != "hash"}
+    return hashlib.sha256(_canonical(body)).hexdigest()
+
+
+def preregistration(
+    rule: Rule, weights: Fitted, decisions: Mapping[str, object], *, commit: str
+) -> dict:
+    """The frozen rule: what is tested, how, and what passes. Hashed."""
+    missing = [k for k in DECISIONS if decisions.get(k) in (None, "", [])]
+    if missing:
+        raise ValueError(f"Luis's decisions are missing: {missing} (DESIGN.md, Evaluation)")
+    if decisions["goal"] not in GOALS:
+        raise ValueError(f"goal must be one of {GOALS}")
+    body = {
+        "name": rule.name,
+        "created": datetime.now(UTC).isoformat(timespec="seconds"),
+        "code_commit": commit,
+        "decisions": dict(decisions),
+        "fit_seasons": list(TUNE),
+        "pairs": {
+            "group": ["season", "week", "position"],
+            "min_projected": MIN_PROJ,
+            "max_gap_exclusive": MAX_GAP,
+            "drop_tied_actuals": True,
+        },
+        "lock": "a pair locks at the earlier kickoff - 60 min; inputs not public by then "
+        "take their fit-season mean",
+        "rule": {
+            pos: {f: vars(w) for f, w in ws.items()}
+            for pos, ws in weights.items()
+            if pos in list(decisions["positions"])  # type: ignore[call-overload]
+        },
+        "endpoint": {
+            "right_more_often": "share of disagreements with ESPN's pick where the rule's "
+            "pick outscored the other; pass = 95% week-bootstrap lower bound > 0.50 "
+            "(B=2000, seed 7)",
+            "more_points": "points gained per disagreement; pass = 95% week-bootstrap lower "
+            "bound > 0 (B=2000, seed 7)",
+            "secondary": "per position group, per season, cluster-t interval, same-lock "
+            "pairs; descriptive only",
+        },
+    }
+    body["hash"] = config_hash(body)
+    return body
+
+
+def _git(*args: str, cwd: Path) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=cwd, check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
+def check_confirm(path: Path, repo: Path, log: Path) -> dict:
+    """Refuse the held-out run unless the pre-registration is committed, unchanged since,
+    hash-consistent, complete, and not yet run. Returns the pre-registration."""
+    prereg = json.loads(path.read_text())
+    if config_hash(prereg) != prereg.get("hash"):
+        raise PermissionError(f"{path}: hash doesn't match its contents; it was edited")
+    missing = [k for k in DECISIONS if prereg.get("decisions", {}).get(k) in (None, "", [])]
+    if missing:
+        raise PermissionError(f"{path}: decisions missing {missing}")
+    rel = str(path.resolve().relative_to(repo.resolve()))
+    if not _git("ls-files", "--", rel, cwd=repo):
+        raise PermissionError(f"{rel} is not committed; commit the freeze before the run")
+    if _git("status", "--porcelain", "--", rel, cwd=repo):
+        raise PermissionError(f"{rel} has uncommitted changes")
+    if log.exists():
+        with log.open() as fh:
+            for row in csv.DictReader(fh):
+                if row.get("config_hash") == prereg["hash"] and row.get("kind") == "confirm":
+                    raise PermissionError(
+                        f"{prereg['name']} already ran on {row.get('date')}; it runs once"
+                    )
+    return prereg
+
+
+LOG_FIELDS = (
+    "date", "kind", "hypothesis", "inputs", "positions", "fit_seasons", "judged_seasons",
+    "metric", "result", "n", "tuned_after_seeing", "config_hash", "source",
+)  # fmt: skip
+
+
+def append_log(log: Path, **row: object) -> None:
+    """One row per test in ``docs/experiment-log.csv`` (edge-research §3.6, rule 1)."""
+    new = not log.exists()
+    with log.open("a", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=LOG_FIELDS)
+        if new:
+            w.writeheader()
+        w.writerow({"date": datetime.now(UTC).date().isoformat(), "source": "", **row})
+
+
+def weights_from(prereg: dict) -> Fitted:
+    return {pos: {f: Weight(**w) for f, w in ws.items()} for pos, ws in prereg["rule"].items()}
+
+
+def confirm_result(df: pl.DataFrame, prereg: dict, *, B: int = 2000) -> tuple[Endpoint, bool]:
+    """The pooled endpoint on the confirm seasons with the frozen weights (no refit)."""
+    p = judged(df, weights_from(prereg), prereg["decisions"]["positions"])
+    e = endpoint(p, B=B)
+    if prereg["decisions"]["goal"] == "more_points":
+        dis = p.filter(pl.col("rule_right").is_not_null() & pl.col("espn_right").is_not_null())
+        dis = dis.filter(pl.col("rule_right") != pl.col("espn_right"))
+        margin = (pl.col("a_actual") - pl.col("b_actual")).abs()
+        gained = dis.with_columns(g=pl.when(pl.col("rule_right")).then(margin).otherwise(-margin))
+        lo = _week_mean_lo(gained, "g", B=B)
+        return e, lo > 0
+    return e, e.passes
+
+
+def _week_mean_lo(df: pl.DataFrame, col: str, *, B: int, seed: int = 7) -> float:
+    agg = df.group_by(WEEK).agg(s=pl.col(col).sum(), k=pl.len())
+    s, k = agg["s"].to_list(), agg["k"].to_list()
+    rnd = random.Random(seed)
+    draws = []
+    for _ in range(B):
+        idx = rnd.choices(range(len(k)), k=len(k))
+        tot = sum(k[i] for i in idx)
+        draws.append(sum(s[i] for i in idx) / tot if tot else float("nan"))
+    draws.sort()
+    return draws[int(0.025 * B)]
+
+
+__all__ = [
+    "CANDIDATE",
+    "Endpoint",
+    "Rule",
+    "Weight",
+    "check_confirm",
+    "config_hash",
+    "confirm_result",
+    "dev_report",
+    "dst_rows",
+    "endpoint",
+    "fit",
+    "frame",
+    "judged",
+    "preregistration",
+    "score_pairs",
+    "t_quantile",
+    "with_dst_lines",
+    "with_q_tag",
+]

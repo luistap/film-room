@@ -92,11 +92,19 @@ def team_lines(g: pl.DataFrame) -> pl.DataFrame:
 
 
 def player_frame(
-    pw: pl.DataFrame, rosters: pl.DataFrame, g: pl.DataFrame, seasons: Sequence[int]
+    pw: pl.DataFrame,
+    rosters: pl.DataFrame,
+    g: pl.DataFrame,
+    seasons: Sequence[int],
+    *,
+    held_out: bool = False,
 ) -> tuple[pl.DataFrame, dict[str, Allowance]]:
     """ESPN player-weeks (QB/RB/WR/TE/K projected 5+, regular season) with team, kickoff,
-    lock, and that game's line and conditions, read at each player's lock."""
-    check_tuning(seasons)
+    lock, and that game's line and conditions, read at each player's lock.
+
+    ``held_out`` is for ``endpoint confirm`` only, after its guards have passed."""
+    if not held_out:
+        check_tuning(seasons)
     base = pw.filter(
         pl.col("season").is_in(list(seasons))
         & pl.col("position").is_in([*POSITIONS, "K"])

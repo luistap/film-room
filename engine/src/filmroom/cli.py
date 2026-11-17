@@ -18,7 +18,7 @@ from pathlib import Path
 import polars as pl
 
 from filmroom import nflverse
-from filmroom.config import data_dir
+from filmroom.config import REPO_ROOT, data_dir
 from filmroom.odds import backfill as bf
 from filmroom.odds.api import FANTASY_MARKETS, Budget, BudgetExceeded, OddsApi, OddsApiError
 from filmroom.odds.parse import stored_props
@@ -491,6 +491,145 @@ def cmd_backtest_more(args: argparse.Namespace) -> int:
     return 0
 
 
+def endpoint_frame(pf: pl.DataFrame, seasons: list[int]) -> pl.DataFrame:
+    """The combined test's inputs for ``seasons``: ``pf`` (QB/RB/WR/TE/K from
+    ``explore.player_frame``) plus D/ST, the Questionable tag, forecast wind and red zone."""
+    from filmroom import openmeteo
+    from filmroom.backtest import endpoint, explore_more
+    from filmroom.espn.defaults import stored_player_weeks
+
+    store = nflverse_store()
+    games = nflverse.games(store)
+    pw = stored_player_weeks(defaults_store(), games)
+    dst = endpoint.with_dst_lines(endpoint.dst_rows(pw, games, seasons), games)
+    team, player = explore_more.pbp_tables(
+        nflverse.load(store, "pbp", seasons, columns=explore_more.PBP_COLS), games
+    )
+    return endpoint.frame(
+        pf,
+        dst,
+        nflverse.load(store, "injuries", seasons),
+        openmeteo.game_forecasts(RawStore(data_dir() / "raw" / "open_meteo"), games),
+        team,
+        player,
+        games,
+    )
+
+
+def _endpoint_dev_frame(args: argparse.Namespace) -> pl.DataFrame:
+    from filmroom.backtest import explore
+
+    if args.endpoint_frame and Path(args.endpoint_frame).exists():
+        return pl.read_parquet(args.endpoint_frame)
+    pf = pl.read_parquet(args.frame)
+    seasons = sorted(pf["season"].unique().to_list())
+    explore.check_tuning(seasons)
+    df = endpoint_frame(pf, seasons)
+    if args.endpoint_frame:
+        df.write_parquet(args.endpoint_frame)
+    return df
+
+
+def cmd_endpoint_dev(args: argparse.Namespace) -> int:
+    """The combined test on 2018-2024: the candidate rule, pooled, read at pair locks."""
+    from filmroom.backtest import endpoint
+
+    df = _endpoint_dev_frame(args)
+    for line in endpoint.dev_report(df):
+        print(line)
+    return 0
+
+
+def cmd_endpoint_freeze(args: argparse.Namespace) -> int:
+    """Refit the candidate on 2018-2024, shrink, and write the pre-registration."""
+    import json
+    import subprocess
+
+    from filmroom.backtest import endpoint
+    from filmroom.backtest.explore import TUNE
+
+    df = _endpoint_dev_frame(args)
+    decisions = {
+        "positions": csv_list(args.positions),
+        "confirm_seasons": args.confirm_seasons,
+        "goal": args.goal,
+    }
+    rule = endpoint.CANDIDATE
+    weights = endpoint.fit(df, rule, TUNE, B=500, shrink=True)
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    prereg = endpoint.preregistration(rule, weights, decisions, commit=commit)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(prereg, indent=1, ensure_ascii=False) + "\n")
+    print(f"wrote {out} (hash {prereg['hash'][:12]}); commit it before `confirm`")
+    return 0
+
+
+def cmd_endpoint_confirm(args: argparse.Namespace) -> int:
+    """The one held-out run, from a committed pre-registration. Refuses otherwise."""
+    from filmroom.backtest import endpoint, explore
+
+    repo = REPO_ROOT
+    log = repo / endpoint.LOG
+    prereg = endpoint.check_confirm(Path(args.prereg), repo, log)
+    seasons = parse_seasons(prereg["decisions"]["confirm_seasons"])
+    store = nflverse_store()
+    games = nflverse.games(store)
+    from filmroom.espn.defaults import stored_player_weeks
+
+    pw = stored_player_weeks(defaults_store(), games)
+    rosters = nflverse.load(store, "rosters_weekly", seasons)
+    pf, _ = explore.player_frame(pw, rosters, games, seasons, held_out=True)
+    df = endpoint_frame(pf, seasons)
+    if 2026 in seasons:
+        df = df.filter((pl.col("season") < 2026) | (pl.col("week") <= 9))
+    e, passed = endpoint.confirm_result(df, prereg)
+    print(f"{prereg['name']} on {prereg['decisions']['confirm_seasons']}: {e}")
+    print("PASS" if passed else "DID NOT PASS")
+    endpoint.append_log(
+        log,
+        kind="confirm",
+        hypothesis=f"{prereg['name']} beats ESPN on pooled disagreements",
+        inputs="frozen",
+        positions="/".join(prereg["decisions"]["positions"]),
+        fit_seasons="2018-2024",
+        judged_seasons=prereg["decisions"]["confirm_seasons"],
+        metric=prereg["decisions"]["goal"],
+        result=str(e),
+        n=e.n,
+        tuned_after_seeing="no",
+        config_hash=prereg["hash"],
+    )
+    return 0
+
+
+def cmd_backtest_coverage(args: argparse.Namespace) -> int:
+    """Coverage, route and location matchups: screen on 2018-2021 only (backtest/coverage.py)."""
+    from filmroom.backtest import coverage
+    from filmroom.backtest.explore import CHECK, FIT
+
+    seasons = list(FIT) + (list(CHECK) if args.check else [])
+    pf = pl.read_parquet(args.frame).filter(pl.col("season").is_in(seasons))
+    store = nflverse_store()
+    games = nflverse.games(store)
+    plays = coverage.plays(
+        nflverse.load(store, "pbp", seasons, columns=coverage.PBP_COLS),
+        nflverse.load(store, "participation", seasons, columns=coverage.PART_COLS),
+        games,
+    )
+    df = coverage.add_features(pf, plays)
+    screened, survivors = coverage.screen(df)
+    for line in [*coverage.describe(plays), "", *coverage.split_half(plays), "", *screened]:
+        print(line)
+    if args.check:
+        for line in ["", *coverage.check(df, survivors)]:
+            print(line)
+    print(f"\nallowance: {coverage.ALLOWANCE_WHY}")
+    return 0
+
+
 def cmd_backtest_leakcheck(args: argparse.Namespace) -> int:
     from filmroom.backtest import baseline
 
@@ -719,6 +858,34 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sp.add_argument("--frame", required=True, help="player-week parquet from `explore --out`")
     sp.set_defaults(func=cmd_backtest_more)
+    ep = bt.add_parser(
+        "endpoint", help="the combined test: pooled, pre-registered, read at pair locks"
+    ).add_subparsers(dest="endpoint_cmd", required=True)
+    for name, func, hlp in (
+        ("dev", cmd_endpoint_dev, "the candidate rule on 2018-2024 (fit 2018-21, judge 2022-24)"),
+        ("freeze", cmd_endpoint_freeze, "refit on 2018-2024 and write the pre-registration"),
+    ):
+        sp = ep.add_parser(name, help=hlp)
+        sp.add_argument("--frame", default=str(data_dir() / "derived" / "pf_2018_2024.parquet"))
+        sp.add_argument(
+            "--endpoint-frame",
+            default=str(data_dir() / "derived" / "endpoint_2018_2024.parquet"),
+            help="cache of the combined inputs (built from --frame when missing)",
+        )
+        sp.set_defaults(func=func)
+    sp.add_argument("--positions", required=True, help="Luis's decision, e.g. QB,RB,WR,TE")
+    sp.add_argument("--confirm-seasons", required=True, help="Luis's decision: 2025 or 2025-2026")
+    sp.add_argument("--goal", required=True, choices=("right_more_often", "more_points"))
+    sp.add_argument("--out", default=str(REPO_ROOT / "docs/preregistration/endpoint-2025.json"))
+    sp = ep.add_parser("confirm", help="the one held-out run, from a committed freeze")
+    sp.add_argument("--prereg", default=str(REPO_ROOT / "docs/preregistration/endpoint-2025.json"))
+    sp.set_defaults(func=cmd_endpoint_confirm)
+    sp = bt.add_parser("coverage", help="coverage, route and location matchups: 2018-21 screen")
+    sp.add_argument("--frame", default=str(data_dir() / "derived" / "pf_2018_2024.parquet"))
+    sp.add_argument(
+        "--check", action="store_true", help="also judge the survivors on 2022-2024 close calls"
+    )
+    sp.set_defaults(func=cmd_backtest_coverage)
     sp = bt.add_parser("leakcheck", help="planted leaks must trip the alarms (check 3)")
     sp.add_argument("--seasons", default=f"2025-{current_season()}")
     sp.set_defaults(func=cmd_backtest_leakcheck)
