@@ -323,9 +323,16 @@ Engine track (`NOTES.md` "Plan" has the full list):
      - That's about 130 credits a month of the free 500.
      - A sleeping Mac misses ticks; the log shows the gaps. `ops/README.md`
        has the details and the pinned lab setup.
-4. Freeze a short candidate rule (`DESIGN.md` Signals, Nov 17 second batch)
-   and the edge-research report's next tests, then tune the agreement rule
-   and conviction on 2018–2024. Write the thresholds
+4. Follow `docs/edge-research.md` §4 (written Nov 17 by a research agent;
+   D/ST and the pair-lock check re-run by the main session):
+   - the evaluation plan first: pooled pre-registered endpoint, pair lock,
+     experiment log; Luis's three decisions are in `DESIGN.md` Evaluation;
+   - D/ST (opponent implied total) and the Questionable tag into the harness;
+   - FantasyPros' Sunday archive as the baseline;
+   - P(A>B) picks.
+
+   Then freeze one rule, tune the agreement rule and conviction on
+   2018–2024, and run 2025 once. Write the thresholds
    into `DESIGN.md` (they are marked *calibrate* there). Run 2025 once, then
    check on 2026 weeks 1–9.
 5. Buy the props month, backfill per the Nov 10 rule, add the market signal.

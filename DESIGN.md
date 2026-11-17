@@ -330,6 +330,21 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   deliberately leaky backtest must fail the check.
 - **Proposed.** Paired comparisons on the same inputs; choose the bar before
   running (course measurement practice).
+- **Proposed (Nov 17, `docs/edge-research.md` §3.6–3.7).** Power decides the
+  held-out test, more than ideas do.
+  - A QB-only rule gets about 520 disagreements a season. Overlapping pairs
+    halve the effective sample, so a true 56% would pass 2025 only about
+    half the time.
+  - So: one pre-registered, pooled endpoint (every position the rule calls,
+    e.g. QB + D/ST + K + RB/WR/TE), a frozen config, an experiment log, and
+    a cluster bootstrap by week.
+  - New signals get screened on 2018–2021 only, since 2022–2024 has now
+    judged about 40 tests.
+  - Waiting on Luis:
+    - do K and D/ST pairs count?
+    - should 2025 and 2026 weeks 1–9 be one test?
+    - is the goal "right more often" or "more points"? They can conflict
+      once picks use the chance of outscoring.
 - **Decided (Nov 12).** What a call is and when it's right:
   - The graded unit is a start/sit pair: two players at the same position on
     the same fantasy team and week.
