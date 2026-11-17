@@ -145,6 +145,16 @@ Engine (`engine/`):
    right): the run passes if points gained per
    disagreement has a lower bound above 0. All three decisions are made;
    the dev report leads with points. The freeze still waits for more edge.
+   Nov 17 (late): two new inputs.
+   - FantasyPros' Sunday consensus archive (2018–2026 week 9, stamped
+     about 1 PM ET Sunday) passed the 2018–2021 screen at QB/RB/WR/TE.
+   - AusSportsBetting's opening lines (Luis's download) stand in for the
+     later game's close in pairs across kickoff windows.
+   - The forward candidate, `candidate-fp-open`, gains +0.88 points per
+     disagreement on 2022–2024 (week bootstrap +0.64 to +1.13), with
+     power about 100% for the decided run.
+   - Not frozen. It waits on Luis: the 2025–26 line source (Betr opens or
+     an Odds API pull), and freeze now or after the Sleeper check.
 6. Signals v1 (role, matchup with shrinkage, market, weather, health).
    Calibrate the agreement rule on 2023–24, confirm on held-out 2025. Then the
    `WeekPayload` writer.

@@ -94,6 +94,14 @@ working style) into `NOTES.md` and trim this file.
     (lower bound above 0).
   - Not frozen: power is about 67% at the dev edge, 36% if it shrinks by
     a third. Next is more edge (Next, in order: engine item 5).
+  - **Later Nov 17: more edge found.** The forward candidate is now
+    `candidate-fp-open`: +0.88 points per disagreement on 2022–2024 (week
+    bootstrap +0.64 to +1.13), power about 100%. It adds two inputs:
+    - FantasyPros' Sunday consensus archive, at QB, RB, WR and TE;
+    - AusSportsBetting's opening lines, for the later game in pairs across
+      kickoff windows.
+
+    Still not frozen; that waits on Luis (Open questions, item 4).
   - Coverage, routes and location were screened and don't beat ESPN; they
     are context in the app, not call inputs.
   - The snapshot job runs on the Mac (launchd); the lab host is pinned.
@@ -392,9 +400,39 @@ Engine track (`NOTES.md` "Plan" has the full list):
    - Re-run `uv run filmroom backtest endpoint dev` after each new input;
      log every look in `docs/experiment-log.csv`.
 
-   Then freeze one rule (`freeze --positions QB,RB,WR,TE,K,D/ST
-   --confirm-seasons 2025-2026 --goal more_points`), commit the file, and
-   run `confirm` once. Tune the agreement rule and conviction on
+   **Done later Nov 17 (Luis: build the FantasyPros archive, then the
+   opening lines):**
+   - FantasyPros' Sunday archive: `filmroom fantasypros sunday pull |
+     check` (`fp_sunday.py`).
+     - 900 pages, 2018 to 2026 week 9, in `data/raw/fantasypros`. Six 2021
+       pages stay empty after two refetches.
+     - Screen on 2018–2021: QB, RB, WR and TE survive; K and D/ST don't.
+     - The Friday-scrape leak check agrees.
+   - Opening lines: `filmroom ausbet import | check` (`ausbet.py`), from
+     Luis's `~/Downloads/nfl.xlsx`.
+     - The open is stamped noon ET on the Wednesday on or before kickoff.
+       That's an assumption: the site gives no time.
+     - Each open is read as the close it predicts, with its own fitted
+       slope (`endpoint transfer`).
+   - Rules (`endpoint.RULES`; `dev --rule X --base Y`):
+
+     | Rule | Points per disagreement, 2022–2024 |
+     |---|---|
+     | `candidate-nov17` | +0.65 |
+     | `candidate-nov17-open` | +0.86 |
+     | `candidate-fp` | +0.79 |
+     | `candidate-fp-open` (forward, named before its run) | +0.88 |
+   - 118 log rows, 82 judged on 2022–2024. Details in `docs/research.md`
+     (the three sections after "Coverage, routes and target location").
+   - A research agent assessed WeatherData, nfl-elo-game and the
+     FantasyFootballPerformancePredictor repo: check-only or skip.
+     `docs/research.md`, "Other sources looked at".
+
+   Next, once Luis decides (Open questions, item 4):
+   - freeze `candidate-fp-open` (`freeze --rule candidate-fp-open
+     --positions QB,RB,WR,TE,K,D/ST --confirm-seasons 2025-2026 --goal
+     more_points`), commit the file, and run `confirm` once;
+   - refresh the xlsx weekly (`ausbet import`) for the Receipts weeks. Tune the agreement rule and conviction on
    2018–2024 and write the thresholds into `DESIGN.md` (marked
    *calibrate* there).
 6. Buy the props month (on hold, Luis Nov 17), backfill per the Nov 10
@@ -428,8 +466,15 @@ App track: after design. `NOTES.md` "App" steps 3–7.
    - picks on r14 (8 rows) and r16 (10 rows); he will send them;
    - the app icon, once he has designed his logo;
    - light mode's marker color (its red clashes with the signal red);
-   - the AusSportsBetting historical odds xlsx (a browser download; the
-     automated fetch got 403).
+   - ~~the AusSportsBetting xlsx~~ Done Nov 17 (`~/Downloads/nfl.xlsx`,
+     imported). "Opening" has no fixed time; the stamp stays an
+     assumption.
+   - **Before the freeze (Nov 17, late):**
+     - the 2025–26 line source. Betr's opens are noisier than the bet365
+       opens the rule was fit on, and 2025 week 5 has none. The other
+       option is The Odds API's historical lines at each lock (about 14K
+       credits, in the planned $59 month).
+     - Freeze now, or after the Sleeper rewrite check (Nov 24).
 5. **Still open from `NOTES.md`:**
    - the exact demo date;
    - the course repo name and org;
@@ -446,7 +491,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 | Scheduled snapshots | `ops/job`, `ops/mac/install` (launchd, running), `ops/lab/` (cron, pinned), `ops/README.md`; log `data/logs/job.log` |
 | Concept page (Nov 9) | https://claude.ai/artifact/CqjLcmHNxPGuRZjjY6YZkT |
 | Secrets | `secrets/odds-api.env`, `secrets/espn.env` (SOPS); run with `with-secrets FILE -- CMD` |
-| Engine data | `data/` (gitignored): `raw/<source>/` append-only plus `tables/` |
+| Engine data | `data/` (gitignored): `raw/<source>/` append-only plus `tables/`; `raw/fantasypros/` (900 pages), `raw/aussportsbetting/` (Luis's xlsx); dev outputs in `derived/` |
 | Design reference screenshots | `design/refs/` (gitignored); notes in `design/references.md` |
 
 ### The design generator (moved out of scratch Nov 12)
@@ -649,6 +694,14 @@ What Luis has reacted to:
   doesn't keep group order, so the same seed could give different
   intervals. Sort the groups before resampling (`grade.week_bootstrap` and
   `endpoint._week_mean_ci` do).
+- **A crash reported as success (Nov 17).** The first FantasyPros crawl
+  died on a dropped connection at page 266. The background command ended
+  with `; echo exit $?`, so it reported exit 0. Capture each step's status
+  and exit with it, as the resumed run did. The crawler now retries
+  dropped connections.
+- **Empty 200s (Nov 17).** 15 FantasyPros pages came back 200 with no
+  players and were silently skipped until `check` counted rows per page.
+  Check row counts after any crawl, not just status codes.
 - **Decisions asked in jargon (Nov 17).** "Do K and D/ST pairs count?" needed
   a second message to explain. Ask Luis what changes for him, with the
   numbers either way.

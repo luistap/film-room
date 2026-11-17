@@ -85,11 +85,26 @@ to `../data/raw/fantasypros/`; a rerun fetches only what's missing.
 uv run filmroom fantasypros sunday pull --seasons 2018-2024        # ~740 pages, about an hour
 uv run filmroom fantasypros sunday pull --seasons 2025-2026 --last-week 9
 uv run filmroom fantasypros sunday check   # pages, stamps vs each week's locks, experts, ID matches
+uv run filmroom fantasypros sunday pull --seasons 2018-2026 --last-week 9 --refetch-empty
 ```
 
 A page counts from 60 minutes before its stamp (the allowance ESPN's
 projection gets), so Thursday, Saturday and morning international players
 have no consensus, and pages edited after the games serve no lock.
+
+## AusSportsBetting opening lines
+
+Luis downloads `nfl.xlsx` from aussportsbetting.com/data in a browser (the
+site refuses scripts). Terms: personal use only, so it stays in
+`../data/raw/aussportsbetting/` and never reaches the app.
+
+```sh
+uv run filmroom ausbet import ~/Downloads/nfl.xlsx   # append-only; refresh weekly
+uv run filmroom ausbet check                          # match to nflverse, open vs close (lines only)
+```
+
+The open is stamped noon ET on the Wednesday on or before kickoff (an
+assumption; the site gives no time) and read as the close it predicts.
 
 ## Backtests
 
@@ -103,7 +118,8 @@ uv run filmroom backtest baseline    # ESPN projection on close calls; vs. a poi
 uv run filmroom backtest leakcheck   # planted leaks must trip the alarms (DESIGN.md check 3)
 uv run filmroom backtest history     # ESPN's projection league-wide, per season, 2018 on
 uv run filmroom backtest endpoint screen --input fp_gap --log   # a new input, 2018-2021 only
-uv run filmroom backtest endpoint dev [--rule NAME] [--log]     # fit 2018-21, judge 2022-24
+uv run filmroom backtest endpoint transfer --log                 # line slopes: close vs open
+uv run filmroom backtest endpoint dev [--rule NAME] [--base NAME] [--log]  # fit 2018-21, judge 2022-24
 ```
 
 ## Layout
