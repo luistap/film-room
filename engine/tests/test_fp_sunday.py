@@ -242,3 +242,10 @@ def test_with_input_adds_the_feature_only_at_survivor_positions():
     r = endpoint.with_input(endpoint.CANDIDATE, "fp_gap", ("QB", "K"), "x")
     assert r.features["QB"][-1] == "fp_gap" and r.features["K"][-1] == "fp_gap"
     assert "fp_gap" not in r.features["WR"]
+
+
+def test_the_registered_fp_rules_add_fp_gap_at_the_screen_survivors_only():
+    for r in (endpoint.CANDIDATE_FP, endpoint.CANDIDATE_FP_OPEN):
+        assert [p for p, fs in r.features.items() if "fp_gap" in fs] == ["QB", "RB", "WR", "TE"]
+    assert endpoint.CANDIDATE_FP_OPEN.fallback == endpoint.OPEN_LINES
+    assert not endpoint.CANDIDATE_FP.fallback

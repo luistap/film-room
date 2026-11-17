@@ -132,7 +132,14 @@ def with_open_lines(rule: Rule, name: str) -> Rule:
 CANDIDATE_OPEN = with_open_lines(CANDIDATE, "candidate-nov17-open")
 
 
-RULES = {r.name: r for r in (CANDIDATE, CANDIDATE_OPEN)}
+# Registered Nov 17 from the 2018-2021 screen (`endpoint screen --input fp_gap`, BH q=0.10):
+# FantasyPros' Sunday consensus survived at QB, RB, WR and TE, not K or D/ST. Both rules
+# were set before any 2022-2024 run; candidate-fp-open goes forward whatever those runs show.
+FP_POSITIONS = ("QB", "RB", "WR", "TE")
+CANDIDATE_FP = with_input(CANDIDATE, "fp_gap", FP_POSITIONS, "candidate-fp")
+CANDIDATE_FP_OPEN = with_open_lines(CANDIDATE_FP, "candidate-fp-open")
+
+RULES = {r.name: r for r in (CANDIDATE, CANDIDATE_OPEN, CANDIDATE_FP, CANDIDATE_FP_OPEN)}
 
 
 # ---------- inputs ----------
