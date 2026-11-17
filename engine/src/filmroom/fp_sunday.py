@@ -86,6 +86,20 @@ def stored(store: RawStore) -> set[tuple[int, int, str]]:
     }
 
 
+def unreadable(store: RawStore) -> set[tuple[int, int, str]]:
+    """Pages whose newest stored copy can't be read (empty, or no rankings)."""
+    latest = {}
+    for rec in store.records(KIND, ok_only=True):
+        latest[(rec.meta["season"], rec.meta["week"], rec.meta["position"])] = rec
+    bad = set()
+    for (season, week, pos), rec in latest.items():
+        try:
+            page_rows(parse(store.read(rec)), season, week, pos)
+        except (ValueError, KeyError):
+            bad.add((season, week, pos))
+    return bad
+
+
 def check_robots(client: httpx.Client, pages: list[tuple[int, int, str]]) -> float:
     """Read robots.txt; refuse if any page is disallowed. Returns the delay to keep."""
     resp = client.get(f"{SITE}/robots.txt")
@@ -107,10 +121,14 @@ def fetch(
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], float] = time.monotonic,
     progress: Callable[[str], None] | None = None,
+    refetch: Iterable[tuple[int, int, str]] = (),
 ) -> int:
-    """Store each page not yet stored (resumable). Requests start at least ``delay``
-    seconds apart (the robots.txt crawl delay unless given). Stops on 403/429."""
-    todo = [pg for pg in pages if pg not in stored(store)]
+    """Store each page not yet stored (resumable), plus any in ``refetch`` (a new copy;
+    the newest wins). Requests start at least ``delay`` seconds apart (the robots.txt
+    crawl delay unless given). Stops on 403/429."""
+    again = set(refetch)
+    have = stored(store) - again
+    todo = [pg for pg in pages if pg not in have]
     if not todo:
         return 0
     owned = client is None
@@ -189,6 +207,10 @@ def page_rows(data: dict, season: int, week: int, position: str) -> list[dict]:
     got = (int(data["year"]), int(data["week"]), PAGE_POSITION.get(str(data["position_id"])))
     if got != (season, week, position):
         raise ValueError(f"asked for {season} wk{week} {position}, page is {got}")
+    if not data.get("players"):
+        # 15 pages in 2020-2021 came back 200 with no players and no experts at all
+        # (``last_updated`` "1/01"); the same weeks' other positions were fine
+        raise ValueError(f"no players on the page (count {data.get('count')}); refetch it")
     ts = data.get("last_updated_ts")
     stamp = datetime.fromtimestamp(int(ts), UTC) if ts else None
     return [

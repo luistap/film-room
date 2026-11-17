@@ -443,9 +443,10 @@ def cmd_fp_sunday_pull(args: argparse.Namespace) -> int:
         cut = args.last_week
         pages = [pg for pg in pages if pg[0] < max(p[0] for p in pages) or pg[1] <= cut]
     store = fp_sunday_store()
+    again = fp_sunday.unreadable(store) & set(pages) if args.refetch_empty else set()
     todo = len([pg for pg in pages if pg not in fp_sunday.stored(store)])
-    print(f"{len(pages)} pages, {todo} not stored yet", flush=True)
-    n = fp_sunday.fetch(store, pages, progress=lambda m: print(m, flush=True))
+    print(f"{len(pages)} pages, {todo} not stored yet, {len(again)} to refetch", flush=True)
+    n = fp_sunday.fetch(store, pages, progress=lambda m: print(m, flush=True), refetch=again)
     print(f"stored {n} pages")
     return 0
 
@@ -1158,6 +1159,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--seasons", default="2018-2024")
     sp.add_argument("--positions", default="QB,RB,WR,TE,K,D/ST")
     sp.add_argument("--last-week", type=int, help="stop the last season at this week")
+    sp.add_argument(
+        "--refetch-empty", action="store_true", help="re-request pages stored empty or unreadable"
+    )
     sp.set_defaults(func=cmd_fp_sunday_pull)
     sp = fsun.add_parser("check", help="pages, stamps, experts, ID matches (no results read)")
     sp.add_argument("--seasons", default="2018-2026")

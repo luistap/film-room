@@ -39,6 +39,22 @@ def test_a_page_with_no_rankings_is_unreadable_not_a_crash():
         fp_sunday.parse(b"<script>var ecrData = [];\n</script>")
 
 
+def test_an_empty_page_is_unreadable_and_can_be_refetched(tmp_path):
+    empty = (b'<script>var ecrData = {"year": "2021", "week": "5", "position_id": "RB", '
+             b'"count": 0, "total_experts": 0, "players": []};\n</script>')  # fmt: skip
+    with pytest.raises(ValueError, match="no players"):
+        fp_sunday.page_rows(fp_sunday.parse(empty), 2021, 5, "RB")
+    store = RawStore(tmp_path / "fp")
+    pg = (2022, 5, "WR")
+    store.put(empty, kind=fp_sunday.KIND, url="u", status=200,
+              meta={"season": 2022, "week": 5, "position": "WR"})  # fmt: skip
+    assert fp_sunday.unreadable(store) == {pg}
+    client = httpx.Client(transport=httpx.MockTransport(
+        lambda r: httpx.Response(200, content=FIXTURE.read_bytes())))  # fmt: skip
+    assert fp_sunday.fetch(store, [pg], client=client, delay=0, refetch={pg}) == 1
+    assert fp_sunday.unreadable(store) == set()
+
+
 def test_a_page_for_another_week_is_refused():
     with pytest.raises(ValueError, match="page is"):
         fp_sunday.page_rows(fp_sunday.parse(FIXTURE.read_bytes()), 2022, 6, "WR")
