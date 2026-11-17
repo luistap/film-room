@@ -108,7 +108,7 @@ working style) into `NOTES.md` and trim this file.
 - **App code:** only the Xcode templates and the `FilmRoomKit` skeleton.
   - The SwiftUI look lab waits until Luis asks.
   - App screens come after design.
-- **Git:** `main`, 40 commits ahead of `origin` (Nov 17), working tree
+- **Git:** `main`, 14 commits ahead of `origin` (late Nov 17), working tree
   clean. Luis pushes; agents commit locally only.
 
 ### Decided Nov 12 (backtests) — recorded in `DESIGN.md`
