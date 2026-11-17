@@ -42,17 +42,21 @@ working style) into `NOTES.md` and trim this file.
   Screen Live Activity uses direction A (score first), redrawn on the real
   week 10 numbers. The island's compact, minimal and expanded views are
   Proposed (`DESIGN.md`).
-- **Round 12 is decided (Nov 17); rounds 13–16 wait on Luis** (canvas
-  Version 54, opens on r16). r12 picks by
+- **Rounds 12, 13 and 15 are decided (Nov 17); rounds 14 and 16 wait on
+  Luis** (canvas Version 57, opens on r16). r12 picks by
   row: 1 A, 2 B (revisit), 3 B (revisit), 4 B (glass everywhere), 5 A,
-  6 B, 7 A, 8 A, 9 B, 10 B, 11 A (`DESIGN.md` and `NOTES.md` have each in
-  words). Still open from those picks:
-  - do chalkboard panels and sheets go glass too?
-  - does the Lock Screen widget keep its headshots during games?
-  - the minimal ring needs a shape as well as color.
+  6 B, 7 A, 8 A, 9 B, 10 B, 11 A. r13: 1 skipped (Luis will design a logo
+  later), 2 A, 3 A (for now), 4 B (for now). r15: 1 B, 2 A, 3 A, 4 C,
+  5 and 6 approved as drawn, 7 B, 8 C, 9 A; rows 7–9 settled r12's three
+  follow-ups. `DESIGN.md` and `NOTES.md` have each in words. Still open:
+  - every row of r14 (8 flows) and r16 (10 rows);
+  - the app icon, once Luis's logo exists;
+  - light mode C's marker red (`#C62828`) is almost its signal red
+    (`#C8102E`); the marker needs another color before light mode is built.
 
   Canvas Version 50 marks each r12 pick on its row sticky (teal) and adds
-  a summary sticky `r12picked`. Luis asked for every open UI choice laid out
+  a summary sticky `r12picked`; Version 57 does the same for r13 and r15
+  (`r13picked`, `r15picked`; the skipped icon row is gray). Luis asked for every open UI choice laid out
   as rows (one item each) and columns (variants A, B, C; A is the current
   one), so he picks left to right, row by row.
   - r12 "Decide", 11 rows of drawn-but-Proposed items: league switcher,
@@ -268,9 +272,10 @@ player's projection from 2018 on, which gives 2025 about 36,600.
 
 Design track:
 
-1. r12 picked Nov 17. Luis picks a variant per row on r13, r14, r15 and r16
-   (r15 rows 7–9 answer round 12's three follow-ups); record each pick in
-   `DESIGN.md`, `NOTES.md` and here the same turn.
+1. r12, r13 and r15 picked Nov 17. Luis picks a variant per row on r14
+   and r16 (he said he will send them in a later message); record each
+   pick in `DESIGN.md`, `NOTES.md` and here the same turn, and mark it on
+   the row's sticky as for r12.
    - Rounds 14 and 15 were drawn Nov 17 by a forked agent: generator
      `S/sysgen/k14.js`, `r14.js`, `r15.js`, `build14.js`; previews in
      `S/sysgen/out14`, `out15`.
@@ -410,7 +415,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 | What | Where |
 |---|---|
 | Repo | `~/film-room` (GitHub `luistap/film-room`, private) |
-| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r16, opens on r16; Version 54) |
+| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r16, opens on r16; Version 57) |
 | Scheduled snapshots | `ops/job`, `ops/mac/install` (launchd, running), `ops/lab/` (cron, pinned), `ops/README.md`; log `data/logs/job.log` |
 | Concept page (Nov 9) | https://claude.ai/artifact/CqjLcmHNxPGuRZjjY6YZkT |
 | Secrets | `secrets/odds-api.env`, `secrets/espn.env` (SOPS); run with `with-secrets FILE -- CMD` |
@@ -509,9 +514,9 @@ Decisions are in `DESIGN.md`. The rounds, briefly:
 | 10 | Widgets: small, medium (A film type, B chalk panel), large, Lock Screen; three moments | Medium B; large keeps the kickoff strip |
 | 11 | Live Activity: Lock Screen A (score first) and B (calls first) at five moments; island compact and minimal; expanded and the alert (Nov 16) | A |
 | 12 | Decide: every drawn-but-Proposed UI item as a row of variants | 1 A, 2 B, 3 B, 4 B, 5 A, 6 B, 7 A, 8 A, 9 B, 10 B, 11 A (2 and 3 to revisit) |
-| 13 | Not drawn yet: app icon, extra-large widget, settings, notifications | Pending |
+| 13 | Not drawn yet: app icon, extra-large widget, settings, notifications | Icon skipped (Luis's own logo later); 2 A, 3 A, 4 B (3 and 4 for now) |
 | 14 | Flows: first run, adding a league, private sign-in, picking your team, notification ask, settings entry, Sunday handover, trade suitors | Pending |
-| 15 | States and surfaces: clip/This Week states, offline and errors, Reduce Transparency, light mode, gallery, other surfaces, round 12 follow-ups (a)–(c) | Pending |
+| 15 | States and surfaces: clip/This Week states, offline and errors, Reduce Transparency, light mode, gallery, other surfaces, round 12 follow-ups (a)–(c) | 1 B, 2 A, 3 A, 4 C, 5–6 approved, 7 B, 8 C, 9 A |
 | 16 | Matchup sheet (3 layouts; points allowed and routes 3 ways each), market (game line, props), our number, chance to outscore, injury, game sheet, role | Pending |
 
 What Luis has reacted to:

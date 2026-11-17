@@ -154,9 +154,8 @@ Facts and sources behind these choices are in `docs/research.md`.
 - **Decided (Nov 17, round 12 row 6 B).** During games, a widget shows the
   score as of its last refresh, with the time it was taken ("as of 2:41p"),
   because iOS refreshes widgets only every 15–60 minutes. The live score is
-  still the Live Activity's job. Drawn on the medium widget. Not yet settled:
-  whether the Lock Screen rectangular widget keeps its headshots of who is
-  playing (Nov 16) or also gets the last score.
+  still the Live Activity's job. Drawn on the medium widget. The Lock
+  Screen rectangle was settled the same day (round 15 row 8 C, below).
 - **Decided (Nov 14, round 10).** Medium uses direction B: the call in
   film type beside a small chalk panel (the face-off before the lock, with
   the player you are not starting grayed out; the kickoff windows during
@@ -167,13 +166,23 @@ Facts and sources behind these choices are in `docs/research.md`.
 - **Decided (Nov 16).** During games, the Lock Screen's rectangular widget
   shows who is playing now as headshots instead of names (up to five, then
   "+N"). They render gray like the rest of the Lock Screen set; VoiceOver
-  still reads the names.
+  still reads the names. (Extended Nov 17 by the next entry.)
+- **Decided (Nov 17, round 15 row 8 C).** During games, the Lock Screen
+  rectangle shows both: the last score seen ("As of 1:55p", then the two
+  scores) with smaller headshots of who is playing now under it. The Live
+  Activity below it still carries the live score.
+- **Decided (Nov 17, round 13 row 2 A).** The extra-large widget (iOS 27,
+  size unconfirmed, see `docs/research.md`) is "the week": the projected
+  margin as the headline with both records, "N of 10 set" and the time to
+  the first lock, then the large widget under it (matchup, every clip, the
+  kickoff strip).
 - **Not picked (Nov 17, round 12 row 6 A).** During games, every widget shows who
   is playing now, who is done and who is later, worked out from the kickoff
   schedule (done = 3½ hours after kickoff). Before a lock, a countdown
   replaces the lock time (still Proposed).
 - **Decided (Nov 17, round 12 row 7 A).** The Lock Screen set is a
-  rectangular call (headshots during games), two gauges and an inline line.
+  rectangular call (during games, the last score and headshots, round 15
+  row 8 C), two gauges and an inline line.
   It renders in grayscale, so ▲, pips and gauges carry every signal.
 - **Decided (Nov 16, round 11).** The Lock Screen Live Activity uses
   direction A, score first: both scores with logos, the margin chip and
@@ -185,10 +194,8 @@ Facts and sources behind these choices are in `docs/research.md`.
   - compact (row 8 A): your logo and score (colored by the margin) left of
     the camera, theirs on the right;
   - minimal (row 9 B): your logo, ringed green when you're ahead and red
-    when behind. The ring is color only, which breaks the "color always
-    pairs with a shape" rule above. Proposed fix: add a ▲/▼ notch on the
-    ring, or fall back to A's ▲/▼ and margin when Differentiate Without
-    Color is on;
+    when behind, with a small ▲/▼ notch at the ring's bottom right so the
+    direction is a shape too (round 15 row 9 A, Nov 17);
   - expanded (row 10 B): leading and trailing keep compact's places, the
     margin chip and projected margin sit under the camera, and the bottom
     shows who is playing now (your starters on the field left, theirs
@@ -196,11 +203,39 @@ Facts and sources behind these choices are in `docs/research.md`.
     keeps the strip;
   - alert (row 11 A): the bottom shows what moved the score (the player,
     the points gained, the game clock, the margin before → after).
+- **Decided (Nov 17, round 15 row 1 B).** A clip's state is a rail down
+  its left edge, each state with its own pattern and glyph: dashed with
+  "–" for no call, hatched orange "B" for a bye, solid orange "Q" for
+  questionable, solid "●" for live, solid green "✓" for a right call. The
+  state still reads in the label line too. This Week's empty and stale
+  states follow the same rail (dotted for stale). Drawn on the clip and
+  This Week only; Matchup, Roster, League and Receipts states are not
+  drawn yet.
+- **Decided (Nov 17, round 15 row 2 A).** When ESPN or the network fails,
+  the screen keeps its data and says how old it is: a glass capsule above
+  the tab bar reads "Offline · showing 11:42a" with a Retry button, and
+  This Week carries an orange "As of 11:42a" stamp.
+- **Decided for now (Nov 17, round 13 row 3 A).** Settings is one grouped
+  list: leagues (with "Add a league" and a private league's sign-in state),
+  notifications, Live Activity, About. Where it opens from is round 14 row
+  6 (not picked yet).
+- **Decided for now (Nov 17, round 13 row 4 B).** Notifications carry a
+  picture: the player's headshot beside the text (lock reminder, new call,
+  injury, graded week).
+- **Skipped (Nov 17, round 13 row 1).** The app icon: Luis will design a
+  logo himself later. None of the three drawn symbols is picked.
 
 ## Visual design
 
 - **Decided (Nov 10).** Dark first. Light mode is supported but designed
   second.
+- **Decided (Nov 17, round 15 row 4 C).** Light mode is "whiteboard":
+  everything goes light, the chalkboard becomes a whiteboard with blue ink
+  (`#1F3A8A`), and the marker is red (`#C62828`). Open problem: that marker
+  red is almost the signal red for light mode (`#C8102E`, "hurts your
+  pick"), so a marker mark could read as bad news. Proposed: change the
+  marker's light-mode color before light mode is built (Luis to pick).
+  Drawn on This Week and the medium widget only.
 - **Decided (Nov 11).** The Glass look: a dark base with soft light behind
   translucent cards, big rounded numbers, a week strip. Superseded Nov 12 by
   the Film Room system below; glass stays for chrome (and for cards too
@@ -254,9 +289,16 @@ Facts and sources behind these choices are in `docs/research.md`.
     (`docs/research.md`);
   - over the near-black film base, glass cards look almost like solid ones
     (round 12's own drawing shows it);
-  - Reduce Transparency turns glass solid, and that state needs drawing.
-  Not yet settled: whether chalkboard panels and sheet backgrounds become
-  glass, or stay chalk and film as the three-inks rule describes.
+  - Reduce Transparency turns glass solid (settled below).
+- **Decided (Nov 17, round 15 row 7 B).** Sheets are glass over the screen
+  behind them; chalkboard panels stay slate, as the three-inks rule
+  describes.
+- **Decided (Nov 17, round 15 row 3 A).** With Reduce Transparency on, glass
+  becomes what iOS does to its own glass: an opaque gray (`#1C1C1E`), no
+  edge.
+- **Decided (Nov 17, round 15 rows 5–6).** The component gallery and the
+  checks on other surfaces (StandBy, Watch Smart Stack, Mac menu bar,
+  CarPlay, the landscape island) are approved as drawn.
 
 ## Leagues and access
 

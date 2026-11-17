@@ -224,8 +224,28 @@ runtime doesn't offer that model):
 
    Every module is tagged in the call, being tested, or context. Coverage,
    routes, location and points allowed are context, per the Nov 17 tests.
-   Next: Luis's picks on r13–r16. The SwiftUI look lab waits until Luis
-   asks (Nov 12).
+
+   Nov 17, Luis's round 13 and 15 picks:
+
+   | Round · row | Item | Pick |
+   |---|---|---|
+   | 13 · 1 | App icon | Skipped: Luis will design a logo later |
+   | 13 · 2 | Extra-large widget | A, the week |
+   | 13 · 3 | Settings | A, one grouped list (for now) |
+   | 13 · 4 | Notifications | B, with a picture (for now) |
+   | 15 · 1 | Clip and This Week states | B, an edge rail |
+   | 15 · 2 | Offline and errors | A, keep the data, say how old |
+   | 15 · 3 | Reduce Transparency | A, the system's gray |
+   | 15 · 4 | Light mode | C, whiteboard (marker red clashes with signal red; open) |
+   | 15 · 5 | Component gallery | Approved as drawn |
+   | 15 · 6 | Other surfaces | Approved as drawn |
+   | 15 · 7 | Chalkboards and sheets | B, glass sheets, chalk boards |
+   | 15 · 8 | Lock Screen rectangle in games | C, score and faces |
+   | 15 · 9 | Island minimal shape | A, a ▲/▼ notch |
+
+   Still waiting on Luis: every row of r14 (flows, 8 rows) and r16 (matchup
+   detail, market, new sheets, 10 rows), and the app icon once his logo
+   exists. The SwiftUI look lab waits until Luis asks (Nov 12).
    Engine work continues in parallel (Luis, Nov 10).
 3. `WeekPayload` contract and fixtures built from real league data; Swift
    decode tests and Python tests read the same files.
