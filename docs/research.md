@@ -102,6 +102,18 @@ design. Labels:
     (`scripts/espn_live_lag.py`, `analyze_live_lag*.py`), not the project.
   - For the Live Activity: polling every 30–60 s loses nothing to ESPN's own
     delay.
+- Week 10 live log (Nov 14–16, 2026; 30 s polls during games, one league
+  matchup, `design/gen/r11/live_log.py`). *Measured*
+  - Games ran 2.8–3.4 hours from kickoff to ESPN's final (13 games; the
+    Thursday game ended before the log started). Sunday ran from the
+    8:30 AM CT Munich kickoff to the SNF final at 10:25 PM.
+  - The live margin changed sign once all week: at 12:54 PM Sunday, a
+    0.2-point passing-yards tick moved it from −0.1 to +0.1.
+  - ESPN team abbreviations can change mid-game (the opponent's did during
+    MNF); key teams by ID or by the `me` flag.
+  - Gaps: the Mac slept 3:02–8:32 AM Sunday, for most of 8:34–9:40 AM and
+    8:40–9:47 PM, despite `caffeinate -is` (closing the lid still sleeps
+    the Mac).
 - Scoring settings: `scoringSettings.scoringItems[]`;
   `rosterSettings.lineupSlotCounts`. *Researched*
 - Other teams' `TRADE_ACCEPT` rows come back without players; espn-api PR #704

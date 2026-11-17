@@ -30,7 +30,17 @@ R10 = json.loads(Path(S, "r10", "r10.json").read_text())
 UTC = dt.UTC
 GAME_MIN = 195  # made-up games: kickoff to final whistle, minutes
 POS = {1: "QB", 2: "RB", 3: "WR", 4: "TE", 5: "K", 16: "D/ST"}
-SLOT = {0: "QB", 2: "RB", 4: "WR", 6: "TE", 23: "FLEX", 16: "D/ST", 17: "K", 20: "BE", 21: "IR"}
+SLOT = {
+    0: "QB",
+    2: "RB",
+    4: "WR",
+    6: "TE",
+    23: "FLEX",
+    16: "D/ST",
+    17: "K",
+    20: "BE",
+    21: "IR",
+}
 BENCH = {20, 21}
 
 MOMENTS = [
@@ -177,17 +187,55 @@ def simulate(seed):
         for gid, g in games.items():
             real_done = g["state"] == "post" and kick[gid] < first_sunday
             c = {"state": "post", "detail": "Final"} if real_done else clock_at(gid, t)
-            gm.append({"id": gid, "away": g["away"], "home": g["home"], "kick": g["kick"], **c})
+            gm.append(
+                {
+                    "id": gid,
+                    "away": g["away"],
+                    "home": g["home"],
+                    "kick": g["kick"],
+                    **c,
+                }
+            )
         out.append(
-            {"id": mid, "now": at, "phase": phase, "title": title, "teams": teams, "games": gm}
+            {
+                "id": mid,
+                "now": at,
+                "phase": phase,
+                "title": title,
+                "teams": teams,
+                "games": gm,
+            }
         )
     return out
+
+
+def from_record(r, mid, phase, title, t):
+    """One moment, every number from log record r."""
+    gstate = {g["id"]: g for g in r["games"]}
+    teams = {}
+    for ab in (ME, OPP):
+        tm = team(r, ab)
+        ps = players(tm)
+        for p, raw in zip(ps, tm["players"], strict=True):
+            g = gstate.get(p["game"]) or {"state": "bye"}
+            p["state"], p["detail"] = g["state"], g.get("detail")
+            p["pts"] = raw["pts"] if g["state"] in ("in", "post") else None
+        teams[ab] = summarize(ps, tm["live"] or 0.0, tm["proj"] or 0.0)
+    return {
+        "id": mid,
+        "now": iso(t),
+        "record_t": r["t"],
+        "phase": phase,
+        "title": title,
+        "teams": teams,
+        "games": list(gstate.values()),
+    }
 
 
 def real_moments():
     """Every number from the log record nearest each moment (finals: 10 min after the last game)."""
     sunday_last = max(
-        k for gid, k in kick.items() if k.date() <= dt.date(2026, 11, 16) and k > first_sunday
+        k for k in kick.values() if k.date() <= dt.date(2026, 11, 16) and k > first_sunday
     )
     out = []
     for mid, at, phase, title in MOMENTS:
@@ -202,37 +250,69 @@ def real_moments():
             if done:
                 t = ts(done[0]["t"]) + dt.timedelta(minutes=10)
         r = min(recs, key=lambda r: abs((ts(r["t"]) - t).total_seconds()))
-        gstate = {g["id"]: g for g in r["games"]}
-        teams = {}
-        for ab in (ME, OPP):
-            tm = r["teams"][ab]
-            ps = players(tm)
-            for p, raw in zip(ps, tm["players"], strict=True):
-                g = gstate.get(p["game"]) or {"state": "bye"}
-                p["state"], p["detail"] = g["state"], g.get("detail")
-                p["pts"] = raw["pts"] if g["state"] in ("in", "post") else None
-            teams[ab] = summarize(ps, tm["live"] or 0.0, tm["proj"] or 0.0)
-        out.append(
-            {
-                "id": mid,
-                "now": iso(t),
-                "record_t": r["t"],
-                "phase": phase,
-                "title": title,
-                "teams": teams,
-                "games": list(gstate.values()),
-            }
-        )
+        out.append(from_record(r, mid, phase, title, t))
     return out
+
+
+def live_margin(r):
+    return (team(r, ME)["live"] or 0.0) - (team(r, OPP)["live"] or 0.0)
+
+
+def movers(a, b):
+    """Starters whose points changed between records a and b, biggest change first."""
+    out = []
+    for ab in (ME, OPP):
+        before = {p["pid"]: p["pts"] or 0.0 for p in team(a, ab)["players"]}
+        for p in team(b, ab)["players"]:
+            d = (p["pts"] or 0.0) - before.get(p["pid"], 0.0)
+            if p["slot"] not in BENCH and abs(d) >= 0.05:
+                out.append(
+                    {
+                        "team": ab,
+                        "pid": p["pid"],
+                        "name": p["name"],
+                        "delta": round(d, 1),
+                    }
+                )
+    return sorted(out, key=lambda x: -abs(x["delta"]))
+
+
+def lead_changes():
+    """The alerts DESIGN.md proposes: each record where the live margin changes sign."""
+    out, sign, prev = [], 0, None
+    for r in recs:
+        mg = live_margin(r)
+        s = (mg > 0) - (mg < 0)
+        if prev and s and sign and s != sign:
+            t = ts(r["t"])
+            m = from_record(r, f"Flip{len(out) + 1}", "live", f"{t:%a} alert: lead change", t)
+            m["event"] = {
+                "kind": "lead",
+                "before": round(live_margin(prev), 1),
+                "after": round(mg, 1),
+                "prev_t": prev["t"],
+                "movers": movers(prev, r),
+            }
+            out.append(m)
+        if s:
+            sign = s
+        prev = r
+    return out
+
+
+def team(r, ab):
+    """A record's team by side, not abbreviation: the opponent renamed theirs during MNF."""
+    return next(t for t in r["teams"].values() if t["me"] == (ab == ME))
 
 
 def margins(ms):
     return [m["teams"][ME]["total"] - m["teams"][OPP]["total"] for m in ms]
 
 
-moments, seed = [], None
+moments, alerts, seed = [], [], None
 if MODE == "real":
     moments = real_moments()
+    alerts = lead_changes()
 else:
     for seed in range(1, 500):
         moments = simulate(seed)
@@ -248,8 +328,13 @@ out = {
     "me": ME,
     "opp": OPP,
     "records": {ME: R10["me"]["record"], OPP: R10["them"]["record"]},
-    "clip03": {"a": "Jameson Williams", "b": "Jakobi Meyers", "lock": R10["lockClip03"]},
+    "clip03": {
+        "a": "Jameson Williams",
+        "b": "Jakobi Meyers",
+        "lock": R10["lockClip03"],
+    },
     "moments": moments,
+    "alerts": alerts,
 }
 Path(S, "r11", "r11.json").write_text(json.dumps(out, indent=1))
 
@@ -259,4 +344,10 @@ for m in moments:
     print(
         f"  {m['id']:6} {m['now']}  {ME} {a['total']:6.1f} (proj {a['proj']:6.1f}) {a['count']}"
         f"  {OPP} {b['total']:6.1f} (proj {b['proj']:6.1f}) {b['count']}"
+    )
+for a in alerts:
+    e = a["event"]
+    top = ", ".join(f"{x['name']} ({x['team']}) {x['delta']:+.1f}" for x in e["movers"][:3])
+    print(
+        f"  alert {a['id']} {a['now']}  margin {e['before']:+.1f} -> {e['after']:+.1f}  movers: {top}"
     )

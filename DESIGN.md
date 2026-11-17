@@ -160,6 +160,19 @@ Facts and sources behind these choices are in `docs/research.md`.
   refreshes. Before a lock, a countdown replaces the lock time. The Lock
   Screen set is a rectangular call, two gauges and an inline line; it
   renders in grayscale, so ▲, pips and gauges carry every signal.
+- **Decided (Nov 16, round 11).** The Lock Screen Live Activity uses
+  direction A, score first: both scores with logos, the margin chip and
+  projected margin, and a chalk strip with one column per kickoff window
+  (a finished window shows its net for you; the one on now, or next, is
+  ringed and shows starters still to play). Direction B (calls first) is
+  kept on the canvas as the record.
+- **Proposed (Nov 16, round 11).** The island: compact is your logo and
+  score (colored by the margin) left of the camera, theirs on the right;
+  minimal is ▲/▼ and the whole margin. Expanded is drawn in A: leading and
+  trailing keep compact's places, the margin chip and projected margin
+  sit under the camera, and the bottom is A's chalk strip. During an
+  alert, the bottom shows what moved the score instead (the player, the
+  points gained, the game clock, the margin before → after).
 
 ## Visual design
 
@@ -337,7 +350,12 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   changes. Week 10 shows the split has to move when there is an
   international morning game: Luis's Sunday runs from the 9:30 AM ET Munich
   kickoff to the end of SNF. Splitting between the early and late windows
-  would keep both activities under 8 hours (round 11; not decided).
+  would keep both activities under 8 hours (round 11; not decided). The
+  real week 10 log (Nov 15–16) bears this out: Sunday ran from 8:30 AM to
+  10:25 PM CT, and handing over when the noon games end (3:17 PM) gives
+  two activities of about 7 hours each. The week's only lead change came
+  at 12:54 PM on a 0.2-point passing-yards tick (−0.1 to +0.1), so the
+  alert rule as written fires on ticks that small (not decided).
 - **Proposed.** Widgets carry pregame content (iOS refreshes them every 15–60
   minutes); a widget push requests a refresh when lines or injury news change.
 - **Proposed.** The engine runs on Luis's Mac or the school Linux machine and

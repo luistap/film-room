@@ -177,8 +177,9 @@ runtime doesn't offer that model):
    kickoff strip. Round 11 (page 11, Nov 14): the Live Activity on the
    Lock Screen in two directions (A score first, B calls first) at five
    moments of week 10, plus the island's compact and minimal views.
-   Live numbers are made up until the week 10 logger's real ones replace
-   them (after Monday night, Nov 16). Next: states, then light mode. The
+   Nov 16: redrawn on the real week 10 numbers from the logger; Luis
+   picked A; the expanded view (long press, and the week's one
+   lead-change alert) added in A. Next: states, then light mode. The
    SwiftUI look lab waits until Luis asks (Nov 12).
    Engine work continues in parallel (Luis, Nov 10).
 3. `WeekPayload` contract and fixtures built from real league data; Swift

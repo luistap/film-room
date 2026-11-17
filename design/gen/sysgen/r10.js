@@ -9,7 +9,7 @@ const K = require('./core');
 const F = require('./c_film');
 const R7 = require('./r7');
 const R9 = require('./r9');
-const { C, logo, blob, rEllipse, rPath, strokePaths, arrowHead } = K;
+const { C, logo, blob, rEllipse, rPath, strokePaths, arrowHead, FILTERS } = K;
 const { T, families, mono, chalkPanel, chalkSvg, chalkAttr, ringImg, pips } = R7;
 const { headId, GRAY, CASE } = R9;
 const S = K.S;
@@ -245,9 +245,11 @@ ${COLS.map((x) => `<div aria-hidden="true" style="position: absolute; left: ${x}
 <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 786px; display: flex; justify-content: center; gap: 8px">${[1, 0, 0].map((on) => `<span style="width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,${on ? 0.9 : 0.35})"></span>`).join('')}</div>`;
 }
 const phone = (inner) => R7.phoneH(inner, 932, { bg: '#0B0C0E' });
+// the grain and chalk filters every screen here uses (missing until Nov 16, so the boards drew without texture)
+const DEFS = `<svg aria-hidden="true" width="0" height="0" style="position: absolute"><defs>${FILTERS}</defs></svg>`;
 
 function homeSmallMedium(m) {
-  return phone(`${WALL}${statusBar(m.clock)}
+  return phone(`${DEFS}${WALL}${statusBar(m.clock)}
 ${widget(33, 70, 364, 170, mediumA(m), { label: 'Film Room medium widget, direction A' })}
 ${widget(33, 276, 364, 170, mediumB(m), { label: 'Film Room medium widget, direction B' })}
 ${widget(33, 482, 170, 170, small(m), { label: 'Film Room small widget' })}
@@ -256,7 +258,7 @@ ${tile(33, 688)}${tile(133, 688)}${tile(233, 688)}${tile(333, 688)}
 ${dock()}`);
 }
 function homeLarge(m) {
-  return phone(`${WALL}${statusBar(m.clock)}
+  return phone(`${DEFS}${WALL}${statusBar(m.clock)}
 ${widget(33, 70, 364, 382, large(m), { label: 'Film Room large widget' })}
 ${tile(33, 488)}${tile(133, 488)}${tile(233, 488)}${tile(333, 488)}
 ${tile(33, 588)}${tile(133, 588)}${tile(233, 588)}${tile(333, 588)}
@@ -269,7 +271,7 @@ function lockScreen(m) {
       : circular(String(m.g.playing.length), 'now', (m.g.done.length + m.g.playing.length) / 10, `${m.g.playing.length} starters playing now`);
   const c2 = m.id === 'Live' ? circular(`${m.g.done.length}/10`, 'done', m.g.done.length / 10, `${m.g.done.length} of 10 starters done`)
     : circular(`+${f1(MARGIN)}`, 'proj', null, `Projected margin plus ${f1(MARGIN)}`);
-  return phone(`${WALL}
+  return phone(`${DEFS}${WALL}
 <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,0.12)"></div>
 ${statusBar('')}
 <div style="position: absolute; left: 0; right: 0; top: 72px; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; color: ${V(0.85)}; z-index: 2"><span>${m.dateShort}</span><span style="display: inline-flex; align-items: center; gap: 5px">${inline(m)}</span></div>

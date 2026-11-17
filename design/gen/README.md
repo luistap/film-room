@@ -38,7 +38,7 @@ The `sysgen/` files:
 - `r9.js` and `build9.js`: round 9. Content is laid out in flow, and `build9.js`
   measures each board's height in headless Chrome before framing it.
 - `r10.js` and `build10.js`: round 10, the widgets (fixed 430 × 932 screens).
-- `r11.js` and `build11.js`: round 11, the Live Activity (Lock Screen screens and an island board).
+- `r11.js` and `build11.js`: round 11, the Live Activity (Lock Screen screens, an island board, the expanded view and an alert).
 
 ## Run
 

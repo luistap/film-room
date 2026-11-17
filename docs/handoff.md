@@ -1,6 +1,6 @@
-# Session handoff — Nov 14, 2026
+# Session handoff — Nov 16, 2026
 
-Written at the end of the Nov 12–14 session (rounds 9 and 10, ESPN's
+Written at the end of the Nov 12–16 session (rounds 9–11, ESPN's
 league-wide projections). To start a fresh session, paste: "Read
 ~/film-room/NOTES.md, then docs/handoff.md, then DESIGN.md and
 docs/research.md." and add the task (see Next, in order).
@@ -38,9 +38,10 @@ working style) into `NOTES.md` and trim this file.
   widgets. Medium uses direction B (chalk panel); the large widget keeps
   the kickoff-window strip. The during-games rule and the Lock Screen set
   are still Proposed (`DESIGN.md`).
-- **Round 11 is published, waiting on Luis (Nov 14)** (page r11, canvas
-  Version 42): the Live Activity. See In flight. A logger is recording
-  week 10 live on Luis's Mac.
+- **Round 11 is decided (Nov 16)** (page r11, canvas Version 47): the Lock
+  Screen Live Activity uses direction A (score first), redrawn on the real
+  week 10 numbers. The island's compact, minimal and expanded views are
+  Proposed (`DESIGN.md`).
 - **Engine: backtesting has started (Nov 12).**
   - The first parts of steps 4–5 of the `NOTES.md` engine plan are done (see In flight).
   - A first baseline is in `docs/research.md` ("Baseline: ESPN's projection
@@ -133,52 +134,45 @@ player's projection from 2018 on, which gives 2025 about 36,600.
     *Pending*). Identical projections mean ESPN doesn't rewrite them after
     the games. Changed ones need a look before the backtests rely on
     ESPN's history. No secrets are needed: the default league is public.
-- **Round 11, the Live Activity (published Nov 14, page r11, canvas Version 42; not decided).**
-  - What Luis asked for (Nov 14):
-    - the Lock Screen activity, plus the island's compact and minimal views
-      (no expanded view, no StandBy);
-    - pregame, live and final;
-    - two Lock Screen directions: A leads with the score, B with the calls;
-    - compact and minimal shared by both;
-    - no Sunday handover drawn;
-    - draw now on made-up live numbers, log the real week, then redraw.
-  - Eleven boards: `LA-<moment>-A` and `LA-<moment>-B` for Pre (Sun 8:20a),
-    Early (2:10p), Late (5:30p), SunEnd (10:45p) and Final (Mon 10:45p),
-    plus `LA-Island` (compact and minimal at Pre, Early and Late). The
-    final rows have no island: an ended activity leaves it at once (HIG).
+- **Round 11, the Live Activity (published Nov 14, page r11; decided Nov 16, canvas Version 47).**
+  - What Luis asked for (Nov 14): the Lock Screen activity plus the
+    island's compact and minimal views; pregame, live and final; two Lock
+    Screen directions (A leads with the score, B with the calls); compact
+    and minimal shared by both; no Sunday handover drawn; draw on made-up
+    numbers, log the real week, then redraw.
+  - Nov 16: Luis picked A ("A overall"), asked for the expanded view, and
+    asked for round 10's missing filters to be fixed (done; see round 10).
+  - Boards: `LA-<moment>-A` and `LA-<moment>-B` for Pre (Sun 8:20a),
+    Early (2:10p), Late (5:30p), SunEnd and Final; `LA-Island` (compact and
+    minimal at Pre, Early and Late); `LA-Expanded` (A's expanded view on a
+    long press at the same three moments, the camera outlined); and
+    `LA-Flip1-Alert` (the week's one alert, expanded over the Home Screen).
+    The final rows have no island: an ended activity leaves it at once.
   - Generator: `S/sysgen/r11.js` and `build11.js`, with data from
-    `S/r11/r11_data.py` (`python -I r11/r11_data.py . [made-up|real]`, using
-    the engine's Python 3.12), giving `r11/r11.json`. It reuses round 10's
-    helpers (now exported from `r10.js`).
-  - Real, from the logger's Nov 14 7:23 PM CT read: both lineups and
-    projections (LT 139.6, BkB 150.0) and Thursday's points (Okonkwo 6.4,
-    Diggs 20.3). Luis's lineup changed after round 10's Nov 10 read:
-    Okonkwo at TE, Ravens D/ST, Boswell at K.
-  - Made up: every Sunday and Monday point and game clock (seed 2, picked
-    for a lead change), the ▲1.8 edge and pips.
-  - **The week 10 logger** (`S/r11/live_log.py`) runs detached under
-    `caffeinate -is` on Luis's Mac. It writes `S/r11/live/week10.jsonl`,
-    with progress in `S/r11/live/logger.out`. It wakes 15 minutes before
-    each kickoff (first: Munich, Sunday 8:15 AM CT) and polls every 30 s
-    while games are on. It stops 20 minutes after Monday night's game, or
-    at 06:00Z Nov 17. Check it with `pgrep -fl live_log.py`.
-    - Started with `nohup with-secrets ../../secrets/espn.env -- caffeinate
-      -is ../../engine/.venv/bin/python -I r11/live_log.py
-      r11/live/week10.jsonl` from `design/gen`. Closing the lid still
-      sleeps the Mac.
-    - It writes no league ID, and its errors carry only the exception type
-      and HTTP status.
-  - **After Monday night:**
-    1. Run `r11_data.py . real`, then `node build11.js`.
-    2. Check the previews.
-    3. Update the `r11data` note; real mode moves the final moments to
-       10 minutes after the last game.
-    4. Republish.
-    5. Record what the real week showed: lead changes and how long the
-       games ran.
-  - Nit: round 10's boards carry no SVG filter definitions (rounds 9 and 11
-    do), so on page r10 the chalk texture and grain likely draw plainly.
-    Not fixed.
+    `S/r11/r11_data.py` (`python -I r11/r11_data.py . real`, using the
+    engine's Python 3.12), giving `r11/r11.json`. `real` takes every number
+    from the log record nearest each moment, moves the final moments to
+    10 minutes after the last game, and adds one alert per lead change
+    with the starters whose points moved. `made-up` rebuilds Version 42.
+    It reuses round 10's helpers (exported from `r10.js`).
+  - Real (since Version 46): every score, clock, lineup and record. LT won
+    150.7–123.9; Jameson beat Meyers 9.0 to 6.4. Made up: the ▲1.8 edge and
+    pips, the wallpaper, the blank app tiles. The expanded view's corner
+    radius is a guess.
+  - **The logger** (`S/r11/live_log.py`) finished on its own at 10:45 PM
+    Monday: 1,817 records in `S/r11/live/week10.jsonl` (gitignored). The
+    Mac slept despite `caffeinate -is`: no reads 3:02–8:32 AM Sunday, most
+    of 8:34–9:40 AM (the Munich game) and 8:40–9:47 PM (SNF). The 8:20a row
+    uses the 8:32a read, when ESPN still showed Munich as pregame. No other
+    drawn moment falls in a gap. For a logger that must not miss a game,
+    keep the lid open or run it on the school Linux machine.
+  - The opponent renamed their team abbreviation from BkB to "KoM " at
+    9:24 PM Monday. `r11_data.py` now finds teams by the `me` flag, not the
+    abbreviation; the boards keep BkB.
+  - What the real week showed (in `DESIGN.md` Platform and
+    `docs/research.md`): one lead change, at 12:54 PM, on a 0.2-point
+    passing-yards tick (Josh Allen; −0.1 to +0.1); LT never trailed again.
+    Games ran 2.8–3.4 hours; Sunday ran 8:30 AM–10:25 PM CT.
 - **Round 10, the widgets (published Nov 14, page r10; decided Nov 14, canvas Version 41).**
   Nine boards in three rows (Wednesday 9:00a, Sunday 7:00a before the first
   lock, Sunday 1:20p during games), each row with `W-<moment>-Home`
@@ -192,6 +186,9 @@ player's projection from 2018 on, which gives 2025 about 36,600.
     not in `docs/research.md`.
   - Luis picked medium B (the middle widget on the Home boards) and kept
     the large widget's kickoff strip. A canvas note records it.
+  - Nov 16: the boards now carry the SVG grain and chalk filter definitions.
+    Until Version 46 they referenced filters that weren't on the page, so
+    the canvas drew them without texture. Nothing else changed.
 - **Round 9 (published Nov 12, page r9; decided Nov 14, canvas Version 38).**
   Five boards: `Case-Film` (A) and `Case-Tape` (B) for clip 03, `Roster`,
   `Receipts`, and `Case`, the decided case (B with A's gray-out and
@@ -233,8 +230,8 @@ player's projection from 2018 on, which gives 2025 about 36,600.
 
 Design track:
 
-1. **Round 11: Luis picks A or B** (page r11). After Monday night, redraw
-   on the logged real numbers (see In flight).
+1. Luis's read of the expanded view and the alert (page r11), and whether
+   the alert rule needs a floor (`DESIGN.md` Platform).
 2. Then the states: No call, bye, questionable, live, final, empty, stale.
 3. Then light mode.
 4. The SwiftUI look lab, only when Luis asks.
@@ -291,7 +288,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 | What | Where |
 |---|---|
 | Repo | `~/film-room` (GitHub `luistap/film-room`, private) |
-| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r11, opens on r11; Version 42) |
+| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r11, opens on r11; Version 47) |
 | Concept page (Nov 9) | https://claude.ai/artifact/CqjLcmHNxPGuRZjjY6YZkT |
 | Secrets | `secrets/odds-api.env`, `secrets/espn.env` (SOPS); run with `with-secrets FILE -- CMD` |
 | Engine data | `data/` (gitignored): `raw/<source>/` append-only plus `tables/` |
@@ -387,7 +384,7 @@ Decisions are in `DESIGN.md`. The rounds, briefly:
 | 8 | Multi-trade pair sheet, ambiguous tap | Decided as drawn |
 | 9 | Player case (A film, B tape), Roster, Receipts | B, with A's gray-out and "How they score"; bigger labels; Roster and Receipts as drawn |
 | 10 | Widgets: small, medium (A film type, B chalk panel), large, Lock Screen; three moments | Medium B; large keeps the kickoff strip |
-| 11 | Live Activity: Lock Screen A (score first) and B (calls first) at five moments; island compact and minimal | Pending |
+| 11 | Live Activity: Lock Screen A (score first) and B (calls first) at five moments; island compact and minimal; expanded and the alert (Nov 16) | A |
 
 What Luis has reacted to:
 
