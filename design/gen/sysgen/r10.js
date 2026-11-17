@@ -215,14 +215,22 @@ function circular(big, small, frac, label) {
   <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding-top: 4px">${cond(big, 25, { w: 800, color: V(1) })}<span style="font-family: ${T.mono}; font-size: 10.5px; font-weight: 700; letter-spacing: 0.8px; color: ${V(0.75)}; text-transform: uppercase">${small}</span></div>
 </div>`;
 }
+// who is playing now, as headshots (Luis, Nov 16: faces read faster than names). The Lock Screen
+// renders widgets in grayscale, so the faces are gray too; VoiceOver still reads the names.
+const MAXF = 5;
+function playingFaces(m) {
+  const ps = m.g.playing, shown = ps.slice(0, ps.length > MAXF ? MAXF - 1 : MAXF);
+  const more = ps.length - shown.length;
+  return `<span aria-hidden="true" style="display: flex; align-items: center; gap: 6px; margin-top: 3px">${shown.map((s) => face(s, 28, `filter: grayscale(1) contrast(1.08); background: ${V(0.16)}; box-shadow: 0 0 0 1.5px ${V(0.45)}`)).join('')}${more > 0 ? `<span style="font-size: 13px; font-weight: 700; color: ${V(0.85)}">+${more}</span>` : ''}</span>`;
+}
 function rectangular(m) {
   const lines = m.id === 'Live'
-    ? [`Locked · ${m.clock}p`, `${m.g.playing.length} playing now`, `${m.g.playing.slice(0, 2).map((s) => short(s.name)).join(' · ')} · +${m.g.playing.length - 2} more`]
+    ? [`Locked · ${m.clock}p`, `${m.g.playing.length} playing now`, m.g.playing.map((s) => short(s.name)).join(', ')]
     : [m.id === 'Pre' ? `Locks in ${m.toLock} min` : `Clip 03 · Sun ${LOCK3}`, 'Start J. Williams', `over Meyers ▲${f1(CASE.edge)}`];
   return `<div role="img" aria-label="${lines.join(', ')}" style="width: 172px; height: 76px; display: flex; flex-direction: column; justify-content: center; gap: 2px; flex-shrink: 0">
   <span style="font-family: ${T.mono}; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: ${V(0.75)}; white-space: nowrap">${lines[0]}</span>
   ${cond(lines[1], 22, { w: 800, color: V(1) })}
-  ${m.id === 'Live' ? `<span style="font-size: 13px; font-weight: 600; color: ${V(0.8)}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${lines[2]}</span>` : `<span style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: ${V(0.85)}; white-space: nowrap">${lines[2]}${pips(2, 4, V(1))}</span>`}
+  ${m.id === 'Live' ? playingFaces(m) : `<span style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: ${V(0.85)}; white-space: nowrap">${lines[2]}${pips(2, 4, V(1))}</span>`}
 </div>`;
 }
 const inline = (m) => (m.id === 'Mid' ? `▲ ${f1(MARGIN)} vs ${D.opp}` : m.id === 'Pre' ? `${lockGlyph(12, V(0.9))} ${LOCK3} · J. Williams` : `▶ ${m.g.playing.length} playing · ${m.g.done.length} done`);

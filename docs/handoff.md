@@ -189,6 +189,8 @@ player's projection from 2018 on, which gives 2025 about 36,600.
   - Nov 16: the boards now carry the SVG grain and chalk filter definitions.
     Until Version 46 they referenced filters that weren't on the page, so
     the canvas drew them without texture. Nothing else changed.
+  - Nov 16 (Version 48): `W-Live-Lock` shows who is playing as grayscale
+    headshots instead of names (Luis asked; `playingFaces` in `r10.js`).
 - **Round 9 (published Nov 12, page r9; decided Nov 14, canvas Version 38).**
   Five boards: `Case-Film` (A) and `Case-Tape` (B) for clip 03, `Roster`,
   `Receipts`, and `Case`, the decided case (B with A's gray-out and
@@ -230,8 +232,8 @@ player's projection from 2018 on, which gives 2025 about 36,600.
 
 Design track:
 
-1. Luis's read of the expanded view and the alert (page r11), and whether
-   the alert rule needs a floor (`DESIGN.md` Platform).
+1. Luis's read of the expanded view and the alert (page r11). The alert
+   rule is decided (Nov 16): every lead change, however small.
 2. Then the states: No call, bye, questionable, live, final, empty, stale.
 3. Then light mode.
 4. The SwiftUI look lab, only when Luis asks.
@@ -288,7 +290,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 | What | Where |
 |---|---|
 | Repo | `~/film-room` (GitHub `luistap/film-room`, private) |
-| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r11, opens on r11; Version 47) |
+| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r11, opens on r11; Version 48) |
 | Concept page (Nov 9) | https://claude.ai/artifact/CqjLcmHNxPGuRZjjY6YZkT |
 | Secrets | `secrets/odds-api.env`, `secrets/espn.env` (SOPS); run with `with-secrets FILE -- CMD` |
 | Engine data | `data/` (gitignored): `raw/<source>/` append-only plus `tables/` |

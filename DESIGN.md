@@ -154,6 +154,10 @@ Facts and sources behind these choices are in `docs/research.md`.
 - **Decided (Nov 14, round 10).** Large carries the matchup, every clip,
   and, at the bottom, the strip of your starters by kickoff window (Luis
   kept the strip).
+- **Decided (Nov 16).** During games, the Lock Screen's rectangular widget
+  shows who is playing now as headshots instead of names (up to five, then
+  "+N"). They render gray like the rest of the Lock Screen set; VoiceOver
+  still reads the names.
 - **Proposed (Nov 14, round 10).** During games, every widget shows who
   is playing now, who is done and who is later, worked out from the kickoff
   schedule (done = 3½ hours after kickoff), so it stays right between
@@ -354,8 +358,12 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   real week 10 log (Nov 15–16) bears this out: Sunday ran from 8:30 AM to
   10:25 PM CT, and handing over when the noon games end (3:17 PM) gives
   two activities of about 7 hours each. The week's only lead change came
-  at 12:54 PM on a 0.2-point passing-yards tick (−0.1 to +0.1), so the
-  alert rule as written fires on ticks that small (not decided).
+  at 12:54 PM on a 0.2-point passing-yards tick (−0.1 to +0.1).
+- **Decided (Nov 16).** The Live Activity alerts on every lead change, in
+  either direction, however small: "a lead change is a lead change," and
+  0.1 is fine (Luis).
+- **Proposed (Nov 16).** A tie is not a lead change. The alert comes when
+  the other team goes ahead, not when the margin reaches 0.0.
 - **Proposed.** Widgets carry pregame content (iOS refreshes them every 15–60
   minutes); a widget push requests a refresh when lines or injury news change.
 - **Proposed.** The engine runs on Luis's Mac or the school Linux machine and

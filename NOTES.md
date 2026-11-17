@@ -174,7 +174,8 @@ runtime doesn't offer that model):
    two parts of A, and approved Roster and Receipts. Round 10 (page 10,
    Nov 14): home and Lock Screen widgets at three moments of the week;
    Nov 14: Luis picked medium B (chalk panel) and kept the large widget's
-   kickoff strip. Round 11 (page 11, Nov 14): the Live Activity on the
+   kickoff strip; Nov 16: the Lock Screen widget shows headshots, not
+   names, during games. Round 11 (page 11, Nov 14): the Live Activity on the
    Lock Screen in two directions (A score first, B calls first) at five
    moments of week 10, plus the island's compact and minimal views.
    Nov 16: redrawn on the real week 10 numbers from the logger; Luis
