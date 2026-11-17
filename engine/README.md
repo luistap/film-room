@@ -73,6 +73,24 @@ uv run filmroom nflverse pull    # games.csv, players, and per season 2018-2026:
 Completed seasons are fetched once; the current season is re-fetched each run
 and kept as a new version.
 
+## FantasyPros' Sunday archive
+
+FantasyPros' own past weekly ranking pages (QB, PPR RB/WR/TE, K, D/ST), each
+stamped at its last update, usually about 1 PM ET Sunday. Luis cleared the
+terms Nov 17. The crawler reads robots.txt first, keeps its 5-second crawl
+delay, never touches `/api/` or `/json/`, and stops on 403 or 429. Pages go
+to `../data/raw/fantasypros/`; a rerun fetches only what's missing.
+
+```sh
+uv run filmroom fantasypros sunday pull --seasons 2018-2024        # ~740 pages, about an hour
+uv run filmroom fantasypros sunday pull --seasons 2025-2026 --last-week 9
+uv run filmroom fantasypros sunday check   # pages, stamps vs each week's locks, experts, ID matches
+```
+
+A page counts from 60 minutes before its stamp (the allowance ESPN's
+projection gets), so Thursday, Saturday and morning international players
+have no consensus, and pages edited after the games serve no lock.
+
 ## Backtests
 
 Calls are rebuilt from what was public before their lock (kickoff - 60
@@ -84,6 +102,8 @@ stats are also checked against the game clock.
 uv run filmroom backtest baseline    # ESPN projection on close calls; vs. a point-in-time trailing average
 uv run filmroom backtest leakcheck   # planted leaks must trip the alarms (DESIGN.md check 3)
 uv run filmroom backtest history     # ESPN's projection league-wide, per season, 2018 on
+uv run filmroom backtest endpoint screen --input fp_gap --log   # a new input, 2018-2021 only
+uv run filmroom backtest endpoint dev [--rule NAME] [--log]     # fit 2018-21, judge 2022-24
 ```
 
 ## Layout
