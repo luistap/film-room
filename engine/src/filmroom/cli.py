@@ -666,19 +666,106 @@ def with_fp_inputs(df: pl.DataFrame) -> pl.DataFrame:
     return endpoint.with_fp(df, cons, stored_player_weeks(defaults_store(), games))
 
 
+def ausbet_store() -> RawStore:
+    return RawStore(data_dir() / "raw" / "aussportsbetting")
+
+
+def cmd_ausbet_import(args: argparse.Namespace) -> int:
+    from filmroom import ausbet
+
+    print(ausbet.import_file(ausbet_store(), Path(args.path).expanduser()))
+    return 0
+
+
+def open_lines(games: pl.DataFrame):
+    """Per team and game, the opening lines as the closes they predict; the open-to-close
+    map (fit on 2018-2021 games); the matched file rows; file rows that matched nothing."""
+    from filmroom import ausbet
+    from filmroom.backtest.explore import FIT
+
+    matched, left = ausbet.match(ausbet.rows(ausbet.read_latest(ausbet_store())), games)
+    t = ausbet.team_opens(matched, games)
+    om = ausbet.fit_open_map(t, FIT)
+    return ausbet.expected_close(t, om), om, matched, t, left
+
+
+def cmd_ausbet_check(args: argparse.Namespace) -> int:
+    """How the file lines up with nflverse, how far opens sit from closes, and when the
+    open is stamped against each week's locks. Lines only: no fantasy results."""
+    from filmroom import ausbet
+
+    games = nflverse.games(nflverse_store())
+    _, om, matched, t, left = open_lines(games)
+    reg = games.filter(pl.col("game_type") == "REG")
+    print(f"file rows matched to nflverse games: {matched.height}; unmatched: {left}")
+    g = reg.select("game_id", "season", "spread_line", "total_line").join(
+        matched.select("game_id", "spread_open", "spread_close", "total_open", "total_close"),
+        on="game_id", how="left",
+    )  # fmt: skip
+    by = (
+        g.filter(pl.col("season") >= 2014)
+        .group_by("season")
+        .agg(
+            games=pl.len(),
+            with_open=pl.col("spread_open").is_not_null().sum(),
+            spread_close_mad=(pl.col("spread_close") - pl.col("spread_line")).abs().mean(),
+            total_close_mad=(pl.col("total_close") - pl.col("total_line")).abs().mean(),
+            spread_move=(pl.col("spread_open") - pl.col("spread_line")).abs().mean(),
+            total_move=(pl.col("total_open") - pl.col("total_line")).abs().mean(),
+        )
+        .sort("season")
+    )
+    print("\nregular season, file vs nflverse's closing line (mean absolute difference):")
+    with pl.Config(tbl_cols=-1, tbl_rows=-1, tbl_width_chars=140, float_precision=2):
+        print(by)
+    print(f"\nopen -> expected close, fit on 2018-2021: {om}")
+    fit = t.filter(pl.col("season").is_in(list(range(2018, 2022))))
+    a, b = om.implied
+    r = fit.select(pl.corr("implied_open", "implied_close")).item()
+    mad = (a + b * fit["implied_open"] - fit["implied_close"]).abs().mean()
+    print(f"  implied total: r {r:.3f}; expected close misses nflverse's by {mad:.2f} on average")
+    # When is the open stamped, against the week's locks?
+    lock = reg.select("game_id", "season", "week", lock=pl.col("kickoff") - timedelta(hours=1))
+    w = t.join(lock, on="game_id").group_by("season", "week").agg(
+        first_lock=pl.col("lock").min(), latest_open=pl.col("open_at").max(),
+    )  # fmt: skip
+    late = w.filter(pl.col("latest_open") > pl.col("first_lock"))
+    print(
+        f"\nopen stamp: {ausbet.OPEN_STAMP}. Weeks where some game's open is stamped after "
+        f"the week's first lock: {late.height} of {w.height} (those opens serve later locks only)"
+    )
+    return 0
+
+
+def with_line_inputs(df: pl.DataFrame) -> pl.DataFrame:
+    """Add the opening-line stand-ins (``ausbet.py``); null columns when no file is stored."""
+    from filmroom.backtest import endpoint
+
+    try:
+        opens, *_ = open_lines(nflverse.games(nflverse_store()))
+    except FileNotFoundError:
+        return df.with_columns(
+            pl.lit(None, pl.Float64).alias(c) for c in endpoint.OPEN_LINES.values()
+        ).with_columns(
+            pl.lit(None, pl.Datetime("us", "UTC")).alias(f"{c}_at")
+            for c in endpoint.OPEN_LINES.values()
+        )
+    return endpoint.with_opens(df, opens)
+
+
 def _endpoint_dev_frame(args: argparse.Namespace) -> pl.DataFrame:
     """The cached combined inputs, plus FantasyPros (joined fresh, so the cache holds)."""
     from filmroom.backtest import explore
 
     if args.endpoint_frame and Path(args.endpoint_frame).exists():
-        return with_fp_inputs(pl.read_parquet(args.endpoint_frame))
+        return with_line_inputs(with_fp_inputs(pl.read_parquet(args.endpoint_frame)))
     pf = pl.read_parquet(args.frame)
     seasons = sorted(pf["season"].unique().to_list())
     explore.check_tuning(seasons)
     df = endpoint_frame(pf, seasons)
     if args.endpoint_frame:
         df.write_parquet(args.endpoint_frame)
-    return with_fp_inputs(df)
+    return with_line_inputs(with_fp_inputs(df))
 
 
 def _log_recorder(args: argparse.Namespace, **fixed):
@@ -711,6 +798,39 @@ def cmd_endpoint_dev(args: argparse.Namespace) -> int:
     )
     for line in endpoint.dev_report(df, rule, record=record):
         print(line)
+    return 0
+
+
+def cmd_endpoint_transfer(args: argparse.Namespace) -> int:
+    """Do the line slopes fit on closes carry over to the opening lines? 2018-2021 only."""
+    from filmroom.backtest import endpoint
+
+    df = _endpoint_dev_frame(args)
+    rule = endpoint.RULES[args.rule]
+    print(
+        f"{rule.name}: ESPN's miss per unit of each line input, 2018-2021, player-weeks with "
+        "an opening line; fit on the close vs on the open's expected close (other inputs "
+        "the same)"
+    )
+    record = _log_recorder(
+        args,
+        kind="screen",
+        fit_seasons="2018-2021",
+        judged_seasons="none (check on fit seasons)",
+        metric="ESPN miss slope: closing line vs opening line's expected close",
+        tuned_after_seeing="no",
+        source="filmroom backtest endpoint transfer",
+    )
+    for pos, f, n, close, opened in endpoint.transfer_check(df, rule):
+        print(f"  {pos:4} {f:12} n={n:5}  close {close}  open {opened}")
+        if record:
+            record(
+                hypothesis="opening line stands in for the close (slopes carry over)",
+                inputs=f,
+                positions=pos,
+                result=f"close {close}; open {opened}",
+                n=n,
+            )
     return 0
 
 
@@ -797,7 +917,7 @@ def cmd_endpoint_confirm(args: argparse.Namespace) -> int:
     pw = stored_player_weeks(defaults_store(), games)
     rosters = nflverse.load(store, "rosters_weekly", seasons)
     pf, _ = explore.player_frame(pw, rosters, games, seasons, held_out=True)
-    df = with_fp_inputs(endpoint_frame(pf, seasons))
+    df = with_line_inputs(with_fp_inputs(endpoint_frame(pf, seasons)))
     if 2026 in seasons:
         df = df.filter((pl.col("season") < 2026) | (pl.col("week") <= 9))
     missing = endpoint.missing_inputs(df, prereg["rule"])
@@ -1043,6 +1163,14 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--seasons", default="2018-2026")
     sp.set_defaults(func=cmd_fp_sunday_check)
 
+    ab = sub.add_parser("ausbet", help="AusSportsBetting historical odds (browser download)")
+    abs_ = ab.add_subparsers(dest="ausbet_cmd", required=True)
+    sp = abs_.add_parser("import", help="store a downloaded nfl.xlsx (append-only)")
+    sp.add_argument("path", nargs="?", default="~/Downloads/nfl.xlsx")
+    sp.set_defaults(func=cmd_ausbet_import)
+    sp = abs_.add_parser("check", help="match to nflverse, open vs close, open stamps (lines only)")
+    sp.set_defaults(func=cmd_ausbet_check)
+
     sp = sub.add_parser("tick", help="scheduled job: lines and ESPN projections before each lock")
     sp.add_argument("--now", help="pretend it is this ISO time (UTC), for checking the schedule")
     sp.add_argument("--dry-run", action="store_true", help="say what is due, fetch nothing")
@@ -1095,6 +1223,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     for name, func, hlp in (
         ("screen", cmd_endpoint_screen, "a new input on 2018-2021 only (ESPN miss slope, BH)"),
+        ("transfer", cmd_endpoint_transfer, "line slopes: close vs opening line, 2018-2021"),
         ("dev", cmd_endpoint_dev, "the candidate rule on 2018-2024 (fit 2018-21, judge 2022-24)"),
         ("freeze", cmd_endpoint_freeze, "refit on 2018-2024 and write the pre-registration"),
     ):

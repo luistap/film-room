@@ -48,7 +48,7 @@ import math
 import random
 import subprocess
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -82,6 +82,9 @@ class Rule:
 
     name: str
     features: Mapping[str, tuple[str, ...]]
+    # input -> a stand-in read when the input isn't public at the pair's lock (e.g. the
+    # later game's opening line for its close); see ``score_pairs``
+    fallback: Mapping[str, str] = field(default_factory=dict)
 
     @property
     def positions(self) -> tuple[str, ...]:
@@ -106,13 +109,28 @@ CANDIDATE = Rule(
 
 def with_input(rule: Rule, feature: str, positions: Sequence[str], name: str) -> Rule:
     """``rule`` with ``feature`` added at ``positions`` (the screen's survivors)."""
-    return Rule(
-        name,
-        {p: (*fs, feature) if p in positions else fs for p, fs in rule.features.items()},
+    return replace(
+        rule,
+        name=name,
+        features={p: (*fs, feature) if p in positions else fs for p, fs in rule.features.items()},
     )
 
 
-RULES = {CANDIDATE.name: CANDIDATE}
+# When a closing line isn't public at the pair's lock (the later game in a pair across
+# kickoff windows), read that game's opening line as the close it predicts (ausbet.py).
+OPEN_LINES = {"implied": "implied_open", "spread": "spread_open", "opp_implied": "opp_implied_open"}
+
+
+def with_open_lines(rule: Rule, name: str) -> Rule:
+    return replace(rule, name=name, fallback=dict(OPEN_LINES))
+
+
+# Registered before any result was seen (Nov 17): the Nov 17 candidate, reading the later
+# game's opening line in pairs across kickoff windows.
+CANDIDATE_OPEN = with_open_lines(CANDIDATE, "candidate-nov17-open")
+
+
+RULES = {r.name: r for r in (CANDIDATE, CANDIDATE_OPEN)}
 
 
 # ---------- inputs ----------
@@ -315,6 +333,51 @@ def with_fp(df: pl.DataFrame, fp: pl.DataFrame, pw: pl.DataFrame) -> pl.DataFram
     ).drop("rank_ecr", "fp_pts")
 
 
+def with_opens(df: pl.DataFrame, opens: pl.DataFrame) -> pl.DataFrame:
+    """The team's opening lines as the closes they predict (``ausbet.expected_close``),
+    each stamped ``{input}_at`` = ``open_at``. Null where the file has no open."""
+    o = opens.select(
+        "game_id", "team", *OPEN_LINES.values(),
+        *(pl.col("open_at").alias(f"{c}_at") for c in OPEN_LINES.values()),
+    )  # fmt: skip
+    drop = [c for c in o.columns if c not in ("game_id", "team")]
+    return df.drop(drop, strict=False).join(o, on=["game_id", "team"], how="left")
+
+
+def transfer_check(
+    df: pl.DataFrame, rule: Rule, seasons: Sequence[int] = FIT, *, B: int = 500
+) -> list[tuple[str, str, int, object, object]]:
+    """Do the slopes fit on closing lines carry over to the opening line's expected
+    close? Per position, on the same player-weeks (opening line known), the rule fit
+    once on closes and once with each line input read from its open. Fit seasons only."""
+    if not set(seasons) <= set(FIT):
+        raise ValueError(f"checks read {FIT[0]}-{FIT[-1]} only; got {sorted(seasons)}")
+    d0 = df.filter(pl.col("season").is_in(list(seasons)))
+    out = []
+    for pos, feats in rule.features.items():
+        lines = [f for f in feats if f in OPEN_LINES]
+        if not lines:
+            continue
+        d = d0.filter(
+            (pl.col("position") == pos)
+            & pl.all_horizontal(pl.col(OPEN_LINES[f]).is_not_null() for f in lines)
+        )
+        fits = []
+        for use_open in (False, True):
+            cols = {f: (OPEN_LINES[f] if use_open and f in OPEN_LINES else f) for f in feats}
+            means = {f: float(d[c].cast(pl.Float64).mean() or 0.0) for f, c in cols.items()}
+            x = d.with_columns(
+                pl.col(c).cast(pl.Float64).fill_null(means[f]).alias(f"x_{f}")
+                for f, c in cols.items()
+            )
+            x = centered(x, ["projected", *(f"x_{f}" for f in feats)])
+            n, co = ols(x, "miss", ["projected_c", *(f"x_{f}_c" for f in feats)], B=B)
+            fits.append((n, {f: c for f, c in zip(feats, co[2:], strict=True)}))
+        for f in lines:
+            out.append((pos, f, fits[0][0], fits[0][1][f], fits[1][1][f]))
+    return out
+
+
 @dataclass(frozen=True)
 class Screened:
     position: str
@@ -416,29 +479,67 @@ LINE_INPUTS = ("implied", "spread", "opp_implied")
 # Sensitivity only: closing lines used at an earlier lock the same day. Stands in for the
 # line that was posted then (an opening-and-closing archive would replace it).
 SAME_DAY_LINES = {f: timedelta(hours=12) for f in LINE_INPUTS}
+# Sensitivity only: an opening line must be stamped 2.5 days before the lock, so it never
+# reaches a Thursday lock (in case the open is taken later in the week than assumed).
+NO_THURSDAY_OPEN = {fb: -timedelta(days=2, hours=12) for fb in OPEN_LINES.values()}
+
+
+def opener_used(p: pl.DataFrame) -> int:
+    """Pairs where a side's close wasn't public at the pair lock but its open was."""
+    if "a_implied_open_at" not in p.columns:
+        return 0
+    lock = pl.col("pair_lock")
+    side = [
+        (pl.col(f"{x}implied_at") > lock) & (pl.col(f"{x}implied_open_at") <= lock)
+        & pl.col(f"{x}implied_open").is_not_null()
+        for x in ("a_", "b_")
+    ]  # fmt: skip
+    return p.filter(pl.col("position").is_in(["QB", "K", "D/ST"]) & (side[0] | side[1])).height
 
 
 def _value(
-    prefix: str, f: str, w: Weight, lock: pl.Expr, allow: Mapping[str, timedelta]
+    prefix: str,
+    f: str,
+    w: Weight,
+    lock: pl.Expr,
+    allow: Mapping[str, timedelta],
+    fallback: Mapping[str, str],
 ) -> pl.Expr:
     x = pl.col(f"{prefix}{f}").cast(pl.Float64)
-    known = pl.col(f"{prefix}{f}_at") <= lock + allow.get(f, timedelta(0))
-    return pl.when(known & x.is_not_null()).then(x).otherwise(pl.lit(w.mean))
+    known = (pl.col(f"{prefix}{f}_at") <= lock + allow.get(f, timedelta(0))) & x.is_not_null()
+    out = pl.when(known).then(x)
+    if f in fallback:
+        fb = fallback[f]
+        y = pl.col(f"{prefix}{fb}").cast(pl.Float64)
+        fb_known = (pl.col(f"{prefix}{fb}_at") <= lock + allow.get(fb, timedelta(0))) & (
+            y.is_not_null()
+        )
+        out = out.when(fb_known).then(y)
+    return out.otherwise(pl.lit(w.mean))
 
 
 def score_pairs(
-    pairs: pl.DataFrame, weights: Fitted, allow: Mapping[str, timedelta] | None = None
+    pairs: pl.DataFrame,
+    weights: Fitted,
+    allow: Mapping[str, timedelta] | None = None,
+    fallback: Mapping[str, str] | None = None,
 ) -> pl.DataFrame:
     """``a_score``/``b_score``: ESPN's projection plus the nudges, each input read at the
-    pair's lock (``pair_lock``), plus any named extra ``allow`` per input."""
+    pair's lock (``pair_lock``), plus any named extra ``allow`` per input. An input not
+    public then reads its ``fallback`` column if that one is; otherwise it takes its
+    fit-season mean."""
     allow = allow or {}
+    fallback = fallback or {}
     lock = pl.col("pair_lock")
     out = {}
     for side in ("a_", "b_"):
         expr = pl.col(f"{side}projected")
         for pos, ws in weights.items():
             nudge = sum(
-                ((_value(side, f, w, lock, allow) - w.mean) * w.weight for f, w in ws.items()),
+                (
+                    (_value(side, f, w, lock, allow, fallback) - w.mean) * w.weight
+                    for f, w in ws.items()
+                ),
                 pl.lit(0.0),
             )
             expr = (
@@ -468,8 +569,9 @@ def judged(
     weights: Fitted,
     positions: Sequence[str],
     allow: Mapping[str, timedelta] | None = None,
+    fallback: Mapping[str, str] | None = None,
 ) -> pl.DataFrame:
-    p = score_pairs(pairs_for(df, positions), weights, allow)
+    p = score_pairs(pairs_for(df, positions), weights, allow, fallback)
     return grade.with_pick(p, "rule", "score")
 
 
@@ -639,12 +741,20 @@ def _weights_line(weights: Fitted) -> list[str]:
 Recorder = Callable[..., None]
 
 
-def versus(chk: pl.DataFrame, w: Fitted, w_base: Fitted, positions: Sequence[str]) -> pl.DataFrame:
+def versus(
+    chk: pl.DataFrame,
+    w: Fitted,
+    w_base: Fitted,
+    positions: Sequence[str],
+    fallback: Mapping[str, str] | None = None,
+    base_fallback: Mapping[str, str] | None = None,
+) -> pl.DataFrame:
     """The same close pairs scored by two rules, shaped for ``endpoint``: ``rule_right``
     is the rule's pick and ``espn_right`` the base rule's, so the endpoint is the points
     the rule gains over the base rule where their picks differ."""
-    p = grade.with_pick(score_pairs(pairs_for(chk, positions), w), "rule", "score")
-    p = grade.with_pick(score_pairs(p, w_base), "base", "score")
+    p = pairs_for(chk, positions)
+    p = grade.with_pick(score_pairs(p, w, fallback=fallback), "rule", "score")
+    p = grade.with_pick(score_pairs(p, w_base, fallback=base_fallback), "base", "score")
     return p.with_columns(espn_right=pl.col("base_right"))
 
 
@@ -680,13 +790,13 @@ def dev_report(
     out.append("\n1. FIT 2018-2021, JUDGED ON 2022-2024 (every input read at the pair's lock)")
     out += _weights_line(w)
     for name, pos in POOLS.items():
-        p = judged(chk, w, [x for x in pos if x in rule.positions])
+        p = judged(chk, w, [x for x in pos if x in rule.positions], fallback=rule.fallback)
         e = endpoint(p, B=B)
         out.append(f"  pooled, {name}: {e}")
         rec("endpoint-dev", f"{rule.name} pooled, inputs read at the pair lock", name, e, e.n)
         out.append(f"    same-lock pairs only: {endpoint(p.filter(pl.col('same_lock')), B=B)}")
     for name, pos in GROUPS.items():
-        p = judged(chk, w, [x for x in pos if x in rule.positions])
+        p = judged(chk, w, [x for x in pos if x in rule.positions], fallback=rule.fallback)
         e = endpoint(p, B=B)
         out.append(f"  {name}: {e}")
         rec("endpoint-dev", f"{rule.name}, one position group", name, e, e.n)
@@ -694,10 +804,12 @@ def dev_report(
         wb = fit(df, base, FIT)
         out.append(f"  against {base.name} on the same pairs (its picks in place of ESPN's):")
         for name, pos in POOLS.items():
-            e = endpoint(versus(chk, w, wb, [x for x in pos if x in rule.positions]), B=B)
+            v = versus(chk, w, wb, [x for x in pos if x in rule.positions], rule.fallback,
+                       base.fallback)  # fmt: skip
+            e = endpoint(v, B=B)
             out.append(f"    pooled, {name}: {e}")
             rec("endpoint-dev", f"{rule.name} vs {base.name}, same pairs", name, e, e.n)
-    p = judged(chk, w, rule.positions)
+    p = judged(chk, w, rule.positions, fallback=rule.fallback)
     for s in CHECK:
         out.append(f"  {s}: {endpoint(p.filter(pl.col('season') == s), B=B)}")
     masked = p.filter(~pl.col("same_lock")).height
@@ -707,10 +819,24 @@ def dev_report(
     )
     out.append("  sensitivity, closing lines allowed at an earlier lock the same day (12 h):")
     for name, pos in POOLS.items():
-        q = judged(chk, w, [x for x in pos if x in rule.positions], SAME_DAY_LINES)
+        q = judged(chk, w, [x for x in pos if x in rule.positions], SAME_DAY_LINES,
+                   rule.fallback)  # fmt: skip
         e = endpoint(q, B=B)
         out.append(f"    pooled, {name}: {e}")
         rec("sensitivity", f"{rule.name}, closing lines allowed same day (12 h)", name, e, e.n)
+    if rule.fallback:
+        used = opener_used(p)
+        out.append(
+            f"  pairs that read an opening line for a later game's close: {used} of {p.height}"
+        )
+        out.append("  sensitivity, opening lines kept out of Thursday locks (stamp + 2.5 days):")
+        for name, pos in POOLS.items():
+            q = judged(chk, w, [x for x in pos if x in rule.positions], NO_THURSDAY_OPEN,
+                       rule.fallback)  # fmt: skip
+            e = endpoint(q, B=B)
+            out.append(f"    pooled, {name}: {e}")
+            rec("sensitivity", f"{rule.name}, opening lines kept out of Thursday locks", name,
+                e, e.n)  # fmt: skip
     e = endpoint(p, B=B)
     per = e.n / len(CHECK)
     out.append(
@@ -731,7 +857,7 @@ def dev_report(
     rolled = []
     for s in range(2021, 2025):
         ws = fit(df, rule, range(2018, s))
-        p = judged(df.filter(pl.col("season") == s), ws, rule.positions)
+        p = judged(df.filter(pl.col("season") == s), ws, rule.positions, fallback=rule.fallback)
         e = endpoint(p, B=B)
         out.append(f"  {s}: {e}")
         rolled.append(f"{s} {e.pts:+.2f} pts, {e.rate:.1%}")
@@ -781,7 +907,8 @@ def preregistration(
             "drop_tied_actuals": True,
         },
         "lock": "a pair locks at the earlier kickoff - 60 min; inputs not public by then "
-        "take their fit-season mean",
+        "read their fallback if it is public, else take their fit-season mean",
+        "fallback": dict(rule.fallback),
         "rule": {
             pos: {f: vars(w) for f, w in ws.items()}
             for pos, ws in weights.items()
@@ -853,7 +980,10 @@ def weights_from(prereg: dict) -> Fitted:
 
 def confirm_result(df: pl.DataFrame, prereg: dict, *, B: int = 2000) -> tuple[Endpoint, bool]:
     """The pooled endpoint on the confirm seasons with the frozen weights (no refit)."""
-    p = judged(df, weights_from(prereg), prereg["decisions"]["positions"])
+    p = judged(
+        df, weights_from(prereg), prereg["decisions"]["positions"],
+        fallback=prereg.get("fallback") or {},
+    )  # fmt: skip
     e = endpoint(p, B=B)
     if prereg["decisions"]["goal"] == "more_points":
         return e, e.passes
@@ -886,5 +1016,8 @@ __all__ = [
     "with_fp",
     "versus",
     "with_input",
+    "with_open_lines",
+    "with_opens",
+    "transfer_check",
     "with_q_tag",
 ]
