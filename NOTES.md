@@ -136,7 +136,10 @@ Engine (`engine/`):
    of 9,821 disagreements; power for a 2025-only run at that rate is about
    43%, so the freeze waits for more edge. Coverage, route and location
    matchups were screened (`backtest coverage`) and none beat ESPN. Every
-   test is logged in `docs/experiment-log.csv`.
+   test is logged in `docs/experiment-log.csv`. Later Nov 17: the confirm
+   run pools 2025 and 2026 weeks 1–9 into one test (Luis left it to the
+   agent; power about 59%); FantasyPros' terms allow the Sunday archive
+   (Luis read them). Still Luis's: do K and D/ST count, and the goal.
 6. Signals v1 (role, matchup with shrinkage, market, weather, health).
    Calibrate the agreement rule on 2023–24, confirm on held-out 2025. Then the
    `WeekPayload` writer.

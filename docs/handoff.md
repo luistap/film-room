@@ -362,14 +362,17 @@ Engine track (`NOTES.md` "Plan" has the full list):
    - **Coverage, route and location matchups.** Screened
      (`backtest coverage --check`); none beat ESPN.
    - **Not run:** `freeze` and `confirm`. `confirm` refuses to run without
-     a committed freeze carrying Luis's three decisions (`DESIGN.md`
-     Evaluation).
+     a committed freeze carrying the three decisions (`DESIGN.md`
+     Evaluation). Decided Nov 17: 2025 and 2026 weeks 1–9 are one pooled
+     test (`--confirm-seasons 2025-2026`). Still Luis's: do K and D/ST
+     count (explained to him Nov 17), and the goal.
 5. Next: raise the edge before any freeze.
    - Earlier lines for cross-window pairs. AusSportsBetting's opening and
      closing xlsx needs a browser download by Luis.
    - The three-app average as the RB/WR/TE and QB baseline, after the
      Sleeper rewrite check (week 11 lock snapshots vs the archive).
-   - FantasyPros' Sunday archive, once Luis has read their terms.
+   - FantasyPros' Sunday archive (Luis read the terms Nov 17: allowed;
+     keep robots.txt's crawl-delay 5).
    - P(A>B) picks.
    - Screen new signals on 2018–2021 only.
 

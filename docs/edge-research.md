@@ -229,7 +229,8 @@ priority. "Nudge test" means the `explore.py` recipe:
   - Weeks updated after the games, like 2020 week 5, must be dropped by
     their stamp.
   - robots.txt allows the rankings pages (crawl-delay 5) and disallows
-    `/api/` and `/json/`. Read the terms of service before bulk use.
+    `/api/` and `/json/`. Read the terms of service before bulk use (Luis read them Nov 17:
+    they allow it).
   - The ffverse `ffpros` package scrapes these pages
     ([ffsimulator](https://rdrr.io/github/ffverse/ffsimulator/man/fp_rankings_history_week.html)).
 - **Test.** Already in `explore_more.py`, which maps ranks to points and
@@ -812,7 +813,7 @@ Items that need his account, money, a browser or an operational OK. In order:
 | 1 | ~~Lab cron unblocked~~ Superseded Nov 17: Luis pinned the lab host; the Mac runs the snapshot job under launchd (`ops/README.md`) | — | Free | n/a | The Mac already takes ESPN, Sleeper and line snapshots before every lock. Still to add to the tick: ESPN % started, daily practice reports, Kalshi. The Mac must be awake at lock times. |
 | 2 | The Odds API, one month on the $59 plan (100K credits) | [the-odds-api.com](https://the-odds-api.com/historical-odds-data/) | $59 once | JSON. Props from 2023-05-03 (8 markets at T−60, about 70K credits). **Add spreads and totals from 2020-06-06 at Tuesday and lock times (about 5K credits).** | Market signal (§1.6); lines at the lock replace the 60-minute allowance (§1.7). Already decided: buy once the harness works (on hold). Sample 2–3 early-2023 games first (`NOTES.md`). |
 | 3 | AusSportsBetting NFL historical odds xlsx | [aussportsbetting.com](https://www.aussportsbetting.com/data/historical-nfl-results-and-odds-data/), browser download (automated fetch got 403) | Free (reported) | xlsx; opening and closing lines (reported); confirm seasons and columns | Free line-movement test across 2018–2024 (§1.7) |
-| 4 | Read FantasyPros' terms of service on reading past ranking pages | [fantasypros.com](https://www.fantasypros.com/nfl/rankings/ppr-wr.php) | Free | HTML with embedded JSON; 2018+; per-expert stamps | A Sunday-1 PM consensus baseline instead of Friday scrapes (§1.3). robots.txt allows the pages with a 5 s crawl delay; the terms weren't read. |
+| 4 | ~~Read FantasyPros' terms of service on reading past ranking pages~~ Done Nov 17: Luis read them; they allow what we need | [fantasypros.com](https://www.fantasypros.com/nfl/rankings/ppr-wr.php) | Free | HTML with embedded JSON; 2018+; per-expert stamps | A Sunday-1 PM consensus baseline instead of Friday scrapes (§1.3). robots.txt allows the pages with a 5 s crawl delay; the terms weren't read. |
 | 5 | FFA Insider (or API) | [fantasyfootballanalytics.net](https://fantasyfootballanalytics.net/about-the-site/faq) | Price not published; ask | CSV; weekly projections from 2015 by source, "raw projections" per analyst; Yahoo about 4 seasons | The only archive found of the other apps' weekly projections. Needed to claim "beats Yahoo/CBS/NFL" and for a multi-source stack. Check reuse terms. Optional. |
 | 6 | Live route data, **only if** §1.4's free backtest passes | [Fantasy Points Data Suite](https://fantasypointsdata.com/), about $200/yr ([reported](https://x.com/FantasyPtsData/status/2097322085311775224)), with export; or [PFF+](https://www.pff.com/subscribe), $80–100/yr on promotion (reported), export unverified | $80–200/yr | Weekly, in-season | nflverse participation is post-season only (2026 file 404); live route share and TPRR need a paid feed. Confirm export and terms before buying. |
 

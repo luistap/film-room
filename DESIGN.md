@@ -393,10 +393,25 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   - New signals get screened on 2018–2021 only, since 2022–2024 has now
     judged about 40 tests.
   - Waiting on Luis:
-    - do K and D/ST pairs count?
-    - should 2025 and 2026 weeks 1–9 be one test?
+    - do K and D/ST pairs count? (Explained Nov 17: they add about 4,300
+      of 9,821 disagreements at the same hit rate, which lifts power from
+      about 37% to 43% for 2025, but the app makes no K or D/ST call
+      unless it suggests streaming them from waivers.)
     - is the goal "right more often" or "more points"? They can conflict
       once picks use the chance of outscoring.
+  - **Decided (Nov 17; Luis left it to the agent).** 2025 and 2026 weeks
+    1–9 are one pooled test (`freeze --confirm-seasons 2025-2026`; the
+    confirm run cuts 2026 at week 9). Why:
+    - power: about 43% → 59% pooling all six positions, 37% → 52% for
+      QB/RB/WR/TE only;
+    - 27 week clusters instead of 18, so the week-clustered interval is
+      steadier;
+    - nothing in the rule was developed on 2026: every screen used
+      2018–2024, and `check_tuning` refuses 2025 and later;
+    - one look, one pass or fail. Two separate tests would either both
+      have to pass (lower power) or let either pass (more false passes).
+    2026 week 10 onward stays out: those weeks are watched live (the week
+    10 forward check) and become the Receipts record.
 - **Proposed (Nov 17, evening; set up as Luis asked).** The combined test
   exists: `filmroom backtest endpoint dev | freeze | confirm`
   (`docs/research.md`, "The combined test, set up").
@@ -485,6 +500,10 @@ Not used: home/away defensive splits, public betting percentages, ADP.
 - **Proposed.** Free data first: ESPN, nflverse, FantasyPros via DynastyProcess,
   Kalshi, NWS, Open-Meteo, The Odds API free tier. Optional paid: Odds API
   $30/mo, one $59 month for a 2023–2025 props backfill.
+- **Decided (Nov 17).** FantasyPros' terms allow everything we need (Luis
+  read them): the past weekly ranking pages can be read and stored for the
+  Sunday consensus archive. robots.txt still applies (crawl-delay 5; no
+  `/api/` or `/json/`).
 
 ## Platform
 
