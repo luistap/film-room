@@ -53,6 +53,9 @@ it started as Regression Radar (see `SCOPE.md`). The folder was renamed from
    grading rules).
 5. Working name. The folder is named after it; rename again if it changes.
 6. Course repo name, and whether it lives in the `utac-f26` org.
+7. Accounts and storage (Nov 17): how a user's leagues across ESPN, Sleeper
+   and Yahoo, their credentials and their devices are kept (Luis leans
+   toward an email account). Yahoo API access needs Luis's application.
 
 ## Course rules that constrain this project
 
@@ -153,8 +156,9 @@ Engine (`engine/`):
    - The forward candidate, `candidate-fp-open`, gains +0.88 points per
      disagreement on 2022–2024 (week bootstrap +0.64 to +1.13), with
      power about 100% for the decided run.
-   - Not frozen. It waits on Luis: the 2025–26 line source (Betr opens or
-     an Odds API pull), and freeze now or after the Sleeper check.
+   - Not frozen. 2025–26 lines: Betr (Luis, Nov 17). When to freeze is
+     open.
+   Nov 17 (late): Luis added Sleeper and Yahoo leagues (`SCOPE.md`).
 6. Signals v1 (role, matchup with shrinkage, market, weather, health).
    Calibrate the agreement rule on 2023–24, confirm on held-out 2025. Then the
    `WeekPayload` writer.

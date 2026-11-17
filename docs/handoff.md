@@ -469,12 +469,11 @@ App track: after design. `NOTES.md` "App" steps 3–7.
    - ~~the AusSportsBetting xlsx~~ Done Nov 17 (`~/Downloads/nfl.xlsx`,
      imported). "Opening" has no fixed time; the stamp stays an
      assumption.
-   - **Before the freeze (Nov 17, late):**
-     - the 2025–26 line source. Betr's opens are noisier than the bet365
-       opens the rule was fit on, and 2025 week 5 has none. The other
-       option is The Odds API's historical lines at each lock (about 14K
-       credits, in the planned $59 month).
-     - Freeze now, or after the Sleeper rewrite check (Nov 24).
+   - 2025–26 line source: decided Nov 17, Betr (for now). When to freeze:
+     open, no hurry (Luis).
+   - **New Nov 17 (late):** Sleeper and Yahoo leagues (decided, `SCOPE.md`).
+     Yahoo needs Luis to request API access. Still open: how users and
+     their leagues are stored (accounts), and notifications.
 5. **Still open from `NOTES.md`:**
    - the exact demo date;
    - the course repo name and org;
@@ -644,7 +643,6 @@ What Luis has reacted to:
   - the sheet grabber;
   - the trade timeline;
   - the trade feed;
-  - Yahoo;
   - ADP;
   - public betting %;
   - home/away defensive splits.

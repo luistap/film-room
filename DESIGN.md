@@ -303,7 +303,13 @@ Facts and sources behind these choices are in `docs/research.md`.
 ## Leagues and access
 
 - **Decided (Nov 9).** ESPN's unofficial fantasy API for rosters, lineups,
-  scoring settings, live points and history. No Yahoo API.
+  scoring settings, live points and history. ~~No Yahoo API.~~
+- **Decided (Nov 17, Luis).** Leagues from ESPN, Sleeper and Yahoo. Each
+  platform is imported into one common league model; calls and signals don't
+  change. Supersedes "No Yahoo API" (`SCOPE.md`, Nov 17). How it works is
+  Proposed: an adapter per platform, players mapped through DynastyProcess's
+  ID table (ESPN, Sleeper and Yahoo IDs), scoring read from each league's
+  settings. Yahoo needs API access approved first.
 - **Decided (Nov 9).** Multiple leagues. Public leagues read without login.
   Private leagues need `espn_s2` and `SWID`, stored only as SOPS-encrypted files
   under `secrets/` and read through `with-secrets`.
@@ -473,11 +479,11 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   - On 2022–2024: +0.86 points per disagreement (week bootstrap +0.48 to
     +1.21), was +0.65. Power on the decided run: about 91% at that edge,
     60% at two thirds of it.
-  - Before any freeze, decide the 2025–26 line source:
-    - Betr's opens, noisier than the bet365 opens the rule was fit on, with
-      2025 week 5 missing; or
-    - The Odds API's historical lines at each lock (about 14K credits, in
-      the planned $59 month).
+  - **Decided (Nov 17, Luis, "for now").** The 2025–26 line source is
+    Betr's opening lines from the same file, though they are noisier than
+    the bet365 opens the rule was fit on, and 2025 week 5 has none (those
+    pairs read no open). The Odds API's historical lines at each lock (about
+    14K credits) stay the alternative.
 - **Proposed (Nov 17, late). The forward candidate is `candidate-fp-open`:**
   the Nov 17 candidate, plus FantasyPros' Sunday consensus at QB/RB/WR/TE,
   plus opening lines in pairs across kickoff windows. It was named before
@@ -487,10 +493,8 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     the weakest at +0.69). RB/WR/TE gain +0.79.
   - Power on the decided run is about 100% at that edge and 90% at two
     thirds of it, so power no longer holds up the freeze.
-  - Before a freeze, Luis decides:
-    - the 2025–26 line source (above);
-    - whether to freeze now or wait for the Sleeper rewrite check (after
-      week 11, Nov 24).
+  - Line source decided (Betr, above). When to freeze is open; Luis is in
+    no hurry (Nov 17). Until then nothing may read 2025–26 results.
   - Then: `freeze --rule candidate-fp-open --positions QB,RB,WR,TE,K,D/ST
     --confirm-seasons 2025-2026 --goal more_points`, commit, and run
     `confirm` once.
@@ -606,5 +610,5 @@ Not used: home/away defensive splits, public betting percentages, ADP.
 
 ## Out of scope for now
 
-Yahoo API, an X/Twitter feed, public betting percentages, home/away defensive
+An X/Twitter feed, public betting percentages, home/away defensive
 splits, the season-long regression radar, ADP, Android.

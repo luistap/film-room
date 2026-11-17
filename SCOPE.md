@@ -3,6 +3,26 @@
 The course guide says: "Scope can change. Record what changed and why."
 Newest entry first.
 
+## 2026-11-17 — Leagues from Sleeper and Yahoo, not only ESPN
+
+**Before.** ESPN only (Nov 9): ESPN's unofficial API for rosters, scoring,
+live points and history; the Yahoo API was out of scope because it needs an
+approved developer application.
+
+**After (Luis, Nov 17).** A user can add ESPN, Sleeper and Yahoo leagues.
+Each platform's roster, league and matchup data is imported into one common
+league model. The calls, signals, backtest and screens stay as they are; the
+onboarding flows (round 14) and anything that names ESPN change.
+
+**Why.** Luis and his league mates play on more than one platform, and the
+calls don't depend on where the league lives: every call is built from
+ESPN's league-wide projections plus the signals, with players mapped across
+platforms by DynastyProcess's ID table.
+
+**Open.** Yahoo's API access needs an application, a signed agreement and
+Yahoo's approval (Luis applies). Sleeper's API terms allow non-commercial use
+only. How users and their leagues are stored is not decided yet.
+
 ## 2026-11-09 — Pivot from Regression Radar to Film Room
 
 **Before.** Regression Radar (`docs/proposal.md`, Oct 15, 2026): a local
