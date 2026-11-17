@@ -445,6 +445,23 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   - `confirm` won't run without a committed freeze carrying the three
     decisions (all made Nov 17: all six positions, 2025-2026, more
     points).
+- **Decided (Nov 17, Luis): build the opening-line input.** **Proposed:** how
+  it works (`docs/research.md`, "Opening lines for pairs across kickoff
+  windows"; rule `candidate-nov17-open`).
+  - In a pair across kickoff windows, the later game's opening line stands
+    in for its close, which isn't public at the pair's lock.
+  - The open is read as the close it predicts (fit on 2018–2021 games), with
+    its own slope fit on 2018–2021.
+  - Stamp, an assumption until Luis reads AusSportsBetting's definition:
+    noon ET on the Wednesday on or before kickoff.
+  - On 2022–2024: +0.86 points per disagreement (week bootstrap +0.48 to
+    +1.21), was +0.65. Power on the decided run: about 91% at that edge,
+    60% at two thirds of it.
+  - Before any freeze, decide the 2025–26 line source:
+    - Betr's opens, noisier than the bet365 opens the rule was fit on, with
+      2025 week 5 missing; or
+    - The Odds API's historical lines at each lock (about 14K credits, in
+      the planned $59 month).
 - **Decided (Nov 12).** What a call is and when it's right:
   - The graded unit is a start/sit pair: two players at the same position on
     the same fantasy team and week.
@@ -524,6 +541,10 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   read them): the past weekly ranking pages can be read and stored for the
   Sunday consensus archive. robots.txt still applies (crawl-delay 5; no
   `/api/` or `/json/`).
+- **Proposed (Nov 17).** AusSportsBetting's odds file (`nfl.xlsx`, a browser
+  download by Luis) says "personal use only; do not make this data available
+  on another website". It is kept only in `data/raw` (gitignored), used in
+  backtests, and never shown in the app.
 
 ## Platform
 

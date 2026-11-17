@@ -636,6 +636,114 @@ predict where ESPN's number is wrong. For the app this is context: show it,
 label it "not in the call". The decided "Matchup location" grid (DESIGN.md,
 Signals) shows the same noise, so it belongs in context too.
 
+### Opening lines for pairs across kickoff windows (Nov 17, late)
+
+`filmroom ausbet import | check`, `backtest endpoint transfer`,
+`backtest endpoint dev --rule candidate-nov17-open`
+(`engine/src/filmroom/ausbet.py`). Output in
+`data/derived/endpoint_dev_open_2018_2024.txt`.
+
+**The file.** AusSportsBetting's `nfl.xlsx`, downloaded by Luis in a browser
+(the site returns 403 to scripts). *Checked*
+- Opening, closing, minimum and maximum lines, totals and moneylines, with
+  prices.
+- Bookmakers by period (its Notes sheet):
+  - Pinnacle, 2014 to Feb 2018;
+  - bet365, Sep 2018 to Feb 2025;
+  - Betr from Sep 2025.
+- Refreshed weekly with games already played; the Nov 17 copy runs through
+  MNF Nov 16.
+- No kickoff time, and no stamp for when the open was taken.
+- Terms: personal use only; don't republish. It stays in `data/raw`
+  (gitignored) and never reaches the app.
+- Every one of the 5,581 rows matches an nflverse game, on the kickoff's ET
+  date and the two teams. A day's slack covers late-Saturday games and
+  morning international games.
+- Closing lines vs nflverse's, mean absolute difference:
+  - 2022–2024: 0.17–0.26 points;
+  - 2025 (Betr): 0.93 spread and 1.45 total; 2026: 1.05 and 0.77.
+  - Betr's 2025–26 quotes include alternate lines at lopsided prices,
+    and 2025 week 5 has no lines (research agent; the gaps checked here).
+
+**When the open counts.** *Assumption*, until Luis reads the site's
+definition:
+- Stamped noon ET on the Wednesday on or before kickoff.
+- The research agent found the open responds less to Monday-night results
+  than to Sunday's, so it is taken early in game week.
+- Only 1 of 355 weeks has an open stamped after the week's first lock.
+
+**From open to close.** On 2018–2021 games, lines only:
+- implied close = +0.28 + 0.981 × open (r 0.947);
+- spread close = 1.007 × open;
+- the expected close misses nflverse's by 0.99 points on average.
+
+**Do the line slopes carry over?** ESPN's miss per unit, 2018–2021, same
+player-weeks:
+
+| Input | On the close | On the open's expected close |
+|---|---|---|
+| QB implied | +0.44 (0.19–0.65) | +0.28 (0.05–0.52) |
+| K implied | +0.09 | +0.02 |
+| K spread | +0.05 | +0.08 |
+| D/ST opponent implied | −0.54 | −0.52 |
+
+- ESPN seems to price part of the early-week line for QBs; what it misses is
+  partly the later move.
+- So the open gets its own slope, fit the same way, rather than the close's.
+- That choice used 2018–2021 only, before any 2022–2024 run.
+
+**The rule.** `candidate-nov17-open` is the Nov 17 candidate with one
+change. In a pair across kickoff windows, the later game's close isn't
+public at the pair's lock, so that game's open stands in. If the open
+isn't public either, the input nudges nothing, as before.
+- 25,304 of 138,743 pairs on 2022–2024 read an open.
+
+**Result, fit 2018–2021, judged 2022–2024.** *Checked*
+
+| | Points per disagreement (week bootstrap) | Right |
+|---|---|---|
+| All six, pooled | **+0.86** (+0.48 to +1.21) | 54.3% of 9,334 |
+| QB/RB/WR/TE | +0.84 (+0.35 to +1.33) | 54.0% |
+| QB | +1.46 (+0.68 to +2.21) | 57.0% of 1,810 |
+| RB/WR/TE | +0.52 (−0.18 to +1.16) | 52.4% |
+| K | +1.04 (+0.51 to +1.59) | 55.8% of 2,686 |
+| D/ST | +0.55 (−0.29 to +1.35) | 52.8% |
+| Against `candidate-nov17`, same pairs | +0.53 (−0.03 to +1.08) | 52.7% of 3,021 |
+
+- Was +0.65 (+0.27 to +1.03) without opens.
+- The open recovers what allowing same-day closes did: that sensitivity now
+  reads +0.88.
+- Keeping opens out of Thursday locks gives +0.80.
+- By season: 2022 +0.69, 2023 +0.83, 2024 +1.06. Rolling origin: 2021
+  +0.95, 2022 +0.69, 2023 +0.74, 2024 +1.02.
+- Power on the decided run (2025 + 2026 weeks 1–9, points): **91%** at
+  this edge, 60% at two thirds of it. It was 67% and 36%.
+- Caveats:
+  - 2022–2024 has now judged about 70 looks, so the point estimate is
+    optimistic.
+  - The gain over the old rule on the same pairs only just touches 0.
+  - The held-out seasons' opens are Betr's, noisier than the bet365 opens
+    the slopes were fit on, and 2025 week 5 has none. The line source for
+    2025–26 needs deciding before the freeze. The options are Betr with
+    this open-to-close map, or The Odds API's historical lines at each lock
+    (about 14K credits, inside the planned $59 month).
+
+### Other sources looked at (Nov 17, research agent)
+
+*Researched* by a research agent; the xlsx facts above were re-checked here.
+- **ThompsonJamesBliss/WeatherData:**
+  - observed hourly weather per game, 2000–2020 (Meteostat), plus a stadium
+    table with field azimuths; no license.
+  - Check-only (DESIGN check 5): on 2018–2020 outdoor games, station wind
+    correlates 0.68 with our JMA forecast, and precipitation 0.58.
+  - The stadium table is a weak seed: 20 of 47 recent outdoor venues are
+    missing, and several azimuths are placeholders.
+- **fivethirtyeight/nfl-elo-game:** Elo through Feb 2021, no QB adjustment.
+  Its implied spread is much further from the close than the opening line
+  is (r 0.84). Skip.
+- **andrew-shimshock/FantasyFootballPerformancePredictor:** preseason
+  season totals for 2023–24, no license. Skip.
+
 ## Markets and expert rankings
 
 - Kalshi fantasy-point markets (series `KXNFLFFPTS`) read with no account and
