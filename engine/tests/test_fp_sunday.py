@@ -83,6 +83,19 @@ def test_requests_keep_the_crawl_delay_and_a_rerun_skips_stored_pages(tmp_path):
     assert fp_sunday.fetch(store, pages, client=client, sleep=lambda s: None) == 0
 
 
+def test_a_dropped_connection_is_retried_after_a_wait(tmp_path):
+    calls = []
+
+    def flaky(req):
+        calls.append(req.url.path)
+        if len(calls) == 1:
+            raise httpx.RemoteProtocolError("Server disconnected", request=req)
+        return httpx.Response(200, content=FIXTURE.read_bytes())
+
+    store, n, _ = crawl(tmp_path, [(2022, 5, "WR")], flaky)
+    assert n == 1 and len(calls) == 2
+
+
 def test_a_rate_limit_stops_the_crawl(tmp_path):
     with pytest.raises(RuntimeError, match="429"):
         crawl(tmp_path, [(2022, 5, "WR"), (2022, 5, "TE")], lambda r: httpx.Response(429))

@@ -127,7 +127,8 @@ def fetch(
                 sleep(gap)
             last = clock()
             u = url(pos, season, week)
-            resp = client.get(u)
+            resp = _get(client, u, sleep)
+            last = clock()
             store.put(
                 resp.content,
                 kind=KIND,
@@ -145,6 +146,22 @@ def fetch(
         if owned:
             client.close()
     return n
+
+
+RETRIES = (30.0, 120.0, 300.0)  # seconds to wait before each retry of a dropped request
+
+
+def _get(client: httpx.Client, u: str, sleep: Callable[[float], None]) -> httpx.Response:
+    """GET with a few slow retries on dropped connections and timeouts (never on an HTTP
+    status: 403/429 stop the crawl)."""
+    for wait in (*RETRIES, None):
+        try:
+            return client.get(u)
+        except httpx.TransportError:
+            if wait is None:
+                raise
+            sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def parse(body: bytes) -> dict:
