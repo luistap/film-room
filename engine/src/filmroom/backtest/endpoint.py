@@ -30,6 +30,9 @@ Inputs and stamps:
 - ``fc_wind``: Open-Meteo's day-ahead forecast for the game window (kickoff - 18 h).
 - ``rz_pg``: his red-zone targets plus carries per team game in earlier weeks of the
   season (play-by-play, kickoff + 1 day; known by the week's first lock).
+- ``fp_gap``: FantasyPros' Sunday consensus as points (ESPN's projection at the player's
+  consensus rank that week) minus ESPN's projection (``fp_sunday.py``; the page's stamp,
+  used up to 60 minutes before it, as ESPN's projection is).
 
 The held-out run happens once, from a frozen pre-registration file (``freeze``), and
 ``check_confirm`` refuses it unless that file is committed, unchanged, has Luis's
@@ -44,7 +47,7 @@ import json
 import math
 import random
 import subprocess
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -99,6 +102,17 @@ CANDIDATE = Rule(
         "D/ST": ("opp_implied",),
     },
 )
+
+
+def with_input(rule: Rule, feature: str, positions: Sequence[str], name: str) -> Rule:
+    """``rule`` with ``feature`` added at ``positions`` (the screen's survivors)."""
+    return Rule(
+        name,
+        {p: (*fs, feature) if p in positions else fs for p, fs in rule.features.items()},
+    )
+
+
+RULES = {CANDIDATE.name: CANDIDATE}
 
 
 # ---------- inputs ----------
@@ -250,6 +264,116 @@ def frame(
     )
     out = with_forecast_wind(out, fc)
     return with_red_zone(out, team, player)
+
+
+def rank_points(pw: pl.DataFrame) -> pl.DataFrame:
+    """ESPN's projection at each rank, per season, week and position, over every player
+    ESPN projected that week: a FantasyPros rank in ESPN's points (rank 3 = the
+    third-highest ESPN projection). The curve uses later games' projections too; it sets
+    the scale only, not the order."""
+    return (
+        pw.filter(pl.col("projected").is_not_null())
+        .with_columns(
+            rank_ecr=pl.col("projected")
+            .rank("ordinal", descending=True)
+            .over("season", "week", "position")
+            .cast(pl.Int64)
+        )
+        .select(
+            pl.col("season").cast(pl.Int32),
+            pl.col("week").cast(pl.Int64),
+            "position",
+            "rank_ecr",
+            fp_pts=pl.col("projected").cast(pl.Float64),
+        )  # fmt: skip
+    )
+
+
+def with_fp(df: pl.DataFrame, fp: pl.DataFrame, pw: pl.DataFrame) -> pl.DataFrame:
+    """``fp_gap`` and ``fp_gap_at`` from ``fp_sunday.consensus``: the consensus rank on the
+    same position's page, as ESPN points, minus ESPN's projection. ``fp_gap_at`` is the
+    page stamp minus the 60-minute allowance. Null when unranked, unmapped, or not public
+    by the player's own lock (at a pair's earlier lock ``score_pairs`` checks again)."""
+    keys = ["season", "week", "espn_id", "position"]
+    c = fp.select(
+        pl.col("season").cast(pl.Int32), pl.col("week").cast(pl.Int64),
+        pl.col("espn_id").cast(pl.Int64), "position", "rank_ecr", fp_gap_at="fp_at",
+    )  # fmt: skip
+    out = (
+        df.drop("fp_gap", "fp_gap_at", strict=False)
+        .with_columns(
+            pl.col("season").cast(pl.Int32),
+            pl.col("week").cast(pl.Int64),
+            pl.col("espn_id").cast(pl.Int64),
+        )  # fmt: skip
+        .join(c, on=keys, how="left")
+        .join(rank_points(pw), on=["season", "week", "position", "rank_ecr"], how="left")
+    )
+    known = pl.col("fp_gap_at") <= pl.col("lock")
+    return out.with_columns(
+        fp_gap=pl.when(known).then(pl.col("fp_pts") - pl.col("projected").cast(pl.Float64))
+    ).drop("rank_ecr", "fp_pts")
+
+
+@dataclass(frozen=True)
+class Screened:
+    position: str
+    feature: str
+    n: int  # player-weeks with the input known at their lock
+    share: float  # of the position's player-weeks in the screen seasons
+    slope: object  # explore.Coef: points of ESPN miss per unit
+    sd: float
+    p: float
+    survives: bool
+
+
+def screen(
+    df: pl.DataFrame,
+    rule: Rule,
+    feature: str,
+    seasons: Sequence[int] = FIT,
+    *,
+    B: int = 500,
+    q: float = 0.10,
+) -> list[Screened]:
+    """A new input, on the fit seasons only (edge-research §3.6): per position, ESPN's
+    miss on the input, holding ESPN's projection and the rule's inputs at that position
+    fixed (unknown ones at their mean), on player-weeks where the input is known at the
+    player's lock. Benjamini-Hochberg at ``q`` over the positions decides which survive."""
+    from filmroom.backtest.coverage import _p, bh
+
+    if not set(seasons) <= set(FIT):
+        raise ValueError(f"screens read {FIT[0]}-{FIT[-1]} only; got {sorted(seasons)}")
+    d0 = df.filter(pl.col("season").is_in(list(seasons)))
+    rows = []
+    for pos, feats in rule.features.items():
+        allp = d0.filter(pl.col("position") == pos)
+        d = allp.filter(pl.col(feature).is_not_null())
+        means = {f: float(d[f].cast(pl.Float64).mean() or 0.0) for f in feats}
+        d = d.with_columns(pl.col(f).cast(pl.Float64).fill_null(means[f]) for f in feats)
+        d = centered(d, ["projected", *feats, feature])
+        xs = ["projected_c", *(f"{f}_c" for f in feats), f"{feature}_c"]
+        n, co = ols(d, "miss", xs, B=B)
+        c = co[-1]
+        rows.append([pos, n, n / max(allp.height, 1), c, float(d[feature].std() or 0.0),
+                     _p(c.est, c.lo, c.hi)])  # fmt: skip
+    keep = bh([r[5] for r in rows], q)
+    return [
+        Screened(pos, feature, n, share, c, sd, p, k)
+        for (pos, n, share, c, sd, p), k in zip(rows, keep, strict=True)
+    ]
+
+
+def missing_inputs(df: pl.DataFrame, weights: Mapping[str, Mapping[str, object]]) -> list[str]:
+    """Inputs a rule uses that have no known value at all in ``df`` (a source not loaded
+    for these seasons would otherwise nudge nothing, silently)."""
+    out = []
+    for pos, ws in weights.items():
+        d = df.filter(pl.col("position") == pos)
+        for f in ws:
+            if f not in d.columns or d[f].is_not_null().sum() == 0:
+                out.append(f"{pos} {f}")
+    return out
 
 
 # ---------- fitting and scoring ----------
@@ -512,9 +636,35 @@ def _weights_line(weights: Fitted) -> list[str]:
     return out
 
 
-def dev_report(df: pl.DataFrame, rule: Rule = CANDIDATE, *, B: int = 2000) -> list[str]:
+Recorder = Callable[..., None]
+
+
+def versus(chk: pl.DataFrame, w: Fitted, w_base: Fitted, positions: Sequence[str]) -> pl.DataFrame:
+    """The same close pairs scored by two rules, shaped for ``endpoint``: ``rule_right``
+    is the rule's pick and ``espn_right`` the base rule's, so the endpoint is the points
+    the rule gains over the base rule where their picks differ."""
+    p = grade.with_pick(score_pairs(pairs_for(chk, positions), w), "rule", "score")
+    p = grade.with_pick(score_pairs(p, w_base), "base", "score")
+    return p.with_columns(espn_right=pl.col("base_right"))
+
+
+def dev_report(
+    df: pl.DataFrame,
+    rule: Rule = CANDIDATE,
+    *,
+    base: Rule = CANDIDATE,
+    B: int = 2000,
+    record: Recorder | None = None,
+) -> list[str]:
     """The candidate rule on the tuning seasons: fit 2018-2021, judge 2022-2024; then
-    each season fit on the seasons before it; then the weights a freeze would use."""
+    each season fit on the seasons before it; then the weights a freeze would use. A rule
+    other than ``base`` is also judged against ``base`` on the same pairs. ``record`` gets
+    each judged result, for the experiment log."""
+
+    def rec(kind: str, what: str, positions: str, e: Endpoint | str, n: int | None) -> None:
+        if record:
+            record(kind=kind, hypothesis=what, positions=positions, result=str(e), n=n)
+
     seasons = sorted(df["season"].unique().to_list())
     if seasons and seasons[-1] >= 2025:
         raise ValueError("dev_report reads 2018-2024 only; the held-out run is `confirm`")
@@ -531,11 +681,22 @@ def dev_report(df: pl.DataFrame, rule: Rule = CANDIDATE, *, B: int = 2000) -> li
     out += _weights_line(w)
     for name, pos in POOLS.items():
         p = judged(chk, w, [x for x in pos if x in rule.positions])
-        out.append(f"  pooled, {name}: {endpoint(p, B=B)}")
+        e = endpoint(p, B=B)
+        out.append(f"  pooled, {name}: {e}")
+        rec("endpoint-dev", f"{rule.name} pooled, inputs read at the pair lock", name, e, e.n)
         out.append(f"    same-lock pairs only: {endpoint(p.filter(pl.col('same_lock')), B=B)}")
     for name, pos in GROUPS.items():
         p = judged(chk, w, [x for x in pos if x in rule.positions])
-        out.append(f"  {name}: {endpoint(p, B=B)}")
+        e = endpoint(p, B=B)
+        out.append(f"  {name}: {e}")
+        rec("endpoint-dev", f"{rule.name}, one position group", name, e, e.n)
+    if rule.name != base.name:
+        wb = fit(df, base, FIT)
+        out.append(f"  against {base.name} on the same pairs (its picks in place of ESPN's):")
+        for name, pos in POOLS.items():
+            e = endpoint(versus(chk, w, wb, [x for x in pos if x in rule.positions]), B=B)
+            out.append(f"    pooled, {name}: {e}")
+            rec("endpoint-dev", f"{rule.name} vs {base.name}, same pairs", name, e, e.n)
     p = judged(chk, w, rule.positions)
     for s in CHECK:
         out.append(f"  {s}: {endpoint(p.filter(pl.col('season') == s), B=B)}")
@@ -547,7 +708,9 @@ def dev_report(df: pl.DataFrame, rule: Rule = CANDIDATE, *, B: int = 2000) -> li
     out.append("  sensitivity, closing lines allowed at an earlier lock the same day (12 h):")
     for name, pos in POOLS.items():
         q = judged(chk, w, [x for x in pos if x in rule.positions], SAME_DAY_LINES)
-        out.append(f"    pooled, {name}: {endpoint(q, B=B)}")
+        e = endpoint(q, B=B)
+        out.append(f"    pooled, {name}: {e}")
+        rec("sensitivity", f"{rule.name}, closing lines allowed same day (12 h)", name, e, e.n)
     e = endpoint(p, B=B)
     per = e.n / len(CHECK)
     out.append(
@@ -565,10 +728,14 @@ def dev_report(df: pl.DataFrame, rule: Rule = CANDIDATE, *, B: int = 2000) -> li
         )
 
     out.append("\n2. ROLLING ORIGIN (fit on every season before, judge one season)")
+    rolled = []
     for s in range(2021, 2025):
         ws = fit(df, rule, range(2018, s))
         p = judged(df.filter(pl.col("season") == s), ws, rule.positions)
-        out.append(f"  {s}: {endpoint(p, B=B)}")
+        e = endpoint(p, B=B)
+        out.append(f"  {s}: {e}")
+        rolled.append(f"{s} {e.pts:+.2f} pts, {e.rate:.1%}")
+    rec("sensitivity", f"{rule.name}, rolling origin", "all six", "; ".join(rolled), None)
 
     out.append("\n3. WHAT A FREEZE WOULD USE (refit on 2018-2024, slopes shrunk by reliability)")
     out += _weights_line(fit(df, rule, TUNE, B=500, shrink=True))
@@ -709,9 +876,15 @@ __all__ = [
     "judged",
     "power",
     "power_points",
+    "missing_inputs",
     "preregistration",
+    "rank_points",
+    "screen",
     "score_pairs",
     "t_quantile",
     "with_dst_lines",
+    "with_fp",
+    "versus",
+    "with_input",
     "with_q_tag",
 ]

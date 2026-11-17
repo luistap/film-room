@@ -1,0 +1,271 @@
+"""FantasyPros' own past weekly rankings: the Sunday consensus archive.
+
+fantasypros.com serves each past week's expert consensus (ECR) at
+``/nfl/rankings/{page}.php?year=&week=`` (docs/edge-research.md §1.3). The page embeds the
+consensus as JSON (``var ecrData = {...}``) with one page-level stamp,
+``last_updated_ts``. For most weeks that is about 12:40-1:00 PM ET on Sunday, the
+snapshot FantasyPros grades its experts on. Some pages were last updated after the week's
+games (2018 week 1 D/ST was updated the next Sunday); the stamp rule below makes those
+unknown at every lock rather than dropping them by hand.
+
+Terms. Luis read FantasyPros' terms on Nov 17 (DESIGN.md, Data rules): reading and
+storing the past weekly ranking pages is allowed. robots.txt allows ``/nfl/rankings/``
+with a 5-second crawl delay and disallows ``/api/``, ``/json/``, ``/ajax/``. The crawler
+checks robots.txt before it starts, asks only for the HTML ranking pages, one at a time,
+at least the crawl delay apart, and stops on 403 or 429.
+
+Point in time:
+
+- Ranks (``rank_ecr``, ``rank_ave``, ``rank_std``) and ``r2p_pts`` are the page's as of its
+  stamp. Team, opponent, kickoff and game status on the page are the player's *current*
+  ones (a 2022 page lists Cooper Kupp on SEA), so they are never used.
+- A page is public at its stamp. It is used at a lock up to 60 minutes before the stamp
+  (``ALLOWANCE``), the same allowance ESPN's kickoff-stamped projection gets. Thursday,
+  Saturday and morning international players lock before a Sunday stamp, so their
+  consensus is unknown.
+
+Players map to ESPN through DynastyProcess's db_playerids (``fantasypros_id`` →
+``espn_id``); a D/ST maps through its team to ESPN's D/ST id, -(16000 + proTeamId).
+"""
+
+from __future__ import annotations
+
+import json
+import time
+import urllib.robotparser
+from collections.abc import Callable, Iterable, Sequence
+from datetime import UTC, datetime
+
+import httpx
+import polars as pl
+
+from filmroom.espn.defaults import PRO_TEAMS
+from filmroom.pit import LOCK_BEFORE_KICKOFF, Allowance
+from filmroom.store import RawStore
+
+SITE = "https://www.fantasypros.com"
+PAGES = {"QB": "qb", "RB": "ppr-rb", "WR": "ppr-wr", "TE": "ppr-te", "K": "k", "D/ST": "dst"}
+PAGE_POSITION = {"QB": "QB", "RB": "RB", "WR": "WR", "TE": "TE", "K": "K", "DST": "D/ST"}
+KIND = "fantasypros_weekly"
+CRAWL_DELAY = 5.0  # robots.txt, read Nov 17
+USER_AGENT = "film-room"
+STOP = (403, 429)
+MARKER = "var ecrData = "
+DST_ID_BASE = 16000
+# FantasyPros team codes that differ from the ones ESPN's PRO_TEAMS map uses
+TEAM_ALIASES = {"JAC": "JAX", "LAR": "LA", "OAK": "LV", "SD": "LAC", "STL": "LA", "WSH": "WAS"}
+
+ALLOWANCE = Allowance(
+    LOCK_BEFORE_KICKOFF,
+    "FantasyPros' page is stamped at its last update (about 1 PM ET Sunday); it is used "
+    "at a lock up to 60 minutes before that, as ESPN's kickoff-stamped projection is",
+)
+
+
+def url(position: str, season: int, week: int) -> str:
+    return f"{SITE}/nfl/rankings/{PAGES[position]}.php?year={season}&week={week}"
+
+
+def pages_for(
+    games: pl.DataFrame, seasons: Iterable[int], positions: Sequence[str] = tuple(PAGES)
+) -> list[tuple[int, int, str]]:
+    """Every (season, week, position) page for the regular-season weeks in ``games``."""
+    weeks = (
+        games.filter((pl.col("game_type") == "REG") & pl.col("season").is_in(list(seasons)))
+        .select("season", "week")
+        .unique()
+        .sort("season", "week")
+    )
+    return [(s, w, p) for s, w in weeks.iter_rows() for p in positions]
+
+
+def stored(store: RawStore) -> set[tuple[int, int, str]]:
+    return {
+        (r.meta["season"], r.meta["week"], r.meta["position"])
+        for r in store.records(KIND, ok_only=True)
+    }
+
+
+def check_robots(client: httpx.Client, pages: list[tuple[int, int, str]]) -> float:
+    """Read robots.txt; refuse if any page is disallowed. Returns the delay to keep."""
+    resp = client.get(f"{SITE}/robots.txt")
+    resp.raise_for_status()
+    rp = urllib.robotparser.RobotFileParser()
+    rp.parse(resp.text.splitlines())
+    for s, w, p in pages[:1] + pages[-1:]:
+        if not rp.can_fetch(USER_AGENT, url(p, s, w)):
+            raise PermissionError(f"robots.txt disallows {url(p, s, w)}")
+    return max(CRAWL_DELAY, float(rp.crawl_delay(USER_AGENT) or 0.0))
+
+
+def fetch(
+    store: RawStore,
+    pages: Sequence[tuple[int, int, str]],
+    *,
+    client: httpx.Client | None = None,
+    delay: float | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+    clock: Callable[[], float] = time.monotonic,
+    progress: Callable[[str], None] | None = None,
+) -> int:
+    """Store each page not yet stored (resumable). Requests start at least ``delay``
+    seconds apart (the robots.txt crawl delay unless given). Stops on 403/429."""
+    todo = [pg for pg in pages if pg not in stored(store)]
+    if not todo:
+        return 0
+    owned = client is None
+    client = client or httpx.Client(
+        timeout=60, follow_redirects=True, headers={"User-Agent": USER_AGENT}
+    )
+    n = 0
+    try:
+        wait = check_robots(client, todo) if delay is None else delay
+        last = clock()  # the robots.txt request counts
+        for season, week, pos in todo:
+            gap = wait - (clock() - last)
+            if gap > 0:
+                sleep(gap)
+            last = clock()
+            u = url(pos, season, week)
+            resp = client.get(u)
+            store.put(
+                resp.content,
+                kind=KIND,
+                url=u,
+                status=resp.status_code,
+                meta={"season": season, "week": week, "position": pos},
+            )
+            if resp.status_code in STOP:
+                raise RuntimeError(f"{resp.status_code} on {u}; stopped after {n} pages")
+            if resp.status_code == 200:
+                n += 1
+            if progress:
+                progress(f"{season} wk{week:>2} {pos:4} {resp.status_code}")
+    finally:
+        if owned:
+            client.close()
+    return n
+
+
+def parse(body: bytes) -> dict:
+    """The page's ``ecrData`` object."""
+    text = body.decode("utf-8", errors="replace")
+    i = text.find(MARKER)
+    if i < 0:
+        raise ValueError("no ecrData on the page")
+    obj, _ = json.JSONDecoder().raw_decode(text, i + len(MARKER))
+    return obj
+
+
+def _float(x: object) -> float | None:
+    try:
+        return float(x)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+
+
+def page_rows(data: dict, season: int, week: int, position: str) -> list[dict]:
+    """One row per ranked player. Refuses a page whose own year, week or position doesn't
+    match the request (a redirect to another week would otherwise slip in)."""
+    got = (int(data["year"]), int(data["week"]), PAGE_POSITION.get(str(data["position_id"])))
+    if got != (season, week, position):
+        raise ValueError(f"asked for {season} wk{week} {position}, page is {got}")
+    ts = data.get("last_updated_ts")
+    stamp = datetime.fromtimestamp(int(ts), UTC) if ts else None
+    return [
+        {
+            "season": season,
+            "week": week,
+            "position": position,
+            "fp_id": str(p["player_id"]),
+            "name": p.get("player_name"),
+            "team_now": p.get("player_team_id"),
+            "rank_ecr": int(p["rank_ecr"]),
+            "rank_ave": _float(p.get("rank_ave")),
+            "rank_std": _float(p.get("rank_std")),
+            "r2p_pts": _float(p.get("r2p_pts")),
+            "experts": int(data.get("total_experts") or 0),
+            "fp_stamp": stamp,
+        }
+        for p in data["players"]
+        if p.get("rank_ecr") is not None
+    ]
+
+
+SCHEMA = {
+    "season": pl.Int32,
+    "week": pl.Int64,
+    "position": pl.String,
+    "fp_id": pl.String,
+    "name": pl.String,
+    "team_now": pl.String,
+    "rank_ecr": pl.Int64,
+    "rank_ave": pl.Float64,
+    "rank_std": pl.Float64,
+    "r2p_pts": pl.Float64,
+    "experts": pl.Int64,
+    "fp_stamp": pl.Datetime("us", "UTC"),
+}
+
+
+def ranks(store: RawStore) -> tuple[pl.DataFrame, list[str]]:
+    """Every stored page's rows (the newest copy of each page wins), and the pages that
+    couldn't be read, with why."""
+    latest = {}
+    for rec in store.records(KIND, ok_only=True):
+        latest[(rec.meta["season"], rec.meta["week"], rec.meta["position"])] = rec
+    rows, bad = [], []
+    for (season, week, pos), rec in sorted(latest.items()):
+        try:
+            rows += page_rows(parse(store.read(rec)), season, week, pos)
+        except (ValueError, KeyError) as e:
+            bad.append(f"{season} wk{week} {pos}: {e}")
+    return pl.DataFrame(rows, schema=SCHEMA), bad
+
+
+def _dst_espn_id() -> pl.Expr:
+    code = pl.col("team_now").replace(TEAM_ALIASES)
+    pro = {team: pid for pid, team in PRO_TEAMS.items()}
+    return -(code.replace_strict(pro, default=None, return_dtype=pl.Int64) + DST_ID_BASE)
+
+
+def with_espn_ids(r: pl.DataFrame, ids: pl.DataFrame) -> pl.DataFrame:
+    """``espn_id`` per row (null when unmapped). ``ids`` is db_playerids (string columns)."""
+    m = (
+        ids.select(fp_id="fantasypros_id", espn_map=pl.col("espn_id").cast(pl.Int64, strict=False))
+        .drop_nulls()
+        .unique("fp_id", keep="none")  # an FP id with two ESPN ids is ambiguous: unmapped
+    )
+    return (
+        r.join(m, on="fp_id", how="left")
+        .with_columns(
+            espn_id=pl.when(pl.col("position") == "D/ST")
+            .then(_dst_espn_id())
+            .otherwise(pl.col("espn_map"))
+        )
+        .drop("espn_map")
+    )
+
+
+def consensus(r: pl.DataFrame) -> pl.DataFrame:
+    """One row per ESPN player and week (players ranked twice keep their best rank), with
+    ``fp_at``: the earliest lock at which the page counts as public (stamp - allowance)."""
+    return (
+        r.drop_nulls(["espn_id", "fp_stamp"])
+        .sort("rank_ecr")
+        .unique(["season", "week", "espn_id"], keep="first")
+        .with_columns(fp_at=pl.col("fp_stamp") - ALLOWANCE.after_lock)
+        .select(
+            "season",
+            "week",
+            "espn_id",
+            "position",
+            "rank_ecr",
+            "rank_ave",
+            "rank_std",
+            "r2p_pts",
+            "experts",
+            "fp_stamp",
+            "fp_at",
+        )  # fmt: skip
+    )

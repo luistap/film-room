@@ -429,6 +429,145 @@ def cmd_fantasypros_pull(args: argparse.Namespace) -> int:
     return 0
 
 
+def fp_sunday_store() -> RawStore:
+    return RawStore(data_dir() / "raw" / "fantasypros")
+
+
+def cmd_fp_sunday_pull(args: argparse.Namespace) -> int:
+    """Crawl FantasyPros' past weekly ranking pages (robots.txt crawl delay, resumable)."""
+    from filmroom import fp_sunday
+
+    games = nflverse.games(nflverse_store())
+    pages = fp_sunday.pages_for(games, parse_seasons(args.seasons), csv_list(args.positions))
+    if args.last_week:
+        cut = args.last_week
+        pages = [pg for pg in pages if pg[0] < max(p[0] for p in pages) or pg[1] <= cut]
+    store = fp_sunday_store()
+    todo = len([pg for pg in pages if pg not in fp_sunday.stored(store)])
+    print(f"{len(pages)} pages, {todo} not stored yet", flush=True)
+    n = fp_sunday.fetch(store, pages, progress=lambda m: print(m, flush=True))
+    print(f"stored {n} pages")
+    return 0
+
+
+def fp_sunday_consensus(games: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame, list[str]]:
+    """The archive's rows with ESPN ids, its consensus per player-week, and unread pages."""
+    from filmroom import fp_sunday, sleeper
+
+    dp = RawStore(data_dir() / "raw" / "dynastyprocess")
+    ids = sleeper.read_ids(dp.read(list(dp.records("dynastyprocess_playerids", ok_only=True))[-1]))
+    r, bad = fp_sunday.ranks(fp_sunday_store())
+    r = fp_sunday.with_espn_ids(r, ids)
+    return r, fp_sunday.consensus(r), bad
+
+
+def cmd_fp_sunday_check(args: argparse.Namespace) -> int:
+    """What the archive holds and when each page was stamped. Reads no game results."""
+    from filmroom import fantasypros
+
+    games = nflverse.games(nflverse_store())
+    r, cons, bad = fp_sunday_consensus(games)
+    seasons = parse_seasons(args.seasons)
+    r = r.filter(pl.col("season").is_in(seasons))
+    pages = r.select("season", "week", "position", "fp_stamp", "experts").unique()
+    print(f"pages read: {pages.height}; unreadable: {len(bad)}")
+    for b in bad:
+        print(f"  {b}")
+    # When was each page stamped, against its week's locks? Thursday, Saturday and
+    # morning international games always lock before a Sunday stamp; the main slate is
+    # Sunday's 1 PM ET window and later.
+    ket = pl.col("kickoff").dt.convert_time_zone("America/New_York")
+    locks = games.filter(pl.col("game_type") == "REG").select(
+        pl.col("season").cast(pl.Int32), pl.col("week").cast(pl.Int64),
+        lock=pl.col("kickoff") - timedelta(hours=1),
+        main=(ket.dt.weekday() == 7) & (ket.dt.hour() >= 13),
+    )  # fmt: skip
+    served = pl.col("fp_stamp") - timedelta(hours=1) <= pl.col("lock")
+    usable = (
+        pages.join(locks, on=["season", "week"])
+        .group_by("season", "week", "position", "fp_stamp", "experts")
+        .agg(
+            games=pl.len(),
+            ok=served.sum(),
+            main=pl.col("main").sum(),
+            main_missed=(pl.col("main") & ~served).sum(),
+        )
+        .with_columns(
+            kind=pl.when(pl.col("ok") == 0)
+            .then(pl.lit("none (stamped after every lock)"))
+            .when(pl.col("main_missed") == 0)
+            .then(pl.lit("every Sun 1PM+ game"))
+            .otherwise(pl.lit("misses some Sun 1PM+ games"))
+        )
+    )
+    print("\npages by season, by the games they serve (stamp - 60 min <= the game's lock):")
+    with pl.Config(tbl_cols=-1, tbl_width_chars=140):
+        print(
+            usable.group_by("season", "kind").agg(pages=pl.len()).sort("season", "kind")
+            .pivot(on="kind", index="season", values="pages").fill_null(0)
+        )  # fmt: skip
+    et = pl.col("fp_stamp").dt.convert_time_zone("America/New_York")
+    st = usable.with_columns(
+        day=et.dt.strftime("%a"), date=et.dt.strftime("%Y-%m-%d"), hhmm=et.dt.strftime("%H:%M")
+    )
+    print("\nstamp weekday (ET), all pages:")
+    print(st.group_by("day").agg(pages=pl.len()).sort("pages", descending=True))
+    sun = st.filter(pl.col("day") == "Sun")
+    if sun.height:
+        print(
+            f"Sunday stamps: earliest {sun['hhmm'].min()}, "
+            f"median {sun['hhmm'].sort()[sun.height // 2]}, latest {sun['hhmm'].max()} ET"
+        )
+    print("\npages that miss Sunday 1 PM+ games:")
+    for row in (
+        st.filter(pl.col("kind") != "every Sun 1PM+ game")
+        .sort("season", "week", "position").iter_rows(named=True)
+    ):  # fmt: skip
+        print(f"  {row['season']} wk{row['week']:>2} {row['position']:4} stamped {row['day']} "
+              f"{row['date']} {row['hhmm']} ET: serves {row['ok']} of {row['games']} games, "
+              f"misses {row['main_missed']} of {row['main']} Sun 1PM+")  # fmt: skip
+    print("\nexperts per page (median) by season and position:")
+    print(
+        pages.group_by("season", "position").agg(pl.col("experts").median())
+        .sort("season", "position").pivot(on="position", index="season", values="experts")
+    )  # fmt: skip
+    m = (
+        r.group_by("position")
+        .agg(ranked=pl.len(), mapped=pl.col("espn_id").is_not_null().sum())
+        .sort("position")
+    )
+    print("\nranked rows mapped to an ESPN id:")
+    for row in m.iter_rows(named=True):
+        print(f"  {row['position']:4} {row['mapped']:>6} of {row['ranked']:>6} "
+              f"({row['mapped'] / row['ranked']:.1%})")  # fmt: skip
+    # Independent check: the same week's Friday scrape (DynastyProcess), 2020 on.
+    try:
+        fri = fantasypros.load_weekly(RawStore(data_dir() / "raw" / "dynastyprocess"), games)
+    except FileNotFoundError:
+        return 0
+    j = cons.join(
+        fri.select(pl.col("season").cast(pl.Int32), pl.col("week").cast(pl.Int64),
+                   pl.col("espn_id").cast(pl.Int64), "position", fri_ecr="ecr"),
+        on=["season", "week", "espn_id", "position"],
+    ).filter(pl.col("season").is_in(seasons) & (pl.col("rank_ecr") <= 40))  # fmt: skip
+    rho = (
+        j.group_by("season", "week", "position")
+        .agg(rho=pl.corr("rank_ecr", "fri_ecr", method="spearman"), n=pl.len())
+        .filter(pl.col("n") >= 10)
+    )
+    if rho.height == 0:
+        print("\nno Friday scrapes (DynastyProcess) for these seasons; they start in 2020")
+        return 0
+    print(
+        "\nSunday rank vs the same week's Friday scrape (DynastyProcess), top 40, per page: "
+        f"{rho.height} pages, median Spearman {rho['rho'].median():.3f}, "
+        f"lowest {rho['rho'].min():.3f}"
+    )
+    for row in rho.filter(pl.col("rho") < 0.8).sort("rho").iter_rows(named=True):
+        print(f"  low: {row['season']} wk{row['week']} {row['position']} rho {row['rho']:.3f}")
+    return 0
+
+
 def cmd_backtest_explore(args: argparse.Namespace) -> int:
     """Signal tests on the tuning seasons: ESPN's miss and close calls (backtest/explore.py)."""
     from filmroom import fantasypros
@@ -516,18 +655,43 @@ def endpoint_frame(pf: pl.DataFrame, seasons: list[int]) -> pl.DataFrame:
     )
 
 
+def with_fp_inputs(df: pl.DataFrame) -> pl.DataFrame:
+    """Add ``fp_gap`` (FantasyPros' Sunday consensus) to an endpoint frame; null when the
+    archive isn't stored."""
+    from filmroom.backtest import endpoint
+    from filmroom.espn.defaults import stored_player_weeks
+
+    games = nflverse.games(nflverse_store())
+    _, cons, _ = fp_sunday_consensus(games)
+    return endpoint.with_fp(df, cons, stored_player_weeks(defaults_store(), games))
+
+
 def _endpoint_dev_frame(args: argparse.Namespace) -> pl.DataFrame:
+    """The cached combined inputs, plus FantasyPros (joined fresh, so the cache holds)."""
     from filmroom.backtest import explore
 
     if args.endpoint_frame and Path(args.endpoint_frame).exists():
-        return pl.read_parquet(args.endpoint_frame)
+        return with_fp_inputs(pl.read_parquet(args.endpoint_frame))
     pf = pl.read_parquet(args.frame)
     seasons = sorted(pf["season"].unique().to_list())
     explore.check_tuning(seasons)
     df = endpoint_frame(pf, seasons)
     if args.endpoint_frame:
         df.write_parquet(args.endpoint_frame)
-    return df
+    return with_fp_inputs(df)
+
+
+def _log_recorder(args: argparse.Namespace, **fixed):
+    """Appends each judged result to docs/experiment-log.csv when ``--log`` is given."""
+    from filmroom.backtest import endpoint
+
+    if not getattr(args, "log", False):
+        return None
+
+    def record(**row) -> None:
+        endpoint.append_log(REPO_ROOT / endpoint.LOG, **(fixed | row))
+
+    return record
 
 
 def cmd_endpoint_dev(args: argparse.Namespace) -> int:
@@ -535,8 +699,59 @@ def cmd_endpoint_dev(args: argparse.Namespace) -> int:
     from filmroom.backtest import endpoint
 
     df = _endpoint_dev_frame(args)
-    for line in endpoint.dev_report(df):
+    rule = endpoint.RULES[args.rule]
+    record = _log_recorder(
+        args,
+        inputs="; ".join(f"{p} {'+'.join(fs)}" for p, fs in rule.features.items()),
+        fit_seasons="2018-2021",
+        judged_seasons="2022-2024",
+        metric="points gained per disagreement (week bootstrap); share right alongside",
+        tuned_after_seeing="no",
+        source=f"filmroom backtest endpoint dev --rule {rule.name}",
+    )
+    for line in endpoint.dev_report(df, rule, record=record):
         print(line)
+    return 0
+
+
+def cmd_endpoint_screen(args: argparse.Namespace) -> int:
+    """A new input on 2018-2021 only: ESPN's miss slope per position, BH q=0.10."""
+    from filmroom.backtest import endpoint
+
+    df = _endpoint_dev_frame(args)
+    base = endpoint.RULES[args.rule]
+    res = endpoint.screen(df, base, args.input)
+    print(
+        f"{args.input}: ESPN's miss per unit, 2018-2021 only, holding ESPN's projection and "
+        f"{base.name}'s inputs at each position fixed; player-weeks with {args.input} known "
+        "at their lock; Benjamini-Hochberg q=0.10 over the positions"
+    )
+    record = _log_recorder(
+        args,
+        kind="screen",
+        inputs=args.input,
+        fit_seasons="2018-2021",
+        judged_seasons="none (screen on fit seasons)",
+        metric=f"ESPN miss slope beyond {base.name}'s inputs, BH q=0.10",
+        tuned_after_seeing="no",
+        source=f"filmroom backtest endpoint screen --input {args.input}",
+    )
+    for r in res:
+        line = (
+            f"  {r.position:4} n={r.n:5} ({r.share:.0%} of the position's player-weeks)  "
+            f"{r.slope}  per 1 SD ({r.sd:.2f}): {r.slope.est * r.sd:+.2f} pts  p={r.p:.4f}  "
+            f"{'SURVIVES' if r.survives else 'out'}"
+        )
+        print(line)
+        if record:
+            record(
+                hypothesis=f"FantasyPros Sunday consensus adds to {base.name}",
+                positions=r.position,
+                result=f"{r.slope} per point; p={r.p:.4f}; "
+                + ("survives" if r.survives else "out"),
+                n=r.n,
+            )
+    print("survivors: " + (", ".join(r.position for r in res if r.survives) or "none"))
     return 0
 
 
@@ -554,7 +769,7 @@ def cmd_endpoint_freeze(args: argparse.Namespace) -> int:
         "confirm_seasons": args.confirm_seasons,
         "goal": args.goal,
     }
-    rule = endpoint.CANDIDATE
+    rule = endpoint.RULES[args.rule]
     weights = endpoint.fit(df, rule, TUNE, B=500, shrink=True)
     commit = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=True
@@ -582,9 +797,13 @@ def cmd_endpoint_confirm(args: argparse.Namespace) -> int:
     pw = stored_player_weeks(defaults_store(), games)
     rosters = nflverse.load(store, "rosters_weekly", seasons)
     pf, _ = explore.player_frame(pw, rosters, games, seasons, held_out=True)
-    df = endpoint_frame(pf, seasons)
+    df = with_fp_inputs(endpoint_frame(pf, seasons))
     if 2026 in seasons:
         df = df.filter((pl.col("season") < 2026) | (pl.col("week") <= 9))
+    missing = endpoint.missing_inputs(df, prereg["rule"])
+    if missing:
+        print(f"refused: no known values for {missing}; load those sources first")
+        return 1
     e, passed = endpoint.confirm_result(df, prereg)
     print(f"{prereg['name']} on {prereg['decisions']['confirm_seasons']}: {e}")
     print("PASS" if passed else "DID NOT PASS")
@@ -812,6 +1031,17 @@ def build_parser() -> argparse.ArgumentParser:
     fps = fpp.add_subparsers(dest="fantasypros_cmd", required=True)
     sp = fps.add_parser("pull", help="store db_fpecr.parquet and db_playerids.csv")
     sp.set_defaults(func=cmd_fantasypros_pull)
+    fsun = fps.add_parser(
+        "sunday", help="FantasyPros' own past weekly pages (the Sunday archive)"
+    ).add_subparsers(dest="fp_sunday_cmd", required=True)
+    sp = fsun.add_parser("pull", help="crawl past weekly ranking pages (5 s apart, resumable)")
+    sp.add_argument("--seasons", default="2018-2024")
+    sp.add_argument("--positions", default="QB,RB,WR,TE,K,D/ST")
+    sp.add_argument("--last-week", type=int, help="stop the last season at this week")
+    sp.set_defaults(func=cmd_fp_sunday_pull)
+    sp = fsun.add_parser("check", help="pages, stamps, experts, ID matches (no results read)")
+    sp.add_argument("--seasons", default="2018-2026")
+    sp.set_defaults(func=cmd_fp_sunday_check)
 
     sp = sub.add_parser("tick", help="scheduled job: lines and ESPN projections before each lock")
     sp.add_argument("--now", help="pretend it is this ISO time (UTC), for checking the schedule")
@@ -861,7 +1091,10 @@ def build_parser() -> argparse.ArgumentParser:
     ep = bt.add_parser(
         "endpoint", help="the combined test: pooled, pre-registered, read at pair locks"
     ).add_subparsers(dest="endpoint_cmd", required=True)
+    from filmroom.backtest.endpoint import CANDIDATE, RULES
+
     for name, func, hlp in (
+        ("screen", cmd_endpoint_screen, "a new input on 2018-2021 only (ESPN miss slope, BH)"),
         ("dev", cmd_endpoint_dev, "the candidate rule on 2018-2024 (fit 2018-21, judge 2022-24)"),
         ("freeze", cmd_endpoint_freeze, "refit on 2018-2024 and write the pre-registration"),
     ):
@@ -872,6 +1105,11 @@ def build_parser() -> argparse.ArgumentParser:
             default=str(data_dir() / "derived" / "endpoint_2018_2024.parquet"),
             help="cache of the combined inputs (built from --frame when missing)",
         )
+        sp.add_argument("--rule", choices=sorted(RULES), default=CANDIDATE.name)
+        if name != "freeze":
+            sp.add_argument("--log", action="store_true", help="append to experiment-log.csv")
+        if name == "screen":
+            sp.add_argument("--input", required=True, help="the new input's column, e.g. fp_gap")
         sp.set_defaults(func=func)
     sp.add_argument(
         "--positions", required=True, help="Luis's decision (Nov 17): QB,RB,WR,TE,K,D/ST"
