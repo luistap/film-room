@@ -376,6 +376,9 @@ Close-call tests fit their weights on 2018–2021 and are judged on
   (DraftKings, FanDuel, BetOnline, BetRivers, BetMGM, Bovada) with prices.
   `/sports` and `/events` cost 0 credits. A weekly snapshot of 6 markets across
   about 15 games is about 90 credits. *Checked*
+- Game lines: `/sports/americanfootball_nfl/odds` with `markets=spreads,totals`
+  returns every upcoming game in one call for 2 credits (markets × regions).
+  Nov 17: 13 games (week 11), 106 book quotes. *Checked*
 - ESPN's core API serves DraftKings prop lines, mostly without prices; Disney's
   terms forbid automated access. *Researched*
 - nflverse schedules: spread and total from 1999, moneylines and odds from

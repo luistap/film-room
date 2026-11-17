@@ -256,9 +256,13 @@ Engine track (`NOTES.md` "Plan" has the full list):
    - nflverse play-by-play: pace, pass rate over expected, red-zone use, for
      role and QB signals;
    - check whether Sleeper's public projections keep history (another app to beat);
-   - a game-lines snapshot job (Odds API free tier, about 3 credits a call)
-     plus the ESPN snapshots, on the Mac or a UTCS lab machine (Luis
-     deciding, Nov 17).
+   - Sleeper's public projections (they keep past weeks, e.g. 2022 week 5
+     with PPR points from Rotowire and modified times): another app to
+     test, after a rewrite check like ESPN's;
+   - schedule `filmroom odds lines` (done Nov 17: every upcoming game's
+     spread and total in one call, 2 credits; 490 left after the first
+     run) twice a day, plus the ESPN snapshots Thursday and Sunday, on the
+     Mac or a UTCS lab machine (Luis deciding, Nov 17).
 4. Tune the agreement rule and conviction on 2018–2024. Write the thresholds
    into `DESIGN.md` (they are marked *calibrate* there). Run 2025 once, then
    check on 2026 weeks 1–9.

@@ -146,6 +146,22 @@ def cmd_snapshot(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_lines(args: argparse.Namespace) -> int:
+    """Snapshot every upcoming game's spread and total (line movement, the line at the lock)."""
+    api = OddsApi(api_key(), odds_store(), budget=Budget(args.max_credits, reserve=args.reserve))
+    try:
+        data, rec = api.game_odds(args.markets, args.regions)
+    except (BudgetExceeded, OddsApiError) as e:
+        print(f"stopped: {e}", file=sys.stderr)
+        return 1
+    books = sum(len(g.get("bookmakers", [])) for g in data)
+    print(
+        f"{rec.fetched_at}: {len(data)} games, {books} book quotes; "
+        f"cost {rec.quota.get('last')}, left {rec.quota.get('remaining')}"
+    )
+    return 0
+
+
 def cmd_export(args: argparse.Namespace) -> int:
     df = stored_props(odds_store())
     out = Path(args.out)
@@ -495,6 +511,13 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--dry-run", action="store_true")
     market_opts(sp)
     sp.set_defaults(func=cmd_snapshot)
+
+    sp = odds.add_parser("lines", help="save every upcoming game's spread and total")
+    sp.add_argument("--markets", type=csv_list, default=["spreads", "totals"])
+    sp.add_argument("--regions", type=csv_list, default=["us"])
+    sp.add_argument("--max-credits", type=int, default=4)
+    sp.add_argument("--reserve", type=int, default=100)
+    sp.set_defaults(func=cmd_lines)
 
     sp = odds.add_parser("export", help="write all stored props to a parquet table")
     sp.add_argument("--out", default=str(data_dir() / "tables" / "props.parquet"))

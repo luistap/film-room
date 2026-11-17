@@ -205,6 +205,28 @@ class OddsApi:
             estimate=len(markets) * len(regions),
         )
 
+    def game_odds(
+        self,
+        markets: Sequence[str] = ("spreads", "totals"),
+        regions: Sequence[str] = ("us",),
+        meta: dict[str, Any] | None = None,
+    ) -> tuple[list[dict[str, Any]], Record]:
+        """Every upcoming game's featured markets (spreads, totals, h2h) in one call.
+        Costs markets x regions credits however many games come back."""
+        params = {
+            "regions": ",".join(regions),
+            "markets": ",".join(markets),
+            "oddsFormat": "american",
+            "dateFormat": "iso",
+        }
+        return self._get(
+            f"/sports/{SPORT}/odds",
+            params,
+            kind="game_odds",
+            meta={"markets": list(markets), "regions": list(regions)} | (meta or {}),
+            estimate=len(markets) * len(regions),
+        )
+
     # Historical endpoints (paid plans) ----------------------------------------------
 
     def historical_events(

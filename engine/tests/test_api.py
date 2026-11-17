@@ -69,3 +69,18 @@ def test_markets_and_regions_in_request(make_api):
     api, _ = make_api(handler)
     data, rec = api.event_odds("e1", ["player_pass_yds", "player_anytime_td"])
     assert rec.meta["markets"] == ["player_pass_yds", "player_anytime_td"]
+
+
+def test_game_odds_is_one_call_for_every_game(make_api, store):
+    def handler(req):
+        assert req.url.path.endswith("/sports/americanfootball_nfl/odds")
+        assert req.url.params["markets"] == "spreads,totals"
+        games = [{"id": "e1", "bookmakers": [{}, {}]}, {"id": "e2", "bookmakers": [{}]}]
+        return httpx.Response(200, json=games, headers=quota_headers(498, 2))
+
+    budget = Budget(max_credits=4, reserve=100)
+    api, calls = make_api(handler, budget=budget)
+    data, rec = api.game_odds()
+    assert len(calls) == 1 and len(data) == 2
+    assert rec.meta == {"markets": ["spreads", "totals"], "regions": ["us"]}
+    assert budget.spent == 2
