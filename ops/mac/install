@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Schedule the snapshot job on this Mac with launchd (two user agents):
+#   local.filmroom.tick   ops/job tick at :00, :15, :30 and :45 every hour
+#   local.filmroom.lines  ops/job lines daily at 10:00 ET (written in this Mac's clock)
+# A Mac that is asleep runs a missed agent once on waking, so a lock passed during
+# sleep is not snapshotted; the log shows the gap.
+#   ops/mac/install            write and load both agents (safe to rerun)
+#   ops/mac/install --remove   unload and delete them
+set -euo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+agents="$HOME/Library/LaunchAgents"
+domain="gui/$(id -u)"
+
+unload() {
+    for name in tick lines; do
+        launchctl bootout "$domain/local.filmroom.$name" 2>/dev/null || true
+    done
+}
+
+if [[ "${1:-}" == "--remove" ]]; then
+    unload
+    rm -f "$agents/local.filmroom.tick.plist" "$agents/local.filmroom.lines.plist"
+    echo "removed local.filmroom.tick and local.filmroom.lines"
+    exit 0
+fi
+
+# 10:00 in New York, as an hour on this Mac's clock (both zones change for DST together
+# in the US, so a fixed hour stays right)
+lines_hour=$(TZ=America/New_York date -j -f "%H:%M" "10:00" +%s | xargs -I{} date -r {} +%-H)
+
+plist() {  # name, job argument, calendar entries
+    cat <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>local.filmroom.$1</string>
+    <key>ProgramArguments</key>
+    <array><string>$repo/ops/job</string><string>$2</string></array>
+    <key>StartCalendarInterval</key>
+    <array>$3</array>
+    <key>StandardErrorPath</key><string>$repo/data/logs/launchd.err</string>
+    <key>ProcessType</key><string>Background</string>
+</dict>
+</plist>
+EOF
+}
+
+mkdir -p "$agents" "$repo/data/logs"
+quarters=""
+for m in 0 15 30 45; do
+    quarters+="<dict><key>Minute</key><integer>$m</integer></dict>"
+done
+plist tick tick "$quarters" >"$agents/local.filmroom.tick.plist"
+plist lines lines "<dict><key>Hour</key><integer>$lines_hour</integer><key>Minute</key><integer>0</integer></dict>" \
+    >"$agents/local.filmroom.lines.plist"
+
+unload
+for name in tick lines; do
+    plutil -lint "$agents/local.filmroom.$name.plist" >/dev/null
+    launchctl bootstrap "$domain" "$agents/local.filmroom.$name.plist"
+done
+echo "loaded local.filmroom.tick (every quarter hour) and local.filmroom.lines (daily $lines_hour:00 here = 10:00 ET)"
+echo "log: $repo/data/logs/job.log"

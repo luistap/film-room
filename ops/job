@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# The scheduled job's entry point (launchd on the Mac: ops/mac; cron on a lab host:
+# ops/lab/crontab). Runs one engine command with the Odds API key decrypted by
+# with-secrets into that command's environment only.
+#   job tick    every 15 min, on the quarter hour: lines + ESPN projections before each lock
+#   job lines   once a day: every upcoming game's spread and total (line movement)
+# Output is appended to data/logs/job.log; idle ticks write nothing.
+set -euo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PATH="$HOME/.local/bin:$HOME/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+
+case "${1:-}" in
+    tick) cmd=(tick) ;;
+    lines) cmd=(odds lines) ;;
+    *) echo "usage: job tick|lines" >&2; exit 2 ;;
+esac
+
+mkdir -p "$repo/data/logs"
+exec >>"$repo/data/logs/job.log" 2>&1
+cd "$repo/engine"
+run=(with-secrets "$repo/secrets/odds-api.env" -- uv run --frozen --quiet filmroom "${cmd[@]}")
+
+# One run at a time: the daily lines run and a tick can start in the same minute.
+lock="$repo/data/logs/.job.lock"
+if command -v flock >/dev/null 2>&1; then  # Linux
+    exec 9>"$lock"
+    flock -w 300 9 || { echo "$(date -u +%FT%TZ) job $1: another run held the lock 5 min"; exit 1; }
+    exec "${run[@]}"
+else  # macOS: lockf holds the lock while it runs the command
+    exec lockf -t 300 "$lock" "${run[@]}"
+fi

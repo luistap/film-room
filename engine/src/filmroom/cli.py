@@ -327,7 +327,7 @@ def cmd_nflverse_pull(args: argparse.Namespace) -> int:
     current = current_season()
     nflverse.fetch_games(store)
     got = nflverse.fetch(store, "players", [None], refresh=True)
-    for name in ("stats_week", "snap_counts", "injuries", "rosters_weekly"):
+    for name in ("stats_week", "snap_counts", "injuries", "rosters_weekly", *args.extra):
         got += nflverse.fetch(store, name, [s for s in seasons if s != current])
         if current in seasons:
             got += nflverse.fetch(store, name, [current], refresh=True)
@@ -464,6 +464,33 @@ def cmd_backtest_explore(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_backtest_more(args: argparse.Namespace) -> int:
+    """Second batch of free-data signal tests (backtest/explore_more.py)."""
+    from filmroom import openmeteo, sleeper
+    from filmroom.backtest import explore, explore_more
+
+    pf = pl.read_parquet(args.frame)
+    seasons = sorted(pf["season"].unique().to_list())
+    explore.check_tuning(seasons)
+    store = nflverse_store()
+    games = nflverse.games(store)
+    fc = openmeteo.game_forecasts(RawStore(data_dir() / "raw" / "open_meteo"), games)
+    team, player = explore_more.pbp_tables(
+        nflverse.load(store, "pbp", seasons, columns=explore_more.PBP_COLS), games
+    )
+    xfp = explore_more.xfp_table(nflverse.load(store, "ffopportunity", seasons), games)
+    usage = explore_more.add_usage(pf, team, player, xfp)
+    dp = RawStore(data_dir() / "raw" / "dynastyprocess")
+    ids = sleeper.read_ids(dp.read(list(dp.records("dynastyprocess_playerids", ok_only=True))[-1]))
+    sl = sleeper.player_weeks(RawStore(data_dir() / "raw" / "sleeper"), ids)
+    from filmroom import fantasypros
+
+    ecr = fantasypros.load_weekly(dp, games)
+    for line in explore_more.report(pf, fc, usage, sl, ecr):
+        print(line)
+    return 0
+
+
 def cmd_backtest_leakcheck(args: argparse.Namespace) -> int:
     from filmroom.backtest import baseline
 
@@ -500,7 +527,51 @@ def cmd_tick(args: argparse.Namespace) -> int:
         print("lines skipped: ODDS_API_KEY is not set", file=sys.stderr)
         rc = 1
     rc |= cmd_defaults_snapshot(argparse.Namespace(week=None))
+    rc |= sleeper_snapshot(games, now)
     return rc
+
+
+def sleeper_snapshot(games: pl.DataFrame, now) -> int:
+    """Sleeper's projections for the coming week as they stand now, for the rewrite check."""
+    import httpx
+
+    from filmroom import sleeper
+
+    season = current_season()
+    week = coming_week(games, season, now)
+    try:
+        sleeper.fetch(
+            RawStore(data_dir() / "raw" / "sleeper"), [(season, week)], purpose="lock", refresh=True
+        )
+    except httpx.HTTPError as e:
+        print(f"sleeper snapshot failed: {e}", file=sys.stderr)
+        return 1
+    print(f"{season} week {week}: Sleeper projections saved")
+    return 0
+
+
+def cmd_weather_pull(args: argparse.Namespace) -> int:
+    from filmroom import openmeteo
+
+    games = nflverse.games(nflverse_store())
+    og = openmeteo.outdoor_games(games.filter(pl.col("season").is_in(parse_seasons(args.seasons))))
+    calls = openmeteo.fetch(RawStore(data_dir() / "raw" / "open_meteo"), og)
+    print(f"{og.height} outdoor games; {calls} forecast calls made (dates already stored skipped)")
+    return 0
+
+
+def sleeper_weeks(seasons: list[int]) -> list[tuple[int, int]]:
+    return [(s, w) for s in seasons for w in range(1, 18 if s <= 2020 else 19)]
+
+
+def cmd_sleeper_pull(args: argparse.Namespace) -> int:
+    from filmroom import sleeper
+
+    n = sleeper.fetch(
+        RawStore(data_dir() / "raw" / "sleeper"), sleeper_weeks(parse_seasons(args.seasons))
+    )
+    print(f"{n} Sleeper projection weeks fetched (weeks already stored skipped)")
+    return 0
 
 
 def cmd_store_merge(args: argparse.Namespace) -> int:
@@ -593,6 +664,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sp = nv.add_parser("pull", help="store schedules, weekly stats, snaps, injuries, rosters")
     sp.add_argument("--seasons", default=NFLVERSE_SEASONS)
+    sp.add_argument(
+        "--extra", type=csv_list, default=[], help="also: pbp, ffopportunity (comma-separated)"
+    )
     sp.set_defaults(func=cmd_nflverse_pull)
 
     fpp = sub.add_parser("fantasypros", help="FantasyPros consensus (DynastyProcess archive)")
@@ -604,6 +678,20 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--now", help="pretend it is this ISO time (UTC), for checking the schedule")
     sp.add_argument("--dry-run", action="store_true", help="say what is due, fetch nothing")
     sp.set_defaults(func=cmd_tick)
+
+    wp = sub.add_parser("weather", help="Open-Meteo forecasts as known before kickoff")
+    sp = wp.add_subparsers(dest="weather_cmd", required=True).add_parser(
+        "pull", help="JMA previous-day forecasts for every outdoor game"
+    )
+    sp.add_argument("--seasons", default="2018-2024")
+    sp.set_defaults(func=cmd_weather_pull)
+
+    slp = sub.add_parser("sleeper", help="Sleeper's public projections")
+    sp = slp.add_subparsers(dest="sleeper_cmd", required=True).add_parser(
+        "pull", help="store past weeks' projections"
+    )
+    sp.add_argument("--seasons", default="2018-2024")
+    sp.set_defaults(func=cmd_sleeper_pull)
 
     st = sub.add_parser("store", help="raw store upkeep").add_subparsers(
         dest="store_cmd", required=True
@@ -626,6 +714,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--seasons", default="2018-2024")
     sp.add_argument("--out", help="also write the player-week frame to this parquet file")
     sp.set_defaults(func=cmd_backtest_explore)
+    sp = bt.add_parser(
+        "more", help="free-data signal tests: forecasts, pace, red zone, xFP, Sleeper"
+    )
+    sp.add_argument("--frame", required=True, help="player-week parquet from `explore --out`")
+    sp.set_defaults(func=cmd_backtest_more)
     sp = bt.add_parser("leakcheck", help="planted leaks must trip the alarms (check 3)")
     sp.add_argument("--seasons", default=f"2025-{current_season()}")
     sp.set_defaults(func=cmd_backtest_leakcheck)

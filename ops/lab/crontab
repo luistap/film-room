@@ -3,5 +3,5 @@
 # (this replaces the whole crontab; it was empty on Nov 17). The host clock is
 # America/Chicago: 9:00 here is 10:00 ET. Ticks decide lock times in UTC themselves.
 SHELL=/bin/bash
-*/15 * * * * $HOME/film-room/ops/lab/job tick
-0 9 * * * $HOME/film-room/ops/lab/job lines
+*/15 * * * * $HOME/film-room/ops/job tick
+0 9 * * * $HOME/film-room/ops/job lines

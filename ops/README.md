@@ -1,19 +1,33 @@
-# The lab job (corn-flakes.cs.utexas.edu)
+# The snapshot job
 
-Cron on one UTCS lab host takes the snapshots the backtests can't get later for free:
+**Where it runs (Nov 17):** on Luis's Mac, under launchd (`ops/mac/install`). The lab
+host below is pinned for later. The same `ops/job` script serves both.
+
+The job takes the snapshots the backtests can't get later for free:
 
 - every game's spread and total, 0–15 minutes before each lock (kickoff − 60), which
   is after inactives;
-- ESPN's default-league projections at the same moments, for the rewrite check;
+- ESPN's default-league projections and Sleeper's projections at the same moments,
+  for their rewrite checks;
 - one more line snapshot a day at 10:00 ET, for line movement.
 
-`ops/lab/crontab` runs `ops/lab/job tick` every 15 minutes and `ops/lab/job lines` daily.
+On the Mac, `ops/mac/install` loads two launchd agents: `local.filmroom.tick` on the
+quarter hour and `local.filmroom.lines` at 10:00 ET. On a lab host, `ops/lab/crontab`
+does the same with cron.
 The tick works out lock times from nflverse's games.csv (refreshed twice a day), so
 Thursday, Saturday, holiday, international and flexed games are all covered. Each line
 snapshot costs 2 credits. That is about 130 a month on the free plan's 500, and
 `--reserve 100` stops a run before the account drops under 100.
 
-## One-time setup (status: blocked on Luis, Nov 17)
+## The Mac (running since Nov 17)
+
+- Install or reinstall: `ops/mac/install`. Remove: `ops/mac/install --remove`.
+- Log: `data/logs/job.log` (launchd's own errors: `data/logs/launchd.err`).
+- A Mac that's asleep misses its ticks. launchd runs one tick on waking, but a lock
+  that passed during sleep isn't snapshotted. Keep the Mac awake and on power on
+  game days. Waking it on a schedule needs `sudo pmset`, which isn't set up.
+
+## Lab host setup (pinned Nov 17; was blocked on Luis)
 
 1. **Luis:** `ssh luistap@corn-flakes.cs.utexas.edu`, then `gh auth login` (interactive).
    The film-room repo is private, so the host needs GitHub auth to clone it.
@@ -26,7 +40,8 @@ snapshot costs 2 credits. That is about 130 a month on the free plan's 500, and
 4. **Luis:** push `main`.
 5. **Claude:** `gh repo clone luistap/film-room ~/film-room` on the host, `uv sync`,
    `filmroom nflverse pull` for games.csv, a `tick --dry-run`, one real `odds lines`
-   (2 credits), then `crontab ~/film-room/ops/lab/crontab`.
+   (2 credits), then `crontab ~/film-room/ops/lab/crontab`. Turn the Mac's agents off
+   first (`ops/mac/install --remove`), or both machines spend credits.
 
 ## Running it
 
