@@ -1,7 +1,8 @@
-# Session handoff — Nov 16, 2026
+# Session handoff — Nov 17, 2026
 
-Written at the end of the Nov 12–16 session (rounds 9–11, ESPN's
-league-wide projections). To start a fresh session, paste: "Read
+Written at the end of the Nov 12–17 session: rounds 9–16, ESPN's
+league-wide projections, the free-data signal tests, the combined test
+and its three decisions. To start a fresh session, paste: "Read
 ~/film-room/NOTES.md, then docs/handoff.md, then DESIGN.md and
 docs/research.md." and add the task (see Next, in order).
 
@@ -82,19 +83,25 @@ working style) into `NOTES.md` and trim this file.
     reasons in rows 2–3, the ▲1.8 edge, "League 2", notification times,
     icon tint. One BkB player in r12 row 10 B has no headshot on disk and
     shows initials.
-- **Engine: backtesting has started (Nov 12).**
-  - The first parts of steps 4–5 of the `NOTES.md` engine plan are done (see In flight).
-  - A first baseline is in `docs/research.md` ("Baseline: ESPN's projection
-    on close calls"): on close same-position pairs, ESPN's higher projection
-    wins 55%.
-  - ESPN's past projections for every player, 2018–2026, are loaded. Every
-    season gets 56–57% of league-wide close calls, so the older seasons show
-    no sign of being recomputed with hindsight.
+- **Engine: the combined test is built and decided, not frozen (Nov 17).**
+  - ESPN's past projections for every player, 2018–2026, are loaded; ESPN's
+    higher projection wins 55–57% of close calls every season.
+  - `filmroom backtest endpoint dev` scores the candidate rule (fit
+    2018–2021, judged 2022–2024): +0.65 points per disagreement with ESPN
+    (week bootstrap +0.27 to +1.03), right on 53.3% of 9,821.
+  - Luis's three decisions (Nov 17): all six positions count (K and D/ST
+    too); 2025 + 2026 weeks 1–9 are one test; the goal is more points
+    (lower bound above 0).
+  - Not frozen: power is about 67% at the dev edge, 36% if it shrinks by
+    a third. Next is more edge (Next, in order: engine item 5).
+  - Coverage, routes and location were screened and don't beat ESPN; they
+    are context in the app, not call inputs.
+  - The snapshot job runs on the Mac (launchd); the lab host is pinned.
 - **App code:** only the Xcode templates and the `FilmRoomKit` skeleton.
   - The SwiftUI look lab waits until Luis asks.
   - App screens come after design.
-- **Git:** `main`, 20+ commits ahead of `origin`, working tree clean. Luis
-  pushes; agents commit locally only.
+- **Git:** `main`, 40 commits ahead of `origin` (Nov 17), working tree
+  clean. Luis pushes; agents commit locally only.
 
 ### Decided Nov 12 (backtests) — recorded in `DESIGN.md`
 
@@ -160,24 +167,15 @@ player's projection from 2018 on, which gives 2025 about 36,600.
   - `filmroom.backtest.grade` grades close pairs with week-resampled
     intervals and runs the plausibility alarm.
   - `filmroom backtest leakcheck` catches both planted leaks.
-  - 49 tests pass. See `engine/README.md` and `docs/research.md`.
+  - 94 tests pass (Nov 17). See `engine/README.md` and `docs/research.md`.
   - Still to do: FantasyPros, Kalshi, Open-Meteo and depth-chart loaders,
     and the check on ESPN projections for unrostered players.
 - **ESPN's default league: every player's projections, 2018–2026 (done Nov 12).**
   - `filmroom espn defaults pull | export | snapshot | compare` and
     `filmroom backtest history`; 58 tests pass. Results are in
     `docs/research.md`.
-  - The forward check is pending. Week 10 snapshots were taken Nov 12 at
-    5:58 and 6:05 PM CT, before Thursday's kickoff.
-  - **Luis runs `cd ~/film-room/engine && uv run filmroom espn defaults snapshot`
-    on Sunday Nov 15 around 10:30 AM CT.**
-  - **On Tuesday Nov 17 or later** (after Monday night's game), an agent
-    runs, from `engine/`, `uv run filmroom espn defaults pull`, then
-    `uv run filmroom espn defaults compare --week 10`, and records the
-    result in `docs/research.md` (the forward-check entry marked
-    *Pending*). Identical projections mean ESPN doesn't rewrite them after
-    the games. Changed ones need a look before the backtests rely on
-    ESPN's history. No secrets are needed: the default league is public.
+  - The week 10 forward check was done Nov 17 (Next, in order: engine
+    item 1). The scheduled job now snapshots ESPN before every lock.
 - **Round 11, the Live Activity (published Nov 14, page r11; decided Nov 16, canvas Version 47).**
   - What Luis asked for (Nov 14): the Lock Screen activity plus the
     island's compact and minimal views; pregame, live and final; two Lock
@@ -389,14 +387,21 @@ Engine track (`NOTES.md` "Plan" has the full list):
    - P(A>B) picks.
    - Screen new signals on 2018–2021 only.
 
-   Then freeze one rule, tune the agreement rule and conviction on
-   2018–2024, and run 2025 once. Write the thresholds
-   into `DESIGN.md` (they are marked *calibrate* there). Run 2025 once, then
-   check on 2026 weeks 1–9.
-5. Buy the props month, backfill per the Nov 10 rule, add the market signal.
-6. The `WeekPayload` contract, fixtures and writer.
-7. First frozen live calls (Receipts), targeted for week 12 (Nov 24–30).
-8. Trade suitors.
+   - The Sleeper check can run once week 11's games are over (Tuesday
+     Nov 24): compare the week 11 lock snapshots with Sleeper's archive.
+   - Re-run `uv run filmroom backtest endpoint dev` after each new input;
+     log every look in `docs/experiment-log.csv`.
+
+   Then freeze one rule (`freeze --positions QB,RB,WR,TE,K,D/ST
+   --confirm-seasons 2025-2026 --goal more_points`), commit the file, and
+   run `confirm` once. Tune the agreement rule and conviction on
+   2018–2024 and write the thresholds into `DESIGN.md` (marked
+   *calibrate* there).
+6. Buy the props month (on hold, Luis Nov 17), backfill per the Nov 10
+   rule, add the market signal.
+7. The `WeekPayload` contract, fixtures and writer.
+8. First frozen live calls (Receipts), targeted for week 12 (Nov 24–30).
+9. Trade suitors.
 
 App track: after design. `NOTES.md` "App" steps 3–7.
 
@@ -419,7 +424,13 @@ App track: after design. `NOTES.md` "App" steps 3–7.
    - the tabs.
 
    Liquid Glass was settled Nov 17: everywhere (round 12 row 4 B).
-4. **Still open from `NOTES.md`:**
+4. **Waiting on Luis (Nov 17):**
+   - picks on r14 (8 rows) and r16 (10 rows); he will send them;
+   - the app icon, once he has designed his logo;
+   - light mode's marker color (its red clashes with the signal red);
+   - the AusSportsBetting historical odds xlsx (a browser download; the
+     automated fetch got 403).
+5. **Still open from `NOTES.md`:**
    - the exact demo date;
    - the course repo name and org;
    - the working name;
@@ -458,7 +469,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
   (`https://claude.ai/artifact/QKN21svewxgyPb6SYRqWnd`). Our files live
   under `project/`.
 - **`canvas.json`** holds:
-  - `pages` (r1–r13);
+  - `pages` (r1–r16);
   - `boards`, keyed by file name with `x, y, w, h, title, page`; boards with
     no `page` are on r1;
   - `order`, `notes`, and `launch: {view, page}`.
@@ -633,3 +644,11 @@ What Luis has reacted to:
   - Check before claiming.
 - **Overlap and cut-off boards.** Fix them before publishing: look at every
   preview PNG, at full height.
+- **Unsorted bootstrap groups (found Nov 17).** The old points check
+  resampled weeks from a polars `group_by` without sorting, and polars
+  doesn't keep group order, so the same seed could give different
+  intervals. Sort the groups before resampling (`grade.week_bootstrap` and
+  `endpoint._week_mean_ci` do).
+- **Decisions asked in jargon (Nov 17).** "Do K and D/ST pairs count?" needed
+  a second message to explain. Ask Luis what changes for him, with the
+  numbers either way.
