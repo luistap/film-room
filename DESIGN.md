@@ -32,8 +32,12 @@ Facts and sources behind these choices are in `docs/research.md`.
 - **Proposed.** Each signal carries a direction (▲ ▼ ●), a strength (estimated
   PPR points), a confidence (sample size and freshness) and a one-line reason.
   Color is always paired with a shape.
-- **Proposed.** Tabs: This Week, Roster, League, Receipts. A header switcher
-  picks the league.
+- **Decided for now (Nov 17, round 12 row 2 B; Luis will revisit).** A signal
+  reads as one line: arrow, name, points, a one-line reason, and how much
+  evidence (games, freshness) under it. Round 9's chips under the tape (A)
+  and the tug of war (C) are kept on the canvas.
+- **Decided (Nov 17, round 12 row 1 A).** A header menu (a pill at the top
+  left) picks the league. The tabs stay This Week, Roster, League, Receipts.
 - **Decided (Nov 11).** The second tab is your own roster, not every player.
 - **Decided (Nov 11).** The League tab leads with a trade map (Luis's idea):
   managers as logos, trades as lines, full screen in the spirit of Snap Map.
@@ -85,7 +89,8 @@ Facts and sources behind these choices are in `docs/research.md`.
 - **Decided (Nov 12).** A pair with one trade gets a short sheet sized to its
   content (round 7). A pair with several trades opens them all together in a
   longer sheet that scrolls.
-- **Proposed (Nov 12).** One sheet rule for the app: a sheet is as tall as
+- **Proposed (Nov 12; the height part Decided Nov 17, round 12 row 5 A).**
+  One sheet rule for the app: a sheet is as tall as
   its content, up to about four fifths of the screen, and scrolls inside
   beyond that. The pair's strokes form one bundle and a tap anywhere on it
   selects the pair. A tap that lands near two bundles zooms in on that spot
@@ -143,10 +148,15 @@ Facts and sources behind these choices are in `docs/research.md`.
   states the grading rules. Until Film Room makes calls, ESPN's projection
   stands in as the caller.
 - **Decided (Nov 14, round 10).** Widgets by size: small shows the
-  matchup; medium and the Lock Screen set lead with the calls. No widget
-  shows a live score, because iOS refreshes widgets only every 15–60
-  minutes; during games they show a locked state and the score lives in
-  the Live Activity.
+  matchup; medium and the Lock Screen set lead with the calls. (Its rule
+  that no widget shows a score during games, only a locked state, was
+  superseded Nov 17 by the next entry.)
+- **Decided (Nov 17, round 12 row 6 B).** During games, a widget shows the
+  score as of its last refresh, with the time it was taken ("as of 2:41p"),
+  because iOS refreshes widgets only every 15–60 minutes. The live score is
+  still the Live Activity's job. Drawn on the medium widget. Not yet settled:
+  whether the Lock Screen rectangular widget keeps its headshots of who is
+  playing (Nov 16) or also gets the last score.
 - **Decided (Nov 14, round 10).** Medium uses direction B: the call in
   film type beside a small chalk panel (the face-off before the lock, with
   the player you are not starting grayed out; the kickoff windows during
@@ -158,25 +168,34 @@ Facts and sources behind these choices are in `docs/research.md`.
   shows who is playing now as headshots instead of names (up to five, then
   "+N"). They render gray like the rest of the Lock Screen set; VoiceOver
   still reads the names.
-- **Proposed (Nov 14, round 10).** During games, every widget shows who
+- **Not picked (Nov 17, round 12 row 6 A).** During games, every widget shows who
   is playing now, who is done and who is later, worked out from the kickoff
-  schedule (done = 3½ hours after kickoff), so it stays right between
-  refreshes. Before a lock, a countdown replaces the lock time. The Lock
-  Screen set is a rectangular call, two gauges and an inline line; it
-  renders in grayscale, so ▲, pips and gauges carry every signal.
+  schedule (done = 3½ hours after kickoff). Before a lock, a countdown
+  replaces the lock time (still Proposed).
+- **Decided (Nov 17, round 12 row 7 A).** The Lock Screen set is a
+  rectangular call (headshots during games), two gauges and an inline line.
+  It renders in grayscale, so ▲, pips and gauges carry every signal.
 - **Decided (Nov 16, round 11).** The Lock Screen Live Activity uses
   direction A, score first: both scores with logos, the margin chip and
   projected margin, and a chalk strip with one column per kickoff window
   (a finished window shows its net for you; the one on now, or next, is
   ringed and shows starters still to play). Direction B (calls first) is
   kept on the canvas as the record.
-- **Proposed (Nov 16, round 11).** The island: compact is your logo and
-  score (colored by the margin) left of the camera, theirs on the right;
-  minimal is ▲/▼ and the whole margin. Expanded is drawn in A: leading and
-  trailing keep compact's places, the margin chip and projected margin
-  sit under the camera, and the bottom is A's chalk strip. During an
-  alert, the bottom shows what moved the score instead (the player, the
-  points gained, the game clock, the margin before → after).
+- **Decided (Nov 17, round 12 rows 8–11).** The island:
+  - compact (row 8 A): your logo and score (colored by the margin) left of
+    the camera, theirs on the right;
+  - minimal (row 9 B): your logo, ringed green when you're ahead and red
+    when behind. The ring is color only, which breaks the "color always
+    pairs with a shape" rule above. Proposed fix: add a ▲/▼ notch on the
+    ring, or fall back to A's ▲/▼ and margin when Differentiate Without
+    Color is on;
+  - expanded (row 10 B): leading and trailing keep compact's places, the
+    margin chip and projected margin sit under the camera, and the bottom
+    shows who is playing now (your starters on the field left, theirs
+    right) in place of the chalk strip. The Lock Screen Live Activity
+    keeps the strip;
+  - alert (row 11 A): the bottom shows what moved the score (the player,
+    the points gained, the game clock, the margin before → after).
 
 ## Visual design
 
@@ -184,7 +203,8 @@ Facts and sources behind these choices are in `docs/research.md`.
   second.
 - **Decided (Nov 11).** The Glass look: a dark base with soft light behind
   translucent cards, big rounded numbers, a week strip. Superseded Nov 12 by
-  the Film Room system below; glass stays for chrome.
+  the Film Room system below; glass stays for chrome (and for cards too
+  since Nov 17, see Liquid Glass below).
 - **Decided (Nov 11).** Photos are part of the look: player headshots
   everywhere a player appears, and manager pictures (ESPN team logos, since
   ESPN has no member photos).
@@ -192,11 +212,14 @@ Facts and sources behind these choices are in `docs/research.md`.
   unfavorable is red (a true red, not the orange-leaning coral of the Nov 9
   concept page).
 - **Decided (Nov 10).** The middle has no color, as on ESPN.
-- **Proposed.** Color strength follows signal strength: strong signals get a
-  filled chip, moderate ones colored text, weak ones stay gray. Orange is used
-  only for heads-up states (questionable tag, bye, moved line, stale data) and
-  never means "a bit bad". Values: green `#30D158`, red `#FF5468` (a true red
-  that still passes 4.5:1 on the card gray), orange `#FF9F0A`.
+- **Decided for now (Nov 17, round 12 row 3 B; Luis will revisit).** Color
+  is direction only: green helps your pick, red hurts it, at every strength.
+  Strength is the number. (Replaces the Proposed rule that strong signals
+  get a filled chip, moderate ones colored text and weak ones gray.) Orange
+  is used only for heads-up states (questionable tag, bye, moved line,
+  stale data) and never means "a bit bad". Values: green `#30D158`, red
+  `#FF5468` (a true red that still passes 4.5:1 on the card gray), orange
+  `#FF9F0A`.
 - Round 1 of the look (Slate, Glass, Ledger) is on the design canvas:
   https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt. References and what we
   take from them: `design/references.md`.
@@ -224,9 +247,16 @@ Facts and sources behind these choices are in `docs/research.md`.
   weeks of actual points, dashed to this week's projection; byes and outs
   are hollow dots on the baseline. ▲▼ compares the projection with the five-week average.
   Conviction: how many signals agree, shown as filled pips (3 of 4).
-- **Proposed.** Liquid Glass is for chrome only (tab bar, switchers, X,
-  segmented controls); content surfaces are plain fills or textures. Apple's
-  guidance says so, and reports say iOS 27 removes the opt-out.
+- **Decided (Nov 17, round 12 row 4 B).** Liquid Glass everywhere: the
+  chrome (tab bar, switchers, X, segmented controls) and the cards are glass.
+  This replaces the Proposed "chrome only" rule. Caveats to design around:
+  - Apple's guidance keeps glass for controls and navigation, not content
+    (`docs/research.md`);
+  - over the near-black film base, glass cards look almost like solid ones
+    (round 12's own drawing shows it);
+  - Reduce Transparency turns glass solid, and that state needs drawing.
+  Not yet settled: whether chalkboard panels and sheet backgrounds become
+  glass, or stay chalk and film as the three-inks rule describes.
 
 ## Leagues and access
 

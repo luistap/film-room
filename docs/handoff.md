@@ -42,8 +42,16 @@ working style) into `NOTES.md` and trim this file.
   Screen Live Activity uses direction A (score first), redrawn on the real
   week 10 numbers. The island's compact, minimal and expanded views are
   Proposed (`DESIGN.md`).
-- **Rounds 12 and 13 are published, waiting on Luis (Nov 17)** (canvas
-  Version 49, opens on r12). Luis asked for every open UI choice laid out
+- **Round 12 is decided (Nov 17); round 13 waits on Luis.** r12 picks by
+  row: 1 A, 2 B (revisit), 3 B (revisit), 4 B (glass everywhere), 5 A,
+  6 B, 7 A, 8 A, 9 B, 10 B, 11 A (`DESIGN.md` and `NOTES.md` have each in
+  words). Still open from those picks:
+  - do chalkboard panels and sheets go glass too?
+  - does the Lock Screen widget keep its headshots during games?
+  - the minimal ring needs a shape as well as color.
+
+  Canvas Version 50 marks each r12 pick on its row sticky (teal) and adds
+  a summary sticky `r12picked`. Luis asked for every open UI choice laid out
   as rows (one item each) and columns (variants A, B, C; A is the current
   one), so he picks left to right, row by row.
   - r12 "Decide", 11 rows of drawn-but-Proposed items: league switcher,
@@ -259,8 +267,8 @@ player's projection from 2018 on, which gives 2025 about 36,600.
 
 Design track:
 
-1. Luis picks a variant per row on r12 and r13; record each pick in
-   `DESIGN.md`, `NOTES.md` and here the same turn.
+1. r12 picked Nov 17. Luis picks a variant per row on r13; record each pick
+   in `DESIGN.md`, `NOTES.md` and here the same turn.
 2. Then the screens on r13's "still not drawn" list, then the states: No call, bye, questionable, live, final, empty, stale.
 3. Then light mode.
 4. The SwiftUI look lab, only when Luis asks.
@@ -286,10 +294,21 @@ Engine track (`NOTES.md` "Plan" has the full list):
    - Sleeper's public projections (they keep past weeks, e.g. 2022 week 5
      with PPR points from Rotowire and modified times): another app to
      test, after a rewrite check like ESPN's;
-   - schedule `filmroom odds lines` (done Nov 17: every upcoming game's
-     spread and total in one call, 2 credits; 490 left after the first
-     run) twice a day, plus the ESPN snapshots Thursday and Sunday, on the
-     Mac or a UTCS lab machine (Luis deciding, Nov 17).
+   - the scheduled job: built Nov 17, not yet running. Luis picked the
+     lab host `corn-flakes.cs.utexas.edu` (user `luistap`) and said to
+     hold off on buying an Odds API month.
+     - `filmroom tick` runs from cron every 15 minutes. Before each lock
+       (0–15 min ahead) it saves every game's spread and total
+       (2 credits) and ESPN's default-league projections.
+     - `odds lines` also runs once a day at 10:00 ET.
+     - That's about 130 credits a month of the free 500. 490 were left
+       after the first run.
+     - `ops/lab/README.md` has the setup steps and risks; `ops/lab/pull`
+       brings the snapshots to the Mac.
+     - Blocked on Luis:
+       - `gh auth login` on the host;
+       - an OK to run `~/dotfiles/setup` there;
+       - a push of `main`.
 4. Tune the agreement rule and conviction on 2018–2024. Write the thresholds
    into `DESIGN.md` (they are marked *calibrate* there). Run 2025 once, then
    check on 2026 weeks 1–9.
@@ -316,8 +335,9 @@ App track: after design. `NOTES.md` "App" steps 3–7.
    - the agreement-rule threshold;
    - the signal thresholds;
    - the grading rules;
-   - the tabs;
-   - Liquid Glass for chrome only.
+   - the tabs.
+
+   Liquid Glass was settled Nov 17: everywhere (round 12 row 4 B).
 4. **Still open from `NOTES.md`:**
    - the exact demo date;
    - the course repo name and org;
@@ -330,7 +350,8 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 | What | Where |
 |---|---|
 | Repo | `~/film-room` (GitHub `luistap/film-room`, private) |
-| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r13, opens on r12; Version 49) |
+| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r13, opens on r12; Version 50, r12 picks marked) |
+| Scheduled snapshots (lab cron) | `ops/lab/` (job, crontab, pull, README); host `corn-flakes.cs.utexas.edu`; log `~/film-room/data/logs/job.log` there |
 | Concept page (Nov 9) | https://claude.ai/artifact/CqjLcmHNxPGuRZjjY6YZkT |
 | Secrets | `secrets/odds-api.env`, `secrets/espn.env` (SOPS); run with `with-secrets FILE -- CMD` |
 | Engine data | `data/` (gitignored): `raw/<source>/` append-only plus `tables/` |
@@ -427,7 +448,7 @@ Decisions are in `DESIGN.md`. The rounds, briefly:
 | 9 | Player case (A film, B tape), Roster, Receipts | B, with A's gray-out and "How they score"; bigger labels; Roster and Receipts as drawn |
 | 10 | Widgets: small, medium (A film type, B chalk panel), large, Lock Screen; three moments | Medium B; large keeps the kickoff strip |
 | 11 | Live Activity: Lock Screen A (score first) and B (calls first) at five moments; island compact and minimal; expanded and the alert (Nov 16) | A |
-| 12 | Decide: every drawn-but-Proposed UI item as a row of variants | Pending |
+| 12 | Decide: every drawn-but-Proposed UI item as a row of variants | 1 A, 2 B, 3 B, 4 B, 5 A, 6 B, 7 A, 8 A, 9 B, 10 B, 11 A (2 and 3 to revisit) |
 | 13 | Not drawn yet: app icon, extra-large widget, settings, notifications | Pending |
 
 What Luis has reacted to:

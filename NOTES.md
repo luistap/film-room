@@ -186,8 +186,25 @@ runtime doesn't offer that model):
    lead-change alert) added in A. Round 12 (page 12, Nov 17): every
    drawn-but-Proposed UI item as a row of variants to pick from; round 13
    (page 13): the app icon, the iOS 27 extra-large widget, settings and
-   notifications, plus a list of what is still not drawn. Next: Luis's
-   picks, the rest of that list, the states, then light mode. The
+   notifications, plus a list of what is still not drawn. Nov 17, Luis's
+   round 12 picks, by row:
+
+   | Row | Item | Pick |
+   |---|---|---|
+   | 1 | League switcher | A, header menu |
+   | 2 | How a signal reads | B, signal lines (revisit) |
+   | 3 | How strength shows | B, color is direction only (revisit) |
+   | 4 | Liquid Glass | B, everywhere |
+   | 5 | Sheet height | A, sized to content |
+   | 6 | Widgets during games | B, last score seen |
+   | 7 | Lock Screen set | A, call + 2 gauges |
+   | 8 | Island compact | A, logos and scores |
+   | 9 | Island minimal | B, logo with a ring |
+   | 10 | Island expanded | B, who is playing now |
+   | 11 | Lead-change alert | A, who moved it |
+
+   Details are in `DESIGN.md`. Next: round 13's picks, the rest of that
+   list, the states, then light mode. The
    SwiftUI look lab waits until Luis asks (Nov 12).
    Engine work continues in parallel (Luis, Nov 10).
 3. `WeekPayload` contract and fixtures built from real league data; Swift
