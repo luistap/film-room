@@ -323,4 +323,4 @@ function boards() {
   return out.map((b) => ({ ...b, families }));
 }
 
-module.exports = { boards, MOMENTS };
+module.exports = { boards, MOMENTS, ALERTS, D, DEFS, compact, minimal, expanded, eventRow, strip, margin, projMargin, tone, sgn, record, minsTo, youRing, lockScreen, lockA, IW, IH, CAM, MINW, EW, EH, ER, SH };

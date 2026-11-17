@@ -42,6 +42,33 @@ working style) into `NOTES.md` and trim this file.
   Screen Live Activity uses direction A (score first), redrawn on the real
   week 10 numbers. The island's compact, minimal and expanded views are
   Proposed (`DESIGN.md`).
+- **Rounds 12 and 13 are published, waiting on Luis (Nov 17)** (canvas
+  Version 49, opens on r12). Luis asked for every open UI choice laid out
+  as rows (one item each) and columns (variants A, B, C; A is the current
+  one), so he picks left to right, row by row.
+  - r12 "Decide", 11 rows of drawn-but-Proposed items: league switcher,
+    how a signal reads, how strength shows, Liquid Glass, sheet height,
+    widgets during games, the Lock Screen widget set, island compact,
+    minimal and expanded, the lead-change alert. Boards `D12-R01A` …
+    `D12-R11C`.
+  - r13 "Not drawn yet", 4 rows: app icon (all six appearances), the
+    iOS 27 extra-large widget (size unconfirmed, see `docs/research.md`),
+    settings, notifications. Boards `N13-R01A` … `N13-R04C`. An orange note
+    lists what is still not drawn:
+    - first run, adding a league, a private league's espn_s2 and SWID,
+      picking your team, the notification permission prompt;
+    - where settings opens from;
+    - the Sunday Live Activity handover;
+    - the states round, offline and errors, light mode, the component
+      gallery;
+    - checks on StandBy, Watch Smart Stack, the Mac menu bar, CarPlay and
+      the landscape island;
+    - trade suitors beyond the suitor clip.
+  - Generator: `S/sysgen/r12.js`, `r13.js`, `build12.js` (drawn by a
+    forked agent; previews in `out12`, `out13`). Made up: signal values and
+    reasons in rows 2–3, the ▲1.8 edge, "League 2", notification times,
+    icon tint. One BkB player in r12 row 10 B has no headshot on disk and
+    shows initials.
 - **Engine: backtesting has started (Nov 12).**
   - The first parts of steps 4–5 of the `NOTES.md` engine plan are done (see In flight).
   - A first baseline is in `docs/research.md` ("Baseline: ESPN's projection
@@ -232,9 +259,9 @@ player's projection from 2018 on, which gives 2025 about 36,600.
 
 Design track:
 
-1. Luis's read of the expanded view and the alert (page r11). The alert
-   rule is decided (Nov 16): every lead change, however small.
-2. Then the states: No call, bye, questionable, live, final, empty, stale.
+1. Luis picks a variant per row on r12 and r13; record each pick in
+   `DESIGN.md`, `NOTES.md` and here the same turn.
+2. Then the screens on r13's "still not drawn" list, then the states: No call, bye, questionable, live, final, empty, stale.
 3. Then light mode.
 4. The SwiftUI look lab, only when Luis asks.
 
@@ -303,7 +330,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 | What | Where |
 |---|---|
 | Repo | `~/film-room` (GitHub `luistap/film-room`, private) |
-| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r11, opens on r11; Version 48) |
+| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r13, opens on r12; Version 49) |
 | Concept page (Nov 9) | https://claude.ai/artifact/CqjLcmHNxPGuRZjjY6YZkT |
 | Secrets | `secrets/odds-api.env`, `secrets/espn.env` (SOPS); run with `with-secrets FILE -- CMD` |
 | Engine data | `data/` (gitignored): `raw/<source>/` append-only plus `tables/` |
@@ -329,7 +356,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
   (`https://claude.ai/artifact/QKN21svewxgyPb6SYRqWnd`). Our files live
   under `project/`.
 - **`canvas.json`** holds:
-  - `pages` (r1–r11);
+  - `pages` (r1–r13);
   - `boards`, keyed by file name with `x, y, w, h, title, page`; boards with
     no `page` are on r1;
   - `order`, `notes`, and `launch: {view, page}`.
@@ -400,6 +427,8 @@ Decisions are in `DESIGN.md`. The rounds, briefly:
 | 9 | Player case (A film, B tape), Roster, Receipts | B, with A's gray-out and "How they score"; bigger labels; Roster and Receipts as drawn |
 | 10 | Widgets: small, medium (A film type, B chalk panel), large, Lock Screen; three moments | Medium B; large keeps the kickoff strip |
 | 11 | Live Activity: Lock Screen A (score first) and B (calls first) at five moments; island compact and minimal; expanded and the alert (Nov 16) | A |
+| 12 | Decide: every drawn-but-Proposed UI item as a row of variants | Pending |
+| 13 | Not drawn yet: app icon, extra-large widget, settings, notifications | Pending |
 
 What Luis has reacted to:
 

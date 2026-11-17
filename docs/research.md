@@ -36,6 +36,26 @@ design. Labels:
 - New in iOS 27: extra-large portrait widget, Live Activities in a landscape
   Dynamic Island, StandBy shows the Lock Screen activity at 200%. Lock Screen
   widgets render in grayscale. *Researched*
+  - Caveat (Nov 17): Apple's HIG widget table (change log Oct 13, 2026)
+    still lists extra large and extra large portrait as not supported on
+    iPhone. The press says iOS 27 adds a 4×6 extra-large widget on iPhone
+    that fills a Home Screen page, used by Calendar, Home, Mail, Music,
+    Notes, Photos, Reminders, Shortcuts, Stocks and Weather. Apple
+    publishes no iPhone point size; round 13 draws 364 × 594, derived from
+    the grid (large is 364 × 382 for 4×4, each two rows add 212).
+    *Conflicting* —
+    https://developer.apple.com/design/human-interface-guidelines/widgets,
+    https://9to5mac.com/2026/06/08/ios-27-adds-extra-large-widgets-for-your-extra-large-needs/,
+    https://www.macstories.net/stories/ios-and-ipados-27-review/3/
+- Widget sizes at 430 × 932 (HIG, change log Oct 13, 2026): small 170 × 170,
+  medium 364 × 170, large 364 × 382; Lock Screen circular 76 × 76,
+  rectangular 172 × 76, inline 257 × 26. *Checked* Nov 17
+- App icons (HIG, change log Oct 28, 2026): 1024 × 1024 px layered art (a
+  background plus foreground layers, built in Icon Composer), in six
+  appearances: default, dark, clear light, clear dark, tinted light, tinted
+  dark. The system generates any you don't provide. Text only when
+  essential; layers square and unmasked. *Checked* Nov 17 —
+  https://developer.apple.com/design/human-interface-guidelines/app-icons
 - Live Activity sizes and behavior from Apple's HIG (Specifications, change log
   Oct 13, 2026; read Nov 14). *Checked* —
   https://developer.apple.com/design/human-interface-guidelines/live-activities

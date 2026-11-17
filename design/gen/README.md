@@ -39,6 +39,7 @@ The `sysgen/` files:
   measures each board's height in headless Chrome before framing it.
 - `r10.js` and `build10.js`: round 10, the widgets (fixed 430 × 932 screens).
 - `r11.js` and `build11.js`: round 11, the Live Activity (Lock Screen screens, an island board, the expanded view and an alert).
+- `r12.js`, `r13.js` and `build12.js`: rounds 12 (Decide: every drawn item still Proposed, one row each, variants as columns) and 13 (Not drawn yet: app icon, iOS 27 extra-large widget, settings, notifications). `node build12.js [r12|r13] [filter]` writes boards, previews (`out12`, `out13`) and each page's canvas layout (`outNN/layout.json`) to merge into `canvas.json`.
 
 ## Run
 
