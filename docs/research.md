@@ -485,7 +485,7 @@ How it was run:
 ### The combined test, set up (Nov 17, evening)
 
 `filmroom backtest endpoint dev` (`engine/src/filmroom/backtest/endpoint.py`).
-Every test is logged in `docs/experiment-log.csv`: 60 rows, 48 of them
+Every test is logged in `docs/experiment-log.csv`: 62 rows, 50 of them
 judged on 2022–2024.
 
 **What it does**
@@ -547,6 +547,27 @@ inputs:
   Freezing now would most likely fail even if the edge is real. The rule
   needs more edge before the freeze: earlier lines, the three-app average
   once Sleeper clears the rewrite check, props.
+
+**Which goal (Nov 17, later).** The same disagreements, scored as points
+gained over ESPN instead of the share right (week-cluster t; power on
+2025 + 2026 weeks 1–9, and at 2/3 of the edge):
+
+| Pool or group | Right more often | Power | Points per disagreement | Power |
+|---|---|---|---|---|
+| All six positions | 53.3% (lo 51.1%), z 3.10 | 59% (31%) | +0.65 (lo +0.26), z 3.38 | 67% (36%) |
+| QB/RB/WR/TE only | 53.5% (lo 51.0%), z 2.79 | 51% (26%) | +0.72 (lo +0.21), z 2.84 | 52% (27%) |
+| QB | 55.4%, z 3.43 | | +1.09, z 3.24 | |
+| RB/WR/TE | 52.4%, z 1.43 | | +0.52, z 1.47 | |
+| K | 53.2%, z 1.70 | | +0.62, z 2.28 | |
+| D/ST | 52.6%, z 1.24 | | +0.43, z 1.00 | |
+
+- Points is a little stronger pooled, mostly through kickers; skill
+  positions are even.
+- Points is lumpier: the top 5% of disagreements carry 28% of the gain
+  (1,768 of 6,373 points).
+- Both measures were looked at on the same seasons, so the gap between
+  them is partly noise; the case for points is that it is what wins a
+  matchup and what a mean-based rule aims at.
 
 ### Coverage, routes and target location: screened (Nov 17, evening)
 

@@ -310,7 +310,9 @@ Design track:
      - the Player case and Matchup with round 12's picks;
      - the Monday and Thursday handovers;
      - playoffs, bye week and offseason;
-     - iPad and Mac.
+     - iPad and Mac;
+     - the K and D/ST streaming call (Luis counted K and D/ST in the
+       test Nov 17; with one of each on the roster, the call is a pickup).
 2. Then the screens on r13's "still not drawn" list, then the states: No call, bye, questionable, live, final, empty, stale.
 3. Then light mode.
 4. The SwiftUI look lab, only when Luis asks.
@@ -357,15 +359,17 @@ Engine track (`NOTES.md` "Plan" has the full list):
      (51.2–55.4), design effect 4.4. A 2025-only run would have about 43%
      power, so don't freeze yet.
    - **Experiment log.** Every test since Nov 17 is in
-     `docs/experiment-log.csv` (60 rows, 48 judged on 2022–2024). Append a
+     `docs/experiment-log.csv` (62 rows, 50 judged on 2022–2024). Append a
      row for every new look.
    - **Coverage, route and location matchups.** Screened
      (`backtest coverage --check`); none beat ESPN.
    - **Not run:** `freeze` and `confirm`. `confirm` refuses to run without
      a committed freeze carrying the three decisions (`DESIGN.md`
      Evaluation). Decided Nov 17: 2025 and 2026 weeks 1–9 are one pooled
-     test (`--confirm-seasons 2025-2026`). Still Luis's: do K and D/ST
-     count (explained to him Nov 17), and the goal.
+     test (`--confirm-seasons 2025-2026`), and (Luis) K and D/ST count, so
+     all six positions. Still Luis's: the goal. Recommended: more points
+     (power about 67% vs 59% for right more often; `DESIGN.md`). If he
+     agrees, add the points interval and its power to `dev_report`.
 5. Next: raise the edge before any freeze.
    - Earlier lines for cross-window pairs. AusSportsBetting's opening and
      closing xlsx needs a browser download by Luis.

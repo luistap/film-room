@@ -139,7 +139,9 @@ Engine (`engine/`):
    test is logged in `docs/experiment-log.csv`. Later Nov 17: the confirm
    run pools 2025 and 2026 weeks 1–9 into one test (Luis left it to the
    agent; power about 59%); FantasyPros' terms allow the Sunday archive
-   (Luis read them). Still Luis's: do K and D/ST count, and the goal.
+   (Luis read them). Luis: K and D/ST count, so the test pools all six
+   positions (and Film Room will make K and D/ST streaming calls). Still
+   Luis's: the goal; recommended "more points" (power about 67% vs 59%).
 6. Signals v1 (role, matchup with shrinkage, market, weather, health).
    Calibrate the agreement rule on 2023–24, confirm on held-out 2025. Then the
    `WeekPayload` writer.

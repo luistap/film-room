@@ -392,13 +392,24 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     a cluster bootstrap by week.
   - New signals get screened on 2018–2021 only, since 2022–2024 has now
     judged about 40 tests.
-  - Waiting on Luis:
-    - do K and D/ST pairs count? (Explained Nov 17: they add about 4,300
-      of 9,821 disagreements at the same hit rate, which lifts power from
-      about 37% to 43% for 2025, but the app makes no K or D/ST call
-      unless it suggests streaming them from waivers.)
-    - is the goal "right more often" or "more points"? They can conflict
-      once picks use the chance of outscoring.
+  - **Decided (Nov 17, Luis).** K and D/ST pairs count: the test pools all
+    six positions (`freeze --positions QB,RB,WR,TE,K,D/ST`). So Film Room
+    makes kicker and defense calls; with one of each on a roster those are
+    streaming suggestions (a pickup from waivers), not yet designed.
+  - Waiting on Luis: is the goal "right more often" or "more points"?
+    Recommended Nov 17: **more points** (points gained over ESPN per
+    disagreement). On 2022–2024, all six positions, same calls:
+    - right more often: 53.3%, lower bound 51.1%, z 3.1; power on 2025 +
+      2026 weeks 1–9 about 59% (31% if the edge shrinks by a third);
+    - more points: +0.65 a disagreement, lower bound +0.26, z 3.4; power
+      about 67% (36%). The gain comes mostly from kickers (z 2.3 vs 1.7);
+      QB/RB/WR/TE alone are even (52% vs 51%);
+    - points is what wins a matchup, and the rule picks by nudged mean,
+      which aims at points;
+    - the cost: points are lumpier. The top 5% of disagreements carry 28%
+      of the gain, so a few blowouts move the result more.
+    If Luis picks points, it replaces the Nov 12 bar (below), and hit rate
+    is reported alongside as the Receipts number.
   - **Decided (Nov 17; Luis left it to the agent).** 2025 and 2026 weeks
     1–9 are one pooled test (`freeze --confirm-seasons 2025-2026`; the
     confirm run cuts 2026 at week 9). Why:
