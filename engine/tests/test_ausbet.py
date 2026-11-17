@@ -120,3 +120,31 @@ def test_the_thursday_sensitivity_keeps_the_open_out_of_a_thursday_lock():
 def test_the_registered_open_rule_keeps_the_candidates_inputs():
     assert endpoint.CANDIDATE_OPEN.features == endpoint.CANDIDATE.features
     assert endpoint.CANDIDATE_OPEN.fallback == endpoint.OPEN_LINES
+
+
+def test_an_open_read_in_place_of_the_close_uses_its_own_weight():
+    w = {"QB": {"implied": Weight(1.0, 1.0, 0.1, 22.0, fb_weight=0.5, fb_mean=21.0)}}
+    fb = dict(endpoint.OPEN_LINES)
+    row = endpoint.judged(qb_pair(), w, ["QB"], fallback=fb).row(0, named=True)
+    assert row["b_score"] == 18.0 + (27.0 - 21.0) * 0.5
+
+
+def test_fit_gives_the_fallback_its_own_slope():
+    import random
+
+    rnd = random.Random(5)
+    rows = []
+    for season in (2018, 2019, 2020, 2021):
+        for week in range(1, 18):
+            for _ in range(20):
+                close = rnd.gauss(22, 4)
+                opened = close + rnd.gauss(0, 3)  # the open is a noisy early read
+                rows.append({"season": season, "week": week, "position": "QB",
+                             "projected": 18 + rnd.gauss(0, 3), "implied": close,
+                             "implied_open": opened, "miss": 0.5 * (close - 22)
+                             + rnd.gauss(0, 4)})  # fmt: skip
+    rule = endpoint.Rule("t", {"QB": ("implied",)}, fallback={"implied": "implied_open"})
+    w = endpoint.fit(pl.DataFrame(rows), rule, (2018, 2019, 2020, 2021))["QB"]["implied"]
+    assert w.weight == pytest.approx(0.5, abs=0.1)
+    # regression dilution: var(close) / (var(close) + var(noise)) = 16 / 25 of the slope
+    assert w.fb_weight == pytest.approx(0.5 * 16 / 25, abs=0.1)

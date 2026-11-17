@@ -171,6 +171,8 @@ def parse(body: bytes) -> dict:
     if i < 0:
         raise ValueError("no ecrData on the page")
     obj, _ = json.JSONDecoder().raw_decode(text, i + len(MARKER))
+    if not isinstance(obj, dict):
+        raise ValueError(f"ecrData is a {type(obj).__name__} of {len(obj)}: no rankings")
     return obj
 
 

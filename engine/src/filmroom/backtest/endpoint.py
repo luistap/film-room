@@ -125,8 +125,10 @@ def with_open_lines(rule: Rule, name: str) -> Rule:
     return replace(rule, name=name, fallback=dict(OPEN_LINES))
 
 
-# Registered before any result was seen (Nov 17): the Nov 17 candidate, reading the later
-# game's opening line in pairs across kickoff windows.
+# Registered before any 2022-2024 result (Nov 17): the Nov 17 candidate, reading the later
+# game's opening line in pairs across kickoff windows. The opening line gets its own
+# slopes, fit on 2018-2021 like the rest: the transfer check (2018-2021) showed ESPN's QB
+# miss on the open's expected close is +0.28 a point, against +0.44 on the close.
 CANDIDATE_OPEN = with_open_lines(CANDIDATE, "candidate-nov17-open")
 
 
@@ -448,6 +450,11 @@ class Weight:
     raw: float  # the fitted slope before shrinkage
     se: float  # from resampling weeks
     mean: float  # fit-season mean: the value an unknown input takes
+    # the same, for the rule's fallback column (fit with the fallback in the input's place)
+    fb_weight: float | None = None
+    fb_raw: float | None = None
+    fb_se: float | None = None
+    fb_mean: float | None = None
 
 
 Fitted = dict[str, dict[str, Weight]]
@@ -461,17 +468,36 @@ def fit(
     at 0; edge-research §3.5). Unknown inputs are filled with the mean before fitting."""
     d0 = df.filter(pl.col("season").is_in(list(seasons)))
     out: Fitted = {}
-    for pos, feats in rule.features.items():
-        d = d0.filter(pl.col("position") == pos)
-        means = {f: float(d[f].cast(pl.Float64).mean() or 0.0) for f in feats}
-        d = d.with_columns(pl.col(f).cast(pl.Float64).fill_null(means[f]) for f in feats)
-        d = centered(d, ["projected", *feats])
-        _, coefs = ols(d, "miss", ["projected_c", *(f"{f}_c" for f in feats)], B=B)
-        out[pos] = {}
-        for f, c in zip(feats, coefs[2:], strict=True):
+
+    def slopes(d: pl.DataFrame, cols: Mapping[str, str]) -> dict[str, tuple[float, ...]]:
+        """input -> (shrunk weight, raw, se, mean), reading each input from ``cols``."""
+        means = {f: float(d[c].cast(pl.Float64).mean() or 0.0) for f, c in cols.items()}
+        x = d.with_columns(
+            pl.col(c).cast(pl.Float64).fill_null(means[f]).alias(f"x_{f}") for f, c in cols.items()
+        )
+        x = centered(x, ["projected", *(f"x_{f}" for f in cols)])
+        _, coefs = ols(x, "miss", ["projected_c", *(f"x_{f}_c" for f in cols)], B=B)
+        res = {}
+        for f, c in zip(cols, coefs[2:], strict=True):
             se = (c.hi - c.lo) / 3.92 if B else float("nan")
             rel = max(0.0, 1.0 - se**2 / c.est**2) if (shrink and c.est) else 1.0
-            out[pos][f] = Weight(c.est * rel, c.est, se, means[f])
+            res[f] = (c.est * rel, c.est, se, means[f])
+        return res
+
+    for pos, feats in rule.features.items():
+        d = d0.filter(pl.col("position") == pos)
+        main = slopes(d, {f: f for f in feats})
+        out[pos] = {f: Weight(*main[f]) for f in feats}
+        fbs = [f for f in feats if f in rule.fallback]
+        if fbs:
+            # The fallback's own slopes: same inputs, each fallback read in its input's
+            # place, on player-weeks where every fallback is known.
+            known = pl.all_horizontal(pl.col(rule.fallback[f]).is_not_null() for f in fbs)
+            alt = slopes(d.filter(known), {f: rule.fallback.get(f, f) for f in feats})
+            for f in fbs:
+                w, raw, se, mean = alt[f]
+                out[pos][f] = replace(out[pos][f], fb_weight=w, fb_raw=raw, fb_se=se,
+                                      fb_mean=mean)  # fmt: skip
     return out
 
 
@@ -497,7 +523,7 @@ def opener_used(p: pl.DataFrame) -> int:
     return p.filter(pl.col("position").is_in(["QB", "K", "D/ST"]) & (side[0] | side[1])).height
 
 
-def _value(
+def _nudge(
     prefix: str,
     f: str,
     w: Weight,
@@ -505,17 +531,21 @@ def _value(
     allow: Mapping[str, timedelta],
     fallback: Mapping[str, str],
 ) -> pl.Expr:
+    """One input's nudge at the pair lock: from the input if public, else from its
+    fallback if that is (with the fallback's own weight and mean when fit), else 0."""
     x = pl.col(f"{prefix}{f}").cast(pl.Float64)
     known = (pl.col(f"{prefix}{f}_at") <= lock + allow.get(f, timedelta(0))) & x.is_not_null()
-    out = pl.when(known).then(x)
+    out = pl.when(known).then((x - w.mean) * w.weight)
     if f in fallback:
         fb = fallback[f]
         y = pl.col(f"{prefix}{fb}").cast(pl.Float64)
         fb_known = (pl.col(f"{prefix}{fb}_at") <= lock + allow.get(fb, timedelta(0))) & (
             y.is_not_null()
         )
-        out = out.when(fb_known).then(y)
-    return out.otherwise(pl.lit(w.mean))
+        fw = w.weight if w.fb_weight is None else w.fb_weight
+        fm = w.mean if w.fb_mean is None else w.fb_mean
+        out = out.when(fb_known).then((y - fm) * fw)
+    return out.otherwise(pl.lit(0.0))
 
 
 def score_pairs(
@@ -536,10 +566,7 @@ def score_pairs(
         expr = pl.col(f"{side}projected")
         for pos, ws in weights.items():
             nudge = sum(
-                (
-                    (_value(side, f, w, lock, allow, fallback) - w.mean) * w.weight
-                    for f, w in ws.items()
-                ),
+                (_nudge(side, f, w, lock, allow, fallback) for f, w in ws.items()),
                 pl.lit(0.0),
             )
             expr = (
@@ -732,6 +759,7 @@ def _weights_line(weights: Fitted) -> list[str]:
         parts = ", ".join(
             f"{f} {w.weight:+.3f}"
             + (f" (raw {w.raw:+.3f}, se {w.se:.3f})" if not math.isnan(w.se) else "")
+            + (f" [open {w.fb_weight:+.3f}]" if w.fb_weight is not None else "")
             for f, w in ws.items()
         )
         out.append(f"    {pos}: {parts}")

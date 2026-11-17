@@ -33,6 +33,12 @@ def test_the_page_json_and_its_stamp_are_read():
     assert r["fp_stamp"] == STAMP
 
 
+def test_a_page_with_no_rankings_is_unreadable_not_a_crash():
+    # 2020 week 13 QB came back 200 with ``var ecrData = [];``
+    with pytest.raises(ValueError, match="no rankings"):
+        fp_sunday.parse(b"<script>var ecrData = [];\n</script>")
+
+
 def test_a_page_for_another_week_is_refused():
     with pytest.raises(ValueError, match="page is"):
         fp_sunday.page_rows(fp_sunday.parse(FIXTURE.read_bytes()), 2022, 6, "WR")
