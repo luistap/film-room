@@ -404,8 +404,17 @@ def cmd_backtest_history(args: argparse.Namespace) -> int:
     return 1 if alarms else 0
 
 
+def cmd_fantasypros_pull(args: argparse.Namespace) -> int:
+    from filmroom import fantasypros
+
+    for line in fantasypros.fetch(RawStore(data_dir() / "raw" / "dynastyprocess")):
+        print(f"stored {line}")
+    return 0
+
+
 def cmd_backtest_explore(args: argparse.Namespace) -> int:
     """Signal tests on the tuning seasons: ESPN's miss and close calls (backtest/explore.py)."""
+    from filmroom import fantasypros
     from filmroom.backtest import explore
     from filmroom.espn.defaults import PROJECTION_ALLOWANCE, stored_player_weeks
 
@@ -425,7 +434,11 @@ def cmd_backtest_explore(args: argparse.Namespace) -> int:
     )
     if args.out:
         pf.write_parquet(args.out)
-    for line in explore.report(pf):
+    try:
+        ecr = fantasypros.load_weekly(RawStore(data_dir() / "raw" / "dynastyprocess"), games)
+    except FileNotFoundError:
+        ecr = None
+    for line in explore.report(pf, ecr):
         print(line)
     print("\nallowances:")
     print(f"  ESPN projection: {PROJECTION_ALLOWANCE.why}")
@@ -524,6 +537,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp = nv.add_parser("pull", help="store schedules, weekly stats, snaps, injuries, rosters")
     sp.add_argument("--seasons", default=NFLVERSE_SEASONS)
     sp.set_defaults(func=cmd_nflverse_pull)
+
+    fpp = sub.add_parser("fantasypros", help="FantasyPros consensus (DynastyProcess archive)")
+    fps = fpp.add_subparsers(dest="fantasypros_cmd", required=True)
+    sp = fps.add_parser("pull", help="store db_fpecr.parquet and db_playerids.csv")
+    sp.set_defaults(func=cmd_fantasypros_pull)
 
     bt = sub.add_parser("backtest", help="point-in-time backtests").add_subparsers(
         dest="backtest_cmd", required=True

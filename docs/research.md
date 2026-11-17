@@ -328,9 +328,25 @@ Close-call tests fit their weights on 2018–2021 and are judged on
   ESPN's final projection already absorbs most absences.
 - **All four together** (implied, spread, matchup, vacated) on RB/WR/TE close
   calls: 50.9% of 8,515 disagreements (49.3–52.6).
+- **FantasyPros weekly consensus** (DynastyProcess `db_fpecr`, weekly
+  position ranks, 2020–2024; a scrape counts from the end of its day and
+  only for players whose lock is later, so Friday scrapes never reach
+  Thursday-night players): on close pairs where both players are ranked,
+  the better consensus rank vs. ESPN's projection:
+  - RB/WR/TE: 57.0% vs. 56.5%; consensus right on 51.1% of 32,088
+    disagreements (49.9–52.3).
+  - QB: 57.5% vs. 56.2%; 52.7% of 3,078 disagreements (50.0–55.2).
+  - Expert consensus, scraped Friday, is about as good as ESPN's
+    kickoff-time projection, slightly better for QBs.
+  - ESPN's QB projection nudged by the line vs. FantasyPros on the same
+    2022–2024 QB pairs: 59.4% vs. 58.9%; nudged ESPN right on 51.1% of 1,547
+    disagreements (46.4–55.6). The line nudge catches ESPN up to the experts
+    on QBs; it doesn't beat them.
 - Reading: on RB/WR/TE, ESPN already prices most free public inputs. The
-  clear gap is the line for QBs, then wind (pending forecasts) and possibly
-  matchup for TE and RB. None of this has touched 2025.
+  clear gap is the line for QBs, which the expert consensus already closes,
+  then wind (pending forecasts) and possibly matchup for TE and RB. Beating
+  "the apps" in general means beating FantasyPros' consensus too, and
+  nothing tested so far does. None of this has touched 2025.
 
 ## Markets and expert rankings
 

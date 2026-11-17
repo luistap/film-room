@@ -366,17 +366,18 @@ def close_pairs(df: pl.DataFrame, positions: Sequence[str]) -> pl.DataFrame:
     return grade.with_pick(pairs, "espn", "projected")
 
 
-def nudge_test(
-    pf: pl.DataFrame, features: Sequence[str], positions: Sequence[str] = history.PAIR_POSITIONS
-) -> CloseCall:
-    """Fit each position's slopes on FIT, nudge ESPN by them, judge on CHECK close pairs."""
+def nudged(
+    pf: pl.DataFrame, features: Sequence[str], positions: Sequence[str]
+) -> tuple[pl.DataFrame, dict[str, float]]:
+    """CHECK-season rows of ``positions`` with ``nudged`` = ESPN's projection plus each
+    position's slopes on ``features``, fit on FIT seasons only."""
     fit = pf.filter(pl.col("season").is_in(list(FIT)))
     weights: dict[str, dict[str, float]] = {}
     for pos in positions:
         d = centered(fit.filter(pl.col("position") == pos), ["projected", *features])
         _, coefs = ols(d, "miss", ["projected_c", *(f"{f}_c" for f in features)], B=0)
         weights[pos] = {f: c.est for f, c in zip(features, coefs[2:], strict=True)}
-    chk = pf.filter(pl.col("season").is_in(list(CHECK)))
+    chk = pf.filter(pl.col("season").is_in(list(CHECK)) & pl.col("position").is_in(positions))
     means = {f: fit[f].cast(pl.Float64).mean() for f in features}
     nudge = pl.lit(0.0)
     for pos, w in weights.items():
@@ -384,11 +385,18 @@ def nudge_test(
             ((pl.col(f).cast(pl.Float64) - means[f]) * wf for f, wf in w.items()), pl.lit(0.0)
         )
         nudge = pl.when(pl.col("position") == pos).then(term).otherwise(nudge)
-    chk = chk.with_columns(nudged=pl.col("projected") + nudge)
+    flat = {f"{pos}:{f}": v for pos, w in weights.items() for f, v in w.items()}
+    return chk.with_columns(nudged=pl.col("projected") + nudge), flat
+
+
+def nudge_test(
+    pf: pl.DataFrame, features: Sequence[str], positions: Sequence[str] = history.PAIR_POSITIONS
+) -> CloseCall:
+    """Fit each position's slopes on FIT, nudge ESPN by them, judge on CHECK close pairs."""
+    chk, flat = nudged(pf, features, positions)
     pairs = grade.with_pick(close_pairs(chk, positions), "nudged", "nudged")
     result = grade.paired(pairs, "nudged", "espn")
     grade.check_plausible("nudged ESPN", result.first)
-    flat = {f"{pos}:{f}": v for pos, w in weights.items() for f, v in w.items()}
     return CloseCall(flat, result)
 
 
@@ -397,6 +405,35 @@ def tiebreak_test(pf: pl.DataFrame, col: str) -> grade.Paired:
     chk = pf.filter(pl.col("season").is_in(list(CHECK)))
     pairs = grade.with_pick(history.league_pairs(chk), "by", col)
     return grade.paired(pairs, "by", "espn")
+
+
+def with_consensus(df: pl.DataFrame, ecr: pl.DataFrame) -> pl.DataFrame:
+    """Rows whose FantasyPros weekly rank was public before the player's lock, with
+    ``neg_ecr`` (higher = better) for picking."""
+    return (
+        df.join(
+            ecr.select("season", "week", "espn_id", "ecr", ecr_at="available_at"),
+            on=["season", "week", "espn_id"],
+        )
+        .filter(pl.col("ecr_at") <= pl.col("lock"))
+        .with_columns(neg_ecr=-pl.col("ecr").cast(pl.Float64))
+    )
+
+
+def consensus_test(pf: pl.DataFrame, ecr: pl.DataFrame, positions: Sequence[str]) -> grade.Paired:
+    """FantasyPros' weekly consensus rank vs. ESPN's projection on the same close pairs."""
+    pairs = grade.with_pick(close_pairs(with_consensus(pf, ecr), positions), "fp", "neg_ecr")
+    return grade.paired(pairs, "fp", "espn")
+
+
+def nudged_vs_consensus(
+    pf: pl.DataFrame, ecr: pl.DataFrame, features: Sequence[str], positions: Sequence[str]
+) -> grade.Paired:
+    """ESPN nudged by ``features`` (fit on FIT) vs. FantasyPros on CHECK close pairs."""
+    chk, _ = nudged(pf, features, positions)
+    pairs = close_pairs(with_consensus(chk, ecr), positions)
+    pairs = grade.with_pick(grade.with_pick(pairs, "nudged", "nudged"), "fp", "neg_ecr")
+    return grade.paired(pairs, "nudged", "fp")
 
 
 # ---------- the printed report ----------
@@ -420,7 +457,7 @@ def _slopes(title: str, res: dict[str, tuple[int, list[Coef]]], skip: int = 2) -
     return lines
 
 
-def report(pf: pl.DataFrame) -> list[str]:
+def report(pf: pl.DataFrame, ecr: pl.DataFrame | None = None) -> list[str]:
     out = []
     seasons = sorted(pf["season"].unique().to_list())
     out.append(f"seasons {seasons[0]}-{seasons[-1]}; player-weeks projected {MIN_PROJ:g}+:")
@@ -515,6 +552,24 @@ def report(pf: pl.DataFrame) -> list[str]:
     out.append("\n5. ALL OF THE ABOVE (implied, spread, matchup, vacated)")
     cc = nudge_test(pf, ["implied", "spread", "matchup_pts", "vacated"])
     out.append(_close("ESPN nudged by all four", cc.check))
+
+    # 6. another app's call
+    out.append(
+        "\n6. FANTASYPROS CONSENSUS (weekly position ranks, 2020-2024; mostly Friday scrapes)"
+    )
+    if ecr is None:
+        out.append("  not stored; run `filmroom fantasypros pull`")
+        return out
+    out.append("  close pairs where both are ranked; 'this' = the better consensus rank:")
+    for pos in (("RB", "WR", "TE"), ("QB",)):
+        out.append(_close("/".join(pos), consensus_test(pf, ecr, pos)))
+    out.append("  ESPN nudged by implied total and spread vs. FantasyPros, 2022-2024, same pairs:")
+    r = nudged_vs_consensus(pf, ecr, ["implied", "spread"], ("QB",))
+    out.append(
+        f"  QB: both pick on {r.n} pairs; FantasyPros {r.second.rate:.1%}, nudged "
+        f"{r.first.rate:.1%}; they disagree on {r.disagree}, where nudged ESPN is right "
+        f"{r.first_wins} ({r.points_per_disagreement:+.2f} pts per disagreement)"
+    )
     return out
 
 
@@ -525,6 +580,8 @@ __all__ = [
     "add_context",
     "buckets",
     "check_tuning",
+    "consensus_test",
+    "nudged_vs_consensus",
     "miss_slopes",
     "nudge_test",
     "ols",

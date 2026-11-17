@@ -264,8 +264,10 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   projection). Nudging ESPN's QB projection by the implied total won 58% of
   QB close-call disagreements in 2022–2024 (95% CI 54.5–61.6%). On RB/WR/TE,
   lines, matchup and vacated volume did not beat ESPN. Wind looks real but
-  was tested on game-time weather, so it waits for forecasts. Nothing here
-  has touched 2025.
+  was tested on game-time weather, so it waits for forecasts. FantasyPros'
+  weekly consensus is about as good as ESPN on close calls, and on QBs it
+  matches the line-nudged ESPN, so beating "the apps" will take more than
+  these inputs. Nothing here has touched 2025.
 
 ## Evaluation
 
