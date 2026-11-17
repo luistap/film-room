@@ -140,8 +140,11 @@ Engine (`engine/`):
    run pools 2025 and 2026 weeks 1–9 into one test (Luis left it to the
    agent; power about 59%); FantasyPros' terms allow the Sunday archive
    (Luis read them). Luis: K and D/ST count, so the test pools all six
-   positions (and Film Room will make K and D/ST streaming calls). Still
-   Luis's: the goal; recommended "more points" (power about 67% vs 59%).
+   positions (and Film Room will make K and D/ST streaming calls). The
+   goal is more points (Luis, Nov 17; power about 67% vs 59% for the share
+   right): the run passes if points gained per
+   disagreement has a lower bound above 0. All three decisions are made;
+   the dev report leads with points. The freeze still waits for more edge.
 6. Signals v1 (role, matchup with shrinkage, market, weather, health).
    Calibrate the agreement rule on 2023–24, confirm on held-out 2025. Then the
    `WeekPayload` writer.

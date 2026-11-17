@@ -77,6 +77,30 @@ def test_the_pooled_rate_has_a_week_cluster_interval():
     assert e.t_lo < 0.6 < e.t_hi and e.deff > 1  # weeks differ, so clustering widens it
 
 
+def test_points_gained_is_the_goal_with_its_own_interval():
+    rows = []
+    for wk in range(1, 13):
+        for i in range(10):
+            right = i < 6  # 60% right every week
+            # right calls win by 2 points; wrong ones lose by 5 in odd weeks, 1 in even
+            loss = 5.0 if wk % 2 else 1.0
+            a = 10.0 + (2.0 if right else loss)
+            rows.append({"season": 2023, "week": wk, "rule_right": right,
+                         "espn_right": not right, "a_actual": a, "b_actual": 10.0})  # fmt: skip
+    e = endpoint.endpoint(pl.DataFrame(rows), B=500)
+    assert e.pts == pytest.approx((6 * 2 - 4 * 3) / 10)  # 0.0: right more often, no points
+    assert e.rate == pytest.approx(0.6) and e.passes_rate
+    assert e.pts_lo <= 0 <= e.pts_hi and e.pts_t_lo <= 0 <= e.pts_t_hi
+    assert not e.passes  # the decided goal is points, so this fails
+
+
+def test_power_points():
+    assert endpoint.power_points(0.0, 8.0, 5000) == pytest.approx(0.025, abs=0.001)
+    assert endpoint.power_points(0.65, 8.0, 5000) > endpoint.power_points(0.65, 8.0, 2500)
+    # z = 0.5 / (8 / sqrt(4096)) = 4, so power = Phi(4 - 1.96)
+    assert endpoint.power_points(0.5, 8.0, 4096) == pytest.approx(0.9793, abs=0.001)
+
+
 def test_t_quantile():
     assert endpoint.t_quantile(0.975, 17) == pytest.approx(2.1098, abs=0.002)
     assert endpoint.t_quantile(0.975, 8) == pytest.approx(2.3060, abs=0.005)

@@ -568,6 +568,14 @@ gained over ESPN instead of the share right (week-cluster t; power on
 - Both measures were looked at on the same seasons, so the gap between
   them is partly noise; the case for points is that it is what wins a
   matchup and what a mean-based rule aims at.
+- **Decided (Luis, Nov 17): more points.** `backtest endpoint dev` now
+  leads with points and its week-bootstrap interval (output in
+  `data/derived/endpoint_dev_2018_2024.txt`). Pooled, all six: +0.65
+  (week bootstrap +0.27 to +1.03). By season: 2022 +0.55, 2023 +0.57,
+  2024 +0.83. Rolling origin: 2021 +0.58, 2022 +0.55, 2023 +0.61, 2024
+  +0.85. Same-day line allowance (sensitivity): +0.78. Power on the
+  decided run, 2025 + 2026 weeks 1–9: 67% (36% at 2/3 of the edge); 2025
+  alone would be 50% (25%).
 
 ### Coverage, routes and target location: screened (Nov 17, evening)
 

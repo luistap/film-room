@@ -7,10 +7,13 @@ In a close pair the rule picks the player with the higher score.
 
 The endpoint. Close pairs (same season, week and position; both projected 5+ by ESPN;
 under 3 points apart; actual points differ) at every position the rule calls, pooled.
-On the pairs where the rule and ESPN pick differently: the share the rule gets right,
-with a 95% interval from resampling whole weeks (the bar decided Nov 12). A
-cluster-robust t interval with G - 1 degrees of freedom is printed beside it as a check
-for few weeks (edge-research §3.7).
+On the pairs where the rule and ESPN pick differently, two measures, each with a 95%
+interval from resampling whole weeks and a cluster-robust t interval (G - 1 degrees of
+freedom) beside it as a check for few weeks (edge-research §3.7):
+
+- points gained per disagreement (the rule's pick's actual points minus ESPN's pick's);
+  Luis's goal, decided Nov 17: the test passes if the lower bound is above 0;
+- the share the rule gets right (the Nov 12 bar, now reported alongside).
 
 Pair lock. A pair locks at the earlier of its two kickoffs, minus 60 minutes (decided
 Nov 12). Every input carries the time it became public (``{input}_at``). An input that
@@ -371,70 +374,124 @@ def _norm_ppf(p: float) -> float:
     return (lo + hi) / 2
 
 
+NAN = float("nan")
+
+
 @dataclass(frozen=True)
 class Endpoint:
     n: int  # disagreements
     weeks: int
-    rate: float
-    boot: grade.Rate  # 95% week bootstrap (the decided bar)
+    pts: float  # points gained per disagreement (the goal, decided Nov 17)
+    pts_lo: float  # 95% week bootstrap
+    pts_hi: float
+    pts_t_lo: float  # cluster-robust t interval, G - 1 dof
+    pts_t_hi: float
+    pts_sd: float  # per-disagreement SD with week clustering (cluster SE * sqrt(n))
+    rate: float  # share right (the Nov 12 bar, reported alongside)
+    boot: grade.Rate  # 95% week bootstrap
     t_lo: float  # cluster-robust t interval, G - 1 dof
     t_hi: float
-    deff: float  # design effect: cluster variance / independent variance
-    pts: float  # points gained per disagreement
+    deff: float  # design effect on the share: cluster variance / independent variance
     pairs: int  # pairs where both pick
 
     @property
     def n_eff(self) -> float:
-        return self.n / self.deff if self.deff else float("nan")
+        return self.n / self.deff if self.deff else NAN
 
     @property
     def passes(self) -> bool:
+        """The decided goal: more points than ESPN's picks, lower bound above 0."""
+        return self.pts_lo > 0
+
+    @property
+    def passes_rate(self) -> bool:
         return self.boot.lo > 0.5
 
     def __str__(self) -> str:
         return (
-            f"{self.rate:5.1%} of {self.n} disagreements (week bootstrap "
-            f"{self.boot.lo:.1%}-{self.boot.hi:.1%}; cluster t {self.t_lo:.1%}-{self.t_hi:.1%}; "
-            f"{self.weeks} weeks, deff {self.deff:.1f}, n_eff {self.n_eff:.0f}; "
-            f"{self.pts:+.2f} pts per disagreement; {self.pairs} pairs)"
+            f"{self.pts:+.2f} pts per disagreement (week bootstrap {self.pts_lo:+.2f} to "
+            f"{self.pts_hi:+.2f}; cluster t {self.pts_t_lo:+.2f} to {self.pts_t_hi:+.2f}); "
+            f"right on {self.rate:.1%} of {self.n} (week bootstrap "
+            f"{self.boot.lo:.1%}-{self.boot.hi:.1%}; cluster t {self.t_lo:.1%}-{self.t_hi:.1%}); "
+            f"{self.weeks} weeks, deff {self.deff:.1f}, n_eff {self.n_eff:.0f}; {self.pairs} pairs"
         )
+
+
+def _cluster_se(agg: pl.DataFrame, mean: float, n: int) -> float:
+    """Week-clustered SE of a mean, from per-week sums ``s`` and counts ``k``."""
+    G = agg.height
+    resid = agg.select(((pl.col("s") - mean * pl.col("k")) ** 2).sum()).item()
+    return math.sqrt(G / (G - 1) * resid / n**2)
+
+
+def _week_mean_ci(df: pl.DataFrame, col: str, *, B: int, seed: int = 7) -> tuple[float, float]:
+    """95% interval for the mean of ``col`` from resampling whole weeks."""
+    agg = df.group_by(WEEK).agg(s=pl.col(col).sum(), k=pl.len()).sort(WEEK)
+    s, k = agg["s"].to_list(), agg["k"].to_list()
+    if not k:
+        return NAN, NAN
+    rnd = random.Random(seed)
+    draws = []
+    for _ in range(B):
+        idx = rnd.choices(range(len(k)), k=len(k))
+        tot = sum(k[i] for i in idx)
+        draws.append(sum(s[i] for i in idx) / tot if tot else NAN)
+    draws.sort()
+    return draws[int(0.025 * B)], draws[int(0.975 * B)]
 
 
 def endpoint(pairs: pl.DataFrame, *, B: int = 2000, seed: int = 7) -> Endpoint:
     r, e = pl.col("rule_right"), pl.col("espn_right")
     both = pairs.filter(r.is_not_null() & e.is_not_null())
-    dis = both.filter(r != e)
     margin = (pl.col("a_actual") - pl.col("b_actual")).abs()
-    pts = dis.select(pl.when(r).then(margin).otherwise(-margin).mean()).item()
+    dis = both.filter(r != e).with_columns(
+        hit=r.cast(pl.Float64), gained=pl.when(r).then(margin).otherwise(-margin)
+    )
     boot = grade.week_bootstrap(dis, r, B=B, seed=seed)
-    agg = dis.group_by(WEEK).agg(h=r.cast(pl.Int64).sum(), k=pl.len())
-    G, n = agg.height, dis.height
+    pts_lo, pts_hi = _week_mean_ci(dis, "gained", B=B, seed=seed)
+    G, n = dis.select(WEEK).unique().height, dis.height
     if n == 0 or G < 2:
-        nan = float("nan")
-        return Endpoint(n, G, nan, boot, nan, nan, nan, nan, both.height)
-    p = dis.select(r.cast(pl.Float64).mean()).item()
-    resid = agg.select(((pl.col("h") - p * pl.col("k")) ** 2).sum()).item()
-    var_c = G / (G - 1) * resid / n**2
+        return Endpoint(n, G, NAN, pts_lo, pts_hi, NAN, NAN, NAN, NAN, boot, NAN, NAN, NAN,
+                        both.height)  # fmt: skip
+    tq = t_quantile(0.975, G - 1)
+    p = dis["hit"].mean()
+    se_p = _cluster_se(dis.group_by(WEEK).agg(s=pl.col("hit").sum(), k=pl.len()), p, n)
+    g = dis["gained"].mean()
+    se_g = _cluster_se(dis.group_by(WEEK).agg(s=pl.col("gained").sum(), k=pl.len()), g, n)
     var_i = p * (1 - p) / n
-    half = t_quantile(0.975, G - 1) * math.sqrt(var_c)
     return Endpoint(
         n=n,
         weeks=G,
+        pts=g,
+        pts_lo=pts_lo,
+        pts_hi=pts_hi,
+        pts_t_lo=g - tq * se_g,
+        pts_t_hi=g + tq * se_g,
+        pts_sd=se_g * math.sqrt(n),
         rate=p,
         boot=boot,
-        t_lo=p - half,
-        t_hi=p + half,
-        deff=var_c / var_i if var_i else float("nan"),
-        pts=float(pts) if pts is not None else float("nan"),
+        t_lo=p - tq * se_p,
+        t_hi=p + tq * se_p,
+        deff=se_p**2 / var_i if var_i else NAN,
         pairs=both.height,
     )
+
+
+def _phi(x: float) -> float:
+    return 0.5 * math.erfc(-x / math.sqrt(2))
 
 
 def power(rate: float, n: int, deff: float, z: float = 1.96) -> float:
     """Chance the 95% lower bound clears 50% if the true rate is ``rate`` on ``n``
     disagreements with design effect ``deff`` (normal approximation)."""
     se = math.sqrt(rate * (1 - rate) * deff / n)
-    return 0.5 * math.erfc(-((rate - 0.5) / se - z) / math.sqrt(2))
+    return _phi((rate - 0.5) / se - z)
+
+
+def power_points(gain: float, sd: float, n: int, z: float = 1.96) -> float:
+    """Chance the 95% lower bound on points gained clears 0 if the true gain per
+    disagreement is ``gain``, with week-clustered SD ``sd`` (``Endpoint.pts_sd``)."""
+    return _phi(gain / (sd / math.sqrt(n)) - z)
 
 
 # ---------- dev report (2018-2024 only) ----------
@@ -494,13 +551,17 @@ def dev_report(df: pl.DataFrame, rule: Rule = CANDIDATE, *, B: int = 2000) -> li
     e = endpoint(p, B=B)
     per = e.n / len(CHECK)
     out.append(
-        "  power for the held-out run at this rate and design effect (and at 2/3 of the edge):"
+        "  power for the held-out run at this edge and clustering (and at 2/3 of the edge);"
+        " the decided run is 2025 + 2026 weeks 1-9, judged on points:"
     )
-    for label, n in (("2025", per), ("2025 + 2026 weeks 1-9", per * 1.5)):
+    for label, n in (("2025 + 2026 weeks 1-9", per * 1.5), ("2025 alone", per)):
         shrunk = 0.5 + (e.rate - 0.5) * 2 / 3
         out.append(
-            f"    {label}: ~{n:.0f} disagreements; power {power(e.rate, int(n), e.deff):.0%} "
-            f"at {e.rate:.1%}, {power(shrunk, int(n), e.deff):.0%} at {shrunk:.1%}"
+            f"    {label}: ~{n:.0f} disagreements; points "
+            f"{power_points(e.pts, e.pts_sd, int(n)):.0%} at {e.pts:+.2f}, "
+            f"{power_points(e.pts * 2 / 3, e.pts_sd, int(n)):.0%} at {e.pts * 2 / 3:+.2f}; "
+            f"share right {power(e.rate, int(n), e.deff):.0%} at {e.rate:.1%}, "
+            f"{power(shrunk, int(n), e.deff):.0%} at {shrunk:.1%}"
         )
 
     out.append("\n2. ROLLING ORIGIN (fit on every season before, judge one season)")
@@ -628,26 +689,8 @@ def confirm_result(df: pl.DataFrame, prereg: dict, *, B: int = 2000) -> tuple[En
     p = judged(df, weights_from(prereg), prereg["decisions"]["positions"])
     e = endpoint(p, B=B)
     if prereg["decisions"]["goal"] == "more_points":
-        dis = p.filter(pl.col("rule_right").is_not_null() & pl.col("espn_right").is_not_null())
-        dis = dis.filter(pl.col("rule_right") != pl.col("espn_right"))
-        margin = (pl.col("a_actual") - pl.col("b_actual")).abs()
-        gained = dis.with_columns(g=pl.when(pl.col("rule_right")).then(margin).otherwise(-margin))
-        lo = _week_mean_lo(gained, "g", B=B)
-        return e, lo > 0
-    return e, e.passes
-
-
-def _week_mean_lo(df: pl.DataFrame, col: str, *, B: int, seed: int = 7) -> float:
-    agg = df.group_by(WEEK).agg(s=pl.col(col).sum(), k=pl.len())
-    s, k = agg["s"].to_list(), agg["k"].to_list()
-    rnd = random.Random(seed)
-    draws = []
-    for _ in range(B):
-        idx = rnd.choices(range(len(k)), k=len(k))
-        tot = sum(k[i] for i in idx)
-        draws.append(sum(s[i] for i in idx) / tot if tot else float("nan"))
-    draws.sort()
-    return draws[int(0.025 * B)]
+        return e, e.passes
+    return e, e.passes_rate
 
 
 __all__ = [
@@ -664,6 +707,8 @@ __all__ = [
     "fit",
     "frame",
     "judged",
+    "power",
+    "power_points",
     "preregistration",
     "score_pairs",
     "t_quantile",

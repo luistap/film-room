@@ -873,9 +873,18 @@ def build_parser() -> argparse.ArgumentParser:
             help="cache of the combined inputs (built from --frame when missing)",
         )
         sp.set_defaults(func=func)
-    sp.add_argument("--positions", required=True, help="Luis's decision, e.g. QB,RB,WR,TE")
-    sp.add_argument("--confirm-seasons", required=True, help="Luis's decision: 2025 or 2025-2026")
-    sp.add_argument("--goal", required=True, choices=("right_more_often", "more_points"))
+    sp.add_argument(
+        "--positions", required=True, help="Luis's decision (Nov 17): QB,RB,WR,TE,K,D/ST"
+    )
+    sp.add_argument(
+        "--confirm-seasons", required=True, help="decided Nov 17: 2025-2026 (2026 cut at week 9)"
+    )
+    sp.add_argument(
+        "--goal",
+        required=True,
+        choices=("right_more_often", "more_points"),
+        help="Luis's decision (Nov 17): more_points",
+    )
     sp.add_argument("--out", default=str(REPO_ROOT / "docs/preregistration/endpoint-2025.json"))
     sp = ep.add_parser("confirm", help="the one held-out run, from a committed freeze")
     sp.add_argument("--prereg", default=str(REPO_ROOT / "docs/preregistration/endpoint-2025.json"))

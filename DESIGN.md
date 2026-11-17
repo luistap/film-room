@@ -396,9 +396,12 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     six positions (`freeze --positions QB,RB,WR,TE,K,D/ST`). So Film Room
     makes kicker and defense calls; with one of each on a roster those are
     streaming suggestions (a pickup from waivers), not yet designed.
-  - Waiting on Luis: is the goal "right more often" or "more points"?
-    Recommended Nov 17: **more points** (points gained over ESPN per
-    disagreement). On 2022–2024, all six positions, same calls:
+  - **Decided (Nov 17, Luis).** The goal is **more points**: on the
+    disagreements, our picks' actual points minus ESPN's picks', averaged.
+    The held-out run passes if its 95% week-bootstrap lower bound is above
+    0 (`freeze --goal more_points`). The share right is reported alongside
+    and stays the Receipts number. This replaces the Nov 12 bar (below).
+    The case, on 2022–2024, all six positions, same calls:
     - right more often: 53.3%, lower bound 51.1%, z 3.1; power on 2025 +
       2026 weeks 1–9 about 59% (31% if the edge shrinks by a third);
     - more points: +0.65 a disagreement, lower bound +0.26, z 3.4; power
@@ -407,9 +410,9 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     - points is what wins a matchup, and the rule picks by nudged mean,
       which aims at points;
     - the cost: points are lumpier. The top 5% of disagreements carry 28%
-      of the gain, so a few blowouts move the result more.
-    If Luis picks points, it replaces the Nov 12 bar (below), and hit rate
-    is reported alongside as the Receipts number.
+      of the gain, so a few blowouts move the result more;
+    - when picks can use the chance of outscoring, the pick still goes to
+      the higher nudged mean; the chance is shown as conviction.
   - **Decided (Nov 17; Luis left it to the agent).** 2025 and 2026 weeks
     1–9 are one pooled test (`freeze --confirm-seasons 2025-2026`; the
     confirm run cuts 2026 at week 9). Why:
@@ -430,27 +433,33 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   - Every input is read at the pair's lock. An input not yet public then
     counts as unknown.
   - Every test goes in `docs/experiment-log.csv`.
-  - On 2022–2024 the candidate rule wins 53.3% of 9,821 pooled
-    disagreements (51.2–55.4).
-  - The pooled design effect is about 4, not 2, so a 2025-only run would
-    pass only about 43% of the time at that rate.
+  - On 2022–2024 the candidate rule gains +0.65 points per pooled
+    disagreement (week bootstrap +0.27 to +1.03) and is right on 53.3% of
+    9,821 (51.2–55.4).
+  - Disagreements cluster by week (design effect about 4, not 2), so even
+    the decided run (2025 + 2026 weeks 1–9, on points) would pass only
+    about 67% of the time at that edge, 36% if it shrinks by a third.
   - Don't freeze yet. First add earlier lines (the AusSportsBetting opening
     and closing archive), the three-app average once Sleeper clears its
     rewrite check, and props.
-  - `confirm` won't run without a committed freeze carrying Luis's three
-    decisions.
+  - `confirm` won't run without a committed freeze carrying the three
+    decisions (all made Nov 17: all six positions, 2025-2026, more
+    points).
 - **Decided (Nov 12).** What a call is and when it's right:
   - The graded unit is a start/sit pair: two players at the same position on
     the same fantasy team and week.
   - The pick is right if that player outscored the other. Ties are dropped.
-  - Points gained per call are reported alongside.
+  - Points gained per call are reported alongside. (Nov 17: points
+    gained became the goal and the share right is reported alongside.)
   - "Beats his projection" calls are not graded on their own: only 41% of
     players beat ESPN's projection, so "under" looks right for free.
 - **Decided (Nov 12).** Every signal locks at kickoff − 60 minutes. A pair
   locks at the earlier of its two kickoffs.
-- **Decided (Nov 12).** The bar, set before running: on held-out 2025, our
+- **Decided (Nov 12; the measure and seasons replaced Nov 17, above).** The
+  bar, set before running: on held-out 2025, our
   pick beats ESPN's pick on the pairs where they disagree, with the 95%
-  interval (resampling whole weeks) above 50%. Conviction levels must also
+  interval (resampling whole weeks) above 50%. Since Nov 17: points gained
+  above 0, on 2025 + 2026 weeks 1–9. Conviction levels must also
   rank in order (4 of 4 hits more often than 3 of 4, and so on).
 - **Proposed (Nov 12).** ESPN's past projections exist for every player,
   2018–2026, through ESPN's default PPR league (`docs/research.md`). That

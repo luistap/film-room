@@ -102,11 +102,15 @@ Luis said yes to all five recommendations:
 
 1. **What gets graded:** start/sit pairs. "Start A over B" is right if A
    outscores B. Points gained vs. following ESPN are reported alongside.
+   (Nov 17: points gained became the goal; the share right is reported
+   alongside.)
 2. **Lock time:** kickoff − 60 minutes for every signal, matching the Nov 10
    props rule. Calls therefore see inactives.
 3. **The bar, set before running:**
    - On held-out 2025, our pick beats ESPN's pick on the pairs where they
-     disagree, with the 95% interval above 50%.
+     disagree, with the 95% interval above 50%. Replaced Nov 17: points
+     gained per disagreement above 0, on 2025 + 2026 weeks 1–9, all six
+     positions.
    - Conviction levels rank in order (4 of 4 hits more often than 3 of 4,
      and so on).
 4. **Data:** free data first. Buy the $59 Odds API month for props once the
@@ -355,9 +359,10 @@ Engine track (`NOTES.md` "Plan" has the full list):
      confirm` (`backtest/endpoint.py`):
      - D/ST and the Questionable tag are in the harness;
      - inputs are read at the pair's lock; unknown inputs nudge nothing.
-   - **Pooled result, 2022–2024.** 53.3% of 9,821 disagreements
-     (51.2–55.4), design effect 4.4. A 2025-only run would have about 43%
-     power, so don't freeze yet.
+   - **Pooled result, 2022–2024.** +0.65 points per disagreement (week
+     bootstrap +0.27 to +1.03); right on 53.3% of 9,821 (51.2–55.4);
+     design effect 4.4. The decided run would have about 67% power, so
+     don't freeze yet.
    - **Experiment log.** Every test since Nov 17 is in
      `docs/experiment-log.csv` (62 rows, 50 judged on 2022–2024). Append a
      row for every new look.
@@ -367,9 +372,13 @@ Engine track (`NOTES.md` "Plan" has the full list):
      a committed freeze carrying the three decisions (`DESIGN.md`
      Evaluation). Decided Nov 17: 2025 and 2026 weeks 1–9 are one pooled
      test (`--confirm-seasons 2025-2026`), and (Luis) K and D/ST count, so
-     all six positions. Still Luis's: the goal. Recommended: more points
-     (power about 67% vs 59% for right more often; `DESIGN.md`). If he
-     agrees, add the points interval and its power to `dev_report`.
+     all six positions, and (Luis) the goal is more points: the run passes
+     if points gained per disagreement has a lower bound above 0. All three
+     decisions are made; `freeze --positions QB,RB,WR,TE,K,D/ST
+     --confirm-seasons 2025-2026 --goal more_points` would write the file.
+     `dev_report` leads with points (`data/derived/endpoint_dev_2018_2024.txt`).
+     Still don't freeze: power is about 67% at the dev edge, 36% if it
+     shrinks by a third.
 5. Next: raise the edge before any freeze.
    - Earlier lines for cross-window pairs. AusSportsBetting's opening and
      closing xlsx needs a browser download by Luis.
