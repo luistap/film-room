@@ -215,8 +215,17 @@ runtime doesn't offer that model):
    list in the same rows-and-columns layout, with round 12's picks applied.
    r15 rows 7–9 answer round 12's follow-ups: glass on chalkboards and
    sheets, the Lock Screen rectangle during games, and the minimal ring's
-   shape. Next: Luis's picks on r13–r15. The
-   SwiftUI look lab waits until Luis asks (Nov 12).
+   shape. Round 16 (page r16, Nov 17, at Luis's request) draws:
+   - the Matchup sheet, opened from the Player case, in three layouts;
+   - points allowed and routes, three ways each;
+   - the market: game line and props over the week;
+   - five new sheets: our number, chance to outscore, injury and practice,
+     the game, role.
+
+   Every module is tagged in the call, being tested, or context. Coverage,
+   routes, location and points allowed are context, per the Nov 17 tests.
+   Next: Luis's picks on r13–r16. The SwiftUI look lab waits until Luis
+   asks (Nov 12).
    Engine work continues in parallel (Luis, Nov 10).
 3. `WeekPayload` contract and fixtures built from real league data; Swift
    decode tests and Python tests read the same files.

@@ -41,6 +41,7 @@ The `sysgen/` files:
 - `r11.js` and `build11.js`: round 11, the Live Activity (Lock Screen screens, an island board, the expanded view and an alert).
 - `r12.js`, `r13.js` and `build12.js`: rounds 12 (Decide: every drawn item still Proposed, one row each, variants as columns) and 13 (Not drawn yet: app icon, iOS 27 extra-large widget, settings, notifications). `node build12.js [r12|r13] [filter]` writes boards, previews (`out12`, `out13`) and each page's canvas layout (`outNN/layout.json`) to merge into `canvas.json`.
 - `k14.js`, `r14.js`, `r15.js` and `build14.js`: rounds 14 (Flows) and 15 (States and surfaces), in the same row-and-column layout, drawn with round 12's picks applied (`k14.js` holds the shared parts). `node build14.js [r14|r15] [filter]` works like `build12.js`; a row with one variant gets one column.
+- `k16.js`, `r16.js` and `build16.js`: round 16 (Matchup detail, market, new sheets), same layout; `node build16.js [filter]` measures each whole-scroll sheet before framing it, and needs `r16/r16.json` from `uv run --project ../../engine python -I r16/r16_data.py .` (2024 nflverse numbers shown as an example).
 
 ## Run
 

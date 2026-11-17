@@ -42,8 +42,8 @@ working style) into `NOTES.md` and trim this file.
   Screen Live Activity uses direction A (score first), redrawn on the real
   week 10 numbers. The island's compact, minimal and expanded views are
   Proposed (`DESIGN.md`).
-- **Round 12 is decided (Nov 17); rounds 13, 14 and 15 wait on Luis** (canvas
-  Version 51, opens on r14). r12 picks by
+- **Round 12 is decided (Nov 17); rounds 13–16 wait on Luis** (canvas
+  Version 54, opens on r16). r12 picks by
   row: 1 A, 2 B (revisit), 3 B (revisit), 4 B (glass everywhere), 5 A,
   6 B, 7 A, 8 A, 9 B, 10 B, 11 A (`DESIGN.md` and `NOTES.md` have each in
   words). Still open from those picks:
@@ -268,7 +268,7 @@ player's projection from 2018 on, which gives 2025 about 36,600.
 
 Design track:
 
-1. r12 picked Nov 17. Luis picks a variant per row on r13, r14 and r15
+1. r12 picked Nov 17. Luis picks a variant per row on r13, r14, r15 and r16
    (r15 rows 7–9 answer round 12's three follow-ups); record each pick in
    `DESIGN.md`, `NOTES.md` and here the same turn.
    - Rounds 14 and 15 were drawn Nov 17 by a forked agent: generator
@@ -278,6 +278,26 @@ Design track:
      the error copy and times, the light-mode colors, the surroundings of
      the Watch, CarPlay and Mac surfaces, the landscape island, the "FR"
      icon tile, and a violet button tint.
+   - Round 16 was drawn Nov 17 by a background agent, at Luis's request:
+     - Generator: `S/sysgen/k16.js`, `r16.js`, `build16.js`;
+       `S/r16/r16_data.py` builds `r16.json` from 2024 nflverse data,
+       labeled as an example. Previews are in `S/sysgen/out16`.
+     - Version 54 is the main session's relabel. Points allowed, coverage,
+       routes and location are context, not in the call (the Nov 17 tests).
+       The Q tag is in the candidate rule. Chance-to-outscore conviction is
+       planned, not built.
+     - The agent's own choices:
+       - drill-ins open as a page inside the case sheet (‹ Case);
+       - status tags are shapes (● ◐ ○, a lock for paid data);
+       - D/ST and K cases were dropped (one of each on the roster, so no
+         call);
+       - the frame stays week 10 (clip 03).
+     - Made up: the case's signals, Film Room numbers, lines before the
+       close, all props, the consensus, Kalshi, the Sleeper and FantasyPros
+       numbers, the wind and pace, the practice split, red-zone targets, and
+       the alert copy.
+     - The Munich roof description is from the agent's own knowledge,
+       unverified.
    - Still not drawn (orange sticky on r15):
      - Matchup, Roster, League and Receipts in each state;
      - light mode beyond This Week;
@@ -390,7 +410,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 | What | Where |
 |---|---|
 | Repo | `~/film-room` (GitHub `luistap/film-room`, private) |
-| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r15, opens on r14; Version 51) |
+| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r16, opens on r16; Version 54) |
 | Scheduled snapshots | `ops/job`, `ops/mac/install` (launchd, running), `ops/lab/` (cron, pinned), `ops/README.md`; log `data/logs/job.log` |
 | Concept page (Nov 9) | https://claude.ai/artifact/CqjLcmHNxPGuRZjjY6YZkT |
 | Secrets | `secrets/odds-api.env`, `secrets/espn.env` (SOPS); run with `with-secrets FILE -- CMD` |
@@ -492,6 +512,7 @@ Decisions are in `DESIGN.md`. The rounds, briefly:
 | 13 | Not drawn yet: app icon, extra-large widget, settings, notifications | Pending |
 | 14 | Flows: first run, adding a league, private sign-in, picking your team, notification ask, settings entry, Sunday handover, trade suitors | Pending |
 | 15 | States and surfaces: clip/This Week states, offline and errors, Reduce Transparency, light mode, gallery, other surfaces, round 12 follow-ups (a)–(c) | Pending |
+| 16 | Matchup sheet (3 layouts; points allowed and routes 3 ways each), market (game line, props), our number, chance to outscore, injury, game sheet, role | Pending |
 
 What Luis has reacted to:
 
