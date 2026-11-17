@@ -452,8 +452,10 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     in for its close, which isn't public at the pair's lock.
   - The open is read as the close it predicts (fit on 2018–2021 games), with
     its own slope fit on 2018–2021.
-  - Stamp, an assumption until Luis reads AusSportsBetting's definition:
-    noon ET on the Wednesday on or before kickoff.
+  - Stamp: noon ET on the Wednesday on or before kickoff. An assumption:
+    AusSportsBetting gives no fixed time; "opening" is the first price its
+    feed logs once the market opens (Luis, Nov 17). Opens kept out of
+    Thursday locks give +0.80 instead of +0.86.
   - On 2022–2024: +0.86 points per disagreement (week bootstrap +0.48 to
     +1.21), was +0.65. Power on the decided run: about 91% at that edge,
     60% at two thirds of it.

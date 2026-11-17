@@ -665,12 +665,19 @@ Signals) shows the same noise, so it belongs in context too.
   - Betr's 2025–26 quotes include alternate lines at lopsided prices,
     and 2025 week 5 has no lines (research agent; the gaps checked here).
 
-**When the open counts.** *Assumption*, until Luis reads the site's
-definition:
-- Stamped noon ET on the Wednesday on or before kickoff.
-- The research agent found the open responds less to Monday-night results
-  than to Sunday's, so it is taken early in game week.
+**When the open counts.** *Assumption*, kept after Luis looked (Nov 17):
+- AusSportsBetting gives no fixed time. "Opening" is the first price its
+  feed logs once a bookmaker opens the market (a search engine's summary
+  Luis found; *Unverified*). The NFL file's Notes sheet has no timing
+  convention and no kickoff time (*Checked*).
+- Stamped noon ET on the Wednesday on or before kickoff. A week's markets
+  normally open after the previous week's games, and the research agent
+  found the open reacts to Sunday's results more than to Monday night's.
 - Only 1 of 355 weeks has an open stamped after the week's first lock.
+- The risk left is a market posted late (a line pulled over a QB question
+  and re-posted Thursday or Friday). It matters only for pairs that lock
+  on Thursday; the sensitivity that keeps opens out of Thursday locks reads
+  +0.80 against +0.86.
 
 **From open to close.** On 2018–2021 games, lines only:
 - implied close = +0.28 + 0.981 × open (r 0.947);

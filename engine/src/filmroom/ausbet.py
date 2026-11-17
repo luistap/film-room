@@ -13,12 +13,14 @@ from Sep 2025. Betr's quotes are noisier (some alternate lines at lopsided price
 low) and 2025 week 5 has no lines; which line source the held-out run uses is a decision
 for before the freeze.
 
-Point in time. The close settles at kickoff; nflverse already has it. When the open was
-taken isn't stated. It sits about a point from the close on average and responds less to
-Monday-night results than to Sunday's, so it is recorded early in game week (research
-agent, Nov 17). Stamp, an assumption until the site's definition is read: public at
-noon ET on the Wednesday on or before kickoff (``OPEN_STAMP``). ``endpoint dev`` also
-reports a sensitivity that keeps the open out of Thursday locks.
+Point in time. The close settles at kickoff; nflverse already has it. The site gives no
+fixed time for the open: it is the first price its feed logs once the bookmaker opens
+the market (Luis, Nov 17), and the file has no timestamp. It sits about a point from the
+close on average and responds less to Monday-night results than to Sunday's, so it is
+recorded early in game week (research agent, Nov 17). Stamp, an assumption: public at
+noon ET on the Wednesday on or before kickoff (``OPEN_STAMP``). A market posted late
+(a line pulled over a QB question) could open after that; ``endpoint dev`` reports a
+sensitivity that keeps the open out of Thursday locks.
 
 The rule's weights are fit on closing lines, so an open stands in for the close it
 predicts: ``close ~ a + b * open``, fit on 2018-2021 games (lines only; no fantasy
