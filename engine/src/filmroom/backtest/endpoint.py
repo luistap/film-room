@@ -799,9 +799,11 @@ def dev_report(
     other than ``base`` is also judged against ``base`` on the same pairs. ``record`` gets
     each judged result, for the experiment log."""
 
-    def rec(kind: str, what: str, positions: str, e: Endpoint | str, n: int | None) -> None:
+    def rec(
+        kind: str, what: str, positions: str, e: Endpoint | str, n: int | None, **extra: str
+    ) -> None:
         if record:
-            record(kind=kind, hypothesis=what, positions=positions, result=str(e), n=n)
+            record(kind=kind, hypothesis=what, positions=positions, result=str(e), n=n, **extra)
 
     seasons = sorted(df["season"].unique().to_list())
     if seasons and seasons[-1] >= 2025:
@@ -889,7 +891,8 @@ def dev_report(
         e = endpoint(p, B=B)
         out.append(f"  {s}: {e}")
         rolled.append(f"{s} {e.pts:+.2f} pts, {e.rate:.1%}")
-    rec("sensitivity", f"{rule.name}, rolling origin", "all six", "; ".join(rolled), None)
+    rec("sensitivity", f"{rule.name}, rolling origin", "all six", "; ".join(rolled), None,
+        fit_seasons="seasons before", judged_seasons="2021,2022,2023,2024")  # fmt: skip
 
     out.append("\n3. WHAT A FREEZE WOULD USE (refit on 2018-2024, slopes shrunk by reliability)")
     out += _weights_line(fit(df, rule, TUNE, B=500, shrink=True))
