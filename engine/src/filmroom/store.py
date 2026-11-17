@@ -65,12 +65,7 @@ class RawStore:
     ) -> Record:
         sha = hashlib.sha256(body).hexdigest() if body else None
         if sha:
-            path = self._blob_path(sha)
-            if not path.exists():
-                path.parent.mkdir(parents=True, exist_ok=True)
-                tmp = path.with_name(path.name + ".tmp")
-                tmp.write_bytes(gzip.compress(body, mtime=0))
-                os.replace(tmp, path)
+            self._write_blob(sha, body)
         rec = Record(
             fetched_at=iso_z(fetched_at or utc_now()),
             kind=kind,
@@ -87,6 +82,46 @@ class RawStore:
             f.flush()
             os.fsync(f.fileno())
         return rec
+
+    def _write_blob(self, sha: str, body: bytes) -> None:
+        path = self._blob_path(sha)
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_name(path.name + ".tmp")
+            tmp.write_bytes(gzip.compress(body, mtime=0))
+            os.replace(tmp, path)
+
+    def merge_from(self, src: RawStore) -> int:
+        """Add ``src``'s records this store lacks, with their bodies; return how many.
+
+        For pulling another host's snapshots in. Bodies are re-checked against their
+        hash on the way in. The manifest is rewritten (atomically) in fetch order, so
+        "newest last" still holds after records from two hosts interleave.
+        """
+        if not src.manifest.exists():
+            return 0
+        mine = (
+            self.manifest.read_text(encoding="utf-8").splitlines() if self.manifest.exists() else []
+        )
+        have = set(mine)
+        new = [ln for ln in src.manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        new = [ln for ln in dict.fromkeys(new) if ln not in have]
+        for ln in new:
+            rec = Record(**json.loads(ln))
+            if rec.sha256:
+                self._write_blob(rec.sha256, src.read(rec))
+        if new:
+            lines = sorted(
+                (ln for ln in mine + new if ln.strip()), key=lambda ln: json.loads(ln)["fetched_at"]
+            )
+            self.root.mkdir(parents=True, exist_ok=True)
+            tmp = self.manifest.with_name("manifest.jsonl.tmp")
+            with tmp.open("w", encoding="utf-8") as f:
+                f.write("".join(ln + "\n" for ln in lines))
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, self.manifest)
+        return len(new)
 
     def records(self, kind: str | None = None, *, ok_only: bool = False) -> Iterator[Record]:
         if not self.manifest.exists():

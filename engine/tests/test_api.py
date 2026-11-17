@@ -84,3 +84,17 @@ def test_game_odds_is_one_call_for_every_game(make_api, store):
     assert len(calls) == 1 and len(data) == 2
     assert rec.meta == {"markets": ["spreads", "totals"], "regions": ["us"]}
     assert budget.spent == 2
+
+
+def test_a_free_events_call_lets_the_reserve_stop_the_paid_one(make_api):
+    # what `odds lines` does: the account is down to 101, so 2 more would leave 99
+    def handler(req):
+        assert req.url.path.endswith("/events")
+        return httpx.Response(200, json=[], headers=quota_headers(101, 0))
+
+    budget = Budget(max_credits=4, reserve=100)
+    api, calls = make_api(handler, budget=budget)
+    api.events()
+    with pytest.raises(BudgetExceeded, match="fewer than 100"):
+        api.game_odds()
+    assert len(calls) == 1 and budget.spent == 0

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# On the Mac: copy the lab job's snapshots and log, merge them into this checkout's
+# raw store, and show the newest log lines (a silent cron shows up as an old date).
+#   ops/lab/pull [USER@HOST]
+set -euo pipefail
+
+host="${1:-luistap@corn-flakes.cs.utexas.edu}"
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+mirror="$repo/data/lab/${host#*@}"
+
+for s in odds_api espn_defaults; do
+    mkdir -p "$mirror/$s"
+    rsync -a "$host:film-room/data/raw/$s/" "$mirror/$s/"
+    (cd "$repo/engine" && uv run --quiet filmroom store merge "$mirror/$s" "$repo/data/raw/$s")
+done
+rsync -a "$host:film-room/data/logs/job.log" "$mirror/job.log"
+echo "--- last lines of the lab job log"
+tail -n 8 "$mirror/job.log"

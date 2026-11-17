@@ -12,7 +12,7 @@ import argparse
 import os
 import sys
 from collections import Counter
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import polars as pl
@@ -23,7 +23,7 @@ from filmroom.odds import backfill as bf
 from filmroom.odds.api import FANTASY_MARKETS, Budget, BudgetExceeded, OddsApi, OddsApiError
 from filmroom.odds.parse import stored_props
 from filmroom.schedule import Game, fetch_games_csv, parse_games_csv
-from filmroom.store import RawStore, utc_now
+from filmroom.store import RawStore, iso_z, utc_now
 
 NFLVERSE_SEASONS = "2018-2026"
 
@@ -150,6 +150,7 @@ def cmd_lines(args: argparse.Namespace) -> int:
     """Snapshot every upcoming game's spread and total (line movement, the line at the lock)."""
     api = OddsApi(api_key(), odds_store(), budget=Budget(args.max_credits, reserve=args.reserve))
     try:
+        api.events()  # free; its quota headers are what lets --reserve stop the paid call
         data, rec = api.game_odds(args.markets, args.regions)
     except (BudgetExceeded, OddsApiError) as e:
         print(f"stopped: {e}", file=sys.stderr)
@@ -475,6 +476,39 @@ def cmd_backtest_leakcheck(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def cmd_tick(args: argparse.Namespace) -> int:
+    """Cron, every 15 minutes: before each lock, save the lines and ESPN's projections."""
+    from filmroom import tick
+
+    now = datetime.fromisoformat(args.now) if args.now else utc_now()
+    games, warning = tick.fresh_games(nflverse_store(), now)
+    if warning:
+        print(f"{iso_z(now)} {warning}", file=sys.stderr)
+    due = tick.locks_due(games, now)
+    if due.is_empty():
+        return 0
+    print(f"{iso_z(now)} {tick.describe(due)}")
+    if args.dry_run:
+        return 0
+    rc = 0
+    if os.environ.get("ODDS_API_KEY"):
+        lines = argparse.Namespace(
+            markets=["spreads", "totals"], regions=["us"], max_credits=4, reserve=100
+        )
+        rc |= cmd_lines(lines)
+    else:
+        print("lines skipped: ODDS_API_KEY is not set", file=sys.stderr)
+        rc = 1
+    rc |= cmd_defaults_snapshot(argparse.Namespace(week=None))
+    return rc
+
+
+def cmd_store_merge(args: argparse.Namespace) -> int:
+    added = RawStore(Path(args.dst)).merge_from(RawStore(Path(args.src)))
+    print(f"{args.src} -> {args.dst}: {added} new records")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="filmroom")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -565,6 +599,19 @@ def build_parser() -> argparse.ArgumentParser:
     fps = fpp.add_subparsers(dest="fantasypros_cmd", required=True)
     sp = fps.add_parser("pull", help="store db_fpecr.parquet and db_playerids.csv")
     sp.set_defaults(func=cmd_fantasypros_pull)
+
+    sp = sub.add_parser("tick", help="scheduled job: lines and ESPN projections before each lock")
+    sp.add_argument("--now", help="pretend it is this ISO time (UTC), for checking the schedule")
+    sp.add_argument("--dry-run", action="store_true", help="say what is due, fetch nothing")
+    sp.set_defaults(func=cmd_tick)
+
+    st = sub.add_parser("store", help="raw store upkeep").add_subparsers(
+        dest="store_cmd", required=True
+    )
+    sp = st.add_parser("merge", help="add another store's records (e.g. the lab host's)")
+    sp.add_argument("src")
+    sp.add_argument("dst")
+    sp.set_defaults(func=cmd_store_merge)
 
     bt = sub.add_parser("backtest", help="point-in-time backtests").add_subparsers(
         dest="backtest_cmd", required=True
