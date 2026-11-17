@@ -367,7 +367,21 @@ Not used: home/away defensive splits, public betting percentages, ADP.
       and forecast wind;
     - K: nudged by the line and forecast wind.
 
-    Freeze it before 2025 is touched.
+    Freeze it before 2025 is touched. (Superseded Nov 17, late: the forward
+    candidate is `candidate-fp-open`, under Evaluation.)
+- **Proposed (Nov 17, late). FantasyPros' Sunday consensus is a call input
+  at QB, RB, WR and TE.**
+  - Source: FantasyPros' own past weekly pages, stamped about 1 PM ET Sunday
+    (`docs/research.md`, "FantasyPros' Sunday consensus archive").
+  - It nudges ESPN's projection toward the consensus rank, read as ESPN
+    points. A freeze would move ESPN about 40% of the way at RB, about 45%
+    at QB and TE, and about 65% at WR.
+  - It survived the 2018–2021 screen at those four positions, not at K or
+    D/ST.
+  - Friday scrapes show the same pattern (leak check), so it is the gain
+    from blending forecasts.
+  - For the app: "the experts' consensus" is a signal with a direction and
+    points, like the line.
 
 ## Evaluation
 
@@ -464,6 +478,22 @@ Not used: home/away defensive splits, public betting percentages, ADP.
       2025 week 5 missing; or
     - The Odds API's historical lines at each lock (about 14K credits, in
       the planned $59 month).
+- **Proposed (Nov 17, late). The forward candidate is `candidate-fp-open`:**
+  the Nov 17 candidate, plus FantasyPros' Sunday consensus at QB/RB/WR/TE,
+  plus opening lines in pairs across kickoff windows. It was named before
+  its 2022–2024 run.
+  - On 2022–2024: **+0.88 points per disagreement** (week bootstrap +0.64
+    to +1.13), right on 54.4% of 18,263. Every season is above 0 (2024 is
+    the weakest at +0.69). RB/WR/TE gain +0.79.
+  - Power on the decided run is about 100% at that edge and 90% at two
+    thirds of it, so power no longer holds up the freeze.
+  - Before a freeze, Luis decides:
+    - the 2025–26 line source (above);
+    - whether to freeze now or wait for the Sleeper rewrite check (after
+      week 11, Nov 24).
+  - Then: `freeze --rule candidate-fp-open --positions QB,RB,WR,TE,K,D/ST
+    --confirm-seasons 2025-2026 --goal more_points`, commit, and run
+    `confirm` once.
 - **Decided (Nov 12).** What a call is and when it's right:
   - The graded unit is a start/sit pair: two players at the same position on
     the same fantasy team and week.

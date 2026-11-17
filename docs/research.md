@@ -726,14 +726,107 @@ isn't public either, the input nudges nothing, as before.
 - Power on the decided run (2025 + 2026 weeks 1–9, points): **91%** at
   this edge, 60% at two thirds of it. It was 67% and 36%.
 - Caveats:
-  - 2022–2024 has now judged about 70 looks, so the point estimate is
-    optimistic.
+  - 2022–2024 has now judged 82 rows of the experiment log (many are
+    breakdowns of one run), so the point estimate is optimistic.
   - The gain over the old rule on the same pairs only just touches 0.
   - The held-out seasons' opens are Betr's, noisier than the bet365 opens
     the slopes were fit on, and 2025 week 5 has none. The line source for
     2025–26 needs deciding before the freeze. The options are Betr with
     this open-to-close map, or The Odds API's historical lines at each lock
     (about 14K credits, inside the planned $59 month).
+
+### FantasyPros' Sunday consensus archive (Nov 17, late)
+
+`filmroom fantasypros sunday pull | check`, `backtest endpoint screen
+--input fp_gap`, `backtest endpoint dev --rule candidate-fp |
+candidate-fp-open` (`engine/src/filmroom/fp_sunday.py`). Outputs in
+`data/derived/`: `fp_sunday_check_*.txt`, `endpoint_dev_fp_2018_2024.txt`,
+`endpoint_dev_fp_open_2018_2024.txt`.
+
+**The archive.** *Checked*
+- FantasyPros' past weekly pages: QB, PPR RB/WR/TE, K and D/ST, 2018–2024 and
+  2025–2026 weeks 1–9. That's 900 pages, crawled 5 s apart after reading
+  robots.txt.
+- Each page embeds the consensus as JSON with one page stamp,
+  `last_updated_ts`. 687 of 723 readable 2018–2024 pages are stamped on a
+  Sunday, 12:41 PM to 1:01 PM ET, median 12:59.
+- The page's team, opponent and kickoff fields are the player's *current*
+  ones (a 2022 page has Cooper Kupp on SEA), so only the player id and rank
+  fields are used.
+- Stamp rule: a page counts from 60 minutes before its stamp, the allowance
+  ESPN's projection gets.
+  - Thursday, Saturday and morning international players get no consensus.
+  - Pages edited after the week's games serve no lock: 2018 weeks 1–2 and
+    some 2019–2020 pages.
+  - Pages stamped a few seconds after 1 PM ET (2022–2024 have 10–13 a
+    season) don't serve that week's 1 PM players.
+- 15 pages came back 200 with no players at all. Refetching fixed 9; six
+  2021 pages stay empty after two tries.
+- 99.2–100% of ranked rows map to an ESPN id (2025–26: K 82%, because
+  db_playerids lacks some new kickers).
+- Independent check: Sunday ranks vs the same week's Friday scrape
+  (DynastyProcess), top 40. Median Spearman 0.983 over 286 pages (2025–26:
+  0.987), lowest 0.854, so no week is mislabeled.
+- Experts per page grew from about 26 (2018) to about 45 (2024).
+
+**As an input.** `fp_gap` is the consensus rank in ESPN's points (ESPN's
+projection at that rank that week) minus ESPN's projection.
+
+**Screen, 2018–2021 only.** ESPN's miss per point of `fp_gap`, holding the
+candidate's inputs fixed; Benjamini–Hochberg q = 0.10 over the six
+positions:
+
+| Position | Slope (95% CI) | Per 1 SD | p | |
+|---|---|---|---|---|
+| QB | +0.45 (0.17–0.73) | +0.57 | 0.0015 | survives |
+| RB | +0.39 (0.22–0.56) | +0.61 | <0.0001 | survives |
+| WR | +0.66 (0.54–0.79) | +0.90 | <0.0001 | survives |
+| TE | +0.45 (0.18–0.71) | +0.48 | 0.0010 | survives |
+| K | −0.06 | | 0.64 | out |
+| D/ST | +0.23 | | 0.32 | out |
+
+The screen ran before the empty pages were refetched (about 2% of the
+2018–2021 pages counted as unknown).
+
+**Leak check, 2020–2021.** The same screen with DynastyProcess's Friday
+scrape, which is stamped two days earlier, on the same player-weeks:
+- Friday: QB +0.15, RB +0.22, WR +0.48, TE +0.35, each interval above 0.
+- Sunday: QB +0.12, RB +0.63, WR +0.76, TE +0.33.
+- The two gaps correlate 0.47 (QB) to 0.88 (WR).
+- So the edge is blending the expert consensus with ESPN. Sunday adds two
+  days of news.
+- The earlier "FantasyPros ties ESPN" result was about *replacing* ESPN, not
+  blending with it.
+
+**Combined test, fit 2018–2021, judged 2022–2024.** Both rules were fixed
+before this run, and `candidate-fp-open` was named in advance as the one
+that goes forward. *Checked*
+
+| Rule | Points per disagreement | Right | Against its base, same pairs |
+|---|---|---|---|
+| `candidate-nov17` (before) | +0.65 (+0.27 to +1.03) | 53.3% of 9,821 | |
+| `candidate-nov17-open` | +0.86 (+0.48 to +1.21) | 54.3% of 9,334 | +0.53 vs nov17 |
+| `candidate-fp` | +0.79 (+0.53 to +1.06) | 53.9% of 18,671 | +0.77 (+0.46 to +1.09) vs nov17 |
+| `candidate-fp-open` | **+0.88 (+0.64 to +1.13)** | 54.4% of 18,263 | +0.75 (+0.43 to +1.06) vs nov17-open |
+
+`candidate-fp-open` by group, season and sensitivity:
+- QB +1.41 (+0.68 to +2.07);
+- RB/WR/TE +0.79 (+0.44 to +1.13), 53.9% of 12,210, the first clear win
+  over ESPN at those positions;
+- K +1.04; D/ST +0.55 (includes 0).
+- By season: 2022 +0.99, 2023 +1.00, 2024 +0.69 (+0.20 to +1.10). Rolling
+  origin: 2021 +1.27, 2022 +0.99, 2023 +1.00, 2024 +0.66.
+- Same-day closes: +0.90. Opens kept out of Thursday locks: +0.86.
+  Same-lock pairs: +0.96.
+- Plausibility: right on 57.3% of all 138,743 close pairs (ESPN 56.1%), far
+  under the 65% alarm.
+- Disagreements doubled (18,263, from 9,334): FantasyPros moves picks at
+  RB/WR/TE, where nothing else did.
+- Power on the decided run (2025 + 2026 weeks 1–9, points): about 100% at
+  this edge, 90% at two thirds of it. 2025 alone: 98% and 75%.
+- A freeze would use, refit 2018–2024 and shrunk:
+  - `fp_gap` QB +0.44, RB +0.38, WR +0.64, TE +0.45;
+  - the QB line +0.33 on the close, +0.08 on the open.
 
 ### Other sources looked at (Nov 17, research agent)
 
