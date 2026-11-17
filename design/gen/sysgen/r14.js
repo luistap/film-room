@@ -1,0 +1,512 @@
+// Round 14 · Flows. The screens between installing Film Room and a normal week, one row per item,
+// 2–3 variants each (A, B, C are all new; none is current): first run, adding a public league, a
+// private league's sign-in, picking your team, the notification permission prompt, where settings
+// opens from, the Sunday Live Activity handover, and trade suitors beyond the suitor clip.
+// Drawn with the round 12 picks applied (k14.js). Data: the round 7, 9, 10 and 11 files already on disk.
+const K = require('./core');
+const F = require('./c_film');
+const R7 = require('./r7');
+const R9 = require('./r9');
+const R10 = require('./r10');
+const R11 = require('./r11');
+const X = require('./k14');
+const D9 = require('../r9/r9.json');
+const { C, logo, blob, HEAD, glassBg, rPath, rLine, rEllipse, strokePaths, arrowHead, markerLoop, tabBar, topBar, segmented } = K;
+const { T, families, mono, pips, chalkPanel, chalkSvg, chalkAttr, ringImg, ringLogo, chalkHead, EXTRA, LD, AB, spark, last5, avg } = R7;
+const { cond, cap, f1, V } = R10;
+const { board, head, phone, text, swap, WEEKG, TOP, TABS, glassCard, flowCard, scrim, sheet, sheetTitle, btn, link, field, toggle, chev, gear, bellIcon, navTop, appTile, otherLeague, sysAlert, NOTIF_ALERT, notif, lockClock, lockCorners, GLASS_CARD } = X;
+
+const TEAMS = Object.entries(LD.M).map(([id, g]) => ({ id: Number(id), ab: AB[id], team: g.team, mgr: g.mgr }));
+const hand = (t, size, col, style = '') => `<div style="position: absolute; font-family: ${T.hand}; font-size: ${size}px; font-weight: 700; line-height: 1.05; color: ${col}; white-space: nowrap; ${style}">${t}</div>`;
+const marker = (t, style, size = 18) => `<div style="position: absolute; ${style}; font-family: ${T.marker}; font-size: ${size}px; line-height: 1.05; color: #FFFFFF; white-space: nowrap; z-index: 14">${t}</div>`;
+const markerSvg = (w, h, d, style) => `<svg aria-hidden="true" width="${w}" height="${h}" style="position: absolute; ${style}; pointer-events: none; overflow: visible; z-index: 14">${F.ink(d)}</svg>`;
+const film = () => F.filmLayer();
+const at = (style, inner) => `<div style="position: absolute; ${style}">${inner}</div>`;
+const LEAGUE = 'LA Crib Cup v4';
+const logoStack = (size = 26) => `<span style="display: flex">${TEAMS.map((t, i) => `<span style="${i ? `margin-left: -${Math.round(size * 0.3)}px;` : ''} display: flex">${logo(t.ab, size, `box-shadow: 0 0 0 2px #121214`)}</span>`).join('')}</span>`;
+
+// ---------- 1 · First run ----------
+function faceOffPanel(w, h) {
+  const arrow = strokePaths(rPath(`M${w / 2} ${h - 46} Q${w / 2 - 60} ${h - 40} ${w / 2 - 74} ${h - 86}`, { seed: 4 }).concat([arrowHead(w / 2 - 75, h - 90, -1.75, 9)]), C.green, 2.2, chalkAttr(0.9));
+  return chalkPanel('left: 18px; top: 0', w, h, `${chalkSvg(w, h, arrow)}
+${at('left: 46px; top: 24px', ringImg(HEAD['Jameson Williams'], 100, C.green, { seed: 3 }))}
+${at('right: 54px; top: 46px', ringImg(HEAD['Jakobi Meyers'], 70, T.chalk, { seed: 6, img: R9.GRAY }))}
+${hand('Jameson', 24, T.chalk, 'left: 66px; top: 144px')}
+${hand('Meyers', 21, T.chalkMuted, 'right: 64px; top: 136px')}
+${hand('start him', 28, C.green, `left: ${w / 2 + 6}px; top: ${h - 62}px`)}`, { yard: false });
+}
+function firstA() {
+  return phone(`${film()}
+<div style="position: absolute; left: 0; right: 0; top: 86px; height: 250px">${faceOffPanel(394, 250)}</div>
+<div style="position: absolute; left: 24px; right: 24px; top: 362px; display: flex; flex-direction: column; gap: 12px">
+  ${cond('Film Room', 62)}
+  ${text('Start and sit calls for your ESPN league. A call appears only when the signals agree, it shows its reasons, and it gets graded every Tuesday.', { size: 16.5 })}
+  <div style="display: flex; flex-direction: column; gap: 9px; margin-top: 6px">
+    ${[['▲', C.green, 'A call only when the signals agree'], ['✓', T.ink, 'Every call graded, right or wrong'], ['●', T.muted, 'Every reason shown, with its evidence']].map(([g, c, t]) => `<div style="display: flex; align-items: baseline; gap: 12px"><span style="width: 16px; font-family: ${T.cond}; font-size: 18px; font-weight: 800; color: ${c}">${g}</span>${text(t, { size: 15.5, color: T.ink })}</div>`).join('')}
+  </div>
+</div>
+<div style="position: absolute; left: 24px; right: 24px; top: 724px; display: flex; flex-direction: column; gap: 6px">
+  ${btn('Add your ESPN league', { primary: true })}
+  ${link('Look at a sample week first')}
+</div>
+${mono('Reads ESPN. Never posts to your league.', { style: 'position: absolute; left: 0; right: 0; top: 858px; text-align: center' })}`);
+}
+const SIG = [
+  { name: 'Role', dir: 1, pts: 1.4, why: 'Snaps 85% vs 71%, air yards 43% vs 24%', conf: 'last 5 games · Fri' },
+  { name: 'Market', dir: 1, pts: 0.9, why: 'Props 13.6 vs 11.9', conf: '6 books · Sun 7:10a' },
+  { name: 'Matchup', dir: -1, pts: 0.5, why: 'NE allows 38.4 to WRs, TEN 40.7', conf: '9 games · shrunk' },
+];
+// round 12 row 2 B (signal lines) with row 3 B (color is direction only: points against are red)
+const sigLine = (s, first) => `<div style="display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; padding: 10px 0; ${first ? '' : `border-top: 1px solid ${T.line}`}">
+  <span style="font-family: ${T.cond}; font-size: 18px; font-weight: 800; color: ${s.dir > 0 ? C.green : C.red}">${s.dir > 0 ? '▲' : '▼'}</span>
+  <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">${cond(s.name, 19, { w: 700 })}<span style="font-size: 12.5px; color: ${T.sub}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${s.why}</span>${mono(s.conf, { size: 9.5 })}</span>
+  ${cond(`${s.dir > 0 ? '+' : '−'}${f1(s.pts)}`, 22, { w: 700, color: s.dir > 0 ? C.green : C.red })}
+</div>`;
+const sigCard = (style) => glassCard(style, `<div style="padding: 4px 14px 0">${SIG.map((s, i) => sigLine(s, i === 0)).join('')}</div>`);
+const dots = (n, on) => `<div role="img" aria-label="Page ${on + 1} of ${n}" style="display: flex; gap: 8px; justify-content: center">${Array.from({ length: n }, (_, i) => `<span style="width: ${i === on ? 22 : 8}px; height: 8px; border-radius: 4px; background: ${i === on ? T.ink : 'rgba(255,255,255,0.3)'}"></span>`).join('')}</div>`;
+function firstB() {
+  return phone(`${film()}
+<div style="position: absolute; left: 24px; right: 24px; top: 92px; display: flex; flex-direction: column; gap: 10px">
+  ${mono('1 of 3', { color: T.sub, w: 700 })}
+  ${cond('A call only when<br>the signals agree', 44, { lh: 0.98, style: 'white-space: normal' })}
+  ${text('Each signal is one line: which way it points, how many points, why, and how much evidence is behind it.', { size: 15.5 })}
+</div>
+${sigCard('left: 18px; right: 18px; top: 300px; height: 230px')}
+<div style="position: absolute; left: 18px; right: 18px; top: 546px; display: flex; align-items: center; gap: 10px">${F.chip('g', '▲ 1.8')}${pips(2, 3)}${mono('2 of 3 agree → start Jam. Williams', { color: T.sub })}</div>
+${text('When they split, the clip says No call and names what would settle it.', { size: 15, style: 'position: absolute; left: 24px; right: 24px; top: 588px' })}
+<div style="position: absolute; left: 0; right: 0; top: 724px">${dots(3, 0)}</div>
+<div style="position: absolute; left: 24px; right: 24px; top: 760px; display: flex; align-items: center; justify-content: space-between">${link('Skip', { color: T.sub })}${btn('Next', { w: 150, primary: true })}</div>
+${mono('Next: graded every Tuesday · add your league', { style: 'position: absolute; left: 0; right: 0; top: 858px; text-align: center' })}`);
+}
+function firstC() {
+  const pillOld = `${logo('LT', 30)}LA CRIB CUP v4`;
+  const pillNew = `<span style="width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.12); display: inline-flex; align-items: center; justify-content: center; font-size: 13px">▶</span>SAMPLE · WEEK 10`;
+  const body = swap(WEEKG, pillOld, pillNew);
+  const banner = glassCard('left: 14px; right: 14px; top: 740px; height: 92px; z-index: 12', `<div style="position: absolute; left: 16px; top: 13px; right: 150px; display: flex; flex-direction: column; gap: 4px">${cond('A sample week', 21, { w: 700 })}<span style="font-size: 13px; line-height: 1.3; color: ${T.sub}">A real league's week 10, so you can look around first.</span></div><div style="position: absolute; right: 12px; top: 20px">${btn('Add yours', { w: 128, h: 50, primary: true, size: 16 })}</div>`, { r: 22 });
+  return body.replace(/<nav aria-label="Tabs"/, `${banner}<nav aria-label="Tabs"`);
+}
+const row1 = {
+  item: 'First run', h: 932,
+  question: 'What do you see the first time you open Film Room?',
+  variants: [
+    { name: 'one welcome, then add a league', what: 'One screen says what Film Room is; the button adds your league.', body: firstA() },
+    { name: 'three short pages', what: 'What a call is, how it is graded, then add your league.', body: firstB() },
+    { name: 'a sample week first', what: 'Open straight into a real sample week; add yours from the banner.', body: firstC() },
+  ],
+};
+
+// ---------- 2 · Adding a league (public) ----------
+const withSheet = (base, sh) => swap(base, '\n<div aria-hidden="true" style="position: absolute; top: 11px; left: 152px;', `${scrim(0.5)}${sh}\n<div aria-hidden="true" style="position: absolute; top: 11px; left: 152px;`);
+const found = () => flowCard(`<div style="padding: 14px; display: flex; flex-direction: column; gap: 8px">
+  <div style="display: flex; justify-content: space-between">${mono('Found · public league', { color: C.green, w: 700 })}${mono('ESPN')}</div>
+  ${cond(LEAGUE, 26)}
+  <div style="display: flex; align-items: center; justify-content: space-between">${text('10 teams · PPR · 2026', { size: 14 })}${logoStack(24)}</div>
+</div>`);
+function addA() {
+  return withSheet(firstA(), sheet({ top: 442, title: 'Add a league', content: `
+  ${sheetTitle('Add a league', 'Paste your league’s link from ESPN, or just its number.')}
+  ${field('ESPN league link or ID', 'fantasy.espn.com/football/league?leagueId=1234567')}
+  ${found()}
+  ${btn(`Add ${LEAGUE}`, { primary: true })}` }));
+}
+function addB() {
+  // the iOS share sheet over a league page in a browser: Film Room is one of the targets (blank tiles are other apps)
+  const page = `<div style="position: absolute; inset: 0; background: #111113"></div>
+<div style="position: absolute; left: 16px; right: 16px; top: 58px; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.10); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; color: ${T.sub}"><svg width="11" height="13" viewBox="0 0 12 14" aria-hidden="true"><rect x="1.5" y="6" width="9" height="7" rx="1.6" fill="${T.sub}"></rect><path d="M3.6 6 V4.2 a2.4 2.4 0 0 1 4.8 0 V6" fill="none" stroke="${T.sub}" stroke-width="1.5"></path></svg>fantasy.espn.com</div>
+${[0, 1, 2, 3].map((i) => `<div aria-hidden="true" style="position: absolute; left: 20px; right: ${i % 2 ? 120 : 40}px; top: ${130 + i * 46}px; height: 24px; border-radius: 6px; background: rgba(255,255,255,0.07)"></div>`).join('')}
+${mono('your league’s page in a browser (theirs)', { style: 'position: absolute; left: 20px; top: 306px' })}`;
+  const target = (inner, name, on) => `<span style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 70px">${on ? `<span style="border-radius: 16px; box-shadow: 0 0 0 3px ${T.you}">${inner}</span>` : inner}<span style="font-size: 11.5px; color: ${on ? T.ink : T.muted}; white-space: nowrap">${name}</span></span>`;
+  const blank = `<span style="width: 62px; height: 62px; border-radius: 15px; background: rgba(255,255,255,0.12); display: block"></span>`;
+  const share = `<section aria-label="Share sheet" style="position: absolute; left: 0; right: 0; top: 452px; bottom: 0; z-index: 12; border-radius: 34px 34px 0 0; ${glassBg('rgba(34,34,38,0.86)')}; padding: 18px 18px 0">
+  <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid ${T.line}"><span style="width: 46px; height: 46px; border-radius: 10px; background: rgba(255,255,255,0.12)"></span><span style="display: flex; flex-direction: column; gap: 2px">${text(LEAGUE, { size: 15.5, w: 600, color: T.ink })}${text('fantasy.espn.com', { size: 13, color: T.muted })}</span><span style="margin-left: auto">${K.closeX({ tint: 'rgba(60,60,66,0.6)' })}</span></div>
+  <div style="display: flex; justify-content: space-between; padding: 18px 2px 14px">${target(appTile(62), 'Film Room', true)}${target(blank, '', false)}${target(blank, '', false)}${target(blank, '', false)}${target(blank, '', false)}</div>
+  <div style="border-radius: 14px; background: rgba(255,255,255,0.08)">${['Copy', 'Add to Reading List', 'Add Bookmark'].map((t, i) => `<div style="height: 48px; padding: 0 16px; display: flex; align-items: center; ${i ? `border-top: 1px solid ${T.line}` : ''}; font-size: 16px; color: ${T.ink}">${t}</div>`).join('')}</div>
+</section>
+${marker('Film Room opens with it filled in', 'left: 22px; top: 372px; transform: rotate(-3deg)', 19)}`;
+  return phone(`${page}${scrim(0.25)}${share}`, { bg: '#111113' });
+}
+function addC() {
+  const w = 390, h = 168;
+  const url = `<div style="position: absolute; left: 14px; top: 26px; font-family: ${T.hand}; font-size: 24px; font-weight: 600; color: ${T.chalkSub}; white-space: nowrap">…/football/league?leagueId=<span style="color: ${T.chalk}; font-weight: 700">1234567</span></div>`;
+  const ring = strokePaths(rEllipse(318, 40, 108, 44, { seed: 7, roughness: 1.2 }), T.chalk, 2, chalkAttr(0.85));
+  const arr = strokePaths(rPath('M300 128 Q296 96 310 66', { seed: 5 }).concat([arrowHead(311, 62, -1.3, 8)]), T.chalk, 1.8, chalkAttr(0.8));
+  const guide = chalkPanel('left: 0; top: 0', w, h, `${chalkSvg(w, h, ring + arr)}${url}${hand('this number is your league', 22, T.chalk, 'left: 40px; top: 118px')}`, { yard: false });
+  const paste = `<button style="display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border-radius: 23px; ${glassBg('rgba(255,255,255,0.10)')}; font-size: 16px; font-weight: 600; color: #FFFFFF"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="2" y="3" width="12" height="14" rx="2" fill="none" stroke="#FFF" stroke-width="1.6"></rect><rect x="5" y="1" width="6" height="4" rx="1.2" fill="#FFF"></rect></svg>Paste</button>`;
+  return withSheet(firstA(), sheet({ top: 412, title: 'Add a league', content: `
+  ${sheetTitle('Add a league', 'Copy your league’s link from ESPN (any page of the league works), then paste it here.')}
+  <div style="display: flex; align-items: center; gap: 12px">${paste}${text('Nothing pasted yet', { size: 14, color: T.muted })}</div>
+  <div style="position: relative; height: ${h}px">${guide}</div>
+  ${text('A private league asks for your ESPN sign-in next.', { size: 13.5, color: T.muted })}` }));
+}
+const row2 = {
+  item: 'Adding a league (public)', h: 932,
+  question: 'How do you add a public ESPN league?',
+  variants: [
+    { name: 'paste the link', what: 'Paste the link or ID; Film Room shows the league it found before you add it.', body: addA() },
+    { name: 'share from ESPN', what: 'Share the league page to Film Room (a share extension); nothing to copy.', body: addB() },
+    { name: 'paste, with a chalk guide', what: 'A paste button, and the board shows which part of the link matters.', body: addC() },
+  ],
+};
+
+// ---------- 3 · A private league's sign-in ----------
+function privA() {
+  const web = `<div style="position: relative; height: 420px; border-radius: 16px; overflow: hidden; background: #F2F2F4; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12)">
+  <div style="height: 40px; background: #E4E4E8; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13.5px; color: #3A3A40"><svg width="10" height="12" viewBox="0 0 12 14" aria-hidden="true"><rect x="1.5" y="6" width="9" height="7" rx="1.6" fill="#3A3A40"></rect><path d="M3.6 6 V4.2 a2.4 2.4 0 0 1 4.8 0 V6" fill="none" stroke="#3A3A40" stroke-width="1.5"></path></svg>espn.com</div>
+  ${[[60, 150], [120, 300], [176, 300], [244, 300]].map(([y, w], i) => `<div aria-hidden="true" style="position: absolute; left: ${(390 - 40 - w) / 2}px; top: ${y}px; width: ${w}px; height: ${i === 3 ? 46 : i ? 46 : 22}px; border-radius: ${i === 3 ? 23 : 8}px; background: ${i === 3 ? '#B9B9C0' : i ? '#FFFFFF' : '#D0D0D6'}; box-shadow: ${i && i < 3 ? 'inset 0 0 0 1px #CFCFD6' : 'none'}"></div>`).join('')}
+  <div style="position: absolute; left: 0; right: 0; top: 330px; text-align: center">${mono('ESPN’s own sign-in page', { color: '#6B6B72' })}</div>
+</div>`;
+  return withSheet(WEEKG, sheet({ top: 188, title: 'Sign in to ESPN', content: `
+  ${sheetTitle('Sign in to ESPN', 'League 2 is private. Sign in once; Film Room keeps only ESPN’s two sign-in cookies, in this phone’s Keychain.')}
+  ${web}
+  ${mono('Kept: espn_s2 and SWID · not your password', { color: T.sub })}` }));
+}
+function privB() {
+  const w = 390, h = 210;
+  const steps = ['On a computer, sign in at espn.com', 'Open the developer tools, then Cookies', 'Copy espn_s2 and SWID'];
+  const guide = chalkPanel('left: 0; top: 0', w, h, `${hand('Where they are', 25, T.chalk, 'left: 16px; top: 12px')}${steps.map((s, i) => `<div style="position: absolute; left: 16px; right: 12px; top: ${54 + i * 48}px; display: flex; gap: 10px; align-items: baseline; font-family: ${T.hand}; font-size: 21px; font-weight: 600; color: ${T.chalk}"><span style="font-weight: 700; color: ${T.chalkMuted}">${i + 1}</span>${s}</div>`).join('')}`, { yard: false });
+  return phone(`${film()}${navTop('League 2', 'Leagues')}
+<div style="position: absolute; left: 20px; right: 20px; top: 166px; display: flex; flex-direction: column; gap: 16px">
+  ${text('This league is private. ESPN lets an app read it with two cookies from your signed-in browser.', { size: 15.5 })}
+  ${field('espn_s2', 'AEBxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', { type: 'password' })}
+  ${field('SWID', '{XXXXXXXX-XXXX-XXXX-XXXX}', { type: 'password' })}
+  <div style="position: relative; height: ${h}px">${guide}</div>
+  ${btn('Check and add', { primary: true })}
+</div>`);
+}
+function privC() {
+  const bubble = `<div style="align-self: flex-end; max-width: 300px; padding: 10px 14px; border-radius: 20px 20px 6px 20px; background: #2C6BED; font-size: 14.5px; line-height: 1.35; color: #FFFFFF">Could you make our league viewable to the public in ESPN’s league settings? Then Film Room can read it without anyone signing in.</div>`;
+  return phone(`${film()}${navTop('League 2', 'Leagues')}
+<div style="position: absolute; left: 20px; right: 20px; top: 166px; display: flex; flex-direction: column; gap: 16px">
+  ${text('This league is private. Pick one way in:', { size: 15.5 })}
+  ${flowCard(`<div style="padding: 16px; display: flex; flex-direction: column; gap: 10px">${mono('1 · You', { color: T.sub, w: 700 })}${cond('Sign in with ESPN', 26)}${text('Once, on this phone. Film Room keeps two sign-in cookies, not your password.', { size: 14 })}${btn('Sign in', { primary: true, h: 48 })}</div>`)}
+  ${flowCard(`<div style="padding: 16px; display: flex; flex-direction: column; gap: 10px">${mono('2 · Your commissioner', { color: T.sub, w: 700 })}${cond('Ask to open it up', 26)}${text('If the league is viewable to the public, nobody signs in. Everyone in it gets the same view.', { size: 14 })}${bubble}${btn('Send this message', { h: 48 })}</div>`)}
+</div>`);
+}
+const row3 = {
+  item: 'A private league’s sign-in', h: 932,
+  question: 'How does a private league get your ESPN sign-in (espn_s2 and SWID)?',
+  variants: [
+    { name: 'sign in with ESPN', what: 'ESPN’s page in a sheet; Film Room keeps the two cookies in the Keychain.', body: privA() },
+    { name: 'paste the two cookies', what: 'Two fields and a chalk guide to finding them on a computer.', body: privB() },
+    { name: 'sign in, or ask the commissioner', what: 'Two ways in, including one where nobody hands over a sign-in.', body: privC() },
+  ],
+};
+
+// ---------- 4 · Picking your team ----------
+function pickA() {
+  const rows = TEAMS.map((t) => {
+    const me = t.ab === 'LT';
+    return `<div style="display: grid; grid-template-columns: 36px minmax(0, 1fr) 24px; gap: 12px; align-items: center; height: 50px; padding: 0 12px; border-top: 1px solid ${T.line}; ${me ? `background: rgba(139,124,255,0.14)` : ''}">
+    ${logo(t.ab, 34, me ? `box-shadow: 0 0 0 2px ${T.you}` : '')}
+    <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0">${cond(t.team, 18, { w: 700, style: 'overflow: hidden; text-overflow: ellipsis' })}${text(t.mgr, { size: 12.5, color: T.muted })}</span>
+    <span style="font-size: 18px; color: ${T.you}; text-align: right">${me ? '✓' : ''}</span>
+  </div>`;
+  }).join('').replace('border-top: 1px solid', 'border-top: 0 solid');
+  return withSheet(firstA(), sheet({ top: 216, title: 'Which team is yours?', content: `
+  ${sheetTitle('Which team is yours?', `${LEAGUE} · 10 teams`)}
+  ${flowCard(rows, { style: 'overflow: hidden' })}
+  ${btn('That’s me', { primary: true })}` }));
+}
+function pickB() {
+  const w = 394, h = 470, cx = w / 2, cy = 236;
+  const spots = TEAMS.map((t, i) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / TEAMS.length;
+    return { ...t, x: cx + Math.cos(a) * 148, y: cy + Math.sin(a) * 168 };
+  });
+  const huddle = strokePaths(rEllipse(cx, cy, 200, 236, { seed: 4, roughness: 1.4 }), T.chalk, 1.4, chalkAttr(0.3));
+  const meSpot = spots.find((s) => s.ab === 'LT');
+  const arr = strokePaths(rPath(`M${cx + 6} ${cy - 18} Q${cx + 20} ${meSpot.y + 70} ${meSpot.x + 18} ${meSpot.y + 40}`, { seed: 6 }).concat([arrowHead(meSpot.x + 16, meSpot.y + 37, -2.2, 8)]), T.chalk, 1.8, chalkAttr(0.8));
+  const nodes = spots.map((s) => {
+    const me = s.ab === 'LT', size = me ? 52 : 44;
+    return `${at(`left: ${(s.x - size / 2 - 7).toFixed(1)}px; top: ${(s.y - size / 2 - 7).toFixed(1)}px`, ringLogo(s.ab, size, me ? T.you : 'rgba(237,237,228,0.55)', { seed: s.id + 2, w: me ? 2.6 : 1.6 }))}${hand(s.ab, 17, me ? '#B3A9FF' : T.chalkMuted, `left: ${(s.x - 30).toFixed(1)}px; width: 60px; text-align: center; top: ${(s.y + size / 2 + 6).toFixed(1)}px`)}`;
+  }).join('');
+  const panel = chalkPanel('left: 18px; top: 0', w, h, `${chalkSvg(w, h, huddle + arr)}${nodes}${hand('which one<br>is you?', 26, T.chalk, `left: ${cx - 56}px; top: ${cy - 40}px; text-align: center; width: 112px`)}`, { yard: false });
+  return phone(`${film()}${navTop('Pick your team', 'Back')}
+<div style="position: absolute; left: 0; right: 0; top: 170px; height: ${h}px">${panel}</div>
+<div style="position: absolute; left: 18px; right: 18px; top: 660px; display: flex; flex-direction: column; gap: 12px">
+  ${flowCard(`<div style="padding: 12px 14px; display: flex; align-items: center; gap: 12px">${logo('LT', 40, `box-shadow: 0 0 0 2px ${T.you}`)}<span style="display: flex; flex-direction: column; gap: 2px">${cond('LT', 22)}${text('Luis Tapia · 8–1 · 1st', { size: 13.5 })}</span><span style="margin-left: auto; color: ${T.you}; font-size: 20px">✓</span></div>`)}
+  ${btn('That’s me', { primary: true })}
+</div>`);
+}
+function pickC() {
+  return phone(`${film()}
+<div style="position: absolute; left: 24px; right: 24px; top: 104px; display: flex; flex-direction: column; gap: 8px">${mono('Matched from your ESPN sign-in', { color: T.sub, w: 700 })}${cond('Is this you?', 52)}</div>
+<div style="position: absolute; left: 0; right: 0; top: 250px; display: flex; flex-direction: column; align-items: center; gap: 14px">
+  ${ringLogo('LT', 132, T.you, { seed: 5, w: 3 })}
+  ${cond('LT', 40)}
+  ${text(`Luis Tapia · 8–1 · 1st in ${LEAGUE}`, { size: 15.5 })}
+</div>
+<div style="position: absolute; left: 24px; right: 24px; top: 690px; display: flex; flex-direction: column; gap: 6px">${btn('Yes, that’s me', { primary: true })}${link('Pick a different team')}</div>
+${mono('Public leagues have no sign-in, so they use A or B', { style: 'position: absolute; left: 0; right: 0; top: 858px; text-align: center' })}`);
+}
+const row4 = {
+  item: 'Picking your team', h: 932,
+  question: 'After a league is added, how do you say which team is yours?',
+  variants: [
+    { name: 'a list', what: 'Every team with its manager; check yours.', body: pickA() },
+    { name: 'the huddle board', what: 'Every logo on the chalkboard; tap yours.', body: pickB() },
+    { name: 'we found you', what: 'After a private sign-in ESPN knows your team, so just confirm it.', body: pickC() },
+  ],
+};
+
+// ---------- 5 · The notification permission prompt ----------
+const KINDS = [
+  ['◷', 'Lock reminder', '60 min before each lock'],
+  ['▲', 'New or flipped calls', 'When a verdict appears or changes'],
+  ['Q', 'Injury and inactive news', 'Your starters only'],
+  ['✓', 'Receipts graded', 'Tuesdays'],
+];
+function thenBoard(phoneHtml, then) {
+  return `<div style="width: 430px; height: 1252px; position: relative; overflow: hidden; background: ${T.bg}; color: ${T.ink}; font-family: ${X.FONT}">
+  <div style="position: absolute; left: 0; top: 0">${phoneHtml}</div>
+  <div style="position: absolute; left: 0; right: 0; top: 932px; height: 320px; border-top: 1px solid ${T.line}">
+    ${R10.WALL.replace('height="932"', 'height="320"')}
+    <div style="position: absolute; left: 20px; top: 16px">${mono(then.label, { color: T.ink, w: 700 })}</div>
+    <div style="position: absolute; left: 0; right: 0; top: 52px; display: flex; justify-content: center">${then.body}</div>
+  </div>
+</div>`;
+}
+const sysThen = { label: 'Then iOS asks (its alert, its words)', body: sysAlert(NOTIF_ALERT[0], NOTIF_ALERT[1], [['Don’t Allow'], ['Allow', true]]) };
+function permA() {
+  const rows = KINDS.map(([g, a, b], i) => `<div style="display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 0; ${i ? `border-top: 1px solid ${T.line}` : ''}"><span style="width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; font-family: ${T.cond}; font-size: 18px; font-weight: 800; color: ${g === 'Q' ? C.orange : g === '▲' ? C.green : T.ink}">${g}</span><span style="display: flex; flex-direction: column; gap: 2px">${text(a, { size: 16, w: 600, color: T.ink })}${text(b, { size: 13.5, color: T.muted })}</span></div>`).join('');
+  return thenBoard(withSheet(WEEKG, sheet({ top: 404, title: 'Alerts', content: `
+  ${sheetTitle('Get a tap when it matters', 'Four kinds. Change them any time in Settings.')}
+  ${flowCard(`<div style="padding: 2px 14px">${rows}</div>`)}
+  <div style="display: flex; align-items: center; gap: 12px">${btn('Not now', { w: 130 })}${btn('Continue', { primary: true })}</div>` })), sysThen);
+}
+function permB() {
+  const mask = `<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 350px; height: 96px; background: ${T.bg}; z-index: 5"></div>`;
+  const ask = glassCard('left: 18px; right: 18px; top: 350px; height: 94px; z-index: 6', `<div style="position: absolute; left: 14px; top: 12px; right: 14px; display: flex; flex-direction: column; gap: 3px">${mono('Clip 03 locks Sun 7:30a', { color: T.ink, w: 700 })}${text('Want a tap 60 minutes before each lock?', { size: 15, color: T.ink })}</div><div style="position: absolute; left: 14px; right: 14px; bottom: 10px; display: flex; gap: 10px; justify-content: flex-end">${btn('Not now', { w: 110, h: 34, size: 15 })}${btn('Remind me', { w: 132, h: 34, size: 15, primary: true })}</div>`);
+  const mark = `${markerSvg(200, 56, markerLoop(100, 28, 92, 24, { size: 4, seed: 4, rot: -2.6 }), 'left: 236px; top: 400px')}`;
+  return thenBoard(WEEKG.replace(/<nav aria-label="Tabs"/, `${mask}${ask}${mark}<nav aria-label="Tabs"`), sysThen);
+}
+function permC() {
+  const keep = `<div style="display: flex; gap: 8px; margin-top: 8px">${['Keep…', 'Turn Off…'].map((t) => `<button style="flex: 1; height: 34px; border-radius: 17px; background: rgba(255,255,255,0.14); font-size: 14px; font-weight: 600; color: #FFFFFF">${t}</button>`).join('')}</div>`;
+  const ph = phone(`${R10.WALL}<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,0.25)"></div>
+${lockClock('Sunday, November 15', '6:30')}
+<div style="position: absolute; left: 0; right: 0; top: 300px; text-align: center">${mono('Notification Center', { color: V(0.7), w: 700 })}</div>
+<div style="position: absolute; left: 10px; right: 10px; top: 330px; display: flex; flex-direction: column; gap: 8px">
+  ${notif({ title: 'Calls lock in 60 min', when: '6:30a', body: 'Clip 03: start Jameson Williams over Jakobi Meyers. Locks 7:30a.' }, { extra: keep })}
+</div>
+<div style="position: absolute; left: 30px; right: 30px; top: 520px; text-align: center; font-size: 14px; line-height: 1.4; color: ${V(0.75)}">Delivered quietly: no sound, no banner, no prompt first. You decide after seeing a real one.</div>
+${lockCorners}`, { bg: '#0B0C0E' });
+  const menu = `<div style="width: 300px; border-radius: 22px; ${glassBg('rgba(46,46,50,0.85)')}; overflow: hidden">${['Deliver Immediately', 'Deliver in Scheduled Summary'].map((t, i) => `<div style="height: 50px; padding: 0 18px; display: flex; align-items: center; ${i ? `border-top: 1px solid ${T.line}` : ''}; font-size: 16px; color: #FFFFFF">${t}</div>`).join('')}</div>`;
+  return thenBoard(ph, { label: 'Then, if you tap Keep… (iOS offers)', body: menu });
+}
+const row5 = {
+  item: 'Notification permission', h: 1252,
+  question: 'How do we ask before iOS’s own prompt? (Its alert is the bottom part of each board.)',
+  variants: [
+    { name: 'a sheet first', what: 'A short sheet lists the four kinds; Continue brings up iOS’s alert.', body: permA() },
+    { name: 'in context, on a clip', what: 'Ask the first time a call has a lock coming, right on This Week.', body: permB() },
+    { name: 'quiet trial (provisional)', what: 'No prompt: the first alerts arrive quietly, with Keep and Turn Off.', body: permC() },
+  ],
+};
+
+// ---------- 6 · Where settings opens from ----------
+function menuItem(icon, label, o = {}) {
+  return `<div style="height: 48px; padding: 0 16px; display: flex; align-items: center; gap: 12px; ${o.top ? `border-top: 1px solid ${T.line}` : ''}; font-size: 16px; color: ${o.color || T.ink}"><span style="width: 30px; display: flex; justify-content: center">${icon}</span><span style="flex: 1">${label}</span>${o.right || ''}</div>`;
+}
+function setA() {
+  const menu = `<div role="menu" style="position: absolute; left: 16px; top: 106px; width: 290px; z-index: 13; border-radius: 22px; ${glassBg('rgba(36,36,40,0.80)')}; overflow: hidden">
+  ${menuItem(logo('LT', 28), LEAGUE, { right: `<span style="color: ${T.you}">✓</span>` })}
+  ${menuItem(otherLeague(28), 'League 2', { top: true, right: mono('private') })}
+  ${menuItem(`<span style="font-size: 22px; color: ${T.sub}">+</span>`, 'Add a league', { top: true })}
+  <div style="height: 6px; background: rgba(0,0,0,0.25)"></div>
+  ${menuItem(gear(20, T.ink), 'Settings')}
+  ${menuItem(`<span style="font-family: ${T.cond}; font-weight: 800; font-size: 18px">✓</span>`, 'How calls are graded', { top: true })}
+</div>`;
+  return WEEKG.replace(/<nav aria-label="Tabs"/, `${scrim(0.35)}${menu}<nav aria-label="Tabs"`);
+}
+function setB() {
+  const avatar = `<button aria-label="You and settings" style="width: 42px; height: 42px; border-radius: 21px; ${glassBg(T.tint)}; display: flex; align-items: center; justify-content: center">${logo('LT', 32, `box-shadow: 0 0 0 1.5px ${T.you}`)}</button>`;
+  const top = `<div style="position: absolute; left: 16px; right: 16px; top: 56px; display: flex; align-items: center; gap: 8px; z-index: 9; font-family: -apple-system, system-ui, sans-serif">
+  <button aria-label="Switch league" style="display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px 0 6px; border-radius: 21px; ${glassBg(T.tint)}; font-size: 15px; font-weight: 600; color: #F4F4F7">${logo('LT', 30)}LA CRIB CUP v4<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-opacity="0.7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+  <span style="margin-left: auto"></span>
+  <button aria-label="Alerts" style="width: 42px; height: 42px; border-radius: 21px; ${glassBg(T.tint)}; display: flex; align-items: center; justify-content: center; color: #F4F4F7">${bellIcon()}</button>
+  ${avatar}
+</div>`;
+  const mark = markerSvg(80, 70, markerLoop(40, 34, 32, 30, { size: 4, seed: 7, rot: -2.4 }), 'left: 346px; top: 42px');
+  return swap(WEEKG, TOP, top).replace(/<nav aria-label="Tabs"/, `${mark}<nav aria-label="Tabs"`);
+}
+function setC() {
+  const N = [
+    ['Tue 9:00a', 'Week 10 graded: 1 of 1 right', 'Jameson Williams 9.0 beat Jakobi Meyers 6.4 (+2.6).'],
+    ['Sun 12:54p', 'LT takes the lead', 'Josh Allen +0.2 · −0.1 → +0.1'],
+    ['Sun 6:30a', 'Calls lock in 60 min', 'Clip 03: start Jameson Williams over Jakobi Meyers.'],
+    ['Fri 3:10p', 'Garrett Wilson is questionable', 'Your WR, NYJ v BUF Sunday 12p.'],
+  ];
+  const gearBtn = `<button aria-label="Notification settings" style="width: 42px; height: 42px; border-radius: 21px; ${glassBg(T.tint)}; display: flex; align-items: center; justify-content: center; color: #F4F4F7">${gear(20)}</button>`;
+  const rows = N.map(([w, t, b], i) => `<div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; ${i ? `border-top: 1px solid ${T.line}` : ''}"><div style="display: flex; justify-content: space-between; gap: 8px">${text(t, { size: 15.5, w: 600, color: T.ink })}${mono(w)}</div>${text(b, { size: 13.5 })}</div>`).join('');
+  return phone(`${film()}${navTop('Alerts', 'This Week', gearBtn)}
+<div style="position: absolute; left: 18px; right: 18px; top: 172px; display: flex; flex-direction: column; gap: 14px">
+  ${flowCard(`<div style="height: 54px; padding: 0 14px; display: flex; align-items: center; gap: 12px">${gear(20, T.ink)}${text('Settings', { size: 16, w: 600, color: T.ink })}<span style="margin-left: auto; display: flex; align-items: center; gap: 8px">${mono('4 kinds on')}${chev}</span></div>`)}
+  ${mono('This week', { color: T.sub, w: 700 })}
+  ${flowCard(rows)}
+</div>
+${markerSvg(90, 70, markerLoop(45, 34, 38, 28, { size: 4, seed: 3, rot: -2.4 }), 'left: 330px; top: 42px')}`);
+}
+const row6 = {
+  item: 'Where settings opens from', h: 932,
+  question: 'Where do you open Settings?',
+  variants: [
+    { name: 'the league menu', what: 'The league pill (picked in round 12) opens a menu; Settings is in it.', body: setA() },
+    { name: 'your logo, top right', what: 'A button with your team’s logo next to the bell.', body: setB() },
+    { name: 'inside the bell', what: 'The bell opens Alerts; Settings is the first row and the gear.', body: setC() },
+  ],
+};
+
+// ---------- 7 · The Sunday Live Activity handover (an activity lasts at most 8 hours) ----------
+const LM = Object.fromEntries(R11.MOMENTS.map((m) => [m.id, m]));
+const H0 = 7, H1 = 24, TX0 = 34, TX1 = 380; // the timeline: 7a to midnight, Central time (as the app shows)
+const tx = (h) => TX0 + ((h - H0) / (H1 - H0)) * (TX1 - TX0);
+const KICKS = [['Munich', 8.5, 11.75], ['12p', 12, 15.25], ['3p', 15.08, 18.5], ['SNF', 19.33, 22.75]];
+function timeline(acts, note) {
+  const w = 394, h = 300;
+  const hours = [7, 9, 11, 13, 15, 17, 19, 21, 23].map((x) => `${hand(x === 12 ? '12p' : `${x > 12 ? x - 12 : x}${x >= 12 ? 'p' : 'a'}`, 15, T.chalkMuted, `left: ${tx(x) - 12}px; top: 268px; width: 24px; text-align: center`)}`).join('');
+  let svg = strokePaths(rLine(TX0, 258, TX1, 258, { seed: 3, roughness: 0.6 }), T.chalk, 1.3, chalkAttr(0.4));
+  let html = `${hand('Sunday', 25, T.chalk, 'left: 16px; top: 10px')}${hand('kickoff windows', 16, T.chalkMuted, 'left: 16px; top: 52px')}${hand('activities', 16, T.chalkMuted, 'left: 16px; top: 132px')}`;
+  KICKS.forEach(([n, a, b], i) => {
+    svg += strokePaths(rLine(tx(a), 86 + (i % 2) * 18, tx(b), 86 + (i % 2) * 18, { seed: 20 + i, roughness: 0.8 }), T.chalk, 5, chalkAttr(0.7));
+    html += hand(n, 14, T.chalkSub, `left: ${tx(a)}px; top: ${66 + (i % 2) * 18 - (i % 2 ? -26 : 0)}px`);
+  });
+  acts.forEach((a, i) => {
+    const y = 162 + (a.row || 0) * 30;
+    svg += strokePaths(K.rRect(tx(a.from), y, tx(a.to) - tx(a.from), 20, { seed: 30 + i, roughness: 0.9 }), a.col || T.chalk, 1.8, chalkAttr(0.85));
+    html += hand(a.label, 15, a.col || T.chalk, `left: ${tx(a.from) + 5}px; top: ${y + 2}px`);
+  });
+  html += hand(note, 16, T.chalk, 'left: 16px; top: 226px');
+  return chalkPanel('left: 18px; top: 0', w, h, `${chalkSvg(w, h, svg)}${html}${hours}`, { yard: false });
+}
+const BW = 408, BH = 160, SC = 0.86;
+const bannerAt = (m) => `<div style="position: relative; width: ${BW * SC}px; height: ${BH * SC}px"><div style="position: absolute; left: 0; top: 0; width: ${BW}px; height: ${BH}px; transform: scale(${SC}); transform-origin: top left">${swap(R11.lockA(m), `left: 11px; top: ${818 - BH}px`, 'left: 0; top: 0')}</div></div>`;
+const moment = (caption, inner) => `<div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start">${mono(caption, { color: T.ink, w: 700 })}${inner}</div>`;
+function handA() {
+  return board(932, `${head('A · day and night', 'Two activities. The second is started by a push at 3:00p (push-to-start), so nobody has to open the app.')}
+<div style="position: absolute; left: 0; right: 0; top: 92px; height: 300px">${timeline([{ from: 8, to: 15, label: '1 · 7 h' }, { from: 15, to: 23, label: '2 · 8 h, the cap', row: 1 }], 'one hands over to two at 3p')}</div>
+<div style="position: absolute; left: 40px; right: 20px; top: 414px; display: flex; flex-direction: column; gap: 18px">
+  ${moment('8:20a · activity 1 · real', bannerAt(LM.Pre))}
+  ${moment('5:30p · activity 2 · real', bannerAt(LM.Late))}
+  ${text('Ends 30 min after the SNF final; its final score stays on the Lock Screen up to 4 hours. Monday is one activity.', { size: 13.5, style: 'max-width: 350px' })}
+</div>`);
+}
+function handB() {
+  return board(932, `${head('B · one per kickoff window', 'An activity for each window, started 30 min before it and ended when its games end. Four starts on Sunday.')}
+<div style="position: absolute; left: 0; right: 0; top: 92px; height: 300px">${timeline([{ from: 8, to: 11.9, label: '1' }, { from: 11.5, to: 15.4, label: '2', row: 1 }, { from: 14.6, to: 18.7, label: '3' }, { from: 18.8, to: 22.9, label: '4', row: 1 }], 'each one is short: never near the cap')}</div>
+<div style="position: absolute; left: 40px; right: 20px; top: 414px; display: flex; flex-direction: column; gap: 18px">
+  ${moment('2:10p · the 12p window’s activity · real', bannerAt(LM.Early))}
+  ${moment('10:35p · the SNF activity · real', bannerAt(LM.SunEnd))}
+  ${text('The strip still shows every window; only the activity behind it changes. Each start can be a silent push.', { size: 13.5, style: 'max-width: 350px' })}
+</div>`);
+}
+function handC() {
+  const night = X.scoreAt('2026-11-16T03:40:00Z');
+  const widget = `<div style="width: ${BW * SC}px; height: 110px; border-radius: 20px; background: #0B0B0D; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); position: relative; overflow: hidden">
+  <div style="position: absolute; left: 14px; top: 12px; right: 14px; display: flex; justify-content: space-between">${cap('Medium widget · Sunday night')}${cap('As of 9:40p', { color: C.orange, w: 700 })}</div>
+  <div style="position: absolute; left: 14px; top: 40px; display: flex; align-items: center; gap: 10px">${logo('LT', 34, `box-shadow: 0 0 0 2px #0B0B0D, 0 0 0 3.5px ${T.you}`)}${cond(f1(night.me), 36)}<span style="color: ${T.muted}">–</span>${cond(f1(night.them), 36, { color: T.sub })}${logo('BkB', 34)}</div>
+</div>`;
+  return board(932, `${head('C · the main slate only', 'One activity, 11:30a to 7:30p (the cap). Munich and SNF get the widget’s last score and the alerts instead.')}
+<div style="position: absolute; left: 0; right: 0; top: 92px; height: 300px">${timeline([{ from: 11.5, to: 19.5, label: '1 · 8 h, the cap' }], 'no activity for Munich or SNF')}</div>
+<div style="position: absolute; left: 40px; right: 20px; top: 414px; display: flex; flex-direction: column; gap: 18px">
+  ${moment('2:10p · the one activity · real', bannerAt(LM.Early))}
+  ${moment('9:40p · no activity; the widget, as of its last refresh · real score', widget)}
+  ${text('Simplest to build, but the 8:30a Munich game had two of LT’s starters this week.', { size: 13.5, style: 'max-width: 350px' })}
+</div>`);
+}
+const row7 = {
+  item: 'The Sunday Live Activity handover', h: 932,
+  question: 'An activity lasts at most 8 hours and Sunday runs 8:30a to about 11p. How do we cover it?',
+  variants: [
+    { name: 'day and night', what: 'Two activities, handed over at 3p by a push.', body: handA() },
+    { name: 'one per kickoff window', what: 'Four short activities, one per window.', body: handB() },
+    { name: 'the main slate only', what: 'One activity for 12p and 3p; the rest on the widget and alerts.', body: handC() },
+  ],
+};
+
+// ---------- 8 · Trade suitors beyond the suitor clip (real suitors from round 9) ----------
+const rankAt = (pos, team) => [...D9.depth[pos].order].sort((a, b) => b[1] - a[1]).findIndex(([t]) => t === team) + 1;
+const ord = (n) => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
+const byName = (n) => D9.roster.find((p) => p.name === n);
+const teamOf = (ab) => TEAMS.find((t) => t.ab === ab);
+function suitA() {
+  const p = byName('Kenneth Walker III');
+  const rows = p.suitors.map((s, i) => {
+    const t = teamOf(s.team);
+    return `<div style="display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; ${i ? `border-top: 1px solid ${T.line}` : ''}">
+    ${logo(s.team, 40)}
+    <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">${cond(t.team, 18, { w: 700, style: 'overflow: hidden; text-overflow: ellipsis' })}${text(t.mgr, { size: 12.5, color: T.muted })}${mono(`RB ${ord(rankAt('RB', s.team))} · WR ${ord(rankAt('WR', s.team))} · ${s.trades} trade${s.trades === 1 ? '' : 's'}`, { size: 9.5 })}</span>
+    <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">${cond(`+${f1(s.gain)}`, 26, { color: C.green })}${mono('a week')}</span>
+  </div>`;
+  }).join('');
+  const roster = `${film()}${TOP}
+<div style="position: absolute; left: 18px; top: 112px">${cond('Roster', 40)}</div>
+${['Kenneth Walker III', 'Josh Allen', 'Chuba Hubbard'].map((n, i) => glassCard(`left: 18px; right: 18px; top: ${170 + i * 66}px; height: 58px`, `<div style="position: absolute; left: 8px; top: 8px; display: flex; align-items: center; gap: 10px">${X.faceOr({ pid: byName(n).pid, name: n }, 40, 'border-radius: 8px')}${cond(n.split(' ').slice(1).join(' '), 19, { w: 700 })}</div>`)).join('')}
+${K.tabBar(1, { tint: 'rgba(24,24,26,0.55)' })}`;
+  return phone(`${roster}${scrim(0.5)}${sheet({ top: 352, title: 'Suitors', content: `
+  <div style="display: flex; align-items: center; gap: 14px; padding-right: 48px">${X.faceOr({ pid: p.pid, name: p.name }, 58, 'border-radius: 12px')}<span style="display: flex; flex-direction: column; gap: 3px">${cond('Who’d want Walker III', 28)}${text(`RB · KC · ${f1(p.proj10)} this week · your RBs: ${ord(D9.depth.RB.rank)} of 10`, { size: 13.5 })}</span></div>
+  ${flowCard(rows)}
+  ${text(`Need only, for now: teams in the bottom three at RB whose starters he would beat by a point or more a week. Their WR rank is what they could send back (yours is ${ord(D9.depth.WR.rank)}).`, { size: 13, color: T.muted })}` })}`);
+}
+function suitB() {
+  const w = 394, h = 600;
+  const mine = [['Kenneth Walker III', 72], ['Josh Allen', 196], ['Chuba Hubbard', 320], ['Trevor Lawrence', 444]];
+  const teams = { LLT: 110, KTT: 250, HUZI: 390, BkB: 500 };
+  let svg = '', html = '';
+  mine.forEach(([n, y], i) => {
+    const p = byName(n);
+    html += at(`left: 20px; top: ${y - 34}px`, ringImg(R9.headId(p.pid, n), 54, T.chalk, { seed: 3 + i }));
+    html += hand(n.split(' ').slice(-1)[0].replace('III', 'Walker'), 16, T.chalkSub, `left: 18px; top: ${y + 30}px; width: 80px; text-align: center`);
+    p.suitors.slice(0, 2).forEach((s, j) => {
+      const ty = teams[s.team];
+      svg += strokePaths(rLine(96, y, 300, ty, { seed: 40 + i * 3 + j, roughness: 0.9 }), T.chalk, 1.6, `${chalkAttr(0.6)} stroke-dasharray="6 6"`);
+      const mx = 96 + (300 - 96) * (j ? 0.62 : 0.4), my = y + (ty - y) * (j ? 0.62 : 0.4);
+      html += hand(`+${f1(s.gain)}`, 16, T.chalk, `left: ${mx - 18}px; top: ${my - 22}px`);
+    });
+  });
+  Object.entries(teams).forEach(([ab, y], i) => {
+    html += at(`left: 300px; top: ${y - 30}px`, ringLogo(ab, 46, 'rgba(237,237,228,0.6)', { seed: 9 + i }));
+    html += hand(ab, 16, T.chalkMuted, `left: 300px; top: ${y + 30}px; width: 60px; text-align: center`);
+  });
+  const panel = chalkPanel('left: 18px; top: 0', w, h, `${chalkSvg(w, h, svg)}${hand('who wants your guys', 25, T.chalk, 'left: 110px; top: 12px')}${html}${hand('points a week their starters gain', 16, T.chalkMuted, `left: 16px; top: ${h - 30}px`)}`, { yard: false });
+  return phone(`${film()}${TOP}
+<div style="position: absolute; left: 18px; right: 18px; top: 112px; display: flex; justify-content: space-between; align-items: center">${cond('Suitors', 34)}${mono('League tab · map ⇄ suitors')}</div>
+<div style="position: absolute; left: 0; right: 0; top: 162px; height: ${h}px">${panel}</div>
+${K.tabBar(2, { tint: 'rgba(24,24,26,0.55)' })}`);
+}
+function suitC() {
+  const glassClip = (top, o) => swap(R7.clip(top, o), `background: ${T.panel}; border: 1px solid rgba(255,255,255,0.07)`, X.GLASS_CARD);
+  const trend = (t) => `<span style="font-family: ${T.mono}; font-size: 10px; letter-spacing: 0.8px; color: ${T.muted}; white-space: nowrap">${t}</span>`;
+  const law = byName('Trevor Lawrence'), huzi = law.suitors.find((s) => s.team === 'HUZI');
+  const scoreRow = `<div style="position: absolute; left: 18px; right: 18px; top: 160px; height: 52px; border-radius: 10px; ${X.GLASS_CARD}; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 8px; padding-left: 10px; height: 100%; box-shadow: inset 4px 0 0 ${T.you}">${logo('LT', 32)}${cond('LT', 24, { w: 700 })}<span style="margin-left: auto; padding-right: 10px">${cond('138.3', 30, { w: 700 })}</span></div>
+  ${mono('Proj', { style: 'padding: 0 4px' })}
+  <div style="display: flex; align-items: center; gap: 8px; padding-right: 10px; flex-direction: row-reverse; height: 100%">${logo('BkB', 32)}${cond('BKB', 24, { w: 700, color: T.sub })}<span style="margin-right: auto; padding-left: 10px">${cond('131.8', 30, { w: 700, color: T.sub })}</span></div>
+</div>`;
+  const jw = last5('Jameson Williams'), gw = last5('Garrett Wilson');
+  const clips = [
+    glassClip(256, { label: 'Clip 01 · TE · bye', title: 'Colston Loveland', reason: 'CHI on bye · no TE on your bench', chips: F.chip('h', 'Bye'), photo: R7.still(HEAD['Colston Loveland'], { h: 130, style: 'filter: grayscale(0.7) brightness(0.8)' }) }),
+    glassClip(394, { label: 'Clip 02 · WR · no call', title: 'Garrett Wilson', reason: 'vs BUF Sun 12:00 · settles Fri', chips: F.chip('g', '▲ Role') + F.chip('b', '▼ Matchup') + F.chip('h', 'Q'), trend: spark(gw, 12.7) + trend(`L5 avg ${avg(gw).toFixed(1)}`), photo: R7.still(HEAD['Garrett Wilson'], { h: 130 }) }),
+    glassClip(532, { label: 'Clip 03 · FLEX · call', title: 'Start Jam. Williams', reason: 'over Jakobi Meyers', chips: F.chip('g', '▲ 1.8') + `<span style="margin-left: 4px">${pips(2, 3)}</span>`, trend: spark(jw, 12.1) + trend(`L5 ${avg(jw).toFixed(1)}`), photo: R7.still(HEAD['Jameson Williams'], { pos: 'right: -6px; bottom: 0', w: 104, h: 104 }) }),
+    glassClip(670, { label: 'Clip 04 · trade · Tuesday', title: 'Huzzi needs a QB', reason: `Your Lawrence adds ${f1(huzi.gain)} a week to their starters`, chips: F.chip('n', 'Trade idea') + mono(`${huzi.trades} trades this season`, { size: 9.5, style: 'margin-left: 6px' }), photo: R7.still(EXTRA.Lawrence, { pos: 'right: 0; bottom: 0', w: 120, h: 112 }) + `<span style="position: absolute; right: 10px; top: 10px">${logo('HUZI', 30, 'box-shadow: 0 0 0 2px #0A0A0B')}</span>` }),
+  ].join('');
+  return phone(`${film()}${TOP}${K.segmented(0, 110, { tint: T.tint })}${scoreRow}
+<div style="position: absolute; left: 22px; right: 22px; top: 230px; display: flex; justify-content: space-between">${mono('▶ 4 clips to review', { color: T.ink, w: 700 })}${mono('7 set')}</div>
+${clips}
+${markerSvg(130, 50, markerLoop(64, 24, 58, 17, { size: 3.6, seed: 5, rot: -2.6 }), 'left: 18px; top: 758px')}
+${TABS}`);
+}
+const row8 = {
+  item: 'Trade suitors', h: 932,
+  question: 'Beyond the suitor clip on a manager’s sheet, where do suitors show up?',
+  variants: [
+    { name: 'a sheet from a Roster row', what: 'Tap a player on Roster: who would want him, and what they have that you need.', body: suitA() },
+    { name: 'the League tab, as a board', what: 'Your players and the teams that need them, drawn in chalk.', body: suitB() },
+    { name: 'a trade clip on This Week', what: 'On Tuesdays the best fit shows up as a clip with the calls.', body: suitC() },
+  ],
+};
+
+const ROWS = [row1, row2, row3, row4, row5, row6, row7, row8];
+const NOTES = {
+  real: 'Real: league and team names, managers, records, logos and headshots (ESPN, Nov 10–11 reads); the Live Activity banners and the 9:40p score in row 7 (the week 10 log); Walker III’s, Allen’s, Hubbard’s and Lawrence’s suitors, gains and trade counts, and every depth rank in row 8 (round 9’s data). Made up: the league ID 1234567 and the cookie values, "League 2", the share sheet’s other targets, the browser and ESPN pages (blank stand-ins), the signal values in row 1 B, notification times, the message to the commissioner, the "FR" icon tile (round 13 picks the icon), and the violet tint on primary buttons. Sunday times are Central, as the app shows them.',
+};
+module.exports = { ROWS, NOTES, families };

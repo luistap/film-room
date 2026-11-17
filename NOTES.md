@@ -203,8 +203,12 @@ runtime doesn't offer that model):
    | 10 | Island expanded | B, who is playing now |
    | 11 | Lead-change alert | A, who moved it |
 
-   Details are in `DESIGN.md`. Next: round 13's picks, the rest of that
-   list, the states, then light mode. The
+   Details are in `DESIGN.md`. Rounds 14 (page 14, "Flows") and 15 (page
+   15, "States and surfaces"), Nov 17, draw the rest of r13's not-drawn
+   list in the same rows-and-columns layout, with round 12's picks applied.
+   r15 rows 7–9 answer round 12's follow-ups: glass on chalkboards and
+   sheets, the Lock Screen rectangle during games, and the minimal ring's
+   shape. Next: Luis's picks on r13–r15. The
    SwiftUI look lab waits until Luis asks (Nov 12).
    Engine work continues in parallel (Luis, Nov 10).
 3. `WeekPayload` contract and fixtures built from real league data; Swift

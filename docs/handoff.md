@@ -42,7 +42,8 @@ working style) into `NOTES.md` and trim this file.
   Screen Live Activity uses direction A (score first), redrawn on the real
   week 10 numbers. The island's compact, minimal and expanded views are
   Proposed (`DESIGN.md`).
-- **Round 12 is decided (Nov 17); round 13 waits on Luis.** r12 picks by
+- **Round 12 is decided (Nov 17); rounds 13, 14 and 15 wait on Luis** (canvas
+  Version 51, opens on r14). r12 picks by
   row: 1 A, 2 B (revisit), 3 B (revisit), 4 B (glass everywhere), 5 A,
   6 B, 7 A, 8 A, 9 B, 10 B, 11 A (`DESIGN.md` and `NOTES.md` have each in
   words). Still open from those picks:
@@ -267,8 +268,24 @@ player's projection from 2018 on, which gives 2025 about 36,600.
 
 Design track:
 
-1. r12 picked Nov 17. Luis picks a variant per row on r13; record each pick
-   in `DESIGN.md`, `NOTES.md` and here the same turn.
+1. r12 picked Nov 17. Luis picks a variant per row on r13, r14 and r15
+   (r15 rows 7–9 answer round 12's three follow-ups); record each pick in
+   `DESIGN.md`, `NOTES.md` and here the same turn.
+   - Rounds 14 and 15 were drawn Nov 17 by a forked agent: generator
+     `S/sysgen/k14.js`, `r14.js`, `r15.js`, `build14.js`; previews in
+     `S/sysgen/out14`, `out15`.
+   - Made up: the league ID, the cookie values, the ESPN and browser pages,
+     the error copy and times, the light-mode colors, the surroundings of
+     the Watch, CarPlay and Mac surfaces, the landscape island, the "FR"
+     icon tile, and a violet button tint.
+   - Still not drawn (orange sticky on r15):
+     - Matchup, Roster, League and Receipts in each state;
+     - light mode beyond This Week;
+     - Dynamic Type and VoiceOver passes;
+     - the Player case and Matchup with round 12's picks;
+     - the Monday and Thursday handovers;
+     - playoffs, bye week and offseason;
+     - iPad and Mac.
 2. Then the screens on r13's "still not drawn" list, then the states: No call, bye, questionable, live, final, empty, stale.
 3. Then light mode.
 4. The SwiftUI look lab, only when Luis asks.
@@ -349,7 +366,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 | What | Where |
 |---|---|
 | Repo | `~/film-room` (GitHub `luistap/film-room`, private) |
-| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r13, opens on r12; Version 50, r12 picks marked) |
+| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r15, opens on r14; Version 51) |
 | Scheduled snapshots | `ops/job`, `ops/mac/install` (launchd, running), `ops/lab/` (cron, pinned), `ops/README.md`; log `data/logs/job.log` |
 | Concept page (Nov 9) | https://claude.ai/artifact/CqjLcmHNxPGuRZjjY6YZkT |
 | Secrets | `secrets/odds-api.env`, `secrets/espn.env` (SOPS); run with `with-secrets FILE -- CMD` |
@@ -449,6 +466,8 @@ Decisions are in `DESIGN.md`. The rounds, briefly:
 | 11 | Live Activity: Lock Screen A (score first) and B (calls first) at five moments; island compact and minimal; expanded and the alert (Nov 16) | A |
 | 12 | Decide: every drawn-but-Proposed UI item as a row of variants | 1 A, 2 B, 3 B, 4 B, 5 A, 6 B, 7 A, 8 A, 9 B, 10 B, 11 A (2 and 3 to revisit) |
 | 13 | Not drawn yet: app icon, extra-large widget, settings, notifications | Pending |
+| 14 | Flows: first run, adding a league, private sign-in, picking your team, notification ask, settings entry, Sunday handover, trade suitors | Pending |
+| 15 | States and surfaces: clip/This Week states, offline and errors, Reduce Transparency, light mode, gallery, other surfaces, round 12 follow-ups (a)–(c) | Pending |
 
 What Luis has reacted to:
 
