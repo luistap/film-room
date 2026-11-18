@@ -50,7 +50,7 @@ working style) into `NOTES.md` and trim this file.
   later), 2 A, 3 A (for now), 4 B (for now). r15: 1 B, 2 A, 3 A, 4 C,
   5 and 6 approved as drawn, 7 B, 8 C, 9 A; rows 7–9 settled r12's three
   follow-ups. `DESIGN.md` and `NOTES.md` have each in words. Still open:
-  - every row of r14 (8 flows) and r16 (10 rows);
+  - every row of r14 (13 rows, redrawn Nov 17) and r16 (10 rows);
   - the app icon, once Luis's logo exists;
   - light mode C's marker red (`#C62828`) is almost its signal red
     (`#C8102E`); the marker needs another color before light mode is built.
@@ -463,7 +463,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 
    Liquid Glass was settled Nov 17: everywhere (round 12 row 4 B).
 4. **Waiting on Luis (Nov 17):**
-   - picks on r14 (8 rows) and r16 (10 rows); he will send them;
+   - picks on r14 (13 rows, redrawn Nov 17) and r16 (10 rows); he will send them;
    - the app icon, once he has designed his logo;
    - light mode's marker color (its red clashes with the signal red);
    - ~~the AusSportsBetting xlsx~~ Done Nov 17 (`~/Downloads/nfl.xlsx`,
@@ -471,10 +471,24 @@ App track: after design. `NOTES.md` "App" steps 3–7.
      assumption.
    - 2025–26 line source: decided Nov 17, Betr (for now). When to freeze:
      open, no hurry (Luis).
-   - Round 14 is on hold (Luis, Nov 17). Its onboarding rows are being
-     redrawn with a platform choice (ESPN, Sleeper, Yahoo) and sign-up with
-     Apple or Google. A brand agent is researching logos for a new canvas
-     page (Luis disliked round 13's icons).
+   - Round 14 redrawn Nov 17 (canvas Version 59, opens on r14), 13 rows:
+     1. first run and your account (Apple or Google);
+     2. choosing a platform;
+     3–4. ESPN public and private (first draw, relabeled);
+     5. Sleeper; 6. Yahoo (two columns);
+     7. picking your team (ESPN only);
+     8. the league menu across platforms;
+     9. your account and deletion (one column);
+     10–13. the first draw's rows 5–8, unchanged.
+
+     Generator: `S/sysgen/r14.js`. Made up: every Sleeper and Yahoo
+     league, team and username (Luis has none), the email, Yahoo's page,
+     and Apple's and Google's buttons (simplified stand-ins).
+     Platform names are plain type: no platform colors, no third-party
+     logos.
+   - A brand agent is researching logos for a new canvas page `b1` (Luis
+     disliked round 13's icons). It publishes to the same canvas, so merge
+     on refusal.
    - **New Nov 17 (late):** Sleeper and Yahoo leagues (decided, `SCOPE.md`).
      Yahoo needs Luis to request API access. Still open: how users and
      their leagues are stored (accounts), and notifications.
