@@ -861,6 +861,10 @@ Nov 17.
   Justia, not checked live; no software-class filing was found. A lawyer's
   search is the real check.
 - **So the symbol has to carry the brand,** and should survive a rename.
+  Nov 18, Luis: the name is not a problem; none of those apps is a fantasy
+  app (a football-IQ quiz, video and replay tools for teams). What's left:
+  App Store names must be unique, so "Film Room" may need a suffix if it
+  is taken.
 - **Survey of the top 28 App Store icons for "fantasy football":** about 11
   blue or navy tiles, 12 with words, 10 letter monograms, 7 shields. None
   uses a ▲, a field in perspective, chalk, a flap board or film.
@@ -869,6 +873,32 @@ Nov 17.
   - generic play-button and video-player shapes;
   - no color of their own;
   - no wordmark or story.
+
+## First-down markers and badges (Nov 18, for canvas page b2)
+
+*Researched* for page b2.
+- **The chain crew ("chain gang"):** two rods joined by exactly ten yards of
+  chain. The rear rod marks the start of the series and the forward rod
+  the line to gain; a separate box shows the down. The oldest boxes used a
+  rotating triangular pointer, then flip cards, now LEDs. A clip on the
+  chain marks the nearest five-yard line so the rods can be put back. The
+  signals are bright orange and padded. —
+  https://en.wikipedia.org/wiki/Chain_crew
+- **Since 2025 the NFL measures first downs with Sony's Hawk-Eye** (six
+  cameras per stadium, run from the officiating center in New York); the
+  chains stay as backup. —
+  https://www.npr.org/2025/04/02/nx-s1-5349328/the-nfl-turns-to-high-tech-hawk-eye-cameras-to-call-first-downs
+- **Taglines:** the NFL's podcast is called *Move the Sticks*, so avoid that
+  phrase. — https://www.nfl.com/podcasts/move-the-sticks
+- **Badges:** 7 of the top 28 fantasy icons are shields or badges (b1's
+  survey), including ESPN Fantasy, FanDuel Fantasy (a shield F) and the
+  NFL's own shield. Page b2's badges avoid three combinations: navy with
+  green and yellow stars (ESPN Fantasy), a navy shield with stars and a
+  ball (the NFL), and a blue shield (FanDuel).
+- **Orange:** Hudl, football's biggest film app, has an orange icon. So an
+  orange tile is avoided; orange stays on dark or cream tiles.
+- No fantasy app icon using the sticks turned up in a quick web search
+  (Nov 18); not a full survey.
 
 ## Markets and expert rankings
 

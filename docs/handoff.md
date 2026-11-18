@@ -499,13 +499,38 @@ App track: after design. `NOTES.md` "App" steps 3–7.
      yellow for its "line to gain". Made up: every mark, the neighbor apps,
      wallpapers, the store copy. Clear and tinted looks are
      approximations, not iOS renders.
+     Nov 18, Luis: not satisfied with b1 ("no football vibe", "not
+     marketable"; he liked the Slate). He asked for two avenues instead.
+   - Brand page `b2`, "Brand · Sticks and badges" (canvas Version 62,
+     launch page; generator `S/brand/marks2.js`, `rows2.js`, `pages2.js`,
+     run `node build2.js` then `node build2.js --merge`):
+     - A · the first-down sticks: A1 The Chains, A2 The Measure (the
+       ball's nose at the forward rod), A3 The Box (the down box), A4 The
+       Tape (game tape from a reel to the rod, his "rolling tape"), A5 The
+       Down Slate (b1's Slate on a pole, chalked 1ST & 10);
+     - B · the badge (his ESPN Fantasy reference, not a plain shield): B1
+       Slate Crest, B2 Crossed Sticks, B3 Highlight (the ball breaking out
+       trailing tape), B4 The Reel (roundel), B5 The Set (a TV whose
+       rabbit ears are two sticks);
+     - an intro, one sheet per avenue with every layout tried (15 stick
+       layouts, 10 badge silhouettes, why each was dropped), three columns
+       per row (idea, icon in six looks, logo and context), a lineup of
+       all ten at icon sizes, and a recommendation.
+
+     My pick: A2 as the app icon and B1 as the crest, one family. Open for
+     Luis: the avenue, the iteration, the badge's top (stars, ▲ or
+     sprockets) and the ground (night turf, slate or paper). Chain orange
+     `#FF5B1F` is brand only, never a signal (the app's amber `#FF9F0A`
+     means stale). Made up: every mark, the neighbors, the call and the
+     store copy.
    - **New Nov 17 (late):** Sleeper and Yahoo leagues (decided, `SCOPE.md`).
      Yahoo needs Luis to request API access. Still open: how users and
      their leagues are stored (accounts), and notifications.
 5. **Still open from `NOTES.md`:**
    - the exact demo date;
    - the course repo name and org;
-   - the working name;
+   - the working name (Luis, Nov 18: keep it; check it is free when
+     reserving the App Store name);
    - how the phone gets engine output (decide by week 12);
    - cookies for the private league.
 
