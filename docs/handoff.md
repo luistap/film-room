@@ -1,8 +1,10 @@
-# Session handoff — Nov 17, 2026
+# Session handoff — Nov 18, 2026
 
-Written at the end of the Nov 12–17 session: rounds 9–16, ESPN's
+Written at the end of the Nov 12–18 session: rounds 9–16, ESPN's
 league-wide projections, the free-data signal tests, the combined test
-and its three decisions. To start a fresh session, paste: "Read
+and its three decisions, the FantasyPros and opening-line inputs
+(`candidate-fp-open`), Sleeper and Yahoo in scope, accounts, and the
+logo (Slate Crest, Nov 18). To start a fresh session, paste: "Read
 ~/film-room/NOTES.md, then docs/handoff.md, then DESIGN.md and
 docs/research.md." and add the task (see Next, in order).
 
@@ -43,6 +45,12 @@ working style) into `NOTES.md` and trim this file.
   Screen Live Activity uses direction A (score first), redrawn on the real
   week 10 numbers. The island's compact, minimal and expanded views are
   Proposed (`DESIGN.md`).
+- **The logo is decided (Nov 18): the Slate Crest** (canvas page b2, row
+  B1; Luis called it "the slate crest in b1", meaning row B1). "This is the
+  direction we're going to move in"; details may still change. As drawn,
+  and the open details: `DESIGN.md` Visual design. The canvas is at
+  Version 62 and opens on b2. Pages b1 (seven directions, Nov 17) and b2
+  (ten iterations, Nov 18) stay on the canvas as history.
 - **Rounds 12, 13 and 15 are decided (Nov 17); rounds 14 and 16 wait on
   Luis** (canvas Version 57, opens on r16). r12 picks by
   row: 1 A, 2 B (revisit), 3 B (revisit), 4 B (glass everywhere), 5 A,
@@ -51,7 +59,7 @@ working style) into `NOTES.md` and trim this file.
   5 and 6 approved as drawn, 7 B, 8 C, 9 A; rows 7–9 settled r12's three
   follow-ups. `DESIGN.md` and `NOTES.md` have each in words. Still open:
   - every row of r14 (13 rows, redrawn Nov 17) and r16 (10 rows);
-  - the app icon, once Luis's logo exists;
+  - the app icon: it comes from the Slate Crest (Nov 18); its form is open;
   - light mode C's marker red (`#C62828`) is almost its signal red
     (`#C8102E`); the marker needs another color before light mode is built.
 
@@ -108,7 +116,7 @@ working style) into `NOTES.md` and trim this file.
 - **App code:** only the Xcode templates and the `FilmRoomKit` skeleton.
   - The SwiftUI look lab waits until Luis asks.
   - App screens come after design.
-- **Git:** `main`, 14 commits ahead of `origin` (late Nov 17), working tree
+- **Git:** `main`, 23 commits ahead of `origin` (Nov 18), working tree
   clean. Luis pushes; agents commit locally only.
 
 ### Decided Nov 12 (backtests) — recorded in `DESIGN.md`
@@ -323,9 +331,22 @@ Design track:
      - iPad and Mac;
      - the K and D/ST streaming call (Luis counted K and D/ST in the
        test Nov 17; with one of each on the roster, the call is a pickup).
-2. Then the screens on r13's "still not drawn" list, then the states: No call, bye, questionable, live, final, empty, stale.
-3. Then light mode.
-4. The SwiftUI look lab, only when Luis asks.
+2. Brand: develop the Slate Crest (decided Nov 18; `DESIGN.md` Visual
+   design). Ask Luis before drawing which details to change. Open:
+   - the app icon: the crest without the name (b2, B1 column c) or The
+     Measure (A2) as a sibling icon;
+   - what sits on top of the crest (the clapper alone, stars, ▲ or
+     sprockets);
+   - the ground (paper is the drawn one).
+
+   Then real lettering instead of the font (Big Shoulders Display 900),
+   the 1024 px icon file for Icon Composer, and the icon put into the boards
+   that show a placeholder (the "FR" tile in r14 and r15). Generator:
+   `S/brand/marks2.js` (`slateCrest`, `slateCrestPlain` in `rows2.js`),
+   `node build2.js` then `node build2.js --merge`.
+3. Then the screens on r13's "still not drawn" list, then the states: No call, bye, questionable, live, final, empty, stale.
+4. Then light mode.
+5. The SwiftUI look lab, only when Luis asks.
 
 Engine track (`NOTES.md` "Plan" has the full list):
 
@@ -464,7 +485,8 @@ App track: after design. `NOTES.md` "App" steps 3–7.
    Liquid Glass was settled Nov 17: everywhere (round 12 row 4 B).
 4. **Waiting on Luis (Nov 17):**
    - picks on r14 (13 rows, redrawn Nov 17) and r16 (10 rows); he will send them;
-   - the app icon, once he has designed his logo;
+   - ~~the logo~~ Decided Nov 18: the Slate Crest (b2 row B1). Open: the
+     icon's form and the details (Next, in order: design item 2);
    - light mode's marker color (its red clashes with the signal red);
    - ~~the AusSportsBetting xlsx~~ Done Nov 17 (`~/Downloads/nfl.xlsx`,
      imported). "Opening" has no fixed time; the stamp stays an
@@ -517,12 +539,21 @@ App track: after design. `NOTES.md` "App" steps 3–7.
        per row (idea, icon in six looks, logo and context), a lineup of
        all ten at icon sizes, and a recommendation.
 
-     My pick: A2 as the app icon and B1 as the crest, one family. Open for
-     Luis: the avenue, the iteration, the badge's top (stars, ▲ or
-     sprockets) and the ground (night turf, slate or paper). Chain orange
-     `#FF5B1F` is brand only, never a signal (the app's amber `#FF9F0A`
-     means stale). Made up: every mark, the neighbors, the call and the
-     store copy.
+     My pick was A2 as the app icon and B1 as the crest, one family.
+     **Luis picked B1, the Slate Crest (Nov 18).** Chain orange `#FF5B1F`
+     is brand only, never a signal (the app's amber `#FF9F0A` means
+     stale). Made up: every mark, the neighbors, the call and the store
+     copy.
+   - **Asked Nov 17–18, no answer yet:**
+     - Supabase for accounts and storage (Luis: "should be fine ish";
+       Proposed in `DESIGN.md`). Luis would create the project; its URL is
+       also Yahoo's OAuth redirect, so it comes before his Yahoo form.
+     - Whether to start the engine side of multi-platform leagues: one
+       league model shared by ESPN, Sleeper and Yahoo, the ESPN client
+       moved onto it, and a Sleeper adapter built against Sleeper's
+       documented responses (Luis has no Sleeper or Yahoo league).
+     - Luis applies for Yahoo API access himself; I offered to draft the
+       form text.
    - **New Nov 17 (late):** Sleeper and Yahoo leagues (decided, `SCOPE.md`).
      Yahoo needs Luis to request API access. Still open: how users and
      their leagues are stored (accounts), and notifications.

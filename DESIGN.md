@@ -299,6 +299,27 @@ Facts and sources behind these choices are in `docs/research.md`.
 - **Decided (Nov 17, round 15 rows 5–6).** The component gallery and the
   checks on other surfaces (StandBy, Watch Smart Stack, Mac menu bar,
   CarPlay, the landscape island) are approved as drawn.
+- **Decided (Nov 18, Luis): the logo is the Slate Crest** (canvas page b2,
+  row B1; Luis called it "the slate crest in b1"). "This is the direction
+  we're going to move in", and details may still change. As drawn:
+  - a crest whose top edge is a film slate's striped clapper, with the board
+    coming to a shield's point;
+  - a chain-orange banner across it with FILM ROOM (Big Shoulders Display
+    900);
+  - a chalk football below, its laces drawn as a strip of film;
+  - on a paper tile (`#F3EEE3` → `#DCD3C2`) in slate `#26302C`, chain
+    orange `#FF5B1F` and chalk `#F3EEE3`.
+
+  **Proposed (details for Luis):**
+  - the app icon: the crest without the name (b2, B1 column c), because the
+    name is about 4 pt tall at 60 pt, or The Measure (A2) as a separate
+    icon in the same family;
+  - what goes on top: the clapper alone, or stars, ▲ or sprockets;
+  - real lettering instead of a font, and the 1024 px file for Icon
+    Composer.
+
+  Chain orange is brand only, never a signal (the app's amber `#FF9F0A`
+  means stale). Supersedes b1's recommendation (End Zone).
 
 ## Leagues and access
 

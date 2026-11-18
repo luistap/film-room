@@ -260,7 +260,7 @@ runtime doesn't offer that model):
 
    | Round · row | Item | Pick |
    |---|---|---|
-   | 13 · 1 | App icon | Skipped: Luis will design a logo later |
+   | 13 · 1 | App icon | Skipped; Nov 18 the logo is the Slate Crest (b2 B1), icon form open |
    | 13 · 2 | Extra-large widget | A, the week |
    | 13 · 3 | Settings | A, one grouped list (for now) |
    | 13 · 4 | Notifications | B, with a picture (for now) |
@@ -277,9 +277,11 @@ runtime doesn't offer that model):
    Nov 17 (late): r14 redrawn for ESPN, Sleeper and Yahoo and sign-up
    with Apple or Google (canvas Version 59, 13 rows: 1–9 onboarding,
    10–13 the first draw's rows 5–8).
+   Nov 18: the logo is the Slate Crest (canvas page b2, row B1; Luis: "this
+   is the direction we're going to move in", details may change; `DESIGN.md`
+   Visual design). The app icon comes from it; which form is still open.
    Still waiting on Luis: every row of r14 (flows, 13 rows) and r16 (matchup
-   detail, market, new sheets, 10 rows), and the app icon once his logo
-   exists. The SwiftUI look lab waits until Luis asks (Nov 12).
+   detail, market, new sheets, 10 rows). The SwiftUI look lab waits until Luis asks (Nov 12).
    Engine work continues in parallel (Luis, Nov 10).
 3. `WeekPayload` contract and fixtures built from real league data; Swift
    decode tests and Python tests read the same files.
