@@ -22,6 +22,7 @@ relative to it, so the layout matters.
 | `r11/live_log.py` | Logs week 10 live (both matchup teams and every NFL game) to `r11/live/week10.jsonl`; run under `with-secrets ../../secrets/espn.env` | yes |
 | `r11/r11_data.py` | Builds `r11/r11.json` for the Live Activity from that log: `../../engine/.venv/bin/python -I r11/r11_data.py . [made-up\|real]` | yes |
 | `look/project/Playbook-Live.dc.html` | The hand-written interactive map board | yes |
+| `brand/` | Page b1, Brand · Logo directions (Nov 17, a brand agent): `marks.js` (marks, six icon appearances), `kit.js`, `rows.js`, `pages.js`, `build.js` (previews in `brand/out`, then `node build.js --merge` writes only b1's keys into `canvas.json`) | code only |
 | `look/project/*` (the rest) | Working copy of the canvas: `canvas.json` and generated boards; the publish source | no |
 | `trades/` | ESPN pulls: box scores, transactions, drafts, names. The transactions hold **other managers' private offers**; never commit them | no |
 | `dl_assets/` | ESPN headshots and team logos (ESPN/NFL-owned; personal and demo use only) | no |
