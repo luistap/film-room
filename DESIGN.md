@@ -310,6 +310,16 @@ Facts and sources behind these choices are in `docs/research.md`.
   Proposed: an adapter per platform, players mapped through DynastyProcess's
   ID table (ESPN, Sleeper and Yahoo IDs), scoring read from each league's
   settings. Yahoo needs API access approved first.
+- **Decided (Nov 17, Luis).** Accounts: sign up with Apple or with Google; no
+  email-and-password accounts.
+  - Release path: TestFlight first, then the App Store, so security is built
+    to pass review from the start: in-app account deletion, a privacy
+    policy, credentials encrypted at rest, and nothing secret in the app.
+  - Luis will apply for Yahoo API access.
+  - He has no Sleeper or Yahoo leagues to test with yet.
+- **Proposed (Nov 17).** Storage: Supabase (Postgres, sign-in with Apple and
+  Google, row-level security). Luis: "should be fine-ish"; he asked how it
+  differs from Firebase and Neon before deciding.
 - **Decided (Nov 9).** Multiple leagues. Public leagues read without login.
   Private leagues need `espn_s2` and `SWID`, stored only as SOPS-encrypted files
   under `secrets/` and read through `with-secrets`.

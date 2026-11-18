@@ -53,9 +53,13 @@ it started as Regression Radar (see `SCOPE.md`). The folder was renamed from
    grading rules).
 5. Working name. The folder is named after it; rename again if it changes.
 6. Course repo name, and whether it lives in the `utac-f26` org.
-7. Accounts and storage (Nov 17): how a user's leagues across ESPN, Sleeper
-   and Yahoo, their credentials and their devices are kept (Luis leans
-   toward an email account). Yahoo API access needs Luis's application.
+7. Accounts and storage (Nov 17).
+   - Decided: sign up with Apple or Google; TestFlight first, then the App
+     Store.
+   - Storage: Supabase proposed; Luis is weighing it against Firebase and
+     Neon.
+   - Luis applies for Yahoo API access.
+   - He has no Sleeper or Yahoo leagues to test with.
 
 ## Course rules that constrain this project
 

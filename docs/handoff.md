@@ -471,6 +471,10 @@ App track: after design. `NOTES.md` "App" steps 3–7.
      assumption.
    - 2025–26 line source: decided Nov 17, Betr (for now). When to freeze:
      open, no hurry (Luis).
+   - Round 14 is on hold (Luis, Nov 17). Its onboarding rows are being
+     redrawn with a platform choice (ESPN, Sleeper, Yahoo) and sign-up with
+     Apple or Google. A brand agent is researching logos for a new canvas
+     page (Luis disliked round 13's icons).
    - **New Nov 17 (late):** Sleeper and Yahoo leagues (decided, `SCOPE.md`).
      Yahoo needs Luis to request API access. Still open: how users and
      their leagues are stored (accounts), and notifications.
