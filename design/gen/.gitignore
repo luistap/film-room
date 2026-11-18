@@ -50,7 +50,7 @@
 /r16/*
 !/r16/*.py
 
-# Brand page b1 (logo directions): code only; previews in brand/out stay local.
+# Brand pages b1 and b2: code only; previews in brand/out and brand/out2 stay local.
 !/brand/
 /brand/*
 !/brand/*.js
