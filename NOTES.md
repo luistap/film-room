@@ -52,6 +52,10 @@ it started as Regression Radar (see `SCOPE.md`). The folder was renamed from
 4. The proposed rules in `DESIGN.md` (verdict threshold, signal thresholds,
    grading rules).
 5. Working name. The folder is named after it; rename again if it changes.
+   Nov 17: "Film Room" is crowded on the App Store (at least seven apps,
+   three of them football) and in fantasy media (`docs/research.md`, "Brand
+   and name"); the logo directions on canvas page b1 are built to survive a
+   rename.
 6. Course repo name, and whether it lives in the `utac-f26` org.
 7. Accounts and storage (Nov 17).
    - Decided: sign up with Apple or Google; TestFlight first, then the App

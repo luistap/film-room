@@ -486,9 +486,19 @@ App track: after design. `NOTES.md` "App" steps 3–7.
      and Apple's and Google's buttons (simplified stand-ins).
      Platform names are plain type: no platform colors, no third-party
      logos.
-   - A brand agent is researching logos for a new canvas page `b1` (Luis
-     disliked round 13's icons). It publishes to the same canvas, so merge
-     on refusal.
+   - Brand page `b1`, "Brand · Logo directions" (canvas Version 60, by a
+     brand agent; generator `S/brand/`, run `node build.js` then
+     `node build.js --merge`):
+     - a research board, then seven directions as rows: End Zone, The
+       Board, The Tape, Lights, The Telestrator, The Tally, The Slate;
+     - columns per row: the mark, the icon in six looks and small sizes,
+       wordmark lockups, in context;
+     - a recommendation board.
+
+     The agent ranks End Zone first. Open for Luis: green or broadcast
+     yellow for its "line to gain". Made up: every mark, the neighbor apps,
+     wallpapers, the store copy. Clear and tinted looks are
+     approximations, not iOS renders.
    - **New Nov 17 (late):** Sleeper and Yahoo leagues (decided, `SCOPE.md`).
      Yahoo needs Luis to request API access. Still open: how users and
      their leagues are stored (accounts), and notifications.

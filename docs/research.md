@@ -844,6 +844,32 @@ that goes forward. *Checked*
 - **andrew-shimshock/FantasyFootballPerformancePredictor:** preseason
   season totals for 2023–24, no license. Skip.
 
+## Brand and name (Nov 17, brand agent)
+
+*Researched* by a brand agent for canvas page b1; App Store results read
+Nov 17.
+- **"Film Room" is crowded on the App Store:**
+  - The Film Room: Football IQ (NFL trivia, May 2026);
+  - Catapult Film Room (Nov 9, 2026);
+  - FilmRoom by StrideSports (Nov 10, 2026);
+  - ClipCoach - Film Room, Friday Night Film Room, Pickleball Film Room,
+    and FilmRoom (entertainment).
+- **In media:** ESPN's "Coaches Film Room" on the CFP MegaCast, Yahoo's
+  "Fantasy Film Room" segment, and FantasyPros podcast episodes titled
+  "The Film Room".
+- **Trademark:** FILM ROOM (serial 90562515, class 41, an individual) seen on
+  Justia, not checked live; no software-class filing was found. A lawyer's
+  search is the real check.
+- **So the symbol has to carry the brand,** and should survive a rename.
+- **Survey of the top 28 App Store icons for "fantasy football":** about 11
+  blue or navy tiles, 12 with words, 10 letter monograms, 7 shields. None
+  uses a ▲, a field in perspective, chalk, a flap board or film.
+- **Why round 13's icons failed:**
+  - thin outlines on near-black;
+  - generic play-button and video-player shapes;
+  - no color of their own;
+  - no wordmark or story.
+
 ## Markets and expert rankings
 
 - Kalshi fantasy-point markets (series `KXNFLFFPTS`) read with no account and
