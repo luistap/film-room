@@ -25,6 +25,42 @@ const at = (style, inner) => `<div style="position: absolute; ${style}">${inner}
 const LEAGUE = 'LA Crib Cup v4';
 const logoStack = (size = 26) => `<span style="display: flex">${TEAMS.map((t, i) => `<span style="${i ? `margin-left: -${Math.round(size * 0.3)}px;` : ''} display: flex">${logo(t.ab, size, `box-shadow: 0 0 0 2px #121214`)}</span>`).join('')}</span>`;
 
+// ---------- Nov 17 redraw: any platform (ESPN, Sleeper, Yahoo), and an account with Apple or Google ----------
+// Platform names are plain type in neutral glass: no platform colors (green, red and orange mean
+// signals) and no third-party logos. Apple's and Google's buttons are simplified stand-ins.
+const PLAT = {
+  espn: { name: 'ESPN', how: 'Your league’s link or ID. A private league also signs in to ESPN.' },
+  sleeper: { name: 'Sleeper', how: 'Your Sleeper username. No password.' },
+  yahoo: { name: 'Yahoo', how: 'Sign in with Yahoo. Read-only: it can’t change your lineup.' },
+};
+const platTile = (k, s = 46) => `<span aria-hidden="true" style="width: ${s}px; height: ${s}px; border-radius: ${Math.round(s * 0.26)}px; ${glassBg('rgba(255,255,255,0.11)')}; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: ${T.cond}; font-size: ${Math.round(s * (PLAT[k].name.length > 5 ? 0.24 : 0.32))}px; font-weight: 800; letter-spacing: 0.3px; color: #F2F2F0">${PLAT[k].name.toUpperCase()}</span>`;
+const platTag = (k) => `<span style="font-family: ${T.mono || 'JetBrains Mono, monospace'}; font-size: 10px; font-weight: 700; letter-spacing: 0.6px; padding: 3px 7px; border-radius: 7px; background: rgba(255,255,255,0.10); color: ${T.sub}; white-space: nowrap">${PLAT[k].name.toUpperCase()}</span>`;
+const coin = (letter, size, bg = '#2B3A4A', fg = '#CFE3FF') => `<span style="width: ${size}px; height: ${size}px; border-radius: 50%; background: ${bg}; color: ${fg}; display: inline-flex; align-items: center; justify-content: center; font-size: ${Math.round(size * 0.36)}px; font-weight: 800; flex-shrink: 0">${letter}</span>`;
+// made-up Sleeper and Yahoo leagues: Luis has none (Nov 17)
+const SLEEPER_USER = 'chalktalk22';
+const SL = [
+  { name: 'Group Chat Dynasty', size: 12, fmt: 'Half PPR · Superflex', team: 'Chalk Talk', rec: '6–4', c: ['GC', '#33424F', '#D6E6F2'] },
+  { name: 'Sunday Scaries', size: 10, fmt: 'PPR', team: 'Bench Mob', rec: '7–3', c: ['SS', '#3F3A2E', '#F0E3C4'] },
+];
+const YH = [
+  { name: 'Office League 2026', size: 12, fmt: 'PPR', team: 'Spreadsheet Sammy', rec: '5–5', c: ['OL', '#36304A', '#E2DCF5'] },
+];
+const acctBtn = (who, o = {}) => {
+  const apple = who === 'apple';
+  const glyph = apple
+    ? `<svg width="17" height="20" viewBox="0 0 17 20" aria-hidden="true"><path d="M13.9 10.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8C4.4 5.4 3 6.3 2.2 7.7.6 10.5 1.8 14.6 3.4 16.8c.8 1.1 1.6 2.3 2.8 2.3 1.1 0 1.6-.7 2.9-.7 1.4 0 1.8.7 3 .7 1.2 0 2-1.1 2.7-2.2.9-1.3 1.2-2.5 1.2-2.6 0 0-2.3-.9-2.3-3.7zM11.7 3.8c.6-.8 1.1-1.8.9-2.8-.9 0-2 .6-2.6 1.4-.6.7-1.1 1.7-.9 2.7 1 .1 2-.5 2.6-1.3z" fill="#000"></path></svg>`
+    : `<span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; color: #1F1F1F; display: inline-flex; align-items: center; justify-content: center; font-family: Arial, Helvetica, sans-serif; font-size: 15px; font-weight: 700">G</span>`;
+  const look = apple ? 'background: #FFFFFF; color: #000000' : 'background: #131314; color: #E3E3E3; box-shadow: inset 0 0 0 1px #8E918F';
+  return `<button style="display: flex; align-items: center; justify-content: center; gap: 10px; height: ${o.h || 52}px; width: 100%; border-radius: ${(o.h || 52) / 2}px; ${look}; font-size: 17px; font-weight: 600; box-sizing: border-box; white-space: nowrap">${glyph}Continue with ${apple ? 'Apple' : 'Google'}</button>`;
+};
+const acctPair = (o = {}) => `<div style="display: flex; flex-direction: column; gap: 10px">${acctBtn('apple', o)}${acctBtn('google', o)}</div>`;
+const check = (on) => `<span aria-hidden="true" style="width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; ${on ? `background: ${T.you}; color: #FFFFFF` : 'box-shadow: inset 0 0 0 1.6px rgba(255,255,255,0.35)'}; font-size: 13px; font-weight: 800">${on ? '✓' : ''}</span>`;
+const leagueRow = (l, o = {}) => `<div style="display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 66px; padding: 8px 14px; ${o.first ? '' : `border-top: 1px solid ${T.line}`}">
+  ${coin(l.c[0], 38, l.c[1], l.c[2])}
+  <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">${cond(l.name, 19, { w: 700, style: 'overflow: hidden; text-overflow: ellipsis' })}${text(`${l.size} teams · ${l.fmt}`, { size: 12.5, color: T.muted, style: 'white-space: nowrap' })}${text(`You: ${l.team} (${l.rec})`, { size: 12.5, color: T.ink, style: 'white-space: nowrap' })}</span>
+  ${o.check === undefined ? (o.right || '') : check(o.check)}
+</div>`;
+
 // ---------- 1 · First run ----------
 function faceOffPanel(w, h) {
   const arrow = strokePaths(rPath(`M${w / 2} ${h - 46} Q${w / 2 - 60} ${h - 40} ${w / 2 - 74} ${h - 86}`, { seed: 4 }).concat([arrowHead(w / 2 - 75, h - 90, -1.75, 9)]), C.green, 2.2, chalkAttr(0.9));
@@ -40,16 +76,16 @@ function firstA() {
 <div style="position: absolute; left: 0; right: 0; top: 86px; height: 250px">${faceOffPanel(394, 250)}</div>
 <div style="position: absolute; left: 24px; right: 24px; top: 362px; display: flex; flex-direction: column; gap: 12px">
   ${cond('Film Room', 62)}
-  ${text('Start and sit calls for your ESPN league. A call appears only when the signals agree, it shows its reasons, and it gets graded every Tuesday.', { size: 16.5 })}
+  ${text('Start and sit calls for your ESPN, Sleeper or Yahoo league. A call appears only when the signals agree, it shows its reasons, and it gets graded every Tuesday.', { size: 16.5 })}
   <div style="display: flex; flex-direction: column; gap: 9px; margin-top: 6px">
     ${[['▲', C.green, 'A call only when the signals agree'], ['✓', T.ink, 'Every call graded, right or wrong'], ['●', T.muted, 'Every reason shown, with its evidence']].map(([g, c, t]) => `<div style="display: flex; align-items: baseline; gap: 12px"><span style="width: 16px; font-family: ${T.cond}; font-size: 18px; font-weight: 800; color: ${c}">${g}</span>${text(t, { size: 15.5, color: T.ink })}</div>`).join('')}
   </div>
 </div>
-<div style="position: absolute; left: 24px; right: 24px; top: 724px; display: flex; flex-direction: column; gap: 6px">
-  ${btn('Add your ESPN league', { primary: true })}
+<div style="position: absolute; left: 24px; right: 24px; top: 668px; display: flex; flex-direction: column; gap: 8px">
+  ${acctPair()}
   ${link('Look at a sample week first')}
 </div>
-${mono('Reads ESPN. Never posts to your league.', { style: 'position: absolute; left: 0; right: 0; top: 858px; text-align: center' })}`);
+${mono('Your account keeps your leagues on every device. Film Room never posts to a league.', { style: 'position: absolute; left: 0; right: 0; top: 862px; text-align: center; font-size: 9.5px' })}`);
 }
 const SIG = [
   { name: 'Role', dir: 1, pts: 1.4, why: 'Snaps 85% vs 71%, air yards 43% vs 24%', conf: 'last 5 games · Fri' },
@@ -65,33 +101,87 @@ const sigLine = (s, first) => `<div style="display: grid; grid-template-columns:
 const sigCard = (style) => glassCard(style, `<div style="padding: 4px 14px 0">${SIG.map((s, i) => sigLine(s, i === 0)).join('')}</div>`);
 const dots = (n, on) => `<div role="img" aria-label="Page ${on + 1} of ${n}" style="display: flex; gap: 8px; justify-content: center">${Array.from({ length: n }, (_, i) => `<span style="width: ${i === on ? 22 : 8}px; height: 8px; border-radius: 4px; background: ${i === on ? T.ink : 'rgba(255,255,255,0.3)'}"></span>`).join('')}</div>`;
 function firstB() {
+  // page 3 of 3 (pages 1 and 2: what a call is, how it is graded; round 14's first draw had page 1)
+  const tiles = ['espn', 'sleeper', 'yahoo'].map((k) => `<span style="display: flex; flex-direction: column; align-items: center; gap: 8px">${platTile(k, 64)}${text(PLAT[k].name, { size: 14, color: T.ink, w: 600 })}</span>`).join('');
   return phone(`${film()}
 <div style="position: absolute; left: 24px; right: 24px; top: 92px; display: flex; flex-direction: column; gap: 10px">
-  ${mono('1 of 3', { color: T.sub, w: 700 })}
-  ${cond('A call only when<br>the signals agree', 44, { lh: 0.98, style: 'white-space: normal' })}
-  ${text('Each signal is one line: which way it points, how many points, why, and how much evidence is behind it.', { size: 15.5 })}
+  ${mono('3 of 3', { color: T.sub, w: 700 })}
+  ${cond('Your leagues,<br>wherever they are', 44, { lh: 0.98, style: 'white-space: normal' })}
+  ${text('Add leagues from ESPN, Sleeper and Yahoo. One account keeps them together, on this phone and the next one.', { size: 15.5 })}
 </div>
-${sigCard('left: 18px; right: 18px; top: 300px; height: 230px')}
-<div style="position: absolute; left: 18px; right: 18px; top: 546px; display: flex; align-items: center; gap: 10px">${F.chip('g', '▲ 1.8')}${pips(2, 3)}${mono('2 of 3 agree → start Jam. Williams', { color: T.sub })}</div>
-${text('When they split, the clip says No call and names what would settle it.', { size: 15, style: 'position: absolute; left: 24px; right: 24px; top: 588px' })}
-<div style="position: absolute; left: 0; right: 0; top: 724px">${dots(3, 0)}</div>
-<div style="position: absolute; left: 24px; right: 24px; top: 760px; display: flex; align-items: center; justify-content: space-between">${link('Skip', { color: T.sub })}${btn('Next', { w: 150, primary: true })}</div>
-${mono('Next: graded every Tuesday · add your league', { style: 'position: absolute; left: 0; right: 0; top: 858px; text-align: center' })}`);
+<div style="position: absolute; left: 24px; right: 24px; top: 316px; display: flex; justify-content: space-around">${tiles}</div>
+<div style="position: absolute; left: 24px; right: 24px; top: 446px; display: flex; flex-direction: column; gap: 9px">
+  ${[['●', T.muted, 'Reads your league. Never posts to it.'], ['●', T.muted, 'Sign-ins Film Room keeps are encrypted.'], ['●', T.muted, 'Delete your account any time, in Settings.']].map(([g, c, t]) => `<div style="display: flex; align-items: baseline; gap: 12px"><span style="width: 16px; font-size: 12px; color: ${c}">${g}</span>${text(t, { size: 15, color: T.ink })}</div>`).join('')}
+</div>
+<div style="position: absolute; left: 0; right: 0; top: 620px">${dots(3, 2)}</div>
+<div style="position: absolute; left: 24px; right: 24px; top: 660px; display: flex; flex-direction: column; gap: 8px">${acctPair()}${link('Back', { color: T.sub })}</div>`);
 }
 function firstC() {
   const pillOld = `${logo('LT', 30)}LA CRIB CUP v4`;
   const pillNew = `<span style="width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.12); display: inline-flex; align-items: center; justify-content: center; font-size: 13px">▶</span>SAMPLE · WEEK 10`;
   const body = swap(WEEKG, pillOld, pillNew);
-  const banner = glassCard('left: 14px; right: 14px; top: 740px; height: 92px; z-index: 12', `<div style="position: absolute; left: 16px; top: 13px; right: 150px; display: flex; flex-direction: column; gap: 4px">${cond('A sample week', 21, { w: 700 })}<span style="font-size: 13px; line-height: 1.3; color: ${T.sub}">A real league's week 10, so you can look around first.</span></div><div style="position: absolute; right: 12px; top: 20px">${btn('Add yours', { w: 128, h: 50, primary: true, size: 16 })}</div>`, { r: 22 });
+  const banner = glassCard('left: 14px; right: 14px; top: 740px; height: 92px; z-index: 12', `<div style="position: absolute; left: 16px; top: 13px; right: 150px; display: flex; flex-direction: column; gap: 4px">${cond('A sample week', 21, { w: 700 })}<span style="font-size: 13px; line-height: 1.3; color: ${T.sub}">A real week 10. You sign up when you add yours.</span></div><div style="position: absolute; right: 12px; top: 20px">${btn('Add yours', { w: 128, h: 50, primary: true, size: 16 })}</div>`, { r: 22 });
   return body.replace(/<nav aria-label="Tabs"/, `${banner}<nav aria-label="Tabs"`);
 }
 const row1 = {
-  item: 'First run', h: 932,
-  question: 'What do you see the first time you open Film Room?',
+  item: 'First run and your account', h: 932,
+  question: 'What do you see the first time you open Film Room, and when do you sign up (Apple or Google)?',
   variants: [
-    { name: 'one welcome, then add a league', what: 'One screen says what Film Room is; the button adds your league.', body: firstA() },
-    { name: 'three short pages', what: 'What a call is, how it is graded, then add your league.', body: firstB() },
-    { name: 'a sample week first', what: 'Open straight into a real sample week; add yours from the banner.', body: firstC() },
+    { name: 'one welcome, sign up on it', what: 'One screen says what Film Room is; Apple or Google right there.', body: firstA() },
+    { name: 'three short pages', what: 'What a call is, how it is graded, then sign up on page 3 (drawn).', body: firstB() },
+    { name: 'a sample week first', what: 'Open straight into a sample week; sign up only when you add your league.', body: firstC() },
+  ],
+};
+
+// ---------- 2 · Choosing a platform ----------
+const platCard = (k) => flowCard(`<div style="padding: 14px; display: grid; grid-template-columns: 56px minmax(0, 1fr) 12px; gap: 14px; align-items: center">${platTile(k, 56)}<span style="display: flex; flex-direction: column; gap: 3px">${cond(PLAT[k].name, 26)}${text(PLAT[k].how, { size: 13.5, lh: 1.3 })}</span>${chev}</div>`);
+function platA() {
+  return phone(`${film()}${navTop('Add a league', '')}
+<div style="position: absolute; left: 20px; right: 20px; top: 166px; display: flex; flex-direction: column; gap: 12px">
+  ${text('Where is your league?', { size: 16, color: T.ink })}
+  ${platCard('espn')}${platCard('sleeper')}${platCard('yahoo')}
+  ${text('More than one? Add the rest after this one, or later from the league menu.', { size: 13.5, color: T.muted })}
+</div>
+${mono('Signed in with Google · you@gmail.com', { style: 'position: absolute; left: 0; right: 0; top: 858px; text-align: center' })}`);
+}
+function platB() {
+  const found = flowCard(`<div style="padding: 14px; display: flex; flex-direction: column; gap: 8px">
+  <div style="display: flex; justify-content: space-between; align-items: center">${mono('Found · Sleeper league', { color: C.green, w: 700 })}${platTag('sleeper')}</div>
+  ${cond(SL[0].name, 26)}
+  ${text(`${SL[0].size} teams · ${SL[0].fmt} · 2026`, { size: 14 })}
+</div>`);
+  const or = `<div style="display: flex; align-items: center; gap: 12px">${'<span style="flex: 1; height: 1px; background: rgba(255,255,255,0.12)"></span>'}${mono('or', { color: T.muted })}${'<span style="flex: 1; height: 1px; background: rgba(255,255,255,0.12)"></span>'}</div>`;
+  return phone(`${film()}${navTop('Add a league', '')}
+<div style="position: absolute; left: 20px; right: 20px; top: 166px; display: flex; flex-direction: column; gap: 14px">
+  ${field('Paste a league link (ESPN, Sleeper or Yahoo)', 'sleeper.com/leagues/1180000000000000000')}
+  ${found}
+  ${btn(`Add ${SL[0].name}`, { primary: true })}
+  ${or}
+  ${btn('Find my Sleeper leagues by username')}
+  ${btn('Sign in with Yahoo')}
+</div>
+${mono('The link tells Film Room which platform it is', { style: 'position: absolute; left: 0; right: 0; top: 858px; text-align: center' })}`);
+}
+function platC() {
+  const opt = (k, on) => flowCard(`<div style="padding: 12px 14px; display: grid; grid-template-columns: 46px minmax(0, 1fr) 24px; gap: 14px; align-items: center; ${on ? `box-shadow: inset 0 0 0 1.5px ${T.you}; border-radius: 14px` : ''}">${platTile(k, 46)}${cond(PLAT[k].name, 24)}${check(on)}</div>`);
+  const w = 390, h = 150;
+  const arr = strokePaths(rPath('M40 112 Q150 140 300 104', { seed: 8 }).concat([arrowHead(303, 103, -0.25, 9)]), T.chalk, 1.8, chalkAttr(0.8));
+  const guide = chalkPanel('left: 0; top: 0', w, h, `${chalkSvg(w, h, arr)}${hand('1  ESPN   then   2  Sleeper', 24, T.chalk, 'left: 22px; top: 22px')}${hand('one at a time, then you’re in', 21, T.chalkMuted, 'left: 22px; top: 62px')}`, { yard: false });
+  return phone(`${film()}${navTop('Where do you play?', '')}
+<div style="position: absolute; left: 20px; right: 20px; top: 166px; display: flex; flex-direction: column; gap: 12px">
+  ${text('Pick every platform you have a league on.', { size: 16, color: T.ink })}
+  ${opt('espn', true)}${opt('sleeper', true)}${opt('yahoo', false)}
+  <div style="position: relative; height: ${h}px; margin-top: 6px">${guide}</div>
+</div>
+<div style="position: absolute; left: 20px; right: 20px; top: 760px">${btn('Continue with 2', { primary: true })}</div>`);
+}
+const rowPlat = {
+  item: 'Choosing a platform', h: 932,
+  question: 'After you sign up, how do you say where your league is?',
+  variants: [
+    { name: 'three cards', what: 'ESPN, Sleeper or Yahoo, each with what it will ask for.', body: platA() },
+    { name: 'paste any link', what: 'One box takes a league link from any of the three; buttons for the rest.', body: platB() },
+    { name: 'where do you play?', what: 'Check every platform, then go through each one in turn.', body: platC() },
   ],
 };
 
@@ -139,8 +229,8 @@ function addC() {
   ${text('A private league asks for your ESPN sign-in next.', { size: 13.5, color: T.muted })}` }));
 }
 const row2 = {
-  item: 'Adding a league (public)', h: 932,
-  question: 'How do you add a public ESPN league?',
+  item: 'ESPN · a public league', h: 932,
+  question: 'After you pick ESPN: how do you add a public ESPN league? (As first drawn; the welcome behind the sheets is now the new one.)',
   variants: [
     { name: 'paste the link', what: 'Paste the link or ID; Film Room shows the league it found before you add it.', body: addA() },
     { name: 'share from ESPN', what: 'Share the league page to Film Room (a share extension); nothing to copy.', body: addB() },
@@ -183,8 +273,8 @@ function privC() {
 </div>`);
 }
 const row3 = {
-  item: 'A private league’s sign-in', h: 932,
-  question: 'How does a private league get your ESPN sign-in (espn_s2 and SWID)?',
+  item: 'ESPN · a private league', h: 932,
+  question: 'How does a private ESPN league get your ESPN sign-in (espn_s2 and SWID)? Film Room’s server keeps them encrypted (they are your whole ESPN sign-in).',
   variants: [
     { name: 'sign in with ESPN', what: 'ESPN’s page in a sheet; Film Room keeps the two cookies in the Keychain.', body: privA() },
     { name: 'paste the two cookies', what: 'Two fields and a chalk guide to finding them on a computer.', body: privB() },
@@ -240,13 +330,146 @@ function pickC() {
 ${mono('Public leagues have no sign-in, so they use A or B', { style: 'position: absolute; left: 0; right: 0; top: 858px; text-align: center' })}`);
 }
 const row4 = {
-  item: 'Picking your team', h: 932,
-  question: 'After a league is added, how do you say which team is yours?',
+  item: 'Picking your team (ESPN)', h: 932,
+  question: 'Sleeper and Yahoo already know your team from your username or sign-in. For an ESPN league, how do you say which team is yours?',
   variants: [
     { name: 'a list', what: 'Every team with its manager; check yours.', body: pickA() },
     { name: 'the huddle board', what: 'Every logo on the chalkboard; tap yours.', body: pickB() },
     { name: 'we found you', what: 'After a private sign-in ESPN knows your team, so just confirm it.', body: pickC() },
   ],
+};
+
+// ---------- Sleeper ----------
+function sleepA() {
+  const user = flowCard(`<div style="padding: 12px 14px; display: flex; align-items: center; gap: 12px">${coin('C', 40, '#2E3B33', '#D3F0DD')}<span style="display: flex; flex-direction: column; gap: 2px">${cond(SLEEPER_USER, 21)}${text('Found · 2 leagues in 2026', { size: 13.5 })}</span></div>`);
+  const list = flowCard(SL.map((l, i) => leagueRow(l, { first: i === 0, check: true })).join(''), { style: 'overflow: hidden' });
+  return phone(`${film()}${navTop('Sleeper', 'Back')}
+<div style="position: absolute; left: 20px; right: 20px; top: 166px; display: flex; flex-direction: column; gap: 14px">
+  ${field('Your Sleeper username', SLEEPER_USER)}
+  ${user}
+  ${list}
+  ${text('Sleeper knows which team is yours, so there’s nothing else to pick.', { size: 13.5, color: T.muted })}
+  ${btn('Add 2 leagues', { primary: true })}
+</div>
+${mono('Sleeper needs no password', { style: 'position: absolute; left: 0; right: 0; top: 858px; text-align: center' })}`);
+}
+function sleepB() {
+  const l = SL[0];
+  return phone(`${film()}${navTop('Sleeper', 'Back')}
+<div style="position: absolute; left: 20px; right: 20px; top: 166px; display: flex; flex-direction: column; gap: 14px">
+  ${text('Paste the league’s link from the Sleeper app (League · Settings · Share), or its number.', { size: 15.5 })}
+  ${field('Sleeper league link or ID', 'sleeper.com/leagues/1180000000000000000')}
+  ${flowCard(`<div style="padding: 14px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; align-items: center">${mono('Found', { color: C.green, w: 700 })}${platTag('sleeper')}</div>${cond(l.name, 26)}${text(`${l.size} teams · ${l.fmt} · 2026`, { size: 14 })}</div>`)}
+  ${text('A link alone doesn’t say who you are, so the next screen asks which team is yours (row 7).', { size: 13.5, color: T.muted })}
+  ${btn(`Add ${l.name}`, { primary: true })}
+</div>`);
+}
+const sleepC = () => swap(swap(swap(addB(), 'fantasy.espn.com', 'sleeper.com'), 'your league’s page in a browser (theirs)', 'your league in the Sleeper app (theirs)'), LEAGUE, SL[0].name);
+const rowSleeper = {
+  item: 'Sleeper', h: 932,
+  question: 'After you pick Sleeper: how do you add your Sleeper leagues?',
+  variants: [
+    { name: 'your username', what: 'Type your username; every 2026 league shows up, with your team already known.', body: sleepA() },
+    { name: 'paste a league link', what: 'One league at a time from its link; then pick your team.', body: sleepB() },
+    { name: 'share from the Sleeper app', what: 'Share the league to Film Room from Sleeper (a share extension).', body: sleepC() },
+  ],
+};
+
+// ---------- Yahoo ----------
+const yahooWeb = (h) => `<div style="position: relative; height: ${h}px; border-radius: 16px; overflow: hidden; background: #F2F2F4; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12)">
+  <div style="height: 40px; background: #E4E4E8; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13.5px; color: #3A3A40"><svg width="10" height="12" viewBox="0 0 12 14" aria-hidden="true"><rect x="1.5" y="6" width="9" height="7" rx="1.6" fill="#3A3A40"></rect><path d="M3.6 6 V4.2 a2.4 2.4 0 0 1 4.8 0 V6" fill="none" stroke="#3A3A40" stroke-width="1.5"></path></svg>login.yahoo.com</div>
+  ${[[64, 150, 22], [120, 300, 46], [180, 300, 46]].map(([y, w, hh], i) => `<div aria-hidden="true" style="position: absolute; left: ${(390 - 40 - w) / 2}px; top: ${y}px; width: ${w}px; height: ${hh}px; border-radius: ${i ? 8 : 6}px; background: ${i ? '#FFFFFF' : '#D0D0D6'}; box-shadow: ${i ? 'inset 0 0 0 1px #CFCFD6' : 'none'}"></div>`).join('')}
+  <div style="position: absolute; left: 20px; right: 20px; top: 246px; border-radius: 10px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #CFCFD6; padding: 12px 14px; font-size: 13px; line-height: 1.4; color: #3A3A40">Film Room would like to <b>read</b> your Fantasy Sports info.</div>
+  <div style="position: absolute; left: 20px; right: 20px; top: 318px; display: flex; gap: 10px"><span style="flex: 1; height: 44px; border-radius: 22px; background: #D0D0D6"></span><span style="flex: 1; height: 44px; border-radius: 22px; background: #B9B9C0"></span></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 14px; text-align: center">${mono('Yahoo’s own sign-in page', { color: '#6B6B72' })}</div>
+</div>`;
+function yahooA() {
+  return withSheet(platA(), sheet({ top: 188, title: 'Sign in with Yahoo', content: `
+  ${sheetTitle('Sign in with Yahoo', 'Yahoo asks you to let Film Room read your leagues. It can’t set your lineup, trade or post.')}
+  ${yahooWeb(410)}
+  ${mono('Then: your Yahoo leagues, each with your team already picked', { color: T.sub })}` }));
+}
+function yahooB() {
+  const w = 390, h = 236;
+  const col = (x, title, items, c) => `${hand(title, 25, c, `left: ${x}px; top: 16px`)}${items.map((t, i) => hand(t, 20, T.chalk, `left: ${x}px; top: ${60 + i * 40}px`)).join('')}`;
+  const line = strokePaths(rPath('M196 22 L196 214', { seed: 9 }), T.chalk, 1.4, chalkAttr(0.5));
+  const guide = chalkPanel('left: 0; top: 0', w, h, `${chalkSvg(w, h, line)}${col(18, 'Film Room sees', ['your leagues', 'rosters, lineups', 'matchups, trades', 'scoring rules'], T.chalk)}${col(212, 'It can’t', ['set your lineup', 'make a trade', 'post to the league', 'see your password'], T.chalkMuted)}`, { yard: false });
+  const list = flowCard(leagueRow(YH[0], { first: true, check: true }), { style: 'overflow: hidden' });
+  return phone(`${film()}${navTop('Yahoo', 'Back')}
+<div style="position: absolute; left: 20px; right: 20px; top: 166px; display: flex; flex-direction: column; gap: 14px">
+  <div style="position: relative; height: ${h}px">${guide}</div>
+  ${btn('Sign in with Yahoo', { primary: true })}
+  ${mono('After you sign in', { color: T.sub, w: 700, style: 'margin-top: 8px' })}
+  ${list}
+  ${btn('Add 1 league')}
+</div>`);
+}
+const rowYahoo = {
+  item: 'Yahoo', h: 932,
+  question: 'After you pick Yahoo: how does the sign-in look? (Yahoo leagues all need one; it is read-only.)',
+  variants: [
+    { name: 'straight to Yahoo’s sign-in', what: 'Yahoo’s page in a sheet; your leagues come back after.', body: yahooA() },
+    { name: 'say what it can see first', what: 'A chalk board of what Film Room sees and can’t do, then sign in.', body: yahooB() },
+  ],
+};
+
+// ---------- your leagues, every platform (the header menu, open) ----------
+const MENU = [
+  { name: LEAGUE, k: 'espn', you: 'LT · 8–1', icon: (s) => logo('LT', s), on: true },
+  { name: 'League 2', k: 'espn', you: 'private · signed in', icon: (s) => otherLeague(s) },
+  { name: SL[0].name, k: 'sleeper', you: `${SL[0].team} · ${SL[0].rec}`, icon: (s) => coin(SL[0].c[0], s, SL[0].c[1], SL[0].c[2]) },
+  { name: SL[1].name, k: 'sleeper', you: `${SL[1].team} · ${SL[1].rec}`, icon: (s) => coin(SL[1].c[0], s, SL[1].c[1], SL[1].c[2]) },
+  { name: YH[0].name, k: 'yahoo', you: `${YH[0].team} · ${YH[0].rec}`, icon: (s) => coin(YH[0].c[0], s, YH[0].c[1], YH[0].c[2]) },
+];
+const badge = (k) => `<span aria-hidden="true" style="position: absolute; right: -4px; bottom: -4px; width: 17px; height: 17px; border-radius: 6px; background: #2A2A2F; box-shadow: 0 0 0 2px #1B1B1E; display: flex; align-items: center; justify-content: center; font-family: ${T.cond}; font-size: 10.5px; font-weight: 800; color: #F2F2F0">${PLAT[k].name[0]}</span>`;
+function menuItem14(m, how, first) {
+  const icon = how === 'C' ? `<span style="position: relative; display: inline-flex">${m.icon(34)}${badge(m.k)}</span>` : m.icon(34);
+  return `<div style="display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; height: 56px; padding: 0 14px; ${first ? '' : `border-top: 1px solid ${T.line}`}; ${m.on ? 'background: rgba(139,124,255,0.14)' : ''}">
+  ${icon}
+  <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0">${cond(m.name, 18, { w: 700, style: 'overflow: hidden; text-overflow: ellipsis' })}${text(m.you, { size: 12, color: T.muted, style: 'white-space: nowrap' })}</span>
+  <span style="display: flex; align-items: center; gap: 8px">${how === 'A' ? platTag(m.k) : ''}${m.on ? `<span style="color: ${T.you}; font-size: 17px">✓</span>` : ''}</span>
+</div>`;
+}
+function leagueMenu(how) {
+  let items;
+  if (how === 'B') {
+    items = ['espn', 'sleeper', 'yahoo'].map((k) => `<div style="padding: 10px 14px 4px">${mono(PLAT[k].name, { color: T.sub, w: 700 })}</div>${MENU.filter((m) => m.k === k).map((m, i) => menuItem14(m, how, i === 0)).join('')}`).join(`<div style="height: 1px; background: rgba(255,255,255,0.16)"></div>`);
+  } else {
+    items = MENU.map((m, i) => menuItem14(m, how, i === 0)).join('');
+  }
+  const add = `<div style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px; border-top: 1px solid rgba(255,255,255,0.16); font-size: 16px; font-weight: 600; color: #F4F4F7"><span style="width: 34px; text-align: center; font-size: 22px; font-weight: 400">+</span>Add a league</div>`;
+  const menu = `<section aria-label="Your leagues" style="position: absolute; left: 14px; width: 330px; top: 106px; z-index: 13; border-radius: 22px; overflow: hidden; ${glassBg('rgba(34,34,38,0.84)')}; box-shadow: 0 18px 50px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.10)">${items}${add}</section>`;
+  return WEEKG.replace(/<nav aria-label="Tabs"/, `${scrim(0.35)}${menu}<nav aria-label="Tabs"`);
+}
+const rowMenu = {
+  item: 'Your leagues, every platform', h: 932,
+  question: 'In the league menu (round 12 row 1 A, opened), how does each league show where it lives?',
+  variants: [
+    { name: 'a platform tag', what: 'The platform’s name in small type at the right of each league.', body: leagueMenu('A') },
+    { name: 'grouped by platform', what: 'ESPN, Sleeper and Yahoo as sections.', body: leagueMenu('B') },
+    { name: 'a corner badge', what: 'A small E, S or Y on the corner of the league’s picture.', body: leagueMenu('C') },
+  ],
+};
+
+// ---------- your account (App Store: account deletion in the app) ----------
+function account() {
+  const rowA = (label, right, o = {}) => `<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 16px; ${o.first ? '' : `border-top: 1px solid ${T.line}`}"><span style="display: flex; align-items: center; gap: 12px; min-width: 0">${o.icon || ''}<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">${text(label, { size: 16, color: T.ink })}${o.sub ? text(o.sub, { size: 12.5, color: T.muted }) : ''}</span></span>${right}</div>`;
+  const group = (title, inner) => `<div style="display: flex; flex-direction: column; gap: 7px">${mono(title, { color: T.sub, w: 700, style: 'padding-left: 4px' })}${flowCard(inner, { style: 'overflow: hidden' })}</div>`;
+  const base = phone(`${film()}${navTop('Account', 'Settings')}
+<div style="position: absolute; left: 18px; right: 18px; top: 166px; display: flex; flex-direction: column; gap: 18px">
+  ${group('Signed in', rowA('Google', text('you@gmail.com', { size: 14, color: T.muted }), { first: true, sub: 'Your account is this Google sign-in' }))}
+  ${group('Sign-ins Film Room keeps', rowA('ESPN · League 2', text('Remove', { size: 15, color: '#B3A9FF' }), { first: true, sub: 'Private league · encrypted on our server', icon: platTile('espn', 34) }) + rowA('Yahoo', text('Disconnect', { size: 15, color: '#B3A9FF' }), { sub: 'Read-only · 1 league', icon: platTile('yahoo', 34) }) + rowA('Sleeper', text('No sign-in', { size: 14, color: T.muted }), { sub: `Username ${SLEEPER_USER} · 2 leagues`, icon: platTile('sleeper', 34) }))}
+  ${group('', rowA('Delete account…', chev, { first: true }))}
+</div>`);
+  return withSheet(base, sheet({ top: 560, title: 'Delete your account?', content: `
+  ${sheetTitle('Delete your account?', 'This deletes your account, your leagues in Film Room and the sign-ins it kept (ESPN, Yahoo). Your leagues on ESPN, Sleeper and Yahoo aren’t touched.')}
+  ${btn('Delete my account', { primary: false })}
+  ${link('Keep it', { color: T.sub })}` }));
+}
+const rowAccount = {
+  item: 'Your account', h: 932,
+  question: 'Settings › Account: who you’re signed in as, the sign-ins Film Room keeps, and deleting your account (the App Store requires it in the app).',
+  variants: [{ name: 'as drawn', what: 'One column: say if anything is missing or wrong.', body: account() }],
 };
 
 // ---------- 5 · The notification permission prompt ----------
@@ -505,8 +728,9 @@ const row8 = {
   ],
 };
 
-const ROWS = [row1, row2, row3, row4, row5, row6, row7, row8];
+// Nov 17 redraw: rows 1-9 are onboarding for any platform; rows 10-13 are the first draw's rows 5-8, unchanged.
+const ROWS = [row1, rowPlat, row2, row3, rowSleeper, rowYahoo, row4, rowMenu, rowAccount, row5, row6, row7, row8];
 const NOTES = {
-  real: 'Real: league and team names, managers, records, logos and headshots (ESPN, Nov 10–11 reads); the Live Activity banners and the 9:40p score in row 7 (the week 10 log); Walker III’s, Allen’s, Hubbard’s and Lawrence’s suitors, gains and trade counts, and every depth rank in row 8 (round 9’s data). Made up: the league ID 1234567 and the cookie values, "League 2", the share sheet’s other targets, the browser and ESPN pages (blank stand-ins), the signal values in row 1 B, notification times, the message to the commissioner, the "FR" icon tile (round 13 picks the icon), and the violet tint on primary buttons. Sunday times are Central, as the app shows them.',
+  real: 'Real: league and team names, managers, records, logos and headshots (ESPN, Nov 10–11 reads); the Live Activity banners and the 9:40p score in row 7 (the week 10 log); Walker III’s, Allen’s, Hubbard’s and Lawrence’s suitors, gains and trade counts, and every depth rank in row 8 (round 9’s data). Made up (Nov 17 redraw): every Sleeper and Yahoo league, team, record and username (Luis has none), the email, the Sleeper league ID, Yahoo’s page (a blank stand-in), and Apple’s and Google’s buttons (simplified stand-ins; the app uses their official ones). Platform names are plain type on purpose. Made up (first draw): the league ID 1234567 and the cookie values, "League 2", the share sheet’s other targets, the browser and ESPN pages (blank stand-ins), the signal values in row 1 B, notification times, the message to the commissioner, the "FR" icon tile (round 13 picks the icon), and the violet tint on primary buttons. Sunday times are Central, as the app shows them.',
 };
 module.exports = { ROWS, NOTES, families };

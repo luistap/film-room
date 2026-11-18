@@ -269,7 +269,10 @@ runtime doesn't offer that model):
    | 15 · 8 | Lock Screen rectangle in games | C, score and faces |
    | 15 · 9 | Island minimal shape | A, a ▲/▼ notch |
 
-   Still waiting on Luis: every row of r14 (flows, 8 rows) and r16 (matchup
+   Nov 17 (late): r14 redrawn for ESPN, Sleeper and Yahoo and sign-up
+   with Apple or Google (canvas Version 59, 13 rows: 1–9 onboarding,
+   10–13 the first draw's rows 5–8).
+   Still waiting on Luis: every row of r14 (flows, 13 rows) and r16 (matchup
    detail, market, new sheets, 10 rows), and the app icon once his logo
    exists. The SwiftUI look lab waits until Luis asks (Nov 12).
    Engine work continues in parallel (Luis, Nov 10).

@@ -18,7 +18,7 @@ const localize = (html, missing) => html.replace(/\/_blob\/([0-9a-f]{32})/g, (m,
 
 const PAGES = {
   r14: { mod: './r14', prefix: 'F14', out: 'out14', name: 'Round 14 · Flows',
-    howto: 'How to read this page: the screens between installing Film Room and a normal week, one row each. Go left to right and pick a column (A, B or C), then the next row. Nothing here is current; every column is new. Everything is drawn with your round 12 picks (header menu, signal lines, color is direction only, glass on chrome and cards, sheets sized to content).' },
+    howto: 'How to read this page: the screens between installing Film Room and a normal week, one row each. Go left to right and pick a column (A, B or C), then the next row. Redrawn Nov 17 for ESPN, Sleeper and Yahoo leagues and sign-up with Apple or Google: rows 1–9 are onboarding (rows 3, 4 and 7 are the first draw’s ESPN rows, relabeled); rows 10–13 are the first draw’s rows 5–8, unchanged. Everything uses your round 12 picks (header menu, signal lines, color is direction only, glass on chrome and cards, sheets sized to content).' },
   r15: { mod: './r15', prefix: 'S15', out: 'out15', name: 'Round 15 · States and surfaces',
     howto: 'How to read this page: rows 1–4 are states and modes (pick a column each); rows 5–6 have one column on purpose (the component gallery and checks on other surfaces: just say if something looks wrong); rows 7–9 are the three follow-ups from your round 12 picks. The orange list on the right is what is still not drawn.' },
 };
