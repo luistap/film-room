@@ -1,0 +1,12 @@
+#!/bin/sh
+# Railway cron entry point, every quarter hour (UTC). It does what the Mac's two
+# launchd agents do (ops/job): the tick every run, and the daily line snapshot
+# on the run at 10:00 ET. Railway skips a run while the previous one is still
+# going, so the two never overlap. Output goes to Railway's logs.
+rc=0
+filmroom tick || rc=$?
+if [ "$(TZ=America/New_York date +%H)" = 10 ] && [ "$(date +%M)" -lt 15 ]; then
+    echo "$(date -u +%FT%TZ) daily lines"
+    filmroom odds lines || rc=$?
+fi
+exit $rc

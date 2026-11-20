@@ -492,12 +492,19 @@ Backend track (decided Nov 20; `DESIGN.md` Platform). Accounts as of Nov 20:
 2. The APNs sender in the engine (Python, HTTP/2, `.p8` token auth): alerts,
    Live Activity start and update, widget pushes; dead tokens deleted.
    Needs the Apple Developer Program for the key.
-3. The tick on Railway. ESPN answers from Railway: checked Nov 20, see
-   `DESIGN.md` Platform. Then move the Mac's launchd job there.
-   - The snapshots need a home, because Railway's disk resets on every
-     deploy. I recommended a Railway volume, pulled to the Mac. Luis
-     hasn't answered.
-   - Mac and Railway both spend Odds API credits while both run.
+3. Running on Railway since Nov 20. ESPN answers from Railway (checked
+   Nov 20, see `DESIGN.md` Platform). Luis chose a Railway volume for the
+   snapshots (Nov 20). Setup and commands: `ops/README.md` "Railway".
+   - Service `tick`: cron every quarter hour, plus the 10:00 ET line
+     snapshot. Volume `tick-volume` at `/data`, us-east4. `ODDS_API_KEY`
+     is a service variable.
+   - Verified: the image builds and runs; games.csv persists on the volume
+     between runs; a dry run finds Sunday's 12:00 ET lock.
+   - Overlap: the Mac's launchd agents still run, so Sunday Nov 22's locks
+     are snapshotted twice (and spend Odds API credits twice).
+   - After Sunday: pull with `ops/railway/pull`, compare with the Mac's
+     snapshots, then `ops/mac/install --remove`.
+   - `ops/railway/pull` needs Luis to run `railway ssh keys add` once.
 4. Opening lines for the live app from The Odds API snapshots (the
    open-to-close map refit for them); AusSportsBetting stays backtest-only.
 5. The shared league model and adapters (asked Nov 17; not answered).
@@ -601,8 +608,10 @@ App track: after design. `NOTES.md` "App" steps 3–7.
      - ~~Luis creates the Supabase project and the Railway account~~ Done
        Nov 20 (Backend track above). The Yahoo redirect URL is set when
        the Yahoo flow is built.
-     - Where the Railway tick keeps its snapshots: a Railway volume
-       (recommended) or Supabase tables.
+     - ~~Where the Railway tick keeps its snapshots~~ Decided Nov 20: a
+       Railway volume.
+     - Registering an SSH key with Railway (`railway ssh keys add`), so
+       `ops/railway/pull` can read the volume.
      - Whether to start the engine side of multi-platform leagues: one
        league model shared by ESPN, Sleeper and Yahoo, the ESPN client
        moved onto it, and a Sleeper adapter built against Sleeper's

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# On the Mac: download the Railway job's snapshots from its volume, merge them
+# into this checkout's raw store, and list the job's latest runs (a stopped
+# schedule shows up as old start times).
+#   ops/railway/pull
+# Needs `railway login` and this checkout linked to the film-room project
+# (`railway link`). Each pull downloads the whole volume copy of each store;
+# merging skips records already here.
+set -euo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+mirror="$repo/data/railway"
+cd "$repo"
+
+for s in odds_api espn_defaults sleeper; do
+    if ! railway volume --service tick files --volume tick-volume \
+        download "/raw/$s" "$mirror/$s" --overwrite >/dev/null; then
+        echo "$s: not on the volume yet"
+        continue
+    fi
+    (cd "$repo/engine" && uv run --quiet filmroom store merge "$mirror/$s" "$repo/data/raw/$s")
+done
+echo "--- latest runs"
+railway cron list --service tick --limit 5

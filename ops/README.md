@@ -1,7 +1,8 @@
 # The snapshot job
 
-**Where it runs (Nov 17):** on Luis's Mac, under launchd (`ops/mac/install`). The lab
-host below is pinned for later. The same `ops/job` script serves both.
+**Where it runs (Nov 20):** on Railway (below) and, for a few days of overlap, still on
+Luis's Mac under launchd (`ops/mac/install`). Once a Sunday's snapshots match, turn the
+Mac's agents off (`ops/mac/install --remove`). The lab host is no longer needed.
 
 The job takes the snapshots the backtests can't get later for free:
 
@@ -18,6 +19,42 @@ The tick works out lock times from nflverse's games.csv (refreshed twice a day),
 Thursday, Saturday, holiday, international and flexed games are all covered. Each line
 snapshot costs 2 credits. That is about 130 a month on the free plan's 500, and
 `--reserve 100` stops a run before the account drops under 100.
+
+## Railway (since Nov 20)
+
+Railway project `film-room`, service `tick`. Luis's other Railway project,
+`amused-surprise`, is unrelated: never touch it.
+
+- **What runs:** `engine/Dockerfile` with `engine/railway-job` as a cron service.
+  - The schedule is `*/15 * * * *` in UTC.
+  - Every run is a tick. The run at 10:00 ET also takes the daily line snapshot, so
+    the time-zone change needs no edit.
+  - Railway skips a run while the last one is still going.
+  - Restart policy: never.
+- **Data:** volume `tick-volume` (5 GB, us-east4) mounted at `/data` (`FILMROOM_DATA`).
+  It holds the same `raw/` store layout as the Mac's `data/`.
+- **Region:** us-east4 (Virginia), near Supabase's us-east-1. Railway now calls it
+  `us-east4-eqdc4a`.
+- **Secret:** `ODDS_API_KEY` is a Railway service variable. It was piped in from
+  `secrets/odds-api.env`, never printed:
+  `with-secrets secrets/odds-api.env -- sh -c 'printf %s "$ODDS_API_KEY" | railway variable set ODDS_API_KEY --stdin --service tick'`.
+- **Deploy after engine changes:** `railway up ./engine --path-as-root --service tick --ci`,
+  run from the repo root. The checkout is linked with `railway link`. The upload is
+  about 130 kB; `.venv` stays home.
+- **Settings outside the repo:** the schedule, restart policy, start command
+  (`sh /app/railway-job`), region and volume were set through Railway's API (`railway api`,
+  `serviceInstanceUpdate` and `volumeCreate`). Notes:
+  - `railway.json` files stop working on Dec 1, 2026, so none is used.
+  - Setting `startCommand: null` does not clear a start command; set it explicitly.
+  - A deploy runs the job once right away. `railway service redeploy` reuses the old
+    deployment's settings, so deploy with `railway up` after a settings change.
+- **See what it did:**
+  - `railway cron list --service tick` (runs);
+  - `railway logs --service tick` (output; idle ticks print nothing);
+  - `ops/railway/pull` (bring snapshots into `data/raw/`). Reading volume files goes
+    over SSH, so it needs one of Luis's SSH keys registered first: `railway ssh keys add`
+    (his call; not done as of Nov 20).
+- **Try a run now:** `railway cron run --service tick --yes`.
 
 ## The Mac (running since Nov 17)
 

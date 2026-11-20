@@ -684,6 +684,11 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   afterwards. Not yet tested: polling every 30–60 s for hours from one
   cloud address, a private league read with cookies, and Railway's other
   regions (Supabase is in us-east-1).
+- **Decided (Nov 20, Luis).** The Railway job keeps its snapshots on a
+  Railway volume, which `ops/railway/pull` copies into the Mac's store. The
+  alternative was Supabase tables: a season of ESPN projection snapshots
+  would fill much of the free plan's 500 MB. The tick runs there since
+  Nov 20 (us-east4, every quarter hour; `ops/README.md`).
 - **Decided (Nov 20).** Notifications go straight from the server to Apple
   (APNs, token auth with a `.p8` key kept under `secrets/`): alerts, Live
   Activity updates and starts, and widget pushes. No Firebase: on iOS its
