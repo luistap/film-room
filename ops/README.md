@@ -91,6 +91,12 @@ Railway project `film-room`, service `tick`. Luis's other Railway project,
 
 ## Risks
 
+- Railway's cron starts late. The first scheduled run (16:45 UTC, Nov 20) began at
+  16:47:44. A tick snapshots the locks in its own 15-minute slot, so a start more than
+  15 minutes late would skip that slot's locks. A few minutes only shortens the lead,
+  e.g. 12 minutes before the lock instead of 15. Sunday Nov 22 (Mac and Railway both
+  running) shows the real delay at lock times.
+
 - UTCS has no published rule on cron. The
   [distributed computing policy](https://www.cs.utexas.edu/facilities/policies/distributed-computing)
   targets long, CPU-heavy jobs. This job runs a few seconds every 15 minutes.
