@@ -358,6 +358,7 @@ Facts and sources behind these choices are in `docs/research.md`.
   alerts). Plain consent text when a league is connected; deleted when the
   league or the account is. **Proposed:** encrypted with Supabase Vault,
   readable only by the server's service role, never sent back to the app.
+  Built this way Nov 20 (`supabase/migrations/…_core_schema.sql`, tested).
   Sleeper and public ESPN leagues need only an ID.
 - **Decided (Nov 9).** Multiple leagues. Public leagues read without login.
   Private leagues need `espn_s2` and `SWID`, stored only as SOPS-encrypted files
@@ -674,8 +675,15 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   Edge Functions) run TypeScript only, with 256 MB of memory, so they can't
   run the engine; Supabase names no host for Python, and Railway has its own
   guides and templates for this setup (Fly.io and Render are the usual
-  alternatives). The Mac stays the development machine. **Check first:**
-  whether ESPN's API answers from Railway's addresses (unknown).
+  alternatives). The Mac stays the development machine. ~~**Check first:**
+  whether ESPN's API answers from Railway's addresses (unknown).~~
+  **Checked Nov 20: it does.** A throwaway Railway service (region
+  us-west2) made the engine's ESPN default-projections read (no league ID,
+  no cookie) three times: HTTP 200, the full 25.8 MB and 1,061 players in
+  about 1.5 s each, the same as from the Mac. The service was deleted
+  afterwards. Not yet tested: polling every 30–60 s for hours from one
+  cloud address, a private league read with cookies, and Railway's other
+  regions (Supabase is in us-east-1).
 - **Decided (Nov 20).** Notifications go straight from the server to Apple
   (APNs, token auth with a `.p8` key kept under `secrets/`): alerts, Live
   Activity updates and starts, and widget pushes. No Firebase: on iOS its

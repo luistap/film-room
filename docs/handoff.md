@@ -462,14 +462,42 @@ Engine track (`NOTES.md` "Plan" has the full list):
 8. First frozen live calls (Receipts), targeted for week 12 (Nov 24–30).
 9. Trade suitors.
 
-Backend track (decided Nov 20; `DESIGN.md` Platform), once Luis has the
-accounts (Supabase project, Railway, Apple Developer Program):
-1. The Postgres schema with row-level security: users, leagues, league
-   logins (Vault), push tokens, and the week rows.
+Backend track (decided Nov 20; `DESIGN.md` Platform). Accounts as of Nov 20:
+- **Supabase:** project `film-room` (us-east-1, free plan) created by Luis.
+  The repo is linked to it (`supabase/`; the project ref sits in the
+  ignored `supabase/.temp`).
+- **Railway:** project `film-room` on Luis's Hobby plan; empty now.
+  **amused-surprise** is another app of his: never touch it.
+- **Apple Developer Program:** still unanswered.
+1. Done Nov 20: the schema, `supabase/migrations/20261120161443_core_schema.sql`,
+   applied to the project.
+   - Tables: leagues (shared, one row per league and season), league_members,
+     league_logins (Vault), week_payloads (jsonb plus schema_version),
+     push_tokens.
+   - The app reads only its own rows. Writes come from the server
+     (service_role), except that the app can leave a league, remove its
+     own tokens and call `register_push_token()`.
+   - No profile table: nothing to put in one yet.
+   - Tests: `supabase/tests/database/core_schema.test.sql`, 31 checks, pass
+     against the live project. Run `supabase test db --remote --yes`.
+     - It needs Docker Desktop running, plus
+       `PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"` for
+       its credential helper.
+     - Everything rolls back.
+   - The advisor's one warning (signed-in users can call the owner-rights
+     `register_push_token`) is intended: the token must be able to move to
+     a new account when someone else signs in on the phone.
+   - Not yet built: deleting leagues left with no members; Apple token
+     revocation on account deletion.
 2. The APNs sender in the engine (Python, HTTP/2, `.p8` token auth): alerts,
    Live Activity start and update, widget pushes; dead tokens deleted.
-3. The tick on Railway: first check that ESPN's API answers from Railway,
-   then move the Mac's launchd job there.
+   Needs the Apple Developer Program for the key.
+3. The tick on Railway. ESPN answers from Railway: checked Nov 20, see
+   `DESIGN.md` Platform. Then move the Mac's launchd job there.
+   - The snapshots need a home, because Railway's disk resets on every
+     deploy. I recommended a Railway volume, pulled to the Mac. Luis
+     hasn't answered.
+   - Mac and Railway both spend Odds API credits while both run.
 4. Opening lines for the live app from The Odds API snapshots (the
    open-to-close map refit for them); AusSportsBetting stays backtest-only.
 5. The shared league model and adapters (asked Nov 17; not answered).
@@ -570,8 +598,11 @@ App track: after design. `NOTES.md` "App" steps 3–7.
    - **Asked, no answer yet:**
      - Whether Luis is in the Apple Developer Program ($99 a year; push
        and TestFlight need it).
-     - Luis creates the Supabase project and the Railway account; the
-       Yahoo redirect URL is set when the Yahoo flow is built.
+     - ~~Luis creates the Supabase project and the Railway account~~ Done
+       Nov 20 (Backend track above). The Yahoo redirect URL is set when
+       the Yahoo flow is built.
+     - Where the Railway tick keeps its snapshots: a Railway volume
+       (recommended) or Supabase tables.
      - Whether to start the engine side of multi-platform leagues: one
        league model shared by ESPN, Sleeper and Yahoo, the ESPN client
        moved onto it, and a Sleeper adapter built against Sleeper's
