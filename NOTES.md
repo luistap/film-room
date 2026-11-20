@@ -58,13 +58,21 @@ it started as Regression Radar (see `SCOPE.md`). The folder was renamed from
    App Store names must be unique, so check "Film Room" when reserving it
    in App Store Connect (a suffix if taken).
 6. Course repo name, and whether it lives in the `utac-f26` org.
-7. Accounts and storage (Nov 17).
-   - Decided: sign up with Apple or Google; TestFlight first, then the App
-     Store.
-   - Storage: Supabase proposed; Luis is weighing it against Firebase and
-     Neon.
-   - Luis applies for Yahoo API access.
-   - He has no Sleeper or Yahoo leagues to test with.
+7. Accounts, storage and the server. Decided Nov 17–20 (`DESIGN.md`,
+   "Leagues and access" and "Platform"):
+   - sign up with Apple or Google; TestFlight first, then the App Store;
+   - Supabase (free plan) for accounts and data;
+   - the server on Railway (engine tick, live polling, push sender);
+   - pushes straight to Apple (APNs), no Firebase; no Android;
+   - each user's week as a Postgres row only they can read;
+   - league logins (ESPN cookies, Yahoo tokens) stored on the server,
+     encrypted;
+   - AusSportsBetting stays backtest-only; the app's opening lines come
+     from The Odds API;
+   - the privacy policy when the App Store submission is close.
+
+   Luis applies for Yahoo API access. He has no Sleeper or Yahoo leagues to
+   test with.
 
 ## Course rules that constrain this project
 
@@ -310,5 +318,7 @@ carries the accuracy evidence. If time runs short, cut in this order: the
 history-based part of trade suitors (keep roster need), the Kalshi
 cross-check, the Mac menu bar app.
 
-Undecided: how the phone gets the engine's output (CloudKit public database
-or a small host); decide by week 12. The private league's cookies come later.
+Decided Nov 20: the phone gets the engine's output from Supabase (each
+user's week as a Postgres row only they can read), written by the server on
+Railway; private-league cookies are stored on the server, encrypted
+(`DESIGN.md` Platform, Leagues and access).

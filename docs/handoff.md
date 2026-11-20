@@ -462,6 +462,18 @@ Engine track (`NOTES.md` "Plan" has the full list):
 8. First frozen live calls (Receipts), targeted for week 12 (Nov 24–30).
 9. Trade suitors.
 
+Backend track (decided Nov 20; `DESIGN.md` Platform), once Luis has the
+accounts (Supabase project, Railway, Apple Developer Program):
+1. The Postgres schema with row-level security: users, leagues, league
+   logins (Vault), push tokens, and the week rows.
+2. The APNs sender in the engine (Python, HTTP/2, `.p8` token auth): alerts,
+   Live Activity start and update, widget pushes; dead tokens deleted.
+3. The tick on Railway: first check that ESPN's API answers from Railway,
+   then move the Mac's launchd job there.
+4. Opening lines for the live app from The Odds API snapshots (the
+   open-to-close map refit for them); AusSportsBetting stays backtest-only.
+5. The shared league model and adapters (asked Nov 17; not answered).
+
 App track: after design. `NOTES.md` "App" steps 3–7.
 
 ## Open questions for Luis
@@ -544,10 +556,22 @@ App track: after design. `NOTES.md` "App" steps 3–7.
      is brand only, never a signal (the app's amber `#FF9F0A` means
      stale). Made up: every mark, the neighbors, the call and the store
      copy.
-   - **Asked Nov 17–18, no answer yet:**
-     - Supabase for accounts and storage (Luis: "should be fine ish";
-       Proposed in `DESIGN.md`). Luis would create the project; its URL is
-       also Yahoo's OAuth redirect, so it comes before his Yahoo form.
+   - **Backend decided Nov 20 (Luis)**, all in `DESIGN.md` ("Leagues and
+     access", "Platform", "Data rules"):
+     - Supabase, free plan, for accounts and data;
+     - the server on Railway (Luis asked for the host most used with
+       Supabase; Supabase's own functions can't run Python);
+     - pushes straight to APNs, no Firebase; Android not planned;
+     - each user's week as a Postgres row only they can read;
+     - ESPN cookies and Yahoo tokens stored on the server, encrypted;
+     - AusSportsBetting backtest-only; the app's opening lines from The
+       Odds API;
+     - the privacy policy when the App Store submission is close.
+   - **Asked, no answer yet:**
+     - Whether Luis is in the Apple Developer Program ($99 a year; push
+       and TestFlight need it).
+     - Luis creates the Supabase project and the Railway account; the
+       Yahoo redirect URL is set when the Yahoo flow is built.
      - Whether to start the engine side of multi-platform leagues: one
        league model shared by ESPN, Sleeper and Yahoo, the ESPN client
        moved onto it, and a Sleeper adapter built against Sleeper's
@@ -555,15 +579,16 @@ App track: after design. `NOTES.md` "App" steps 3–7.
      - Luis applies for Yahoo API access himself; I offered to draft the
        form text.
    - **New Nov 17 (late):** Sleeper and Yahoo leagues (decided, `SCOPE.md`).
-     Yahoo needs Luis to request API access. Still open: how users and
-     their leagues are stored (accounts), and notifications.
+     Yahoo needs Luis to request API access. Storage and notifications were
+     decided Nov 20 (above).
 5. **Still open from `NOTES.md`:**
    - the exact demo date;
    - the course repo name and org;
    - the working name (Luis, Nov 18: keep it; check it is free when
      reserving the App Store name);
-   - how the phone gets engine output (decide by week 12);
-   - cookies for the private league.
+   - ~~how the phone gets engine output~~ decided Nov 20 (Supabase rows);
+   - ~~cookies for the private league~~ decided Nov 20 (stored on the
+     server, encrypted).
 
 ## Where things live
 

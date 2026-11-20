@@ -336,21 +336,42 @@ Facts and sources behind these choices are in `docs/research.md`.
   - Release path: TestFlight first, then the App Store, so security is built
     to pass review from the start: in-app account deletion, a privacy
     policy, credentials encrypted at rest, and nothing secret in the app.
+  - **Decided (Nov 20, Luis).** The privacy policy (and the App Store's
+    privacy labels) is written when the App Store submission gets close,
+    not before TestFlight.
+  - **Proposed (Nov 20).** In-app account deletion removes the user's rows,
+    stored league logins and push tokens, and revokes their Sign in with
+    Apple tokens through Apple's REST API (check whether Supabase Auth does
+    this itself).
   - Luis will apply for Yahoo API access.
   - He has no Sleeper or Yahoo leagues to test with yet.
-- **Proposed (Nov 17).** Storage: Supabase (Postgres, sign-in with Apple and
-  Google, row-level security). Luis: "should be fine-ish"; he asked how it
-  differs from Firebase and Neon before deciding.
+- **Decided (Nov 20, Luis).** Storage and accounts: Supabase, free plan
+  (Postgres, sign-in with Apple and Google, row-level security). Firebase
+  and Neon were compared Nov 17. Free projects pause after about a week of
+  low activity: in season the server writes every 15 minutes, so only the
+  offseason is at risk (unpause from the dashboard; data is kept). Move to
+  Pro ($25 a month) if pausing gets in the way.
+- **Decided (Nov 20, Luis).** League logins are stored on the server,
+  encrypted: ESPN private leagues' `espn_s2` and `SWID` (the user's whole
+  ESPN session) and Yahoo's OAuth refresh tokens. The server needs them to
+  poll live scores while the phone sleeps (Live Activity, lead-change
+  alerts). Plain consent text when a league is connected; deleted when the
+  league or the account is. **Proposed:** encrypted with Supabase Vault,
+  readable only by the server's service role, never sent back to the app.
+  Sleeper and public ESPN leagues need only an ID.
 - **Decided (Nov 9).** Multiple leagues. Public leagues read without login.
   Private leagues need `espn_s2` and `SWID`, stored only as SOPS-encrypted files
-  under `secrets/` and read through `with-secrets`.
+  under `secrets/` and read through `with-secrets`. (That is Luis's own
+  league in the engine; app users' logins: Nov 20 above.)
 - **Proposed.** Score from each league's own `scoringSettings` rather than a
   hand-copied table. Keep a dated copy of ESPN's default PPR table only as a
   test fixture.
 - **Proposed.** Pull each league's history (drafts, transactions, trades) once
   and keep our own append-only copy.
 - **Proposed.** Poll ESPN live scoring only while games involving a rostered
-  starter are in progress, every 30–60 s, with backoff on errors.
+  starter are in progress, every 30–60 s, with backoff on errors. (Nov 20:
+  the same for Sleeper and Yahoo; one poll per league, shared by every user
+  in it.)
 
 ## Signals
 
@@ -612,6 +633,13 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   download by Luis) says "personal use only; do not make this data available
   on another website". It is kept only in `data/raw` (gitignored), used in
   backtests, and never shown in the app.
+  - **Decided (Nov 20, Luis).** Backtests only: no call served to another
+    person, TestFlight included, is computed from it. In the app, opening
+    lines come from The Odds API's snapshots (its terms allow storage and
+    in-app display). **Proposed:** refit the open-to-close map for the Odds
+    API's first daily snapshot, since that "open" isn't bet365's.
+- **Noted (Nov 20).** Sleeper's API is for non-commercial use: fine for a
+  free TestFlight; revisit before charging or showing ads.
 
 ## Platform
 
@@ -636,8 +664,39 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   the other team goes ahead, not when the margin reaches 0.0.
 - **Proposed.** Widgets carry pregame content (iOS refreshes them every 15–60
   minutes); a widget push requests a refresh when lines or injury news change.
-- **Proposed.** The engine runs on Luis's Mac or the school Linux machine and
-  sends pushes to Apple directly. Whether ESPN blocks cloud hosts is unknown.
+- ~~**Proposed.** The engine runs on Luis's Mac or the school Linux machine and
+  sends pushes to Apple directly. Whether ESPN blocks cloud hosts is unknown.~~
+  Superseded Nov 20:
+- **Decided (Nov 20; Luis asked for the host most often used with
+  Supabase).** The server runs on **Railway**: the engine's quarter-hour
+  tick, game-day live polling and the push sender, in Python, as a cron job
+  plus an always-on worker. Supabase's own scheduled jobs (pg_cron calling
+  Edge Functions) run TypeScript only, with 256 MB of memory, so they can't
+  run the engine; Supabase names no host for Python, and Railway has its own
+  guides and templates for this setup (Fly.io and Render are the usual
+  alternatives). The Mac stays the development machine. **Check first:**
+  whether ESPN's API answers from Railway's addresses (unknown).
+- **Decided (Nov 20).** Notifications go straight from the server to Apple
+  (APNs, token auth with a `.p8` key kept under `secrets/`): alerts, Live
+  Activity updates and starts, and widget pushes. No Firebase: on iOS its
+  messaging only relays to APNs, and Android isn't planned (Luis, Nov 20).
+- **Proposed (Nov 20).** What keeps notifications reliable:
+  - every push token stored per install: the device's, each Live
+    Activity's, push-to-start, and the widgets' (iOS 26); tokens Apple
+    reports dead (410) are deleted;
+  - builds from Xcode use Apple's sandbox push server; TestFlight and App
+    Store builds use production;
+  - lock reminders are time-sensitive (an entitlement); lead changes are
+    normal alerts; results are passive; a changed call replaces the earlier
+    alert (same collapse ID) instead of stacking;
+  - widget pushes are budgeted and delivered when iOS chooses, so widgets
+    keep timelines; the Live Activity is the live surface.
+- **Decided (Nov 20, Luis): how the phone gets engine output** (open in
+  `NOTES.md` since Nov 12, due by week 12). The server writes each user's
+  week (the `WeekPayload`) to Postgres, one row per user, league and week,
+  readable only by that user (row-level security). The app reads it with
+  Supabase's Swift client; widgets read the copy the app keeps in its app
+  group, and a widget push asks them to reload.
 
 ## Out of scope for now
 
