@@ -466,7 +466,7 @@ Backend track (decided Nov 20; `DESIGN.md` Platform). Accounts as of Nov 20:
 - **Supabase:** project `film-room` (us-east-1, free plan) created by Luis.
   The repo is linked to it (`supabase/`; the project ref sits in the
   ignored `supabase/.temp`).
-- **Railway:** project `film-room` on Luis's Hobby plan; empty now.
+- **Railway:** project `film-room` on Luis's Hobby plan; service `tick`.
   **amused-surprise** is another app of his: never touch it.
 - **Apple Developer Program:** still unanswered.
 1. Done Nov 20: the schema, `supabase/migrations/20261120161443_core_schema.sql`,
@@ -495,16 +495,20 @@ Backend track (decided Nov 20; `DESIGN.md` Platform). Accounts as of Nov 20:
 3. Running on Railway since Nov 20. ESPN answers from Railway (checked
    Nov 20, see `DESIGN.md` Platform). Luis chose a Railway volume for the
    snapshots (Nov 20). Setup and commands: `ops/README.md` "Railway".
-   - Service `tick`: cron every quarter hour, plus the 10:00 ET line
-     snapshot. Volume `tick-volume` at `/data`, us-east4. `ODDS_API_KEY`
+   - Service `tick`: an always-on worker (`engine/railway-worker`) runs the
+     job at every quarter hour, plus the 10:00 ET line snapshot. It was a
+     cron service until Nov 20 evening; Luis chose the worker so the volume
+     can be read (Railway reads volume files only from a running
+     container). Volume `tick-volume` at `/data`, us-east4. `ODDS_API_KEY`
      is a service variable.
    - Verified: the image builds and runs; games.csv persists on the volume
      between runs; a dry run finds Sunday's 12:00 ET lock.
    - Overlap: the Mac's launchd agents still run, so Sunday Nov 22's locks
      are snapshotted twice (and spend Odds API credits twice).
    - After Sunday: pull with `ops/railway/pull`, compare with the Mac's
-     snapshots, then `ops/mac/install --remove`.
-   - `ops/railway/pull` needs Luis to run `railway ssh keys add` once.
+     snapshots and each lock's run time, then `ops/mac/install --remove`.
+   - Check Railway's usage page after a day of the worker (expected:
+     well under $1 a month).
 4. Opening lines for the live app from The Odds API snapshots (the
    open-to-close map refit for them); AusSportsBetting stays backtest-only.
 5. The shared league model and adapters (asked Nov 17; not answered).
@@ -610,8 +614,7 @@ App track: after design. `NOTES.md` "App" steps 3–7.
        the Yahoo flow is built.
      - ~~Where the Railway tick keeps its snapshots~~ Decided Nov 20: a
        Railway volume.
-     - Registering an SSH key with Railway (`railway ssh keys add`), so
-       `ops/railway/pull` can read the volume.
+     - ~~Registering an SSH key with Railway~~ Done Nov 20 (Luis).
      - Whether to start the engine side of multi-platform leagues: one
        league model shared by ESPN, Sleeper and Yahoo, the ESPN client
        moved onto it, and a Sleeper adapter built against Sleeper's

@@ -1,0 +1,25 @@
+#!/bin/sh
+# Railway's start command: an always-on loop that runs railway-job at :00, :15, :30
+# and :45 UTC. It replaced Railway's cron schedule on Nov 20: Railway serves volume
+# files only from a running container, and cron runs started up to minutes late.
+#
+# A tick snapshots the locks of the quarter hour it starts in, so the loop runs only
+# at a quarter-hour mark. A fresh start or a restart waits for the next mark instead
+# of repeating a slot, and a run that outlasts its slot skips the marks it overran.
+# Each run logs one line: its start, exit status and seconds.
+
+job="$(dirname "$0")/railway-job"
+# sleep runs in the background so a SIGTERM (a deploy) ends the wait at once; one that
+# arrives during a run takes effect when the run finishes.
+trap 'exit 0' TERM INT
+
+while :; do
+    now=$(date +%s)
+    sleep $((900 - now % 900)) &
+    wait $!
+    stamp=$(date -u +%FT%TZ)
+    start=$(date +%s)
+    rc=0
+    sh "$job" || rc=$?
+    echo "$stamp run exit $rc, $(($(date +%s) - start))s"
+done

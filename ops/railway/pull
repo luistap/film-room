@@ -1,24 +1,29 @@
 #!/usr/bin/env bash
 # On the Mac: download the Railway job's snapshots from its volume, merge them
-# into this checkout's raw store, and list the job's latest runs (a stopped
-# schedule shows up as old start times).
+# into this checkout's raw store, and show the worker's latest runs (one log line
+# per quarter hour; an old newest line means the loop has stopped).
 #   ops/railway/pull
-# Needs `railway login` and this checkout linked to the film-room project
-# (`railway link`). Each pull downloads the whole volume copy of each store;
-# merging skips records already here.
+# Needs `railway login`, this checkout linked to the film-room project
+# (`railway link`) and an SSH key registered with `railway ssh keys add`: volume
+# files go over SSH, from the running worker. Each pull downloads the whole volume
+# copy of each store; merging skips records already here.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 mirror="$repo/data/railway"
 cd "$repo"
 
+files() { railway volume --service tick files --volume tick-volume "$@"; }
+
+# A failed listing (no key, worker down) stops here instead of looking like empty stores.
+on_volume="$(files list /raw)"
 for s in odds_api espn_defaults sleeper; do
-    if ! railway volume --service tick files --volume tick-volume \
-        download "/raw/$s" "$mirror/$s" --overwrite >/dev/null; then
+    if ! grep -qx "$s/" <<<"$on_volume"; then
         echo "$s: not on the volume yet"
         continue
     fi
+    files download "/raw/$s" "$mirror/$s" --overwrite >/dev/null
     (cd "$repo/engine" && uv run --quiet filmroom store merge "$mirror/$s" "$repo/data/raw/$s")
 done
 echo "--- latest runs"
-railway cron list --service tick --limit 5
+railway logs --service tick --lines 300 | grep ' run exit ' | tail -5 || echo "(no runs in this deployment's log yet)"

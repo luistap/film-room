@@ -689,6 +689,12 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   alternative was Supabase tables: a season of ESPN projection snapshots
   would fill much of the free plan's 500 MB. The tick runs there since
   Nov 20 (us-east4, every quarter hour; `ops/README.md`).
+- **Decided (Nov 20, Luis).** The tick runs as an always-on worker that
+  starts each quarter hour's run itself, not as a Railway cron job.
+  Railway serves volume files only from a running container, and a cron
+  container exits after each 2-second run, so the pull couldn't reach the
+  snapshots; cron runs also started 10 s to 2.7 min late. Game-day live
+  polling needs an always-on process anyway.
 - **Decided (Nov 20).** Notifications go straight from the server to Apple
   (APNs, token auth with a `.p8` key kept under `secrets/`): alerts, Live
   Activity updates and starts, and widget pushes. No Firebase: on iOS its

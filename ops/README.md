@@ -25,12 +25,18 @@ snapshot costs 2 credits. That is about 130 a month on the free plan's 500, and
 Railway project `film-room`, service `tick`. Luis's other Railway project,
 `amused-surprise`, is unrelated: never touch it.
 
-- **What runs:** `engine/Dockerfile` with `engine/railway-job` as a cron service.
-  - The schedule is `*/15 * * * *` in UTC.
+- **What runs:** `engine/Dockerfile`, always on. `engine/railway-worker` (the start
+  command) runs `engine/railway-job` at :00, :15, :30 and :45 UTC and sleeps between.
   - Every run is a tick. The run at 10:00 ET also takes the daily line snapshot, so
     the time-zone change needs no edit.
-  - Railway skips a run while the last one is still going.
-  - Restart policy: never.
+  - A fresh start or restart waits for the next quarter hour; a run that outlasts
+    its slot skips the marks it overran. Each run logs one line:
+    `<start> run exit <status>, <seconds>s`.
+  - Restart policy: always.
+  - Until Nov 20 evening it was a Railway cron service. Cron's container exits after
+    each 2-second run, and Railway serves volume files only from a running
+    container, so the pull couldn't work; cron runs also started 10 s to 2.7 min
+    late. Luis chose the always-on worker (Nov 20).
 - **Data:** volume `tick-volume` (5 GB, us-east4) mounted at `/data` (`FILMROOM_DATA`).
   It holds the same `raw/` store layout as the Mac's `data/`.
 - **Region:** us-east4 (Virginia), near Supabase's us-east-1. Railway now calls it
@@ -41,20 +47,27 @@ Railway project `film-room`, service `tick`. Luis's other Railway project,
 - **Deploy after engine changes:** `railway up ./engine --path-as-root --service tick --ci`,
   run from the repo root. The checkout is linked with `railway link`. The upload is
   about 130 kB; `.venv` stays home.
-- **Settings outside the repo:** the schedule, restart policy, start command
-  (`sh /app/railway-job`), region and volume were set through Railway's API (`railway api`,
-  `serviceInstanceUpdate` and `volumeCreate`). Notes:
+- **Settings outside the repo:** the restart policy, start command
+  (`sh /app/railway-worker`), region and volume were set through Railway's API
+  (`railway api`, `serviceInstanceUpdate` and `volumeCreate`); the cron schedule was
+  cleared there too. Notes:
   - `railway.json` files stop working on Dec 1, 2026, so none is used.
   - Setting `startCommand: null` does not clear a start command; set it explicitly.
-  - A deploy runs the job once right away. `railway service redeploy` reuses the old
-    deployment's settings, so deploy with `railway up` after a settings change.
+    `cronSchedule: null` does clear the schedule.
+  - `railway service redeploy` reuses the old deployment's settings, so deploy with
+    `railway up` after a settings change.
 - **See what it did:**
-  - `railway cron list --service tick` (runs);
-  - `railway logs --service tick` (output; idle ticks print nothing);
-  - `ops/railway/pull` (bring snapshots into `data/raw/`). Reading volume files goes
-    over SSH, so it needs one of Luis's SSH keys registered first: `railway ssh keys add`
-    (his call; not done as of Nov 20).
-- **Try a run now:** `railway cron run --service tick --yes`.
+  - `railway logs --service tick --lines 50` (one line per run, plus whatever a
+    run printed);
+  - `ops/railway/pull` brings the snapshots into `data/raw/` (via `data/railway/`)
+    and shows the last five runs. Volume files go over SSH from the running
+    container, with the SSH key Luis registered (`railway ssh keys add`, Nov 20).
+- **Try a run now:** `railway ssh --service tick -- sh /app/railway-job` (tried Nov 20,
+  exit 0). It runs beside the loop. It repeats the current quarter hour's lock
+  snapshots if there are any (2 credits each), and it shouldn't overlap a run at a
+  mark.
+- **Cost:** the idle loop is one `sh` and one `sleep`. Check the usage page after
+  a day; each run's Python process lives about 2 seconds.
 
 ## The Mac (running since Nov 17)
 
@@ -91,11 +104,11 @@ Railway project `film-room`, service `tick`. Luis's other Railway project,
 
 ## Risks
 
-- Railway's cron starts late. The first scheduled run (16:45 UTC, Nov 20) began at
-  16:47:44. A tick snapshots the locks in its own 15-minute slot, so a start more than
-  15 minutes late would skip that slot's locks. A few minutes only shortens the lead,
-  e.g. 12 minutes before the lock instead of 15. Sunday Nov 22 (Mac and Railway both
-  running) shows the real delay at lock times.
+- A deploy or restart stops the container for a moment, and the new one waits for
+  the next quarter hour, so one landing just before a mark loses that mark's tick
+  (and a deploy during a run may cut it short). On game days, deploy when no lock
+  is due in the next 15 minutes: `filmroom tick --now <mark> --dry-run` shows a
+  mark's locks.
 
 - UTCS has no published rule on cron. The
   [distributed computing policy](https://www.cs.utexas.edu/facilities/policies/distributed-computing)
