@@ -44,10 +44,11 @@ Ask again whatever is still open; he sometimes misses one.
    no APNs key, Sign in with Apple, device App Group or TestFlight, so
    those go last. Google sign-in and everything in the simulator don't
    need it.
-2. **His pick on r17** (published Nov 21, canvas Version 64): Matchup
-   page A, B or C, then what to change. Also still open: **r14** (flows,
-   13 rows). r16 is set aside (full pages instead of sheets; `DESIGN.md`,
-   Nov 21).
+2. **Round 18 in progress** (Nov 21): one row per app page (Matchup,
+   game line, props, injury, the game), 2–3 full-page versions each,
+   remixing the round 16 pieces Luis liked (`DESIGN.md`, Nov 21 later).
+   Round 17 wasn't picked. Then his pick per row. Also still open: **r14**
+   (flows, 13 rows).
 3. **The Slate Crest's details:** the app icon's form (the crest without the
    name, or The Measure as a sibling icon), what sits on top (the clapper
    alone, stars, ▲ or sprockets), the ground. Ask before drawing.

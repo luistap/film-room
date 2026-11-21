@@ -154,6 +154,24 @@ Facts and sources behind these choices are in `docs/research.md`.
     Williams (bench, DET vs TB). Color follows the call: green helps the
     player in the lineup, red the other. Waiting on Luis's pick of A, B
     or C.
+  - **Nov 21, later (Luis):** he prefers round 16's visuals to round 17's.
+    Round 17 isn't picked; round 18 replaces it. Round 18 has one row per
+    app page, each with 2–3 complete full-page versions and a "pick one"
+    label, built from the round 16 pieces he liked:
+    - Matchup: row 1 B's "where his targets go" field chart and the
+      "where he wins" routes chart (row 1 C's Routes tab, row 2 C); some
+      versions use row 1 C's summary-with-tabs layout, some don't;
+    - the game line: row 4 A (charts with numbered news markers);
+    - props: row 5 A (market points over the week, the three lines
+      underneath);
+    - injury: row 8 A (the practice week, what Q has meant, who can step in);
+    - the game: row 9 (line, weather by hour, pace, everyone from the
+      league in it).
+
+    Routes come back as context, labeled "last season" and noisy (this
+    reverses round 17's drop). The market is drawn as if on a paid Odds API
+    plan (a line snapshot every 2 hours, props over the week), labeled so;
+    the cost decision comes later. Every page is a full page, not a sheet.
   - Routes and coverage during the season: this season's file is
     published only after the season, so the page shows the defense's
     2025 coverage tendencies labeled "last season". Route-by-route
