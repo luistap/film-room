@@ -31,11 +31,16 @@ it started as Regression Radar (see `SCOPE.md`). The folder was renamed from
 - Solo project. Luis Tapia, EID lmt2897, luis.tapia@utexas.edu.
 - Calendar: NFL week 9 ends with MNF on Nov 9. Week 10 starts Thursday Nov 12.
   Final demo is due a little over a month out (exact date not recorded).
+  Nov 21, Luis: the demo is about two weeks away (around Dec 5; exact date
+  still not recorded).
 
 ## About Luis's setup
 
 - Sets lineups in the ESPN iPhone app; follows fantasy news on the phone.
 - iPhone 14 Pro Max (Dynamic Island; runs iOS 27).
+- Apple Developer Program (Nov 21, Luis): his membership expired not long
+  ago. He renews it when notifications are the last thing left; until then
+  no pushes, Sign in with Apple, device App Group or TestFlight.
 - Has shipped an App Store app built in SwiftUI. Will get a paid Apple
   Developer account ($99/yr).
 - Plays in multiple ESPN leagues. Work starts with the public one (ID in
@@ -304,7 +309,8 @@ runtime doesn't offer that model):
 Loop: Claude builds, runs the simulator and checks screenshots; Luis reviews
 in the simulator or Xcode previews and makes the taste calls.
 
-Rough calendar (demo about mid-December):
+Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
+Dec 5, so this calendar is out of date):
 
 - Week 10 (Nov 10–16): engine 2–4; app 1–3.
 - Week 11 (Nov 17–23): engine 5; This Week and Player case.

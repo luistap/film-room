@@ -134,6 +134,12 @@ Facts and sources behind these choices are in `docs/research.md`.
 
   The case names the lock time and where the call gets graded. The
   decided board is `Case` on canvas page r9.
+- **Luis, Nov 21 (direction, details being agreed).** Round 16's
+  drill-ins (Matchup and the rest, drawn as pages inside the case sheet)
+  may work better as a full page or screen than as a sheet. Round 16's
+  row-by-row picks are set aside; a new round redraws it once the details
+  are agreed. He found r16's layout confusing (what was he choosing
+  between?), so the new round needs a clearer choice.
 - **Decided (Nov 14, round 9).** Roster: ticker rows grouped by position.
   A chalk panel shows each position's depth against the league: every
   team's best starters' ESPN projection a week, averaged over the rest of

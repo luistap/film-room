@@ -39,12 +39,14 @@ the tracks, "Open questions for Luis").
 
 Ask again whatever is still open; he sometimes misses one.
 
-1. **Apple Developer Program: enrolled?** Asked Nov 20 and 21, no answer
-   (`NOTES.md`, Nov 9: he will get one). It blocks the APNs key (every push, Live Activity updates from
-   the server), Sign in with Apple, the App Group on a real phone and
-   TestFlight.
-2. **Picks on r14** (flows, 13 rows) **and r16** (matchup detail, market,
-   new sheets, 10 rows). He said he'd send them.
+1. ~~Apple Developer Program~~ Answered Nov 21: his membership expired;
+   he renews it when notifications are the last thing left. Until then:
+   no APNs key, Sign in with Apple, device App Group or TestFlight, so
+   those go last. Google sign-in and everything in the simulator don't
+   need it.
+2. **Picks on r14** (flows, 13 rows). **r16 is being reworked** (Nov 21):
+   Luis found the layout confusing and wants the drill-ins as a full page
+   instead of a sheet; agree the details, then draw a new round.
 3. **The Slate Crest's details:** the app icon's form (the crest without the
    name, or The Measure as a sibling icon), what sits on top (the clapper
    alone, stars, ▲ or sprockets), the ground. Ask before drawing.
@@ -63,8 +65,8 @@ Ask again whatever is still open; he sometimes misses one.
    server on Railway (beside the engine's ESPN code). Ask before the
    add-league flow is built.
 9. On hold by his choice: the Odds API props month ($59).
-10. Still unknown (`NOTES.md`): the demo date; the course repo's name and
-    org.
+10. The demo is about two weeks away (Luis, Nov 21: around Dec 5; exact
+    date not recorded). Still unknown: the course repo's name and org.
 
 ### Backend
 
