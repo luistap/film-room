@@ -54,6 +54,10 @@
 /r17/*
 !/r17/*.py
 
+!/r18/
+/r18/*
+!/r18/*.py
+
 # Brand pages b1 and b2: code only; previews in brand/out and brand/out2 stay local.
 !/brand/
 /brand/*

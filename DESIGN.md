@@ -172,6 +172,12 @@ Facts and sources behind these choices are in `docs/research.md`.
     reverses round 17's drop). The market is drawn as if on a paid Odds API
     plan (a line snapshot every 2 hours, props over the week), labeled so;
     the cost decision comes later. Every page is a full page, not a sheet.
+  - Round 18 published Nov 21 (canvas Version 65, page r18, opens there).
+    Rows: 1 Matchup (A the fit on one page, B summary then tabs, C both
+    fits), 2 game line (A one game charted, B both games as tickers),
+    3 props (A one player, B both), 4 injury on Rachaad White (A the
+    practice week, B the answer first), 5 the game, Steelers at Eagles
+    (A the game sheet, B your stake first). Waiting on a pick per row.
   - Routes and coverage during the season: this season's file is
     published only after the season, so the page shows the defense's
     2025 coverage tendencies labeled "last season". Route-by-route
