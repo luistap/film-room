@@ -1,12 +1,15 @@
-# Session handoff — Nov 18, 2026
+# Session handoff — Nov 21, 2026
 
-Written at the end of the Nov 12–18 session: rounds 9–16, ESPN's
-league-wide projections, the free-data signal tests, the combined test
-and its three decisions, the FantasyPros and opening-line inputs
-(`candidate-fp-open`), Sleeper and Yahoo in scope, accounts, and the
-logo (Slate Crest, Nov 18). To start a fresh session, paste: "Read
-~/film-room/NOTES.md, then docs/handoff.md, then DESIGN.md and
-docs/research.md." and add the task (see Next, in order).
+Updated Nov 21, at the end of the Nov 18–21 session: the logo (Slate Crest,
+Nov 18), the backend decisions (Nov 20), the Supabase schema, and the
+snapshot job's move to Railway (an always-on worker since Nov 20). Earlier
+sessions (Nov 12–18): rounds 9–16, ESPN's league-wide projections, the
+signal tests, the combined test and `candidate-fp-open`, Sleeper and Yahoo
+in scope, accounts.
+
+To start a fresh session, paste: "Read ~/film-room/NOTES.md, then
+docs/handoff.md, then DESIGN.md and docs/research.md (and ops/README.md
+for the server)." and add the task. **To do** below is the current list.
 
 This file doesn't repeat those docs:
 
@@ -25,6 +28,159 @@ It carries what they don't:
 
 Once the in-flight work lands, fold the lasting parts (canvas pipeline,
 working style) into `NOTES.md` and trim this file.
+
+## To do (Nov 21)
+
+The current list, in three parts: what waits on Luis, the backend and the
+UI. Each item's history and details are further down ("Next, in order" for
+the tracks, "Open questions for Luis").
+
+### Waiting on Luis
+
+Ask again whatever is still open; he sometimes misses one.
+
+1. **Apple Developer Program: enrolled?** Asked Nov 20 and 21, no answer
+   (`NOTES.md`, Nov 9: he will get one). It blocks the APNs key (every push, Live Activity updates from
+   the server), Sign in with Apple, the App Group on a real phone and
+   TestFlight.
+2. **Picks on r14** (flows, 13 rows) **and r16** (matchup detail, market,
+   new sheets, 10 rows). He said he'd send them.
+3. **The Slate Crest's details:** the app icon's form (the crest without the
+   name, or The Measure as a sibling icon), what sits on top (the clapper
+   alone, stars, ▲ or sprockets), the ground. Ask before drawing.
+4. **Light mode's marker color** (`#C62828` is almost the signal red
+   `#C8102E`).
+5. **When to freeze `candidate-fp-open`** (no hurry, he said). Week 12's
+   first live calls need the freeze first.
+6. **The shared league model and a Sleeper adapter:** start the engine side
+   now? (Asked Nov 17.)
+7. **Yahoo API access:** he applies; I offered to draft the form text.
+8. **Not asked yet: how the app hands a league to the server.** The tables
+   only take writes from the server (service role), so adding a league (an
+   ESPN ID, a private league's cookies, a Sleeper username, a Yahoo sign-in)
+   needs an endpoint. The two candidates: a Supabase Edge Function
+   (TypeScript, next to the database) or a small HTTP API in the Python
+   server on Railway (beside the engine's ESPN code). Ask before the
+   add-league flow is built.
+9. On hold by his choice: the Odds API props month ($59).
+10. Still unknown (`NOTES.md`): the demo date; the course repo's name and
+    org.
+
+### Backend
+
+Server and data (Supabase project `film-room`, Railway project
+`film-room`; `ops/README.md` "Railway"):
+
+1. **Monday Nov 23:** `ops/railway/pull`, then compare Railway's Sunday
+   snapshots with the Mac's: the same locks, lines and projections, and
+   each lock's run start (the worker's `run exit` lines). If they match,
+   `ops/mac/install --remove`. Until then both spend Odds API credits.
+2. Railway's usage page after a day of the worker (expected: well under
+   $1 a month of the $5 plan).
+3. **The `WeekPayload` contract and fixtures,** shared by the engine
+   (Python tests) and the app (Swift decode tests). It's the one contract
+   between the tracks, and the UI's fixtures need it first.
+4. **The payload writer:** the server upserts `week_payloads` rows. It
+   needs Supabase's service-role key as a SOPS file under `secrets/` and a
+   Railway variable (piped in, never printed, like `ODDS_API_KEY`).
+5. **Sign-in:** turn on Supabase Auth's Apple and Google providers. Apple's
+   needs the Developer Program; Google's needs an OAuth client from Google
+   Cloud. No email-and-password accounts.
+6. **Adding a league** (after item 8 of Waiting on Luis): validate the
+   league, then fill `leagues` and `league_members`, and store a private
+   league's login with `set_league_login()` (Vault).
+7. **Live polling on game days:** one poll per league every 30–60 s while
+   its starters play, with backoff, inside the Railway worker. Not yet
+   tested from Railway: hours of polling from one address, and a private
+   league read with cookies.
+8. **The APNs sender** (Python, HTTP/2, `.p8` token auth): alerts, Live
+   Activity start and update, widget pushes; tokens Apple reports dead are
+   deleted. Needs the Developer Program (Waiting on Luis, item 1).
+9. **Account deletion:** delete the user's rows, logins and tokens; revoke
+   Sign in with Apple tokens (check whether Supabase Auth does it). Also
+   not built: deleting leagues left with no members.
+10. **Opening lines for the live app** from the Odds API snapshots (refit
+    the open-to-close map for them); AusSportsBetting stays backtest-only.
+11. The shared league model and adapters for ESPN, Sleeper and Yahoo, if
+    Luis says go (Waiting on Luis, item 6).
+12. Later: the privacy policy and privacy labels, near the App Store
+    submission. In the offseason, Supabase's free plan pauses after about a
+    week of low activity.
+
+Engine (the calls; `NOTES.md` "Plan", engine steps 4–8):
+
+1. **Tuesday Nov 24:** the Sleeper rewrite check. Compare the week 11 lock
+   snapshots with Sleeper's archive, then decide whether the three-app
+   average becomes the baseline.
+2. Freeze `candidate-fp-open` when Luis says, commit the freeze file, and
+   run `confirm` once (Waiting on Luis, item 5). Until then nothing reads
+   2025–26 results.
+3. Tune the agreement rule and conviction on 2018–2024 and write the
+   thresholds into `DESIGN.md` (marked *calibrate* there).
+4. Refresh AusSportsBetting's xlsx weekly (`ausbet import`) for the
+   Receipts weeks.
+5. ESPN league client leftovers: scoring from `scoringSettings` with check 1;
+   archiving drafts and transactions.
+6. Loaders not built: Kalshi and depth charts; the check on ESPN
+   projections for unrostered players.
+7. First frozen live calls (Receipts), targeted for week 12 (Nov 24–30).
+8. Trade suitors.
+9. The props month and the market signal, when Luis lifts the hold.
+
+### UI
+
+Design (the canvas, Version 62; "Next, in order", design track):
+
+1. Record the r14 and r16 picks when he sends them (`DESIGN.md`,
+   `NOTES.md` and here, the same turn; mark each row's sticky).
+2. Develop the Slate Crest once he answers: real lettering instead of Big
+   Shoulders Display, the 1024 px icon file for Icon Composer, and the icon
+   in the boards that show the "FR" placeholder (r14, r15).
+3. Draw what's still missing (the orange note on r15):
+   - Matchup, Roster, League and Receipts in each state;
+   - light mode beyond This Week (after the marker color);
+   - Dynamic Type and VoiceOver passes;
+   - the Player case and Matchup with round 12's picks;
+   - the Monday and Thursday handovers;
+   - playoffs, bye week and offseason;
+   - iPad and Mac;
+   - the K and D/ST streaming call;
+   - trade suitors beyond the suitor clip.
+4. The states: No call, bye, questionable, live, final, empty, stale.
+5. Revisit r12 rows 2 and 3 (how a signal reads, how strength shows); r13's
+   settings and notifications were picked "for now".
+6. Fix the round 7 nits (three wrong numbers; "Known nits" below).
+
+App (SwiftUI in `FilmRoom/` and `FilmRoomKit/`; only the Xcode templates
+and the package skeleton exist; `NOTES.md` "Plan", app steps 3–7):
+
+1. The SwiftUI look lab, only when Luis asks.
+2. `WeekPayload` fixtures from real league data and Swift decode tests (with
+   backend item 3).
+3. The design system and a gallery screen: every component in every state,
+   light and dark, large text.
+4. Screens: This Week → Player case → Matchup → League → Receipts.
+5. Onboarding as r14 is picked: sign in with Apple or Google, add a league
+   (ESPN public or private, Sleeper, Yahoo), pick your team, the
+   notification ask; then settings and in-app account deletion.
+6. Supabase in the app: the Swift client reads its `week_payloads` rows;
+   push tokens go through `register_push_token()`; an App Group copy for
+   the widgets.
+7. Widgets (small, medium B, large, Lock Screen, extra-large), then the Live
+   Activity and Dynamic Island, replaying the week 10 log in the simulator.
+8. On the phone: the App Group, the APNs key, pushes from the server, then
+   TestFlight.
+
+### Against the calendar
+
+`NOTES.md`'s Nov 9 calendar put This Week and the Player case in code in
+week 11 (Nov 17–23) and the first live calls in week 12. As of Nov 21 no
+app screen is coded (design rounds 14 and 16 are open) and no rule is
+frozen, so both are behind. The demo is about mid-December (date not
+recorded) and needs a working path, a test, a fixture or replay and an
+independent check (`NOTES.md` "Course rules"). Raise this with Luis before
+the next design round. The open question is what the demo needs at
+minimum, and in what order.
 
 ## Where things stand
 
@@ -112,12 +268,18 @@ working style) into `NOTES.md` and trim this file.
     Still not frozen; that waits on Luis (Open questions, item 4).
   - Coverage, routes and location were screened and don't beat ESPN; they
     are context in the app, not call inputs.
-  - The snapshot job runs on the Mac (launchd); the lab host is pinned.
+  - The snapshot job runs on Railway since Nov 20 (an always-on worker,
+    `ops/README.md`); the Mac's launchd agents overlap until Monday Nov 23.
+    The lab host isn't needed.
+  - 123 engine tests pass (Nov 21).
+- **Backend (Nov 20):** the Supabase schema is applied and tested (31
+  checks); nothing writes to it yet. Details: To do, Backend.
 - **App code:** only the Xcode templates and the `FilmRoomKit` skeleton.
   - The SwiftUI look lab waits until Luis asks.
   - App screens come after design.
-- **Git:** `main`, 23 commits ahead of `origin` (Nov 18), working tree
-  clean. Luis pushes; agents commit locally only.
+- **Git:** `main`, pushed to `origin` through `d0e47af` (Nov 21, at
+  Luis's request). Agents commit locally; push only when Luis asks after
+  seeing the content.
 
 ### Decided Nov 12 (backtests) — recorded in `DESIGN.md`
 
@@ -287,6 +449,8 @@ player's projection from 2018 on, which gives 2025 about 36,600.
     ESPN's player projections add up to 138.2 (+6.4), which round 10 uses.
 
 ## Next, in order
+
+History and details per track. The current list is **To do** at the top.
 
 Design track:
 
@@ -517,6 +681,8 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 
 ## Open questions for Luis
 
+History of each question. The current list is To do, Waiting on Luis.
+
 1. **Scratch work:** settled Nov 12. It moved to `design/gen/` (see "Where
    things live").
    - Every new round goes onto the same canvas as a new page; Luis wants
@@ -638,8 +804,9 @@ App track: after design. `NOTES.md` "App" steps 3–7.
 | What | Where |
 |---|---|
 | Repo | `~/film-room` (GitHub `luistap/film-room`, private) |
-| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r16, opens on r16; Version 57) |
-| Scheduled snapshots | `ops/job`, `ops/mac/install` (launchd, running), `ops/lab/` (cron, pinned), `ops/README.md`; log `data/logs/job.log` |
+| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r16, b1, b2; opens on b2; Version 62) |
+| Scheduled snapshots | Railway service `tick` (`engine/railway-worker`, `engine/railway-job`; pull with `ops/railway/pull`); the Mac's `ops/job` and `ops/mac/install` (launchd, until Nov 23; log `data/logs/job.log`); `ops/lab/` (not needed); `ops/README.md` |
+| Supabase | `supabase/` (migration, tests); project `film-room`, ref in the ignored `supabase/.temp` |
 | Concept page (Nov 9) | https://claude.ai/artifact/CqjLcmHNxPGuRZjjY6YZkT |
 | Secrets | `secrets/odds-api.env`, `secrets/espn.env` (SOPS); run with `with-secrets FILE -- CMD` |
 | Engine data | `data/` (gitignored): `raw/<source>/` append-only plus `tables/`; `raw/fantasypros/` (900 pages), `raw/aussportsbetting/` (Luis's xlsx); dev outputs in `derived/` |
