@@ -149,6 +149,11 @@ Facts and sources behind these choices are in `docs/research.md`.
     B: both players side by side, each vs his own defense. C: a short
     summary, then a section per read. Market, our number, chance to
     outscore, injury, the game and role wait.
+  - Round 17 published Nov 21 (canvas Version 64, page r17, opens there)
+    on the week 11 call: DeVonta Smith (FLEX, PHI vs PIT) or Jameson
+    Williams (bench, DET vs TB). Color follows the call: green helps the
+    player in the lineup, red the other. Waiting on Luis's pick of A, B
+    or C.
   - Routes and coverage during the season: this season's file is
     published only after the season, so the page shows the defense's
     2025 coverage tendencies labeled "last season". Route-by-route

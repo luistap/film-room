@@ -44,9 +44,10 @@ Ask again whatever is still open; he sometimes misses one.
    no APNs key, Sign in with Apple, device App Group or TestFlight, so
    those go last. Google sign-in and everything in the simulator don't
    need it.
-2. **Picks on r14** (flows, 13 rows). r16 is set aside (Nov 21): full
-   pages instead of sheets, and r17 draws Matchup only, as three whole
-   pages (`DESIGN.md`, Nov 21). His pick on r17 comes next.
+2. **His pick on r17** (published Nov 21, canvas Version 64): Matchup
+   page A, B or C, then what to change. Also still open: **r14** (flows,
+   13 rows). r16 is set aside (full pages instead of sheets; `DESIGN.md`,
+   Nov 21).
 3. **The Slate Crest's details:** the app icon's form (the crest without the
    name, or The Measure as a sibling icon), what sits on top (the clapper
    alone, stars, ▲ or sprockets), the ground. Ask before drawing.
@@ -131,10 +132,13 @@ Engine (the calls; `NOTES.md` "Plan", engine steps 4–8):
 
 ### UI
 
-Design (the canvas, Version 62; "Next, in order", design track):
+Design (the canvas, Version 64; "Next, in order", design track):
 
-1. Record the r14 and r16 picks when he sends them (`DESIGN.md`,
-   `NOTES.md` and here, the same turn; mark each row's sticky).
+1. Record the r17 and r14 picks when he sends them (`DESIGN.md`,
+   `NOTES.md` and here, the same turn; mark the pick on the canvas).
+   r17: `design/gen/sysgen/r17.js`, `build17.js`, data from
+   `design/gen/r17/r17_data.py` (2024 numbers as stand-ins; the week 11
+   lines and injury report real); previews in `sysgen/out17`.
 2. Develop the Slate Crest once he answers: real lettering instead of Big
    Shoulders Display, the 1024 px icon file for Icon Composer, and the icon
    in the boards that show the "FR" placeholder (r14, r15).
@@ -806,7 +810,7 @@ History of each question. The current list is To do, Waiting on Luis.
 | What | Where |
 |---|---|
 | Repo | `~/film-room` (GitHub `luistap/film-room`, private) |
-| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r16, b1, b2; opens on b2; Version 62) |
+| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r17, b1, b2; opens on r17; Version 64) |
 | Scheduled snapshots | Railway service `tick` (`engine/railway-worker`, `engine/railway-job`; pull with `ops/railway/pull`); the Mac's `ops/job` and `ops/mac/install` (launchd, until Nov 23; log `data/logs/job.log`); `ops/lab/` (not needed); `ops/README.md` |
 | Supabase | `supabase/` (migration, tests); project `film-room`, ref in the ignored `supabase/.temp` |
 | Concept page (Nov 9) | https://claude.ai/artifact/CqjLcmHNxPGuRZjjY6YZkT |
