@@ -44,9 +44,9 @@ Ask again whatever is still open; he sometimes misses one.
    no APNs key, Sign in with Apple, device App Group or TestFlight, so
    those go last. Google sign-in and everything in the simulator don't
    need it.
-2. **Picks on r14** (flows, 13 rows). **r16 is being reworked** (Nov 21):
-   Luis found the layout confusing and wants the drill-ins as a full page
-   instead of a sheet; agree the details, then draw a new round.
+2. **Picks on r14** (flows, 13 rows). r16 is set aside (Nov 21): full
+   pages instead of sheets, and r17 draws Matchup only, as three whole
+   pages (`DESIGN.md`, Nov 21). His pick on r17 comes next.
 3. **The Slate Crest's details:** the app icon's form (the crest without the
    name, or The Measure as a sibling icon), what sits on top (the clapper
    alone, stars, ▲ or sprockets), the ground. Ask before drawing.

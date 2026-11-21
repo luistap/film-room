@@ -309,6 +309,10 @@ runtime doesn't offer that model):
 Loop: Claude builds, runs the simulator and checks screenshots; Luis reviews
 in the simulator or Xcode previews and makes the taste calls.
 
+Nov 21 (Luis): Swift starts now, in parallel with design: the
+`WeekPayload` contract, then This Week and the Player case on sample data.
+Navigation is full pages (This Week → case → details; `DESIGN.md`).
+
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date):
 

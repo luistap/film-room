@@ -134,12 +134,27 @@ Facts and sources behind these choices are in `docs/research.md`.
 
   The case names the lock time and where the call gets graded. The
   decided board is `Case` on canvas page r9.
-- **Luis, Nov 21 (direction, details being agreed).** Round 16's
-  drill-ins (Matchup and the rest, drawn as pages inside the case sheet)
-  may work better as a full page or screen than as a sheet. Round 16's
-  row-by-row picks are set aside; a new round redraws it once the details
-  are agreed. He found r16's layout confusing (what was he choosing
-  between?), so the new round needs a clearer choice.
+- **Decided (Nov 21, Luis): full pages, not sheets, from This Week down.**
+  This Week → the Player case (a full page, ‹ Week) → each detail (a full
+  page, ‹ back to the case): the standard iPhone navigation stack. This
+  supersedes round 9's "case as a sheet over This Week" and round 16's
+  drill-ins as pages inside the case sheet. The League map's manager and
+  pair sheets weren't discussed and stay sheets.
+  - Round 16's row-by-row picks are set aside. Luis found its layout
+    confusing (ten features, each with variants in columns). From now on a
+    round shows 2–3 complete pages and he picks one, then marks changes.
+  - The new round (r17) draws Matchup only: the Player case as a full page
+    for context (not a choice), then three Matchup pages on a real close
+    call from his lineup. A: one player vs his defense (r16 cleaned up).
+    B: both players side by side, each vs his own defense. C: a short
+    summary, then a section per read. Market, our number, chance to
+    outscore, injury, the game and role wait.
+  - Routes and coverage during the season: this season's file is
+    published only after the season, so the page shows the defense's
+    2025 coverage tendencies labeled "last season". Route-by-route
+    defense numbers are dropped (noise in the Nov 17 test). Free in
+    season: points allowed, where passes go, blitz and pass rush (FTN,
+    about 2 days behind), injuries.
 - **Decided (Nov 14, round 9).** Roster: ticker rows grouped by position.
   A chalk panel shows each position's depth against the league: every
   team's best starters' ESPN projection a week, averaged over the rest of
