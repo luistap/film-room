@@ -309,6 +309,11 @@ runtime doesn't offer that model):
 Loop: Claude builds, runs the simulator and checks screenshots; Luis reviews
 in the simulator or Xcode previews and makes the taste calls.
 
+Nov 23, Luis's round 18 picks (one per app page, all full pages, as
+drawn): Matchup A (the fit on one page), game line A (one game charted),
+props A (one player), injury A (the practice week), the game B (your
+stake first). Details in `DESIGN.md`. Round 14 is still unpicked.
+
 Nov 21 (Luis): Swift starts now, in parallel with design: the
 `WeekPayload` contract, then This Week and the Player case on sample data.
 Navigation is full pages (This Week → case → details; `DESIGN.md`).

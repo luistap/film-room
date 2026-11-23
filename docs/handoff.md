@@ -44,9 +44,8 @@ Ask again whatever is still open; he sometimes misses one.
    no APNs key, Sign in with Apple, device App Group or TestFlight, so
    those go last. Google sign-in and everything in the simulator don't
    need it.
-2. **His picks on round 18** (published Nov 21, canvas Version 65): one
-   version per row (Matchup, game line, props, injury, the game), then
-   what to change. Round 17 wasn't picked. Also still open: **r14**
+2. ~~His picks on round 18~~ Answered Nov 23: 1A, 2A, 3A, 4A, 5B, as
+   drawn (`DESIGN.md`). Round 17 wasn't picked. Still open: **r14**
    (flows, 13 rows).
 3. **The Slate Crest's details:** the app icon's form (the crest without the
    name, or The Measure as a sibling icon), what sits on top (the clapper
@@ -132,10 +131,11 @@ Engine (the calls; `NOTES.md` "Plan", engine steps 4–8):
 
 ### UI
 
-Design (the canvas, Version 65; "Next, in order", design track):
+Design (the canvas, Version 67; "Next, in order", design track):
 
-1. Record the r18 and r14 picks when he sends them (`DESIGN.md`,
-   `NOTES.md` and here, the same turn; mark the pick on the canvas).
+1. r18 picks recorded Nov 23 (1A 2A 3A 4A 5B; marked on the canvas).
+   Record r14's when he sends them (`DESIGN.md`, `NOTES.md` and here, the
+   same turn; mark the pick on the canvas).
    r17: `design/gen/sysgen/r17.js`, `build17.js`, data from
    `design/gen/r17/r17_data.py` (2024 numbers as stand-ins; the week 11
    lines and injury report real); previews in `sysgen/out17`. r18:
@@ -812,7 +812,7 @@ History of each question. The current list is To do, Waiting on Luis.
 | What | Where |
 |---|---|
 | Repo | `~/film-room` (GitHub `luistap/film-room`, private) |
-| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r18, b1, b2; opens on r18; Version 65) |
+| Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r18, b1, b2; opens on r18; Version 67, picks marked Nov 23) |
 | Scheduled snapshots | Railway service `tick` (`engine/railway-worker`, `engine/railway-job`; pull with `ops/railway/pull`); the Mac's `ops/job` and `ops/mac/install` (launchd, until Nov 23; log `data/logs/job.log`); `ops/lab/` (not needed); `ops/README.md` |
 | Supabase | `supabase/` (migration, tests); project `film-room`, ref in the ignored `supabase/.temp` |
 | Concept page (Nov 9) | https://claude.ai/artifact/CqjLcmHNxPGuRZjjY6YZkT |

@@ -177,7 +177,26 @@ Facts and sources behind these choices are in `docs/research.md`.
     fits), 2 game line (A one game charted, B both games as tickers),
     3 props (A one player, B both), 4 injury on Rachaad White (A the
     practice week, B the answer first), 5 the game, Steelers at Eagles
-    (A the game sheet, B your stake first). Waiting on a pick per row.
+    (A the game sheet, B your stake first).
+  - **Decided (Nov 23, Luis): round 18 picks 1A, 2A, 3A, 4A, 5B**, as
+    drawn, no changes asked. Each is a full page with ‹ back:
+    - **Matchup: A, the fit on one page.** The field chart ("where his
+      targets go") first, then the fit tape, "where he wins" (routes,
+      last season), and the fit added up. One scroll, no tabs.
+    - **Game line: A, one game charted.** The player's game: implied team
+      totals over the week with numbered news markers, then the spread and
+      total, then what moved.
+    - **Props: A, one player.** His market points over the week against
+      ESPN and Sleeper, then his three props.
+    - **Injury: A, the practice week.** The practice cells, what a Q tag
+      has meant at his position, then where he fits on your roster.
+    - **The game: B, your stake first.** Your players in the game and what
+      it means for each, then the line and weather by hour, everyone else
+      from the league in it, and pace.
+
+    The single-player versions won (1A, 2A, 3A); the side-by-side ones
+    (1C, 2B, 3B) and round 16's tabs (1B) are out. The market pages
+    assume a paid Odds API plan; the cost decision is still open.
   - Routes and coverage during the season: this season's file is
     published only after the season, so the page shows the defense's
     2025 coverage tendencies labeled "last season". Route-by-route

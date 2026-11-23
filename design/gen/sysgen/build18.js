@@ -25,6 +25,9 @@ fs.mkdirSync(OUT, { recursive: true });
 const PAGE = 'r18', NAME = 'Round 18 · One row per page';
 const HOWTO = 'Round 18 · One row per page (Nov 21). Each row is one page of the app. Pick one version per row (A, B or C), then mark what to change on it. Every version is a complete full page (‹ back, the tab bar), not a sheet, built from the round 16 pieces you liked.\n\nThe call is real: DeVonta Smith (your FLEX, vs Pittsburgh) or Jameson Williams (bench, vs Tampa Bay), week 11. Color follows your lineup: green helps Smith, red helps Jameson, gray is even. Tall boards are whole scrolls; the dashed line is the end of the first screen.';
 const COLX = [520, 1030, 1540], LABEL_W = 440, GAP = 300, LETTER_H = 150;
+// Luis's picks (Nov 23): row number -> letter. A picked version's letter sticky stays blue and says so;
+// the others turn gray.
+const PICKS = { 1: 'A', 2: 'A', 3: 'A', 4: 'A', 5: 'B' }, PICKED_ON = 'Nov 23';
 function measure(file, v) {
   const helmet = (K.boardDoc('m', R.families, '').match(/<helmet>([\s\S]*?)<\/helmet>/) || [, ''])[1];
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>pending</title>${helmet}</head><body style="margin:0;background:#000;color:#fff">
@@ -47,7 +50,7 @@ function build(filter) {
     const n = ri + 1;
     const rk = `${PAGE}row${n}`;
     notes[rk] = { x: 0, y, w: LABEL_W, size: 30, fill: 'teal', page: PAGE,
-      text: `${n} · ${row.item.toUpperCase()}\nPick one: ${row.variants.map((_, j) => 'ABC'[j]).join(', ').replace(/, ([^,]*)$/, ' or $1')}\n\n${row.variants.map((v, j) => `${'ABC'[j]} · ${v.name}: ${v.what}`).join('\n\n')}\n\nBuilt from ${row.built}.` };
+      text: `${n} · ${row.item.toUpperCase()}\n${PICKS[n] ? `✓ Picked: ${PICKS[n]} (${PICKED_ON})` : `Pick one: ${row.variants.map((_, j) => 'ABC'[j]).join(', ').replace(/, ([^,]*)$/, ' or $1')}`}\n\n${row.variants.map((v, j) => `${'ABC'[j]} · ${v.name}: ${v.what}`).join('\n\n')}\n\nBuilt from ${row.built}.` };
     noteOrder.push(rk);
     let rowH = 0;
     row.variants.forEach((v, j) => {
@@ -61,7 +64,8 @@ function build(filter) {
       else ({ body, h } = v.v);
       boards[file] = { x: COLX[j], y: y + LETTER_H, w: 430, h, title, page: PAGE };
       const lk = `${PAGE}r${n}${'abc'[j]}`;
-      notes[lk] = { x: COLX[j], y, w: 430, size: 24, fill: 'blue', page: PAGE, text: `${n}${'ABC'[j]} · ${v.name}` };
+      const picked = PICKS[n] === 'ABC'[j];
+      notes[lk] = { x: COLX[j], y, w: 430, size: 24, fill: !PICKS[n] || picked ? 'blue' : 'gray', page: PAGE, text: `${picked ? '✓ PICKED · ' : ''}${n}${'ABC'[j]} · ${v.name}` };
       noteOrder.push(lk);
       rowH = Math.max(rowH, LETTER_H + h);
       if (skip) return;
@@ -82,7 +86,8 @@ function build(filter) {
     });
     y += rowH + GAP;
   });
-  notes[`${PAGE}howto`] = { x: 0, y: -520, w: 1970, size: 26, fill: 'teal', page: PAGE, text: HOWTO };
+  const picks = Object.entries(PICKS).map(([n, l]) => n + l).join(', ');
+  notes[`${PAGE}howto`] = { x: 0, y: -520, w: 1970, size: 26, fill: 'teal', page: PAGE, text: picks ? `${HOWTO}\n\nPicked ${PICKED_ON}: ${picks}, as drawn.` : HOWTO };
   notes[`${PAGE}real`] = { x: 2050, y: 0, w: 430, size: 22, fill: 'gray', page: PAGE, text: R.NOTES.real };
   noteOrder.unshift(`${PAGE}howto`);
   noteOrder.push(`${PAGE}real`);
