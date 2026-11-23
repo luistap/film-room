@@ -1,0 +1,222 @@
+{
+ "name": "candidate-fp-open",
+ "created": "2026-11-23T17:02:52+00:00",
+ "code_commit": "c1404f619802757206046f189e2f5ee44cffb877",
+ "decisions": {
+  "positions": [
+   "QB",
+   "RB",
+   "WR",
+   "TE",
+   "K",
+   "D/ST"
+  ],
+  "confirm_seasons": "2025-2026",
+  "goal": "more_points"
+ },
+ "fit_seasons": [
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024
+ ],
+ "pairs": {
+  "group": [
+   "season",
+   "week",
+   "position"
+  ],
+  "min_projected": 5.0,
+  "max_gap_exclusive": 3.0,
+  "drop_tied_actuals": true
+ },
+ "lock": "a pair locks at the earlier kickoff - 60 min; inputs not public by then read their fallback if it is public, else take their fit-season mean",
+ "fallback": {
+  "implied": "implied_open",
+  "spread": "spread_open",
+  "opp_implied": "opp_implied_open"
+ },
+ "rule": {
+  "QB": {
+   "implied": {
+    "weight": 0.3277012821971613,
+    "raw": 0.3470275103491261,
+    "se": 0.08189464475785664,
+    "mean": 22.75705784666482,
+    "fb_weight": 0.07852635610499614,
+    "fb_raw": 0.12816555530274312,
+    "fb_se": 0.0797623691345908,
+    "fb_mean": 22.77303830151703
+   },
+   "spread": {
+    "weight": -0.0013344127007548598,
+    "raw": -0.038387666526048546,
+    "se": 0.037714558880496095,
+    "mean": 0.06711873789094935,
+    "fb_weight": 0.01299448544528419,
+    "fb_raw": 0.04700108896015081,
+    "fb_se": 0.03997933712600577,
+    "fb_mean": 0.050985724790283266
+   },
+   "fc_wind": {
+    "weight": -0.08192332778634442,
+    "raw": -0.09047010451500762,
+    "se": 0.027806973656056024,
+    "mean": 5.180367192545437,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   },
+   "rz_pg": {
+    "weight": 0.6767993161851188,
+    "raw": 0.7575243123363667,
+    "se": 0.24728757995061126,
+    "mean": 0.5911624739791259,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   },
+   "q_tag": {
+    "weight": -1.3104648618859316,
+    "raw": -1.767113771477313,
+    "se": 0.8983042785543373,
+    "mean": 0.026570716855798506,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   },
+   "fp_gap": {
+    "weight": 0.4434318233238615,
+    "raw": 0.4677612271427756,
+    "se": 0.10667873164781916,
+    "mean": -0.0016493558222811812,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   }
+  },
+  "RB": {
+   "q_tag": {
+    "weight": -0.523213839688066,
+    "raw": -0.722066384965195,
+    "se": 0.3789257691281821,
+    "mean": 0.05751797436698968,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   },
+   "fp_gap": {
+    "weight": 0.378943960930386,
+    "raw": 0.38951956018126366,
+    "se": 0.06418257371635365,
+    "mean": -0.10468640627383677,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   }
+  },
+  "WR": {
+   "q_tag": {
+    "weight": -1.2895717884097668,
+    "raw": -1.343469931966437,
+    "se": 0.2690920572168507,
+    "mean": 0.06984798922455263,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   },
+   "fp_gap": {
+    "weight": 0.6415728485113571,
+    "raw": 0.6456473138023859,
+    "se": 0.05129003383049986,
+    "mean": -0.15137196790022248,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   }
+  },
+  "TE": {
+   "q_tag": {
+    "weight": -0.8346176647908529,
+    "raw": -1.0404355361936144,
+    "se": 0.4627528793980223,
+    "mean": 0.05622146118721461,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   },
+   "fp_gap": {
+    "weight": 0.4513843567476814,
+    "raw": 0.4696624949755473,
+    "se": 0.09265287908968314,
+    "mean": -0.12868227971797486,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   }
+  },
+  "K": {
+   "implied": {
+    "weight": 0.0,
+    "raw": 0.016010464715524367,
+    "se": 0.038035524265106035,
+    "mean": 22.73192163641602,
+    "fb_weight": -0.0,
+    "fb_raw": -0.02495099544155436,
+    "fb_se": 0.03997287410863518,
+    "fb_mean": 22.771706125493154
+   },
+   "spread": {
+    "weight": 0.07409897811083078,
+    "raw": 0.0791809083872966,
+    "se": 0.020059707267342384,
+    "mean": 0.05373091328147508,
+    "fb_weight": 0.09148283840673699,
+    "fb_raw": 0.09619152253618359,
+    "fb_se": 0.02128228125820708,
+    "fb_mean": 0.05220154545171754
+   },
+   "fc_wind": {
+    "weight": -0.0700182266188796,
+    "raw": -0.07334144834673341,
+    "se": 0.015611851097744052,
+    "mean": 5.1962546816479405,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   }
+  },
+  "D/ST": {
+   "opp_implied": {
+    "weight": -0.4577456673097145,
+    "raw": -0.46321684206536196,
+    "se": 0.05034223170161146,
+    "mean": 20.699243098842388,
+    "fb_weight": -0.4071308011094353,
+    "fb_raw": -0.4151582469312418,
+    "fb_se": 0.057729198285761195,
+    "fb_mean": 20.971845642728518
+   }
+  }
+ },
+ "endpoint": {
+  "right_more_often": "share of disagreements with ESPN's pick where the rule's pick outscored the other; pass = 95% week-bootstrap lower bound > 0.50 (B=2000, seed 7)",
+  "more_points": "points gained per disagreement; pass = 95% week-bootstrap lower bound > 0 (B=2000, seed 7)",
+  "secondary": "per position group, per season, cluster-t interval, same-lock pairs; descriptive only"
+ },
+ "hash": "33cead8c6aee380a33c23afbdf139938bc7884a574a15f176d899c075a2f0512"
+}
