@@ -1,0 +1,230 @@
+"""The server writer: the frozen rule read live, pairs, freezing at the lock, results, and a
+replay of week 11 against the contract fixture's real parts."""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+import httpx
+import polars as pl
+import pytest
+
+from filmroom import payload
+from filmroom.backtest import endpoint
+from filmroom.config import REPO_ROOT, data_dir
+from filmroom.writer import calls, forecast, lines, rule
+from filmroom.writer.calls import Side
+from filmroom.writer.rule import Reading
+from filmroom.writer.supabase import Supabase, SupabaseError
+
+T0 = datetime(2026, 11, 29, 18, tzinfo=UTC)  # a Sunday noon CT kickoff
+FIXTURE = REPO_ROOT / "contract" / "fixtures" / "week11-sat.json"
+
+
+def player(pid: str, pos: str, proj: float, *, status: str = "active", team: str = "PHI",
+           game: str | None = "g1", slot: str = "BE") -> dict:  # fmt: skip
+    return {"id": pid, "name": f"Player {pid}", "short_name": f"P{pid}", "position": pos,
+            "nfl_team": team, "status": status, "game": game, "fantasy_slot": slot,
+            "projection": {"espn": proj, "sleeper": None}, "score": None}  # fmt: skip
+
+
+def game(gid: str = "g1", kickoff: datetime = T0, roof: str = "outdoors") -> dict:
+    return {"id": gid, "home": "PHI", "away": "DAL", "kickoff": calls.z(kickoff), "roof": roof,
+            "line_history": []}  # fmt: skip
+
+
+# ---------- the rule ----------
+
+
+def test_frozen_rule_is_the_committed_file() -> None:
+    p = rule.frozen()
+    assert p["name"] == "candidate-fp-open" and p["hash"].startswith("33cead8c")
+
+
+def test_nudge_matches_the_backtest_rule() -> None:
+    """calls.score and endpoint.score_pairs give the same number on the same readings."""
+    lock = T0 - timedelta(hours=1)
+    later = lock + timedelta(days=1)
+    cases = {  # input -> (value, at) for a QB, some known, some not, one via the open
+        "implied": (26.5, later), "implied_open": (24.0, lock - timedelta(days=3)),
+        "spread": (3.5, later), "spread_open": (2.5, lock - timedelta(days=3)),
+        "fc_wind": (14.0, lock - timedelta(hours=17)), "rz_pg": (1.4, lock),
+        "q_tag": (1.0, lock - timedelta(hours=23)), "fp_gap": (1.7, lock + timedelta(hours=2)),
+    }  # fmt: skip
+    side = Side("1", player("1", "QB", 18.0), game(),
+                {k: Reading(v, at) for k, (v, at) in cases.items()})  # fmt: skip
+    mine, nudges = calls.score(side, lock)
+    assert nudges["implied"][1] == "fallback" and nudges["fp_gap"][1] == "none"
+
+    row = {"position": "QB", "pair_lock": lock, "a_projected": 18.0, "b_projected": 18.0}
+    for k, (v, at) in cases.items():
+        row[f"a_{k}"], row[f"a_{k}_at"] = v, at
+        row[f"b_{k}"], row[f"b_{k}_at"] = None, None
+    for k in ("opp_implied", "opp_implied_open"):  # D/ST's inputs: unused for a QB
+        for x in ("a_", "b_"):
+            row[f"{x}{k}"], row[f"{x}{k}_at"] = 20.0, lock
+    df = pl.DataFrame([row])
+    prereg = rule.frozen()
+    theirs = endpoint.score_pairs(df, endpoint.weights_from(prereg), fallback=prereg["fallback"])
+    assert mine == pytest.approx(theirs["a_score"][0], abs=1e-9)
+    assert theirs["b_score"][0] == pytest.approx(18.0)  # nothing known: ESPN's number
+
+
+def test_open_reads_as_the_close_it_predicts() -> None:
+    assert rule.expected_close_implied(20.0) == pytest.approx(0.2788 + 0.98063 * 20, abs=1e-3)
+
+
+# ---------- lines ----------
+
+
+def test_line_readings_own_lock_and_open() -> None:
+    hist = [
+        {"at": "2026-11-24T15:00:00Z", "spread_home": -3.0, "total": 44.0, "implied_home": 23.5,
+         "implied_away": 20.5, "books": 6},
+        {"at": "2026-11-28T15:00:00Z", "spread_home": -4.5, "total": 45.0, "implied_home": 24.75,
+         "implied_away": 20.25, "books": 6},
+    ]  # fmt: skip
+    g = {**game(), "line_history": hist}
+    lock = T0 - timedelta(hours=1)
+    r = lines.readings(g, "PHI", lock, now=datetime(2026, 11, 26, tzinfo=UTC))
+    assert r["implied"] == Reading(23.5, lock) and r["spread"].value == 3.0  # favored: +
+    assert r["opp_implied"].value == 20.5
+    assert r["implied_open"].at == datetime(2026, 11, 24, 15, tzinfo=UTC)
+    later = lines.readings(g, "DAL", lock, now=T0)
+    assert later["implied"].value == 20.25 and later["spread"].value == -4.5
+
+
+def test_week_starts_tuesday_midnight_central() -> None:
+    ct = ZoneInfo("America/Chicago")
+    wed_game = datetime(2026, 11, 26, 1, tzinfo=UTC)  # Wed 7p CT
+    assert lines.week_start(wed_game, ct) == datetime(2026, 11, 24, tzinfo=ct)
+    thu_game = datetime(2026, 11, 20, 1, 15, tzinfo=UTC)
+    assert lines.week_start(thu_game, ct) == datetime(2026, 11, 17, tzinfo=ct)
+
+
+# ---------- calls ----------
+
+
+def test_pairs_same_position_close_and_benched() -> None:
+    ps = {
+        "1": player("1", "WR", 12.0, slot="WR"), "2": player("2", "WR", 10.5),
+        "3": player("3", "WR", 8.9), "4": player("4", "RB", 11.0),
+        "5": player("5", "WR", 11.0, slot="IR"), "6": player("6", "WR", 4.0),
+        "7": player("7", "WR", 11.0, game=None),
+    }  # fmt: skip
+    lineup = [{"slot": p["fantasy_slot"], "player": k} for k, p in ps.items()]
+    assert calls.close_pairs(lineup, ps) == [("1", "2")]
+
+
+def _pair_call(now_proj: float = 12.0) -> dict:
+    a = Side("1", player("1", "WR", now_proj, slot="WR"), game(), {})
+    b = Side("2", player("2", "WR", 11.0), game(), {})
+    return calls.start_sit(12, "WR", a, b)
+
+
+def test_start_sit_picks_the_higher_number() -> None:
+    c = _pair_call()
+    assert c["pick"] == "1" and c["edge"] == 1.0 and c["summary"] == "over Player 2"
+    assert c["lock"] == "2026-11-29T17:00:00Z" and c["state"] == "call"
+
+
+def test_calls_freeze_at_the_lock() -> None:
+    before = _pair_call(12.0)
+    after = _pair_call(10.0)  # ESPN moved after the lock: the call must not
+    lock = calls.parse_z(before["lock"])
+    prior = [(lock - timedelta(minutes=10), {"calls": [before]})]
+    out, late = calls.freeze([after], prior, lock + timedelta(minutes=5))
+    assert out == [before] and late == []
+    out, late = calls.freeze([after], [], lock + timedelta(minutes=5))
+    assert out == [after] and late == [after["id"]]
+    out, _ = calls.freeze([after], prior, lock - timedelta(minutes=5))  # still open
+    assert out == [after]
+
+
+def test_settle_grades_once_both_games_are_over() -> None:
+    c = _pair_call()
+    ps = {"1": player("1", "WR", 12.0), "2": player("2", "WR", 11.0)}
+    ps["1"]["score"], ps["2"]["score"] = 9.5, 14.0
+    gs = {"g1": game()}
+    live = calls.settle([c], ps, gs, T0 + timedelta(hours=1))[0]
+    assert live["state"] == "live" and live["result"] is None
+    final = calls.settle([c], ps, gs, T0 + calls.GAME_LENGTH)[0]
+    assert final["state"] == "final"
+    assert final["result"] == {"points": [9.5, 14.0], "right": False, "margin": 4.5}
+
+
+def test_final_report_two_days_before_at_4pm_et() -> None:
+    mnf = datetime(2026, 11, 24, 1, 15, tzinfo=UTC)  # Mon 8:15p ET
+    assert calls.z(calls.final_report_at(mnf)) == "2026-11-21T21:00:00Z"  # the fixture's
+
+
+# ---------- forecast ----------
+
+
+def test_game_wind_is_the_three_hour_mean() -> None:
+    hours = [f"2026-11-29T{h:02d}:00" for h in range(15, 23)]
+    loc = {"hourly": {"time": hours, "wind_speed_10m_previous_day1": list(range(8))}}
+    assert forecast.game_wind(loc, T0 + timedelta(minutes=25)) == pytest.approx(4.0)  # 18-20Z
+    assert forecast.game_wind(loc, T0 + timedelta(hours=4)) is None  # runs off the end
+
+
+# ---------- Supabase ----------
+
+
+def test_secret_key_goes_only_in_apikey_and_errors_hide_the_league() -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen.append(req)
+        return httpx.Response(409, text='{"message":"duplicate (external_id)=(98765)"}')
+
+    sb = Supabase("https://example.supabase.co", "sb_secret_abc")
+    sb.client = httpx.Client(base_url="https://example.supabase.co", headers=sb.client.headers,
+                             transport=httpx.MockTransport(handler))  # fmt: skip
+    with pytest.raises(SupabaseError) as e:
+        sb.ensure_league("espn", "98765", 2026, "x")
+    assert "98765" not in str(e.value) and "sb_secret" not in str(e.value)
+    assert seen[0].headers["apikey"] == "sb_secret_abc" and "authorization" not in seen[0].headers
+
+
+# ---------- week 11 replay ----------
+
+RAW_LEAGUE = REPO_ROOT / "design" / "gen" / "week11" / "raw_league.json"
+
+
+@pytest.mark.skipif(not RAW_LEAGUE.exists(), reason="the stored week 11 league read is local")
+def test_week11_replay_matches_the_fixture() -> None:
+    from filmroom import nflverse
+    from filmroom.espn.defaults import stored_player_weeks
+    from filmroom.store import RawStore
+    from filmroom.writer import league
+    from filmroom.writer.build import Inputs, build
+
+    fx = json.loads(FIXTURE.read_text())
+    lg = league.parse(json.loads(RAW_LEAGUE.read_text()), 2026, 11)
+    games = nflverse.games(RawStore(data_dir() / "raw" / "nflverse"))
+    now = datetime(2026, 11, 21, 10, tzinfo=UTC)
+    start = lines.week_start(calls.parse_z(fx["week"]["first_kickoff"]), calls.CENTRAL)
+    snaps = lines.snapshots(RawStore(data_dir() / "raw" / "odds_api"), start, now)
+    pw = stored_player_weeks(RawStore(data_dir() / "raw" / "espn_defaults"), games)
+    p = build(Inputs(league=lg, me="1", games=games, now=now, snaps=snaps, season_weeks=pw))
+
+    assert payload.problems(p) == []
+    for k in ("lineup", "teams", "my_season", "me"):
+        assert p[k] == fx[k], k
+    assert p["matchup"]["opponent_lineup"] == fx["matchup"]["opponent_lineup"]
+    for k, fp in fx["players"].items():
+        mine = p["players"][k]
+        for f in ("name", "position", "nfl_team", "headshot", "fantasy_slot", "status", "game",
+                  "score"):  # fmt: skip
+            assert mine[f] == fp[f], (k, f)
+        assert mine["projection"]["espn"] == fp["projection"]["espn"], k
+        if "season" in fp:
+            assert mine["season"] == fp["season"], k
+    for gid, g in fx["games"].items():
+        assert p["games"][gid]["line_history"] == g["line_history"], gid
+    flex = next(c for c in p["calls"] if set(c["players"]) == {"4241478", "4426388"})
+    assert flex["film_room"] == [13.36, 11.25] and flex["pick"] == "4241478"
+    assert flex["edge"] == 2.11 and flex["slot"] == "FLEX"

@@ -393,7 +393,8 @@ public struct GameLine: Codable, Sendable, Equatable {
 }
 
 public struct Game: Codable, Sendable, Equatable, Identifiable {
-    public enum Roof: String, Codable, Sendable { case outdoors, open, closed, dome }
+    /// `retractable`: a retractable roof not announced yet (about 90 minutes before kickoff).
+    public enum Roof: String, Codable, Sendable { case outdoors, open, closed, dome, retractable }
     public struct News: Codable, Sendable, Equatable {
         public var at: Date
         public var team: String?

@@ -840,6 +840,32 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   - **A call's pick, for now.** The frozen rule's higher number, with no
     agreement threshold yet (*X* is still *calibrate*), so every close
     pair shows a pick until the threshold is set.
+  - **Decided (Nov 23, Luis): calls only for the user's own team**, at
+    least for now (no opponent-side calls).
+  - **Decided (Nov 23, Luis): same-position pairs only for now**, the
+    pairs the frozen rule was tested on. **Pinned (Luis wants it tested):**
+    cross-position FLEX pairs (an RB in FLEX against a bench WR, and so
+    on). Test it like any new rule: screen on 2018-2021, judge on
+    2022-2024, log it in `docs/experiment-log.csv`, before any such pair
+    becomes a call.
+  - **Built Nov 23: the server writer** (`engine/src/filmroom/writer/`,
+    `filmroom writer build | run | setup`).
+    - Every input is read as the backtest read it at the pair's lock
+      (`writer/rule.py`); mid-week the freshest value stands in for the
+      one that will be known then. So a Sunday player in a pair that
+      locks Thursday gets no Q-tag nudge: his final report comes after
+      that lock.
+    - A call is frozen at its lock: after the lock the writer reuses the
+      last call it wrote before the lock (its own copies on the volume).
+    - The opening line in the live app is the first Odds API snapshot of
+      the week, mapped with the 2018-2021 open-to-close fit (AusSportsBetting
+      bet365 opens), as the confirm run did. That map, and the frozen
+      fallback weights, come from AusSportsBetting's file: fine for
+      Luis's own league, but they need refitting on The Odds API's
+      snapshots before anyone else gets calls (Data rules, Nov 20).
+    - A retractable roof not yet announced is `retractable` in the
+      contract (added Nov 23); its wind stays unknown, so it nudges
+      nothing.
 
 ## Out of scope for now
 

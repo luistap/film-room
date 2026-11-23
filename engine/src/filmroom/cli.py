@@ -1060,6 +1060,99 @@ def cmd_store_merge(args: argparse.Namespace) -> int:
     return 0
 
 
+# ---------- the server writer (WeekPayload) ----------
+
+
+def _league_id() -> str:
+    lid = os.environ.get("ESPN_LEAGUE_ID_PUBLIC", "")
+    if not lid:
+        sys.exit("no ESPN_LEAGUE_ID_PUBLIC; run under with-secrets ../secrets/espn.env")
+    return lid
+
+
+def _describe_calls(p: dict) -> list[str]:
+    players = p["players"]
+    out = []
+    for c in p["calls"]:
+        names = [players[x]["short_name"] for x in c["players"]]
+        nums = " vs ".join(f"{n} {v}" for n, v in zip(names, c["film_room"], strict=True))
+        pick = players[c["pick"]]["short_name"] if c["pick"] else "no pick"
+        out.append(f"  {c['kind']} {c['slot']}/{c['position']} lock {c['lock']} {c['state']}: "
+                   f"{nums} -> {pick}")  # fmt: skip
+    return out
+
+
+def cmd_writer_build(args: argparse.Namespace) -> int:
+    """One team's payload to a file, without Supabase (nothing kept or frozen)."""
+    import json
+
+    from filmroom import payload
+    from filmroom.writer import run as wr
+
+    now = datetime.fromisoformat(args.now) if args.now else None
+    p = wr.local(_league_id(), args.team, now=now, week=args.week)
+    bad = payload.problems(p)
+    Path(args.out).write_text(json.dumps(p, indent=1, ensure_ascii=False) + "\n")
+    print(f"week {p['week']['week']} ({p['week']['phase']}), {len(p['players'])} players, "
+          f"{len(p['games'])} games, {len(p['calls'])} calls -> {args.out}")  # fmt: skip
+    print("\n".join(_describe_calls(p)))
+    for b in bad:
+        print(f"problem: {b}", file=sys.stderr)
+    return 1 if bad else 0
+
+
+def cmd_writer_run(args: argparse.Namespace) -> int:
+    """Every member's payload, checked, kept and upserted (the Railway worker's job)."""
+    from filmroom.writer import run as wr
+    from filmroom.writer.supabase import Supabase, SupabaseError
+
+    now = datetime.fromisoformat(args.now) if args.now else utc_now().replace(microsecond=0)
+    if args.if_due:
+        why = wr.due(nflverse.games(nflverse_store()), now)
+        if why is None:
+            return 0
+    try:
+        sb = Supabase()
+    except SupabaseError as e:
+        print(e, file=sys.stderr)
+        return 1
+    try:
+        lines = wr.run(sb, now=now, week=args.week, dry_run=args.dry_run)
+    finally:
+        sb.close()
+    print("\n".join(f"{iso_z(now)} writer: {ln}" for ln in lines))
+    return 1 if any("NOT written" in ln for ln in lines) else 0
+
+
+def cmd_writer_setup(args: argparse.Namespace) -> int:
+    """One-time: a hand-made user, the league's row and the membership (hosted changes)."""
+    from filmroom.writer import league as wl
+    from filmroom.writer import run as wr
+    from filmroom.writer.supabase import Supabase
+
+    lid = _league_id()
+    now = utc_now()
+    season = wr.season_of(now)
+    games = nflverse.games(nflverse_store())
+    week = wr.writer_week(games, season, now)
+    lg = wl.parse(wr.read_league(espn_store(), lid, season, week), season, week)
+    if args.team not in lg.teams:
+        sys.exit(f"team {args.team} isn't in the league (teams: {', '.join(sorted(lg.teams))})")
+    sb = Supabase()
+    try:
+        uid = sb.find_user(args.email)
+        made = uid is None
+        if uid is None:
+            uid = sb.create_user(args.email, "Film Room writer test user (Nov 23)")
+        league_id = sb.ensure_league("espn", lid, season, lg.name)
+        sb.ensure_member(league_id, uid, args.team)
+    finally:
+        sb.close()
+    print(f"user {uid} ({'created' if made else 'existing'}), league row {league_id}, "
+          f"team {args.team} ({lg.teams[args.team]['abbrev']}), season {season}")  # fmt: skip
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="filmroom")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -1180,6 +1273,25 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--now", help="pretend it is this ISO time (UTC), for checking the schedule")
     sp.add_argument("--dry-run", action="store_true", help="say what is due, fetch nothing")
     sp.set_defaults(func=cmd_tick)
+
+    wtr = sub.add_parser("writer", help="the WeekPayload writer (Supabase week rows)")
+    wsub = wtr.add_subparsers(dest="writer_cmd", required=True)
+    sp = wsub.add_parser("build", help="one team's payload to a file, no Supabase")
+    sp.add_argument("--team", required=True, help="the team's ESPN id")
+    sp.add_argument("--week", type=int, help="default: the week in play")
+    sp.add_argument("--now", help="build as of this ISO time (UTC)")
+    sp.add_argument("--out", default="week_payload.json")
+    sp.set_defaults(func=cmd_writer_build)
+    sp = wsub.add_parser("run", help="every member's payload, checked and upserted")
+    sp.add_argument("--if-due", action="store_true", help="only on the hour or at a lock")
+    sp.add_argument("--dry-run", action="store_true", help="build and check, write nothing")
+    sp.add_argument("--week", type=int)
+    sp.add_argument("--now", help="pretend it is this ISO time (UTC)")
+    sp.set_defaults(func=cmd_writer_run)
+    sp = wsub.add_parser("setup", help="one-time: test user, league row, membership")
+    sp.add_argument("--email", required=True)
+    sp.add_argument("--team", required=True)
+    sp.set_defaults(func=cmd_writer_setup)
 
     wp = sub.add_parser("weather", help="Open-Meteo forecasts as known before kickoff")
     sp = wp.add_subparsers(dest="weather_cmd", required=True).add_parser(

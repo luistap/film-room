@@ -361,7 +361,7 @@
         "away": {"$ref": "#/$defs/nfl_team"},
         "kickoff": {"$ref": "#/$defs/time"},
         "venue": {"type": "string"},
-        "roof": {"enum": ["outdoors", "open", "closed", "dome"]},
+        "roof": {"enum": ["outdoors", "open", "closed", "dome", "retractable"], "description": "retractable: a retractable roof whose state isn't announced yet (about 90 minutes before kickoff); open or closed once it is."},
         "line": {"oneOf": [{"$ref": "#/$defs/line"}, {"type": "null"}], "description": "The latest snapshot."},
         "line_history": {"type": "array", "items": {"$ref": "#/$defs/line"}, "description": "Every snapshot this week, oldest first (game line page)."},
         "news": {
