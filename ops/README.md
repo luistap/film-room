@@ -12,14 +12,16 @@ The job takes the snapshots the backtests can't get later for free:
   is after inactives;
 - ESPN's default-league projections and Sleeper's projections at the same moments,
   for their rewrite checks;
-- one more line snapshot a day at 10:00 ET, for line movement.
+- more line snapshots at 10:00, 14:00, 18:00 and 22:00 ET, for line movement (one a
+  day at 10:00 until Nov 23; four since, for the game line page's chart).
 
 On the Mac, `ops/mac/install` loads two launchd agents: `local.filmroom.tick` on the
 quarter hour and `local.filmroom.lines` at 10:00 ET. On a lab host, `ops/lab/crontab`
 does the same with cron.
 The tick works out lock times from nflverse's games.csv (refreshed twice a day), so
 Thursday, Saturday, holiday, international and flexed games are all covered. Each line
-snapshot costs 2 credits. That is about 130 a month on the free plan's 500, and
+snapshot costs 2 credits. That was about 130 a month on the free plan's 500 with one
+daily snapshot; with four a day it is about 310. On Nov 23 the account had 458 left, and
 `--reserve 100` stops a run before the account drops under 100.
 
 ## Railway (since Nov 20)
@@ -29,8 +31,9 @@ Railway project `film-room`, service `tick`. Luis's other Railway project,
 
 - **What runs:** `engine/Dockerfile`, always on. `engine/railway-worker` (the start
   command) runs `engine/railway-job` at :00, :15, :30 and :45 UTC and sleeps between.
-  - Every run is a tick. The run at 10:00 ET also takes the daily line snapshot, so
-    the time-zone change needs no edit.
+  - Every run is a tick. The runs at 10:00, 14:00, 18:00 and 22:00 ET also take a
+    line snapshot (the hour is read in New York time, so the time-zone change needs
+    no edit).
   - A fresh start or restart waits for the next quarter hour; a run that outlasts
     its slot skips the marks it overran. Each run logs one line:
     `<start> run exit <status>, <seconds>s`.

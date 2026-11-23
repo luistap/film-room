@@ -1,12 +1,19 @@
 #!/bin/sh
-# Railway cron entry point, every quarter hour (UTC). It does what the Mac's two
-# launchd agents do (ops/job): the tick every run, and the daily line snapshot
-# on the run at 10:00 ET. Railway skips a run while the previous one is still
-# going, so the two never overlap. Output goes to Railway's logs.
+# One run of the Railway worker (engine/railway-worker), every quarter hour (UTC).
+# It does what the Mac's two launchd agents did (ops/job): the tick every run,
+# and a line snapshot on the runs at 10:00, 14:00, 18:00 and 22:00 ET (Nov 23:
+# four a day instead of one, for the game line page's chart, inside the free
+# plan's 500 credits; each costs 2 and `--reserve 100` still guards the account).
+# Runs never overlap: the worker waits for one to finish before sleeping to the
+# next mark. Output goes to Railway's logs.
 rc=0
 filmroom tick || rc=$?
-if [ "$(TZ=America/New_York date +%H)" = 10 ] && [ "$(date +%M)" -lt 15 ]; then
-    echo "$(date -u +%FT%TZ) daily lines"
-    filmroom odds lines || rc=$?
-fi
+case "$(TZ=America/New_York date +%H)" in
+10 | 14 | 18 | 22)
+    if [ "$(date +%M)" -lt 15 ]; then
+        echo "$(date -u +%FT%TZ) lines"
+        filmroom odds lines || rc=$?
+    fi
+    ;;
+esac
 exit $rc

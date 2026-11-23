@@ -88,6 +88,9 @@ Server and data (Supabase project `film-room`, Railway project
    removed; Railway is the only snapshotter. `ops/railway/pull` had a bug
    (the volume listing prints names in columns, so every store read as
    missing); fixed. Pull after each game week.
+   Also Nov 23 (Luis: market pages on free data): the worker takes line
+   snapshots at 10:00, 14:00, 18:00 and 22:00 ET instead of once a day
+   (about 310 credits a month with the locks; 458 left Nov 23), deployed.
 2. Railway's usage page after a day of the worker (expected: well under
    $1 a month of the $5 plan).
 3. **The `WeekPayload` contract and fixtures,** shared by the engine
