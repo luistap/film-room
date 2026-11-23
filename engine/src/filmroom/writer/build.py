@@ -271,12 +271,14 @@ def build(inp: Inputs) -> dict[str, Any]:
 
 def provenance(inp: Inputs, late: list[str]) -> list[dict[str, str]]:
     read = ct(inp.now, "%a %b %-d %-I:%M%p")
+    pngs = any("/object/public/logos/" in (t["logo"] or "") for t in inp.league.teams.values())
+    logos = " Team logos: ESPN's SVGs, converted to PNG in our logos bucket." if pngs else ""
     out = [
         {
             "about": "teams, lineup, matchup, players",
             "kind": "real",
             "text": f"ESPN league read {read} CT: rosters, slots, records, projections, injury "
-            "tags, points so far.",
+            "tags, points so far." + logos,
         },
         {
             "about": "games.*.line, games.*.line_history",

@@ -32,7 +32,7 @@
    "name": "LT",
    "abbrev": "LT",
    "manager": "Luis Tapia",
-   "logo": "https://g.espncdn.com/lm-static/logo-packs/core/Incredibles/incredibles_12.svg",
+   "logo": "https://uhogtmazyxygnfccgrsv.supabase.co/storage/v1/object/public/logos/64568113f7aec06f82b9d3123249f3d9.png",
    "record": {
     "wins": 9,
     "losses": 1,
@@ -48,7 +48,7 @@
    "name": "Ceedeez nuts on your face",
    "abbrev": "LLT",
    "manager": "Larry Harrison",
-   "logo": "https://g.espncdn.com/lm-static/ffl/images/default_logos/6.svg",
+   "logo": "https://uhogtmazyxygnfccgrsv.supabase.co/storage/v1/object/public/logos/c1b27de868fc5c0a75c04b4dea5f7255.png",
    "record": {
     "wins": 6,
     "losses": 4,
@@ -64,7 +64,7 @@
    "name": "Wakanda Warriors",
    "abbrev": "KTT",
    "manager": "Kj Chestnutt",
-   "logo": "https://g.espncdn.com/lm-static/logo-packs/ffl/1stStringAllStars-SportsManias/london-01.svg",
+   "logo": "https://uhogtmazyxygnfccgrsv.supabase.co/storage/v1/object/public/logos/b040676a3298895ceff61099f92a39f4.png",
    "record": {
     "wins": 3,
     "losses": 7,
@@ -80,7 +80,7 @@
    "name": "All Gibbs No Brakes",
    "abbrev": "JST",
    "manager": "Justin Viloria",
-   "logo": "https://g.espncdn.com/lm-static/ffl/images/default_logos/19.svg",
+   "logo": "https://uhogtmazyxygnfccgrsv.supabase.co/storage/v1/object/public/logos/ff5bc13f2cd80a1a738fe3c4be4b9611.png",
    "record": {
     "wins": 4,
     "losses": 6,
@@ -96,7 +96,7 @@
    "name": "Huzzi",
    "abbrev": "HUZI",
    "manager": "Huzayfah Syed",
-   "logo": "https://g.espncdn.com/lm-static/logo-packs/ffl/SmackTalk-LeoEspinosa/the_damn_ball-11.svg",
+   "logo": "https://uhogtmazyxygnfccgrsv.supabase.co/storage/v1/object/public/logos/46e94d12afd23334e133dc9baa639397.png",
    "record": {
     "wins": 4,
     "losses": 6,
@@ -112,7 +112,7 @@
    "name": "GrangersYeast",
    "abbrev": "666",
    "manager": "Ethan Earle",
-   "logo": "https://g.espncdn.com/lm-static/logo-packs/core/Solo/ESPN_Star_Wars_Beckett-01.svg",
+   "logo": "https://uhogtmazyxygnfccgrsv.supabase.co/storage/v1/object/public/logos/1b841498257a0736280ba35e4dc49ff6.png",
    "record": {
     "wins": 4,
     "losses": 6,
@@ -128,7 +128,7 @@
    "name": "Durieisfat",
    "abbrev": "CCS",
    "manager": "Ray Grasso",
-   "logo": "https://g.espncdn.com/lm-static/logo-packs/core/DIS_Avengers_EndGame/DIS_Avengers_EndGame_Thor.svg",
+   "logo": "https://uhogtmazyxygnfccgrsv.supabase.co/storage/v1/object/public/logos/84f9954a89fdd1cfa75b324cfccad18a.png",
    "record": {
     "wins": 6,
     "losses": 4,
@@ -144,7 +144,7 @@
    "name": "BigBro",
    "abbrev": "DDT",
    "manager": "Durie Quad",
-   "logo": "https://g.espncdn.com/lm-static/logo-packs/ffl/BlitznBears-MartinLaksman/bears-15.svg",
+   "logo": "https://uhogtmazyxygnfccgrsv.supabase.co/storage/v1/object/public/logos/eff271d500b779d6b6ce7cd1dd97fc48.png",
    "record": {
     "wins": 7,
     "losses": 3,
@@ -6497,7 +6497,7 @@
   {
    "about": "teams, lineup, matchup, players",
    "kind": "real",
-   "text": "ESPN league read Sat Nov 21 1:47a CT: rosters, slots, records, projections, injury tags, Thursday's scores."
+   "text": "ESPN league read Sat Nov 21 1:47a CT: rosters, slots, records, projections, injury tags, Thursday's scores. Team logos: ESPN's SVGs, converted to PNG in our logos bucket."
   },
   {
    "about": "games.*.line, games.*.line_history",

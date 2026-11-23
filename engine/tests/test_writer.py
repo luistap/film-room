@@ -212,8 +212,13 @@ def test_week11_replay_matches_the_fixture() -> None:
     p = build(Inputs(league=lg, me="1", games=games, now=now, snaps=snaps, season_weeks=pw))
 
     assert payload.problems(p) == []
-    for k in ("lineup", "teams", "my_season", "me"):
+    for k in ("lineup", "my_season", "me"):
         assert p[k] == fx[k], k
+    # logos: the fixture points at the converted PNGs; a local replay keeps ESPN's SVGs
+    strip = lambda ts: {k: {**t, "logo": None} for k, t in ts.items()}  # noqa: E731
+    assert strip(p["teams"]) == strip(fx["teams"])
+    for k, t in fx["teams"].items():
+        assert t["logo"] == p["teams"][k]["logo"] or "/object/public/logos/" in t["logo"]
     assert p["matchup"]["opponent_lineup"] == fx["matchup"]["opponent_lineup"]
     for k, fp in fx["players"].items():
         mine = p["players"][k]

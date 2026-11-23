@@ -137,8 +137,14 @@ Facts and sources behind these choices are in `docs/research.md`.
     first, names only (the contract's trades carry names, not ids, so no
     headshots). Not built: canceled offers, the "started since" tally, the
     multi-trade position panel, the ambiguous-tap zoom.
-  - Logos: ESPN's stock logos are SVGs only (checked: no PNG on ESPN's CDN), so
-    every logo shows its monogram until the server converts them.
+  - **Decided (Nov 23, Luis): team logos are converted on the server.** ESPN's
+    stock logos are SVG only (no PNG on its CDN, checked), which iOS can't draw
+    from the network. The writer renders each once to a 256 px PNG (resvg) in a
+    public Supabase bucket, `logos`, named by the SVG's hash and cached for a year
+    (`writer/logos.py`; migration `..._logos_bucket.sql`). Picked over PNGs inside
+    each payload (100-200 KB more every refresh) and drawing SVG in the app (a
+    library, uneven SVG support, and widgets can't download images anyway).
+    Uploaded logos (KoM, WIN) need an ESPN login and stay monograms.
 - **Decided (Nov 23, Luis).** The `WeekPayload` fixtures are committed with
   league mates' real team and manager names (the repo goes to the course).
 - Round 4 on the design canvas is a working Playbook prototype of all this.

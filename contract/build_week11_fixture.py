@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import statistics
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -315,6 +316,16 @@ def main() -> None:
     prereg = load(REPO / "docs" / "preregistration" / "endpoint-2025.json")
 
     teams, players, rosters, byes, mu, _ = league_parts(league, pro)
+    # ESPN's SVG logos -> the PNGs the writer converted into the logos bucket (its record of
+    # each conversion is in data/raw/logos); unset SUPABASE_URL keeps the SVGs
+    base = os.environ.get("SUPABASE_URL", "").rstrip("/")
+    png = {r.meta["source"]: r.meta["name"]
+           for r in RawStore(data_dir() / "raw" / "logos").records("team_logo_png", ok_only=True)}
+    converted = 0
+    for t in teams.values():
+        if base and t["logo"] in png:
+            t["logo"] = f"{base}/storage/v1/object/public/logos/{png[t['logo']]}"
+            converted += 1
     me, opp = str(MY_TEAM), mu["opponent"]
 
     nv = RawStore(data_dir() / "raw" / "nflverse")
@@ -510,7 +521,8 @@ def main() -> None:
                                             "played": r18["qRb"]["nPlay"], "vs_espn": r18["qRb"]["vsEspn"], "vs_espn_ci": r18["qRb"]["ci"]}}},
         "league_map": {"seasons": [SEASON], "spots": {k: v for k, v in geo["P"].items()}, "trades": trades, "managers": managers},
         "provenance": [
-            {"about": "teams, lineup, matchup, players", "kind": "real", "text": "ESPN league read Sat Nov 21 1:47a CT: rosters, slots, records, projections, injury tags, Thursday's scores."},
+            {"about": "teams, lineup, matchup, players", "kind": "real", "text": "ESPN league read Sat Nov 21 1:47a CT: rosters, slots, records, projections, injury tags, Thursday's scores."
+                                                                                  + (" Team logos: ESPN's SVGs, converted to PNG in our logos bucket." if converted else "")},
             {"about": "games.*.line, games.*.line_history", "kind": "real", "text": "The free Odds API snapshots our job took Tue-Fri (median of the books)."},
             {"about": "games.2026_11_PIT_PHI.weather", "kind": "real", "text": "Open-Meteo forecast for Lincoln Financial Field, pulled Sat 2:28a CT."},
             {"about": "players.*.season", "kind": "real", "text": "ESPN default-league projections and points, weeks 1-10."},

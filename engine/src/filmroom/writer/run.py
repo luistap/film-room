@@ -235,7 +235,7 @@ def run(sb: Supabase, *, now: datetime | None = None, week: int | None = None,
     now = now or datetime.now(UTC).replace(microsecond=0)
     sh = shared(st, now, week)
     out = [f"week {sh.week} as of {iso_z(now)}" + "".join(f"; {w}" for w in sh.warnings)]
-    logos = Logos(st["logos"], sb, now)
+    logos = None if dry_run else Logos(st["logos"], sb, now)  # a dry run uploads nothing
     by_league: dict[str, list[Member]] = {}
     for m in sb.members(sh.season):
         by_league.setdefault(m.league_id, []).append(m)
@@ -258,7 +258,7 @@ def run(sb: Supabase, *, now: datetime | None = None, week: int | None = None,
                 f"{c['state']} {c['position']}" for c in p["calls"] if c["kind"] == "start_sit"
             )
             out.append(f"{tag}: written, {len(p['calls'])} calls ({calls or 'no pairs'})")
-    out.extend(f"warning: {w}" for w in logos.warnings)
+    out.extend(f"warning: {w}" for w in (logos.warnings if logos else []))
     return out
 
 

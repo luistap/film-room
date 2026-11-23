@@ -269,9 +269,10 @@ Started Nov 23: the design system and This Week (below).
    - Found Nov 23: the week 11 fixture had every trade backwards (geo's
      `[week, a, b, to_a, to_b]` copied into `sent`); fixed in the builder,
      fixture and bundled sample regenerated (only `sent` order changed).
+   - Done Nov 23: team logos as PNGs in the public `logos` bucket (Luis's
+     option 1; the writer converts, the week 11 sample points there too).
    - Next: the writer's live `league_map` (2026 trades from ESPN, managers,
-     round 4's spots for this league); team logos as PNGs (ESPN serves SVG
-     only); then the Matchup switch on This Week.
+     round 4's spots for this league); then the Matchup switch on This Week.
 5. Onboarding as r14 is picked: sign in with Apple or Google, add a league
    (ESPN public or private, Sleeper, Yahoo), pick your team, the
    notification ask; then settings and in-app account deletion.
