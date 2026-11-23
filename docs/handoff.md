@@ -136,8 +136,7 @@ Server and data (Supabase project `film-room`, Railway project
      first call locks Thu 11:00 AM CT.
    - Next: FantasyPros' Sunday read (before Sunday's noon ET lock), red-zone
      use for QB pairs, then the pages (matchup, Q history, injury, pace,
-     League map). Open with Luis: how many clips This Week shows (every
-     close pair gives 9 in week 12).
+     League map). Decided Nov 23 (Luis): every close pair is a clip.
    Brief below, "The next session: the server writer".
 5. **Sign-in:** turn on Supabase Auth's Apple and Google providers. Apple's
    needs the Developer Program; Google's needs an OAuth client from Google

@@ -842,6 +842,9 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     pair shows a pick until the threshold is set.
   - **Decided (Nov 23, Luis): calls only for the user's own team**, at
     least for now (no opponent-side calls).
+  - **Decided (Nov 23, Luis): This Week shows every close pair** as a
+    clip (9 in week 12: 8 pairs and one questionable player), not one per
+    bench player or only the swaps.
   - **Decided (Nov 23, Luis): same-position pairs only for now**, the
     pairs the frozen rule was tested on. **Pinned (Luis wants it tested):**
     cross-position FLEX pairs (an RB in FLEX against a bench WR, and so
