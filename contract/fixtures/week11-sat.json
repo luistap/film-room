@@ -5480,11 +5480,11 @@
      "6"
     ],
     "sent": [
+     [],
      [
       "D. Smith",
       "O. Hampton"
-     ],
-     []
+     ]
     ]
    },
    {
@@ -5496,12 +5496,12 @@
     ],
     "sent": [
      [
-      "R. Stevenson",
-      "H. Fannin Jr."
-     ],
-     [
       "T. Warren",
       "C. Lamb"
+     ],
+     [
+      "R. Stevenson",
+      "H. Fannin Jr."
      ]
     ]
    },
@@ -5514,11 +5514,11 @@
     ],
     "sent": [
      [
-      "C. Tate",
-      "Q. Judkins"
+      "G. Pickens"
      ],
      [
-      "G. Pickens"
+      "C. Tate",
+      "Q. Judkins"
      ]
     ]
    },
@@ -5531,11 +5531,11 @@
     ],
     "sent": [
      [
-      "T. Etienne Jr.",
-      "A.J. Brown"
+      "T. Higgins"
      ],
      [
-      "T. Higgins"
+      "T. Etienne Jr.",
+      "A.J. Brown"
      ]
     ]
    },
@@ -5547,12 +5547,12 @@
      "5"
     ],
     "sent": [
-     [],
      [
       "C. Godwin Jr.",
       "J. Cook III",
       "T. Henderson"
-     ]
+     ],
+     []
     ]
    },
    {
@@ -5564,11 +5564,11 @@
     ],
     "sent": [
      [
-      "B. Thomas Jr."
-     ],
-     [
       "DK Metcalf",
       "D. Stribling"
+     ],
+     [
+      "B. Thomas Jr."
      ]
     ]
    },
@@ -5580,10 +5580,10 @@
      "5"
     ],
     "sent": [
-     [],
      [
       "O. Hampton"
-     ]
+     ],
+     []
     ]
    },
    {
@@ -5595,11 +5595,11 @@
     ],
     "sent": [
      [
-      "C. Watson"
-     ],
-     [
       "T. Henderson",
       "N. Collins"
+     ],
+     [
+      "C. Watson"
      ]
     ]
    },
@@ -5611,10 +5611,10 @@
      "10"
     ],
     "sent": [
+     [],
      [
       "J. Williams"
-     ],
-     []
+     ]
     ]
    },
    {
@@ -5626,10 +5626,10 @@
     ],
     "sent": [
      [
-      "T. Warren"
+      "H. Fannin Jr."
      ],
      [
-      "H. Fannin Jr."
+      "T. Warren"
      ]
     ]
    },
@@ -5642,10 +5642,10 @@
     ],
     "sent": [
      [
-      "A. Jeanty"
+      "D. Henry"
      ],
      [
-      "D. Henry"
+      "A. Jeanty"
      ]
     ]
    },
@@ -5658,10 +5658,10 @@
     ],
     "sent": [
      [
-      "D. Moore"
+      "J. Jefferson"
      ],
      [
-      "J. Jefferson"
+      "D. Moore"
      ]
     ]
    },
@@ -5674,10 +5674,10 @@
     ],
     "sent": [
      [
-      "J. Johnson"
+      "M. Harrison Jr."
      ],
      [
-      "M. Harrison Jr."
+      "J. Johnson"
      ]
     ]
    },
@@ -5690,11 +5690,11 @@
     ],
     "sent": [
      [
-      "G. Pickens",
-      "J. Love"
+      "J. Taylor"
      ],
      [
-      "J. Taylor"
+      "G. Pickens",
+      "J. Love"
      ]
     ]
    },
@@ -5707,13 +5707,13 @@
     ],
     "sent": [
      [
+      "J. Daniels",
+      "B. Allen"
+     ],
+     [
       "J. Hurts",
       "M. Harrison Jr.",
       "A. Pierce"
-     ],
-     [
-      "J. Daniels",
-      "B. Allen"
      ]
     ]
    },
@@ -5726,10 +5726,10 @@
     ],
     "sent": [
      [
-      "J. Jefferson"
+      "D. Moore"
      ],
      [
-      "D. Moore"
+      "J. Jefferson"
      ]
     ]
    },
@@ -5742,11 +5742,11 @@
     ],
     "sent": [
      [
-      "B. Irving",
-      "D. London"
+      "J. Taylor"
      ],
      [
-      "J. Taylor"
+      "B. Irving",
+      "D. London"
      ]
     ]
    },
@@ -5758,10 +5758,10 @@
      "7"
     ],
     "sent": [
+     [],
      [
       "T. Allgeier"
-     ],
-     []
+     ]
     ]
    },
    {
@@ -5772,10 +5772,10 @@
      "9"
     ],
     "sent": [
+     [],
      [
       "K. Shakir"
-     ],
-     []
+     ]
     ]
    },
    {
@@ -5786,10 +5786,10 @@
      "8"
     ],
     "sent": [
-     [],
      [
       "K. Miller"
-     ]
+     ],
+     []
     ]
    },
    {
@@ -5801,11 +5801,11 @@
     ],
     "sent": [
      [
-      "S. Barkley"
-     ],
-     [
       "J. Cook III",
       "M. Harrison Jr."
+     ],
+     [
+      "S. Barkley"
      ]
     ]
    },
@@ -5818,10 +5818,10 @@
     ],
     "sent": [
      [
-      "E. Egbuka"
+      "G. Pickens"
      ],
      [
-      "G. Pickens"
+      "E. Egbuka"
      ]
     ]
    },
@@ -5833,10 +5833,10 @@
      "8"
     ],
     "sent": [
-     [],
      [
       "B. Tuten"
-     ]
+     ],
+     []
     ]
    },
    {
@@ -5848,12 +5848,12 @@
     ],
     "sent": [
      [
+      "B. Irving"
+     ],
+     [
       "B. Corum",
       "A. Jeanty",
       "D. Adams"
-     ],
-     [
-      "B. Irving"
      ]
     ]
    },
@@ -5866,12 +5866,12 @@
     ],
     "sent": [
      [
-      "A. Jeanty",
-      "C. Watson"
-     ],
-     [
       "J. Jacobs",
       "P. Washington"
+     ],
+     [
+      "A. Jeanty",
+      "C. Watson"
      ]
     ]
    },
@@ -5883,10 +5883,10 @@
      "4"
     ],
     "sent": [
+     [],
      [
       "R. Rice"
-     ],
-     []
+     ]
     ]
    },
    {
@@ -5898,11 +5898,11 @@
     ],
     "sent": [
      [
-      "J. Goff"
-     ],
-     [
       "L. Jackson",
       "R. Odunze"
+     ],
+     [
+      "J. Goff"
      ]
     ]
    },
@@ -5914,10 +5914,10 @@
      "8"
     ],
     "sent": [
+     [],
      [
       "O. Cooper Jr."
-     ],
-     []
+     ]
     ]
    },
    {
@@ -5928,10 +5928,10 @@
      "8"
     ],
     "sent": [
-     [],
      [
       "B. Corum"
-     ]
+     ],
+     []
     ]
    },
    {
@@ -5943,12 +5943,12 @@
     ],
     "sent": [
      [
-      "J. Jacobs",
-      "D. Adams"
-     ],
-     [
       "J. Love",
       "A. Jeanty"
+     ],
+     [
+      "J. Jacobs",
+      "D. Adams"
      ]
     ]
    },
@@ -5961,13 +5961,13 @@
     ],
     "sent": [
      [
+      "J. Jefferson",
+      "P. Washington"
+     ],
+     [
       "O. Gordon II",
       "G. Pickens",
       "A.J. Brown"
-     ],
-     [
-      "J. Jefferson",
-      "P. Washington"
      ]
     ]
    },
@@ -5980,12 +5980,12 @@
     ],
     "sent": [
      [
-      "T.J. Hockenson",
-      "Jaguars D/ST"
-     ],
-     [
       "W. Reichard",
       "G. Bernard"
+     ],
+     [
+      "T.J. Hockenson",
+      "Jaguars D/ST"
      ]
     ]
    },
@@ -5997,10 +5997,10 @@
      "10"
     ],
     "sent": [
+     [],
      [
       "J. Dobbins"
-     ],
-     []
+     ]
     ]
    },
    {
@@ -6012,11 +6012,11 @@
     ],
     "sent": [
      [
-      "D. London",
-      "R. Odunze"
+      "M. Evans"
      ],
      [
-      "M. Evans"
+      "D. London",
+      "R. Odunze"
      ]
     ]
    },
@@ -6028,10 +6028,10 @@
      "8"
     ],
     "sent": [
+     [],
      [
       "B. Corum"
-     ],
-     []
+     ]
     ]
    },
    {
@@ -6042,10 +6042,10 @@
      "5"
     ],
     "sent": [
-     [],
      [
       "I. Likely"
-     ]
+     ],
+     []
     ]
    },
    {
@@ -6056,10 +6056,10 @@
      "3"
     ],
     "sent": [
+     [],
      [
       "Q. Judkins"
-     ],
-     []
+     ]
     ]
    }
   ],

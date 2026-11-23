@@ -261,7 +261,17 @@ Started Nov 23: the design system and This Week (below).
      `ops/sim/shoot` (or by hand: `simctl install`, `launch` with
      `-FRRoute case|matchup|line|props|injury|game` and `-FRPageY <pt>`;
      `-FRScroll board` on This Week), then `simctl io ... screenshot`.
-   - Next: the League map; then the Matchup switch on This Week.
+   - **Built Nov 23: the League map** (`LeagueMapView.swift`, `MapGeometry.swift`;
+     `DESIGN.md` Product). Screenshots: `ops/sim/shoot DD OUT "map:0 map-5:0
+     map-1-5:0 map-me:0 map-w3:0"` (`-FRRoute map`, `map-<team>`,
+     `map-<a>-<b>`, `map-me`, `map-w<week>`). Pan, pinch and taps can't be
+     driven from simctl, so they're unchecked until Luis tries them.
+   - Found Nov 23: the week 11 fixture had every trade backwards (geo's
+     `[week, a, b, to_a, to_b]` copied into `sent`); fixed in the builder,
+     fixture and bundled sample regenerated (only `sent` order changed).
+   - Next: the writer's live `league_map` (2026 trades from ESPN, managers,
+     round 4's spots for this league); team logos as PNGs (ESPN serves SVG
+     only); then the Matchup switch on This Week.
 5. Onboarding as r14 is picked: sign in with Apple or Google, add a league
    (ESPN public or private, Sleeper, Yahoo), pick your team, the
    notification ask; then settings and in-app account deletion.

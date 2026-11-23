@@ -281,6 +281,7 @@ public struct TeamMark: View {
             Text(team?.abbrev ?? "?")
                 .font(.system(size: size * 0.34, weight: .heavy))
                 .foregroundStyle(Color(hex: 0xD9D3FF))
+                .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .padding(3)
         }

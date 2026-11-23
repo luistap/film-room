@@ -120,6 +120,25 @@ Facts and sources behind these choices are in `docs/research.md`.
   chips name each candidate; tapping a bundle or a chip opens that pair.
   Past seasons' maps keep each manager's spot from the current season.
 - **Decided (Nov 11).** Mockups may show league mates' real names.
+- **Built Nov 23 (Luis: screen first, round 4's hand-placed spots; automatic
+  placement later): the League map in SwiftUI** (`FilmRoom/FilmRoom/LeagueMapView.swift`,
+  geometry in `FilmRoomKit/.../Design/MapGeometry.swift`), on the week 11 sample's
+  map data. As decided: Playbook chalkboard, one chalk stroke per trade, logo rings
+  sized by trades, "you" in violet; league menu and season on top, center on me;
+  tap a manager or a pair to zoom and open its glass sheet (sized to content, X,
+  no grabber; switchers fade); pan and pinch. **Proposed (for Luis to check):**
+  - the week strip from round 6's Film Room map (a bar per week, replay), showing
+    trades through the chosen week;
+  - the manager sheet's clips are what the payload carries: trading (partners,
+    positions in and out), you (head to head, trades together; opens the pair),
+    suitor (thin positions, your bench players who'd fit). Round 7's draft clip,
+    first five picks and season tape need data the payload doesn't have yet;
+  - the pair sheet: head to head (pairs with you), one card per trade, newest
+    first, names only (the contract's trades carry names, not ids, so no
+    headshots). Not built: canceled offers, the "started since" tally, the
+    multi-trade position panel, the ambiguous-tap zoom.
+  - Logos: ESPN's stock logos are SVGs only (checked: no PNG on ESPN's CDN), so
+    every logo shows its monogram until the server converts them.
 - **Decided (Nov 23, Luis).** The `WeekPayload` fixtures are committed with
   league mates' real team and manager names (the repo goes to the course).
 - Round 4 on the design canvas is a working Playbook prototype of all this.

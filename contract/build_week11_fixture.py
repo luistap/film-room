@@ -471,8 +471,10 @@ def main() -> None:
     last = max(g["kickoff"] for g in wk.iter_rows(named=True))
 
     M = geo["M"]
+    # geo's trades are [week, a, b, to_a, to_b] (what each side received, as Playbook-Live
+    # reads them); the contract's ``sent`` is what each side sent, so a sent what b got
     trades = [
-        {"season": SEASON, "week": t[0], "teams": [str(t[1]), str(t[2])], "sent": [t[3], t[4]]}
+        {"season": SEASON, "week": t[0], "teams": [str(t[1]), str(t[2])], "sent": [t[4], t[3]]}
         for t in geo["T"]
     ]
     managers = {}

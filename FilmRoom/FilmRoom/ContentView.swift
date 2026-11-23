@@ -13,19 +13,26 @@ import SwiftUI
 /// (Luis, Nov 21), not sheets.
 struct RootView: View {
     let payload: WeekPayload
+    enum Tabs: Hashable { case week, roster, league, receipts }
+    /// For simulator screenshots, `-FRRoute map…` starts on the League tab.
+    @State private var tab: Tabs = {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-FRRoute"), i + 1 < args.count else { return .week }
+        return args[i + 1].hasPrefix("map") ? .league : .week
+    }()
 
     var body: some View {
-        TabView {
-            Tab("This Week", systemImage: "calendar") {
+        TabView(selection: $tab) {
+            Tab("This Week", systemImage: "calendar", value: .week) {
                 ThisWeekView(payload: payload)
             }
-            Tab("Roster", systemImage: "person") {
+            Tab("Roster", systemImage: "person", value: .roster) {
                 NotYet(title: "Roster", note: "Ticker rows by position, with the depth panel (round 9).")
             }
-            Tab("League", systemImage: "person.2") {
-                NotYet(title: "League", note: "The Playbook map: managers, trades, pairs (rounds 4 and 8).")
+            Tab("League", systemImage: "person.2", value: .league) {
+                LeagueMapView(payload: payload)
             }
-            Tab("Receipts", systemImage: "doc.text") {
+            Tab("Receipts", systemImage: "doc.text", value: .receipts) {
                 NotYet(title: "Receipts", note: "Graded calls, after the demo's must-haves.")
             }
         }
