@@ -197,7 +197,20 @@ Facts and sources behind these choices are in `docs/research.md`.
       from the league in it, and pace.
 
     The single-player versions won (1A, 2A, 3A); the side-by-side ones
-    (1C, 2B, 3B) and round 16's tabs (1B) are out. The market pages
+    (1C, 2B, 3B) and round 16's tabs (1B) are out.
+  - **Proposed (Nov 23; built this way in SwiftUI, for Luis to check).**
+    - **The case page.** It keeps round 9 B: the chalk scoreboard, now
+      with Film Room's numbers and ESPN's under them; conviction; the tale
+      of the tape; How they score; the lock and grading line. It takes
+      round 17's grouping (the number, market, matchup, health, the game),
+      and each row opens its detail page. The signals follow as lines
+      (round 12 row 2 B), each opening its page.
+    - **Navigation.** A health clip (a questionable player) opens its
+      injury page directly, with ‹ Week, as round 18 drew it.
+    - **The "call" rail.** A verdict before the lock wasn't drawn in round
+      15; its rail is solid gray with ▶.
+    - **"About this data".** Every page ends with this box, from the
+      payload's provenance. The market pages
     assume a paid Odds API plan.
   - **Decided (Nov 23, Luis): in the demo the market pages run on free
     data.** The game line (2A) is drawn from our own Odds API snapshots,

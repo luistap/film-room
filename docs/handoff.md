@@ -209,11 +209,27 @@ Started Nov 23: the design system and This Week (below).
 4. Screens: This Week built Nov 23 (`FilmRoom/FilmRoom/ThisWeekView.swift`)
    on the bundled week 11 sample (`WeekPayload.week11Sample`, kept identical
    to the contract fixture by a test). Calls | Matchup: Matchup isn't built.
-   A clip opens a stand-in Player case page. Tabs other than This Week are
-   placeholders. Screenshot loop: build with `-derivedDataPath`, `simctl
-   install` and `launch` (`-FRScroll board` starts scrolled to the board),
-   then `simctl io ... screenshot`. Next: the Player case → round 18's five
-   pages → the League map.
+   Tabs other than This Week are placeholders.
+   - **Built Nov 23 (Luis: "build the player case page and the five round 18
+     pages"):** the Player case as a full page (`PlayerCaseView.swift`:
+     round 9's chalk scoreboard, conviction, the tale of the tape grouped as
+     round 17 drew it, each row opening its page; the signals as lines; How
+     they score; lock and grading), and round 18's picks: Matchup 1A
+     (`MatchupPage.swift`), game line 2A and props 3A (`MarketPages.swift`),
+     injury 4A and the game 5B (`HealthAndGamePages.swift`). Routing:
+     `Navigation.swift` (`Route`; full pages with a ‹ back pill; a health
+     clip opens its injury page directly, as round 18 drew it).
+   - Charts in `FilmRoomKit/.../Design/Charts.swift` (the week's step chart,
+     the chalk field, the routes quadrant, How they score); page parts in
+     `PageParts.swift`; team names and Central-time labels in
+     `Football.swift`.
+   - Each page ends with "About this data" from the payload's provenance
+     (real, stand-in, sample), so the app keeps Luis's labeling rule.
+   - Screenshot loop: build with `-derivedDataPath`, then
+     `ops/sim/shoot` (or by hand: `simctl install`, `launch` with
+     `-FRRoute case|matchup|line|props|injury|game` and `-FRPageY <pt>`;
+     `-FRScroll board` on This Week), then `simctl io ... screenshot`.
+   - Next: the League map; then the Matchup switch on This Week.
 5. Onboarding as r14 is picked: sign in with Apple or Google, add a league
    (ESPN public or private, Sleeper, Yahoo), pick your team, the
    notification ask; then settings and in-app account deletion.

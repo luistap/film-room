@@ -146,6 +146,8 @@ def league_parts(league: dict, pro: dict) -> tuple[dict, dict, dict, list, dict,
             }  # fmt: skip
             entries.append({"slot": SLOTS[e["lineupSlotId"]], "player": pid})
         entries.sort(key=lambda s: SLOT_ORDER.index(s["slot"]))
+        for s in entries:
+            players[s["player"]]["fantasy_slot"] = s["slot"]
         rosters[tid] = entries
         # short names: the last name, or the first name when two on this roster share it
         last = lambda n: next(w for w in reversed(n.split()) if w not in SUFFIXES)  # noqa: E731
@@ -252,7 +254,7 @@ def matchup_detail(p: dict, routes: list, r17: dict) -> dict:
     diff = lambda d, lg_: 0.0 if d is None else d - lg_  # noqa: E731
     return {
         "opponent": p["opp"],
-        "basis": {"this_season": "2024 (stand-in)", "last_season": "2024 (stand-in)"},
+        "basis": {"this_season": "2024 stand-in", "last_season": "2024 stand-in"},
         "effect": r2(p["espn"]["proj"] * p["wr"]["shrunk"] / lg["wr"]),
         "defense": {"allowed_vs_usual": p["wr"]["adj"], "rank": p["wr"]["rankAdj"], "ci": p["wr"]["ci"], "games": p["wr"]["n"],
                     "reliability": r17["rel"], "shrunk": p["wr"]["shrunk"]},
@@ -349,7 +351,7 @@ def main() -> None:
                    "gust_mph": h["gust"], "precip_pct": h["rain"]} for h in wx["hours"]],
     }  # fmt: skip
     games["2026_11_PIT_PHI"]["pace"] = {
-        "basis": "2024 (stand-in)",
+        "basis": "2024 stand-in",
         "teams": {t: {"plays": v["plays"], "plays_rank": v["rPlays"], "pass_over_expected": v["proe"], "pass_over_expected_rank": v["rProe"]}
                   for t, v in G["pace"].items()},
     }  # fmt: skip
@@ -438,9 +440,9 @@ def main() -> None:
              "reason": f"Pittsburgh holds WRs {abs(sm['defense']['allowed_vs_usual'])} a game under usual; Tampa Bay gives up {jw['defense']['allowed_vs_usual']} over.",
              "evidence": f"{sm['defense']['games']} games · shrunk ×{sm['defense']['reliability']} · 2024 stand-in", "page": "matchup"},
             {"key": "implied", "name": "Game line", "tag": "context", "points": None,
-             "reason": f"Detroit is expected to score {det}, Philadelphia {phi}.", "evidence": "Tested: added nothing for WRs (2022-24)", "page": "game_line"},
+             "reason": f"Detroit is expected to score {det:.1f}, Philadelphia {phi:.1f}.", "evidence": "Tested: added nothing for WRs (2022-24)", "page": "game_line"},
             {"key": "props", "name": "Props", "tag": "tested", "points": r2(mkt(SMITH) - mkt(JAMESON)),
-             "reason": f"The books' lines add up to {mkt(SMITH)} for Smith and {mkt(JAMESON)} for Jameson.", "evidence": "Sample week · props not bought", "page": "props"},
+             "reason": f"The books' lines add up to {mkt(SMITH):.1f} for Smith and {mkt(JAMESON):.1f} for Jameson.", "evidence": "Sample week · props not bought", "page": "props"},
             {"key": "weather", "name": "Weather", "tag": "context", "points": None,
              "reason": "Rain likely in Philadelphia from 1p CT, light wind; Detroit plays under a roof.", "evidence": "Open-Meteo, pulled Sat 2:28a CT", "page": "game"},
         ],
@@ -455,7 +457,7 @@ def main() -> None:
         "pick": None, "edge": None, "settle": "His final report comes Saturday afternoon (a Monday game); inactives Monday 5:45p CT.",
         "signals": [
             {"key": "q_tag", "name": "Questionable", "tag": "in_call", "points": r2(nudge("RB", "q_tag", 1.0)),
-             "reason": f"Q-tagged RBs played {r18['qRb']['active']}% of the time and scored {r18['qRb']['vsEspn']} vs ESPN when they did.",
+             "reason": f"Q-tagged RBs played {r18['qRb']['active']:.0f}% of the time and scored {abs(r18['qRb']['vsEspn']):.1f} under ESPN when they did.",
              "evidence": f"{r18['qRb']['n']} Q RBs, 2018-2024", "page": "injury"},
         ],
         "result": None,

@@ -176,6 +176,8 @@ public struct Player: Codable, Sendable, Equatable, Identifiable {
     public var nflTeam: String
     public var headshot: URL?
     public var fantasyTeam: String?
+    /// His slot on that team this week.
+    public var fantasySlot: Slot.Kind?
     public var status: Status
     /// This week's game id; nil on a bye.
     public var game: String?
@@ -189,7 +191,8 @@ public struct Player: Codable, Sendable, Equatable, Identifiable {
 
     enum CodingKeys: String, CodingKey {
         case id, name, shortName = "short_name", position, nflTeam = "nfl_team", headshot,
-             fantasyTeam = "fantasy_team", status, game, projection, score, season, report,
+             fantasyTeam = "fantasy_team", fantasySlot = "fantasy_slot", status, game, projection,
+             score, season, report,
              matchup, props
     }
 }

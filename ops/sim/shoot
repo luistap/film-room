@@ -1,0 +1,24 @@
+#!/bin/sh
+# Screenshot app pages in the iPhone 14 Pro Max simulator (iOS 26.4), for checking a build
+# against the design canvas. Build first with the same derived-data folder:
+#   DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project FilmRoom/FilmRoom.xcodeproj \
+#     -scheme FilmRoom -destination 'id=E0277DD5-14B4-4CFD-A50E-1BC5EBC0F460' -derivedDataPath DD build
+#   ops/sim/shoot DD OUTDIR "case:0 matchup:800 line:0"
+# Each spec is PAGE:Y: PAGE is case, matchup, line, props, injury or game (-FRRoute; anything
+# else stays on This Week), Y is how far down the page to start (-FRPageY, points).
+set -eu
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+SIM=E0277DD5-14B4-4CFD-A50E-1BC5EBC0F460
+APP="$1/Build/Products/Debug-iphonesimulator/FilmRoom.app"
+mkdir -p "$2"
+xcrun simctl boot $SIM 2>/dev/null || true
+xcrun simctl bootstatus $SIM -b >/dev/null
+xcrun simctl install $SIM "$APP"
+for spec in $3; do
+    r=${spec%%:*}; y=${spec##*:}
+    xcrun simctl terminate $SIM utcs.FilmRoom 2>/dev/null || true
+    xcrun simctl launch $SIM utcs.FilmRoom -FRRoute "$r" -FRPageY "$y" >/dev/null
+    sleep 5 # headshots load from ESPN
+    xcrun simctl io $SIM screenshot "$2/$r-$y.png" >/dev/null 2>&1
+    echo "$2/$r-$y.png"
+done

@@ -417,7 +417,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "3918298": {
    "id": "3918298",
@@ -433,7 +434,8 @@
     "espn": 23.38,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "QB"
   },
   "4569618": {
    "id": "4569618",
@@ -449,7 +451,8 @@
     "espn": 14.09,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "4429615": {
    "id": "4429615",
@@ -465,7 +468,8 @@
     "espn": 14.12,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "4723086": {
    "id": "4723086",
@@ -481,7 +485,8 @@
     "espn": 12.64,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "TE"
   },
   "4426388": {
    "id": "4426388",
@@ -498,6 +503,7 @@
     "sleeper": 12.12
    },
    "score": null,
+   "fantasy_slot": "BE",
    "season": [
     {
      "week": 1,
@@ -563,8 +569,8 @@
    "matchup": {
     "opponent": "TB",
     "basis": {
-     "this_season": "2024 (stand-in)",
-     "last_season": "2024 (stand-in)"
+     "this_season": "2024 stand-in",
+     "last_season": "2024 stand-in"
     },
     "effect": 0.23,
     "defense": {
@@ -863,7 +869,8 @@
     "espn": 10.91,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4697815": {
    "id": "4697815",
@@ -880,6 +887,7 @@
     "sleeper": 8.66
    },
    "score": null,
+   "fantasy_slot": "BE",
    "season": [
     {
      "week": 1,
@@ -968,7 +976,8 @@
     "espn": 10.33,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4241416": {
    "id": "4241416",
@@ -984,7 +993,8 @@
     "espn": 19.99,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "4360310": {
    "id": "4360310",
@@ -1000,7 +1010,8 @@
     "espn": 19.49,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4241478": {
    "id": "4241478",
@@ -1017,6 +1028,7 @@
     "sleeper": 12.5
    },
    "score": null,
+   "fantasy_slot": "FLEX",
    "season": [
     {
      "week": 1,
@@ -1082,8 +1094,8 @@
    "matchup": {
     "opponent": "PIT",
     "basis": {
-     "this_season": "2024 (stand-in)",
-     "last_season": "2024 (stand-in)"
+     "this_season": "2024 stand-in",
+     "last_season": "2024 stand-in"
     },
     "effect": -0.16,
     "defense": {
@@ -1373,7 +1385,8 @@
     "espn": 20.19,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "4361579": {
    "id": "4361579",
@@ -1389,7 +1402,8 @@
     "espn": 19.54,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "17372": {
    "id": "17372",
@@ -1405,7 +1419,8 @@
     "espn": 10.16,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "K"
   },
   "4431459": {
    "id": "4431459",
@@ -1421,7 +1436,8 @@
     "espn": 8.64,
     "sleeper": null
    },
-   "score": 3.2
+   "score": 3.2,
+   "fantasy_slot": "BE"
   },
   "4429205": {
    "id": "4429205",
@@ -1437,7 +1453,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "IR"
   },
   "-16008": {
    "id": "-16008",
@@ -1453,7 +1470,8 @@
     "espn": 5.73,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "D/ST"
   },
   "4430878": {
    "id": "4430878",
@@ -1469,7 +1487,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4361307": {
    "id": "4361307",
@@ -1485,7 +1504,8 @@
     "espn": 13.09,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "TE"
   },
   "4685472": {
    "id": "4685472",
@@ -1501,7 +1521,8 @@
     "espn": 13.86,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "4685512": {
    "id": "4685512",
@@ -1517,7 +1538,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "-16023": {
    "id": "-16023",
@@ -1533,7 +1555,8 @@
     "espn": 8.3,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "D/ST"
   },
   "-16026": {
    "id": "-16026",
@@ -1549,7 +1572,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4686361": {
    "id": "4686361",
@@ -1565,7 +1589,8 @@
     "espn": 10.85,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "K"
   },
   "4361741": {
    "id": "4361741",
@@ -1581,7 +1606,8 @@
     "espn": 17.58,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "QB"
   },
   "3912547": {
    "id": "3912547",
@@ -1597,7 +1623,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4428718": {
    "id": "4428718",
@@ -1613,7 +1640,8 @@
     "espn": 8.18,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "2473037": {
    "id": "2473037",
@@ -1629,7 +1657,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "3045147": {
    "id": "3045147",
@@ -1645,7 +1674,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "IR"
   },
   "4597500": {
    "id": "4597500",
@@ -1661,7 +1691,8 @@
     "espn": 10.68,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "4685702": {
    "id": "4685702",
@@ -1677,7 +1708,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4870653": {
    "id": "4870653",
@@ -1693,7 +1725,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4366031": {
    "id": "4366031",
@@ -1709,7 +1742,8 @@
     "espn": 10.42,
     "sleeper": null
    },
-   "score": 5.7
+   "score": 5.7,
+   "fantasy_slot": "WR"
   },
   "4575131": {
    "id": "4575131",
@@ -1725,7 +1759,8 @@
     "espn": 7.49,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "4241985": {
    "id": "4241985",
@@ -1741,7 +1776,8 @@
     "espn": 8.52,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "4360248": {
    "id": "4360248",
@@ -1757,7 +1793,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "2971573": {
    "id": "2971573",
@@ -1773,7 +1810,8 @@
     "espn": 10.65,
     "sleeper": null
    },
-   "score": 6.0
+   "score": 6.0,
+   "fantasy_slot": "K"
   },
   "3042519": {
    "id": "3042519",
@@ -1789,7 +1827,8 @@
     "espn": 8.42,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "4871023": {
    "id": "4871023",
@@ -1805,7 +1844,8 @@
     "espn": 13.11,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "3054850": {
    "id": "3054850",
@@ -1821,7 +1861,8 @@
     "espn": 8.06,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4870808": {
    "id": "4870808",
@@ -1837,7 +1878,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "IR"
   },
   "4427095": {
    "id": "4427095",
@@ -1853,7 +1895,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4567750": {
    "id": "4567750",
@@ -1869,7 +1912,8 @@
     "espn": 10.91,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4702555": {
    "id": "4702555",
@@ -1885,7 +1929,8 @@
     "espn": 19.39,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "3046779": {
    "id": "3046779",
@@ -1901,7 +1946,8 @@
     "espn": 14.76,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "QB"
   },
   "4428331": {
    "id": "4428331",
@@ -1917,7 +1963,8 @@
     "espn": 12.78,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "-16030": {
    "id": "-16030",
@@ -1933,7 +1980,8 @@
     "espn": 7.05,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "D/ST"
   },
   "4426502": {
    "id": "4426502",
@@ -1949,7 +1997,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4431299": {
    "id": "4431299",
@@ -1965,7 +2014,8 @@
     "espn": 11.47,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "4373626": {
    "id": "4373626",
@@ -1981,7 +2031,8 @@
     "espn": 7.12,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4685261": {
    "id": "4685261",
@@ -1997,7 +2048,8 @@
     "espn": 3.18,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4880281": {
    "id": "4880281",
@@ -2013,7 +2065,8 @@
     "espn": 11.75,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "3116365": {
    "id": "3116365",
@@ -2029,7 +2082,8 @@
     "espn": 7.68,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "TE"
   },
   "4429795": {
    "id": "4429795",
@@ -2045,7 +2099,8 @@
     "espn": 21.94,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "4372016": {
    "id": "4372016",
@@ -2061,7 +2116,8 @@
     "espn": 12.49,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "4701936": {
    "id": "4701936",
@@ -2077,7 +2133,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4572680": {
    "id": "4572680",
@@ -2093,7 +2150,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "3916148": {
    "id": "3916148",
@@ -2109,7 +2167,8 @@
     "espn": 18.46,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "4608686": {
    "id": "4608686",
@@ -2125,7 +2184,8 @@
     "espn": 8.92,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "15847": {
    "id": "15847",
@@ -2141,7 +2201,8 @@
     "espn": 11.34,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "TE"
   },
   "4635008": {
    "id": "4635008",
@@ -2157,7 +2218,8 @@
     "espn": 8.24,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "4248528": {
    "id": "4248528",
@@ -2173,7 +2235,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4723820": {
    "id": "4723820",
@@ -2189,7 +2252,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "16800": {
    "id": "16800",
@@ -2205,7 +2269,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "IR"
   },
   "4047365": {
    "id": "4047365",
@@ -2221,7 +2286,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "14880": {
    "id": "14880",
@@ -2237,7 +2303,8 @@
     "espn": 14.66,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4258620": {
    "id": "4258620",
@@ -2253,7 +2320,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "K"
   },
   "4819231": {
    "id": "4819231",
@@ -2269,7 +2337,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "-16011": {
    "id": "-16011",
@@ -2285,7 +2354,8 @@
     "espn": 2.62,
     "sleeper": null
    },
-   "score": 2.0
+   "score": 2.0,
+   "fantasy_slot": "D/ST"
   },
   "4038815": {
    "id": "4038815",
@@ -2301,7 +2371,8 @@
     "espn": 9.14,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "4426338": {
    "id": "4426338",
@@ -2317,7 +2388,8 @@
     "espn": 20.78,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "QB"
   },
   "3953687": {
    "id": "3953687",
@@ -2333,7 +2405,8 @@
     "espn": 11.22,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "K"
   },
   "-16007": {
    "id": "-16007",
@@ -2349,7 +2422,8 @@
     "espn": 6.47,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "D/ST"
   },
   "4685382": {
    "id": "4685382",
@@ -2365,7 +2439,8 @@
     "espn": 13.46,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "3916387": {
    "id": "3916387",
@@ -2381,7 +2456,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "IR"
   },
   "4036378": {
    "id": "4036378",
@@ -2397,7 +2473,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4890973": {
    "id": "4890973",
@@ -2413,7 +2490,8 @@
     "espn": 13.76,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "16737": {
    "id": "16737",
@@ -2429,7 +2507,8 @@
     "espn": 11.47,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "4426354": {
    "id": "4426354",
@@ -2445,7 +2524,8 @@
     "espn": 15.67,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "4047646": {
    "id": "4047646",
@@ -2461,7 +2541,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4711533": {
    "id": "4711533",
@@ -2477,7 +2558,8 @@
     "espn": 13.81,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "4361050": {
    "id": "4361050",
@@ -2493,7 +2575,8 @@
     "espn": 13.1,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "TE"
   },
   "4686658": {
    "id": "4686658",
@@ -2509,7 +2592,8 @@
     "espn": 6.38,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "3929630": {
    "id": "3929630",
@@ -2525,7 +2609,8 @@
     "espn": 12.02,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "15818": {
    "id": "15818",
@@ -2541,7 +2626,8 @@
     "espn": 7.69,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "5083754": {
    "id": "5083754",
@@ -2557,7 +2643,8 @@
     "espn": 9.66,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4432577": {
    "id": "4432577",
@@ -2573,7 +2660,8 @@
     "espn": 21.84,
     "sleeper": null
    },
-   "score": 20.46
+   "score": 20.46,
+   "fantasy_slot": "QB"
   },
   "4870847": {
    "id": "4870847",
@@ -2589,7 +2677,8 @@
     "espn": 6.43,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "3116406": {
    "id": "3116406",
@@ -2605,7 +2694,8 @@
     "espn": null,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4426515": {
    "id": "4426515",
@@ -2621,7 +2711,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "IR"
   },
   "3040151": {
    "id": "3040151",
@@ -2637,7 +2728,8 @@
     "espn": 13.06,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "TE"
   },
   "3139477": {
    "id": "3139477",
@@ -2653,7 +2745,8 @@
     "espn": 21.78,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "QB"
   },
   "-16014": {
    "id": "-16014",
@@ -2669,7 +2762,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4047650": {
    "id": "4047650",
@@ -2685,7 +2779,8 @@
     "espn": 11.13,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4239996": {
    "id": "4239996",
@@ -2701,7 +2796,8 @@
     "espn": 11.23,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "4569173": {
    "id": "4569173",
@@ -2717,7 +2813,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4432708": {
    "id": "4432708",
@@ -2733,7 +2830,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": 0.0
+   "score": 0.0,
+   "fantasy_slot": "BE"
   },
   "4379399": {
    "id": "4379399",
@@ -2749,7 +2847,8 @@
     "espn": 20.88,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "3917232": {
    "id": "3917232",
@@ -2765,7 +2864,8 @@
     "espn": 10.94,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "K"
   },
   "4870795": {
    "id": "4870795",
@@ -2781,7 +2881,8 @@
     "espn": 7.78,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4429096": {
    "id": "4429096",
@@ -2797,7 +2898,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4262921": {
    "id": "4262921",
@@ -2813,7 +2915,8 @@
     "espn": 19.96,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "4432620": {
    "id": "4432620",
@@ -2829,7 +2932,8 @@
     "espn": 15.29,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "4035538": {
    "id": "4035538",
@@ -2845,7 +2949,8 @@
     "espn": 13.67,
     "sleeper": null
    },
-   "score": 15.4
+   "score": 15.4,
+   "fantasy_slot": "RB"
   },
   "-16003": {
    "id": "-16003",
@@ -2861,7 +2966,8 @@
     "espn": 5.91,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "D/ST"
   },
   "4686422": {
    "id": "4686422",
@@ -2877,7 +2983,8 @@
     "espn": 10.68,
     "sleeper": null
    },
-   "score": 3.3
+   "score": 3.3,
+   "fantasy_slot": "FLEX"
   },
   "4362478": {
    "id": "4362478",
@@ -2893,7 +3000,8 @@
     "espn": 8.22,
     "sleeper": null
    },
-   "score": 4.9
+   "score": 4.9,
+   "fantasy_slot": "BE"
   },
   "4362628": {
    "id": "4362628",
@@ -2909,7 +3017,8 @@
     "espn": 25.41,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "4432665": {
    "id": "4432665",
@@ -2925,7 +3034,8 @@
     "espn": 15.34,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "TE"
   },
   "4361370": {
    "id": "4361370",
@@ -2941,7 +3051,8 @@
     "espn": 14.15,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "4259545": {
    "id": "4259545",
@@ -2957,7 +3068,8 @@
     "espn": 16.85,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "3121023": {
    "id": "3121023",
@@ -2973,7 +3085,8 @@
     "espn": 8.18,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "3915511": {
    "id": "3915511",
@@ -2989,7 +3102,8 @@
     "espn": 22.86,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "QB"
   },
   "-16034": {
    "id": "-16034",
@@ -3005,7 +3119,8 @@
     "espn": 6.7,
     "sleeper": null
    },
-   "score": 15.0
+   "score": 15.0,
+   "fantasy_slot": "D/ST"
   },
   "4569987": {
    "id": "4569987",
@@ -3021,7 +3136,8 @@
     "espn": 15.68,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "4688813": {
    "id": "4688813",
@@ -3037,7 +3153,8 @@
     "espn": 9.15,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4385690": {
    "id": "4385690",
@@ -3053,7 +3170,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4571557": {
    "id": "4571557",
@@ -3069,7 +3187,8 @@
     "espn": 9.38,
     "sleeper": null
    },
-   "score": 1.0
+   "score": 1.0,
+   "fantasy_slot": "K"
   },
   "4373678": {
    "id": "4373678",
@@ -3085,7 +3204,8 @@
     "espn": 10.05,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4686468": {
    "id": "4686468",
@@ -3101,7 +3221,8 @@
     "espn": 5.33,
     "sleeper": null
    },
-   "score": 1.8
+   "score": 1.8,
+   "fantasy_slot": "BE"
   },
   "4040761": {
    "id": "4040761",
@@ -3117,7 +3238,8 @@
     "espn": 3.69,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "3915416": {
    "id": "3915416",
@@ -3133,7 +3255,8 @@
     "espn": 13.71,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "4696981": {
    "id": "4696981",
@@ -3149,7 +3272,8 @@
     "espn": 14.46,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "4710855": {
    "id": "4710855",
@@ -3165,7 +3289,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4430807": {
    "id": "4430807",
@@ -3181,7 +3306,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4429059": {
    "id": "4429059",
@@ -3197,7 +3323,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": 0.0
+   "score": 0.0,
+   "fantasy_slot": "BE"
   },
   "4241389": {
    "id": "4241389",
@@ -3213,7 +3340,8 @@
     "espn": 22.46,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "4239993": {
    "id": "4239993",
@@ -3229,7 +3357,8 @@
     "espn": 16.77,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "-16016": {
    "id": "-16016",
@@ -3245,7 +3374,8 @@
     "espn": 4.47,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "5083076": {
    "id": "5083076",
@@ -3261,7 +3391,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4685247": {
    "id": "4685247",
@@ -3277,7 +3408,8 @@
     "espn": 7.66,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4426348": {
    "id": "4426348",
@@ -3293,7 +3425,8 @@
     "espn": 19.57,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "QB"
   },
   "4596448": {
    "id": "4596448",
@@ -3309,7 +3442,8 @@
     "espn": 17.46,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "4567104": {
    "id": "4567104",
@@ -3325,7 +3459,8 @@
     "espn": 10.07,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "K"
   },
   "4612826": {
    "id": "4612826",
@@ -3341,7 +3476,8 @@
     "espn": 10.75,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "-16002": {
    "id": "-16002",
@@ -3357,7 +3493,8 @@
     "espn": 7.12,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "D/ST"
   },
   "4036133": {
    "id": "4036133",
@@ -3373,7 +3510,8 @@
     "espn": 11.69,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "TE"
   },
   "4882093": {
    "id": "4882093",
@@ -3389,7 +3527,8 @@
     "espn": 16.9,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "4695883": {
    "id": "4695883",
@@ -3405,7 +3544,8 @@
     "espn": 8.79,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "4360438": {
    "id": "4360438",
@@ -3421,7 +3561,8 @@
     "espn": null,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4360635": {
    "id": "4360635",
@@ -3437,7 +3578,8 @@
     "espn": 10.06,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4374302": {
    "id": "4374302",
@@ -3453,7 +3595,8 @@
     "espn": 17.7,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "4430737": {
    "id": "4430737",
@@ -3469,7 +3612,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4242355": {
    "id": "4242355",
@@ -3485,7 +3629,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "2976212": {
    "id": "2976212",
@@ -3501,7 +3646,8 @@
     "espn": 12.91,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "4371733": {
    "id": "4371733",
@@ -3517,7 +3663,8 @@
     "espn": 8.85,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "4426385": {
    "id": "4426385",
@@ -3533,7 +3680,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "3043078": {
    "id": "3043078",
@@ -3549,7 +3697,8 @@
     "espn": 14.54,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "4832800": {
    "id": "4832800",
@@ -3565,7 +3714,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "3150744": {
    "id": "3150744",
@@ -3581,7 +3731,8 @@
     "espn": 9.51,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "K"
   },
   "4428850": {
    "id": "4428850",
@@ -3597,7 +3748,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "IR"
   },
   "4569603": {
    "id": "4569603",
@@ -3613,7 +3765,8 @@
     "espn": 7.65,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4242335": {
    "id": "4242335",
@@ -3629,7 +3782,8 @@
     "espn": 16.62,
     "sleeper": null
    },
-   "score": 6.7
+   "score": 6.7,
+   "fantasy_slot": "RB"
   },
   "4430539": {
    "id": "4430539",
@@ -3645,7 +3799,8 @@
     "espn": 8.01,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "TE"
   },
   "4363538": {
    "id": "4363538",
@@ -3661,7 +3816,8 @@
     "espn": 7.11,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4360689": {
    "id": "4360689",
@@ -3677,7 +3833,8 @@
     "espn": 14.9,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "QB"
   },
   "4361411": {
    "id": "4361411",
@@ -3693,7 +3850,8 @@
     "espn": 7.57,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "3128429": {
    "id": "3128429",
@@ -3709,7 +3867,8 @@
     "espn": 10.33,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "-16020": {
    "id": "-16020",
@@ -3725,7 +3884,8 @@
     "espn": 6.17,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "D/ST"
   },
   "3117251": {
    "id": "3117251",
@@ -3741,7 +3901,8 @@
     "espn": 19.81,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "4362238": {
    "id": "4362238",
@@ -3757,7 +3918,8 @@
     "espn": 15.6,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "4595348": {
    "id": "4595348",
@@ -3773,7 +3935,8 @@
     "espn": 16.19,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "WR"
   },
   "4427366": {
    "id": "4427366",
@@ -3789,7 +3952,8 @@
     "espn": 13.07,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "RB"
   },
   "4685278": {
    "id": "4685278",
@@ -3805,7 +3969,8 @@
     "espn": 15.09,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "FLEX"
   },
   "4430027": {
    "id": "4430027",
@@ -3821,7 +3986,8 @@
     "espn": 9.53,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "TE"
   },
   "2577417": {
    "id": "2577417",
@@ -3837,7 +4003,8 @@
     "espn": 21.9,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "QB"
   },
   "4360569": {
    "id": "4360569",
@@ -3853,7 +4020,8 @@
     "espn": 8.57,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4431611": {
    "id": "4431611",
@@ -3869,7 +4037,8 @@
     "espn": 18.95,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4432710": {
    "id": "4432710",
@@ -3885,7 +4054,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "IR"
   },
   "4258173": {
    "id": "4258173",
@@ -3901,7 +4071,8 @@
     "espn": 15.75,
     "sleeper": null
    },
-   "score": 14.8
+   "score": 14.8,
+   "fantasy_slot": "WR"
   },
   "4869645": {
    "id": "4869645",
@@ -3917,7 +4088,8 @@
     "espn": 9.67,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4685720": {
    "id": "4685720",
@@ -3933,7 +4105,8 @@
     "espn": 17.37,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "3046439": {
    "id": "3046439",
@@ -3949,7 +4122,8 @@
     "espn": 0.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "-16012": {
    "id": "-16012",
@@ -3965,7 +4139,8 @@
     "espn": 7.03,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "D/ST"
   },
   "5082424": {
    "id": "5082424",
@@ -3981,7 +4156,8 @@
     "espn": 9.0,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "K"
   },
   "4696044": {
    "id": "4696044",
@@ -3997,7 +4173,8 @@
     "espn": 6.45,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   },
   "4883647": {
    "id": "4883647",
@@ -4013,7 +4190,8 @@
     "espn": 9.41,
     "sleeper": null
    },
-   "score": null
+   "score": null,
+   "fantasy_slot": "BE"
   }
  },
  "games": {
@@ -4707,7 +4885,7 @@
     ]
    },
    "pace": {
-    "basis": "2024 (stand-in)",
+    "basis": "2024 stand-in",
     "teams": {
      "PIT": {
       "plays": 62.7,
@@ -5173,7 +5351,7 @@
      "name": "Game line",
      "tag": "context",
      "points": null,
-     "reason": "Detroit is expected to score 25.75, Philadelphia 16.75.",
+     "reason": "Detroit is expected to score 25.8, Philadelphia 16.8.",
      "evidence": "Tested: added nothing for WRs (2022-24)",
      "page": "game_line"
     },
@@ -5182,7 +5360,7 @@
      "name": "Props",
      "tag": "tested",
      "points": -0.03,
-     "reason": "The books' lines add up to 12.14 for Smith and 12.17 for Jameson.",
+     "reason": "The books' lines add up to 12.1 for Smith and 12.2 for Jameson.",
      "evidence": "Sample week · props not bought",
      "page": "props"
     },
@@ -5224,7 +5402,7 @@
      "name": "Questionable",
      "tag": "in_call",
      "points": -0.49,
-     "reason": "Q-tagged RBs played 70.4% of the time and scored -1.42 vs ESPN when they did.",
+     "reason": "Q-tagged RBs played 70% of the time and scored 1.4 under ESPN when they did.",
      "evidence": "767 Q RBs, 2018-2024",
      "page": "injury"
     }

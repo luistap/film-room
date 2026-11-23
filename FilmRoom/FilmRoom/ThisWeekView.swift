@@ -8,11 +8,12 @@ import SwiftUI
 struct ThisWeekView: View {
     let payload: WeekPayload
     @State private var mode: Mode = .calls
+    @State private var path = NavigationPath()
 
     enum Mode: String, CaseIterable { case calls = "Calls", matchup = "Matchup" }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollViewReader { reader in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
@@ -36,15 +37,12 @@ struct ThisWeekView: View {
                     .padding(.bottom, 40)
                 }
                 .scrollIndicators(.hidden)
-                .onAppear { devScroll(reader) }
+                .onAppear { devScroll(reader); devRoute() }
             }
             .background(FilmBackground())
+            .topFade()
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: String.self) { id in
-                if let call = payload.calls.first(where: { $0.id == id }) {
-                    PlayerCaseStub(call: call, payload: payload)
-                }
-            }
+            .navigationDestination(for: Route.self) { RouteView(route: $0, payload: payload) }
         }
     }
 
@@ -88,7 +86,7 @@ struct ThisWeekView: View {
         .padding(.top, 18).padding(.horizontal, 4).padding(.bottom, 10)
         VStack(spacing: 8) {
             ForEach(Array(payload.calls.enumerated()), id: \.element.id) { i, call in
-                NavigationLink(value: call.id) { ClipCard(call, index: i, in: payload) }
+                NavigationLink(value: route(for: call)) { ClipCard(call, index: i, in: payload) }
                     .buttonStyle(.plain)
             }
         }
@@ -109,35 +107,37 @@ struct ThisWeekView: View {
             .padding(.top, 24)
     }
 
+    /// A start/sit clip opens its Player case; a health clip opens the injury page (round 18).
+    func route(for call: Call) -> Route {
+        call.kind == .health ? .injury(player: call.players[0], call: call.id, back: "Week") : .playerCase(call: call.id)
+    }
+
+    /// For simulator screenshots: `-FRRoute case|matchup|line|props|injury|game` opens that
+    /// page of the first start/sit call (the injury page: the first health call).
+    func devRoute() {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-FRRoute"), i + 1 < args.count, path.isEmpty else { return }
+        guard let call = payload.calls.first(where: { $0.kind == .startSit }) else { return }
+        let pid = call.players[0], gid = payload.players[pid]?.game ?? ""
+        let health = payload.calls.first { $0.kind == .health }
+        let routes: [Route] = switch args[i + 1] {
+        case "case": [.playerCase(call: call.id)]
+        case "matchup": [.playerCase(call: call.id), .matchup(player: pid, call: call.id)]
+        case "line": [.playerCase(call: call.id), .gameLine(player: pid, call: call.id)]
+        case "props": [.playerCase(call: call.id), .props(player: pid, call: call.id)]
+        case "injury": health.map { [.injury(player: $0.players[0], call: $0.id, back: "Week")] } ?? []
+        case "game": [.playerCase(call: call.id), .game(game: gid, back: "Case")]
+        default: []
+        }
+        for r in routes { path.append(r) }
+    }
+
     /// For simulator screenshots: `-FRScroll board` starts scrolled to the board.
     func devScroll(_ reader: ScrollViewProxy) {
         let args = ProcessInfo.processInfo.arguments
         if let i = args.firstIndex(of: "-FRScroll"), i + 1 < args.count {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { reader.scrollTo(args[i + 1], anchor: .top) }
         }
-    }
-}
-
-/// Stand-in for the Player case (next): a full page with a back button.
-struct PlayerCaseStub: View {
-    let call: Call
-    let payload: WeekPayload
-
-    var body: some View {
-        ZStack {
-            FilmBackground()
-            VStack(alignment: .leading, spacing: 12) {
-                Text(call.label(index: 0)).monoLabel()
-                Text(call.title(in: payload).uppercased()).font(FR.cond(34, .bold)).foregroundStyle(FR.ink)
-                Text(call.summary).font(.system(size: 15)).foregroundStyle(FR.sub)
-                Text("The Player case comes next: the chalk scoreboard, one row per signal, How they score, and the five round 18 pages under it.")
-                    .font(.system(size: 15)).foregroundStyle(FR.muted)
-                Spacer()
-            }
-            .padding(18)
-        }
-        .navigationTitle("Case")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

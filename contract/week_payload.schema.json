@@ -132,7 +132,7 @@
     "player": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name", "short_name", "position", "nfl_team", "headshot", "fantasy_team", "status", "game", "projection", "score"],
+      "required": ["id", "name", "short_name", "position", "nfl_team", "headshot", "fantasy_team", "fantasy_slot", "status", "game", "projection", "score"],
       "properties": {
         "id": {"$ref": "#/$defs/id"},
         "name": {"type": "string"},
@@ -141,6 +141,7 @@
         "nfl_team": {"$ref": "#/$defs/nfl_team"},
         "headshot": {"type": ["string", "null"], "format": "uri"},
         "fantasy_team": {"type": ["string", "null"], "description": "Team id in teams, or null for a free agent."},
+        "fantasy_slot": {"enum": ["QB", "RB", "WR", "TE", "FLEX", "OP", "D/ST", "K", "BE", "IR", null], "description": "His slot on that team this week; null for a free agent."},
         "status": {"enum": ["active", "questionable", "doubtful", "out", "injured_reserve", "suspended"], "description": "The provider's tag."},
         "game": {"type": ["string", "null"], "description": "This week's game id in games; null on a bye."},
         "projection": {
