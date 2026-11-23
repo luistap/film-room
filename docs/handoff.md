@@ -1,15 +1,23 @@
-# Session handoff — Nov 21, 2026
+# Session handoff — Nov 23, 2026
 
-Updated Nov 21, at the end of the Nov 18–21 session: the logo (Slate Crest,
-Nov 18), the backend decisions (Nov 20), the Supabase schema, and the
-snapshot job's move to Railway (an always-on worker since Nov 20). Earlier
-sessions (Nov 12–18): rounds 9–16, ESPN's league-wide projections, the
-signal tests, the combined test and `candidate-fp-open`, Sleeper and Yahoo
-in scope, accounts.
+Updated Nov 23, at the end of the Nov 18–23 session. This session:
+- **Design:** round 17, round 18, and round 18's picks (1A 2A 3A 4A 5B).
+- **Railway:** now the only snapshotter (the Mac's agents are gone), with
+  four line snapshots a day.
+- **Engine:** the freeze and the confirm run (**PASS**); the hold-out is
+  over.
+- **Contract:** the `WeekPayload` contract with a real week 11 fixture.
+- **App:** the SwiftUI design system, This Week, the Player case and round
+  18's five pages, on that fixture.
+
+Earlier sessions: Nov 18–21 (the logo, the backend decisions, the Supabase
+schema, Railway) and Nov 12–18 (rounds 9–16, the signal tests, the combined
+test, Sleeper and Yahoo in scope, accounts).
 
 To start a fresh session, paste: "Read ~/film-room/NOTES.md, then
 docs/handoff.md, then DESIGN.md and docs/research.md (and ops/README.md
-for the server)." and add the task. **To do** below is the current list.
+for the server)." and add the task. **To do** below is the current list;
+**The next session: the server writer** is the brief for the next task.
 
 This file doesn't repeat those docs:
 
@@ -29,7 +37,7 @@ It carries what they don't:
 Once the in-flight work lands, fold the lasting parts (canvas pipeline,
 working style) into `NOTES.md` and trim this file.
 
-## To do (Nov 21)
+## To do (Nov 23)
 
 The current list, in three parts: what waits on Luis, the backend and the
 UI. Each item's history and details are further down ("Next, in order" for
@@ -72,6 +80,17 @@ Ask again whatever is still open; he sometimes misses one.
    on hold; the demo's props page uses a labeled sample week.
 10. The demo is about two weeks away (Luis, Nov 21: around Dec 5; exact
     date not recorded). Still unknown: the course repo's name and org.
+11. **Not asked yet: how the app signs in for the demo.** Rows are readable
+    only by their owner, so the app needs a signed-in user to read its
+    week. Sign in with Apple needs the Developer Program (renewed last), so
+    the candidates are:
+    - Google sign-in now (an OAuth client in Google Cloud plus the Supabase
+      provider);
+    - a demo-only account made by hand (a Supabase user, his league bound to
+      it with a `league_members` row).
+
+    Ask when the app starts reading Supabase (UI app step 6). The writer
+    itself doesn't need the answer: it writes with the service role.
 
 ### Backend
 
@@ -100,14 +119,8 @@ Server and data (Supabase project `film-room`, Railway project
    (reads local design data; byte-identical on rerun). Checks:
    `uv run pytest tests/test_contract.py` and `swift test` in
    `FilmRoomKit/`.
-4. **The payload writer:** the server upserts `week_payloads` rows. Same
-   shape as the fixture, from live data, with 2026 matchup numbers and
-   2025 routes and coverage now that the hold-out is over. Railway builds
-   from `engine/` only, so the schema in `contract/` must reach the image
-   (deploy from the repo root, or copy the schema into the package at
-   build). It
-   needs Supabase's service-role key as a SOPS file under `secrets/` and a
-   Railway variable (piped in, never printed, like `ODDS_API_KEY`).
+4. **The payload writer: NEXT (Luis, Nov 23).** Full brief below, "The
+   next session: the server writer".
 5. **Sign-in:** turn on Supabase Auth's Apple and Google providers. Apple's
    needs the Developer Program; Google's needs an OAuth client from Google
    Cloud. No email-and-password accounts.
@@ -148,7 +161,9 @@ Engine (the calls; `NOTES.md` "Plan", engine steps 4–8):
    archiving drafts and transactions.
 6. Loaders not built: Kalshi and depth charts; the check on ESPN
    projections for unrostered players.
-7. First frozen live calls (Receipts), targeted for week 12 (Nov 24–30).
+7. First frozen live calls, week 12 (Nov 26–Dec 1): the writer makes
+   them (brief below). Grading them for Receipts comes later (Receipts is
+   outside the demo's must-haves).
 8. Trade suitors.
 9. The props month and the market signal, when Luis lifts the hold.
 
@@ -243,14 +258,128 @@ Started Nov 23: the design system and This Week (below).
 
 ### Against the calendar
 
-`NOTES.md`'s Nov 9 calendar put This Week and the Player case in code in
-week 11 (Nov 17–23) and the first live calls in week 12. As of Nov 21 no
-app screen is coded (design rounds 14 and 16 are open) and no rule is
-frozen, so both are behind. The demo is about mid-December (date not
-recorded) and needs a working path, a test, a fixture or replay and an
-independent check (`NOTES.md` "Course rules"). Raise this with Luis before
-the next design round. The open question is what the demo needs at
-minimum, and in what order.
+The demo is about Dec 5 (Luis, Nov 21). Its must-haves (Luis, Nov 23):
+- This Week, the Player case and round 18's five pages, on real week data
+  from Supabase;
+- the League map.
+
+Status on Nov 23:
+- **Built:** the pages, on the week 11 sample.
+- **Built and frozen:** the rule (confirm PASS).
+- **Missing:**
+  1. the writer (next);
+  2. the app reading Supabase (sign-in question above);
+  3. the League map.
+
+The course also wants a working path, a test, a fixture or replay, and an
+independent check (`NOTES.md` "Course rules"). The bundled sample and
+`ops/sim/shoot` cover the fixture and replay. Week 12's first lock is Thu
+Nov 26, 11:00 CT (Bears at Lions, noon CT).
+
+## The next session: the server writer
+
+**Goal:** Luis's league gets a real week 12 payload in Supabase before Thu
+Nov 26's first lock (11:00 CT), and keeps getting fresh ones through the
+week. It's the same shape as `contract/fixtures/week11-sat.json`, from live
+data, written by the Railway worker.
+
+**What it has to produce:** every field in `contract/week_payload.schema.json`.
+`contract/build_week11_fixture.py` shows how each one maps from data. That
+builder reads round 16–18 design files, though; the writer reads the stores
+and live APIs, and moves the design scripts' math into engine modules:
+- `design/gen/r16/r16_data.py` and `r17/r17_data.py`: defense vs WR with
+  shrinkage, coverage, the field grid, pass rush, who's out;
+- `r18/r18_data.py`: routes, Q history, pace, the forecast, league players
+  in a game;
+- `design/gen/geo/geo.py`: League map spots and trades.
+
+**Where each part comes from:**
+- **League:** `filmroom.espn.client.EspnLeague` with
+  `secrets/espn.env` (`ESPN_LEAGUE_ID_PUBLIC`; never print it or raw
+  league responses). It gives:
+  - teams, members, records and the schedule (`my_season`, `matchup`);
+  - rosters with slots, injury tags, and this week's projections and
+    scores.
+
+  `design/gen/scripts/espn_week_sample.py` shows the views and the
+  parsing. Team abbreviations are trimmed; a `CUSTOM_UPLOAD` logo
+  becomes null.
+- **Games:** nflverse `games.csv` (ids, kickoff, stadium, roof). Lines
+  over the week come from the Odds API `game_odds` snapshots on the
+  Railway volume: the median across books, as in the builder's
+  `line_of`.
+- **Weather:** `filmroom.openmeteo`, for outdoor games.
+- **Season dots:** `espn.defaults.stored_player_weeks`. A week with
+  0 points on a 0 projection counts as "didn't play".
+- **Sleeper projections:** the `sleeper` store, but its ids aren't
+  ESPN's. Map them through DynastyProcess's id table, as
+  `fp_sunday` does for FantasyPros.
+- **The calls:**
+  - **Close pairs:** a starter against a bench player at a position he
+    can fill, with both projections 5 or more and less than 3 apart
+    (`endpoint.MIN_PROJ`, `MAX_GAP`).
+  - **Film Room's number:** ESPN plus (value − fit mean) × weight for
+    each input known by the lock, from
+    `docs/preregistration/endpoint-2025.json`. This is
+    `endpoint._nudge`; an unknown input adds 0.
+  - **The pick:** the higher number. No agreement threshold yet (*X* is
+    *calibrate*).
+  - **Inputs by position:**
+    - QB: implied total, spread, forecast wind, red-zone use, Q tag,
+      FantasyPros gap;
+    - RB/WR/TE: Q tag and FantasyPros gap;
+    - K: implied total, spread, wind;
+    - D/ST: the opponent's implied total.
+  - **FantasyPros:** the gap needs the Sunday consensus. `fp_sunday`'s
+    week page works for the current week; read it at each Sunday lock
+    (robots.txt, a 5 s delay, 6 pages). Before then it's unknown.
+  - **Opening lines** for cross-window pairs: the first Odds API snapshot
+    of the week, standing in for AusSportsBetting's opens (`ausbet` is
+    backtest-only).
+- **Matchup pages:**
+  - This season (2026, weeks so far) for points allowed, the field and
+    pass rush.
+  - Last season (2025) for routes and coverage. Participation is published
+    after each season.
+  - Label each in `basis`. Both are readable now that the hold-out is over.
+- **Q history:** per position from nflverse injuries plus ESPN projections,
+  2018–2024. The RB numbers are in `r18_data.py`'s `q_rbs()`.
+- **Props:** none until the props month is bought. Leave `props` off
+  players. The page's sample is only in the fixture.
+- **League map:** spots plus 2026 trades. Trades need ESPN transactions,
+  which aren't archived yet (engine item 5). Until they are, the map's
+  trades can come from `geo/live_data.json` and be labeled in provenance.
+- **Provenance:** every part labeled real, stand-in or sample, as the
+  fixture does.
+
+**Writing it:**
+1. Check with `filmroom.payload.problems(payload)` (it must be empty).
+2. Upsert into `public.week_payloads` (league, user, season, week,
+   `schema_version`, payload) with the service-role key.
+   - The key goes in a SOPS file under `secrets/` (Luis creates it; never
+     print it) and a Railway variable, piped in like `ODDS_API_KEY`
+     (`ops/README.md`).
+   - The table needs a `leagues` row and a `league_members` row for Luis's
+     user. There's no signed-in user yet (Waiting on Luis, item 11), so
+     the first test write can target a test user, or wait. Ask.
+   - Hosted Supabase changes need Luis's OK.
+3. Run it from the Railway worker: hourly through the week, plus at each
+   lock slot (after `tick`) and after the injury report times.
+   - Mind the image: `engine/Dockerfile` builds from `engine/` only, so
+     `contract/week_payload.schema.json` has to get into it (build from the
+     repo root, or copy the schema into the package).
+   - Deploy only when no lock is due in the next 15 minutes.
+
+**Tests:** unit tests for each part on stored data. One writer run on week
+11's stored data, compared with the fixture's real parts (lineup, lines,
+the FLEX call: Smith 13.36, Jameson 11.25). `payload.problems()` empty on
+the output.
+
+**Ask Luis first:**
+- the test user for the first write (item 11);
+- creating the service-role key's SOPS file;
+- whether the writer should also fill opponent-side calls (no; only his
+  team's calls, unless he says otherwise).
 
 ## Where things stand
 
@@ -335,18 +464,23 @@ minimum, and in what order.
     - AusSportsBetting's opening lines, for the later game in pairs across
       kickoff windows.
 
-    Still not frozen; that waits on Luis (Open questions, item 4).
+    **Frozen Nov 23 and confirmed: PASS** (+0.74 points per disagreement
+    on 2025 and 2026 weeks 1–9, 95% +0.37 to +1.12). The hold-out is over.
   - Coverage, routes and location were screened and don't beat ESPN; they
     are context in the app, not call inputs.
   - The snapshot job runs on Railway since Nov 20 (an always-on worker,
     `ops/README.md`); the Mac's launchd agents were removed Nov 23.
     The lab host isn't needed.
-  - 123 engine tests pass (Nov 21).
-- **Backend (Nov 20):** the Supabase schema is applied and tested (31
-  checks); nothing writes to it yet. Details: To do, Backend.
-- **App code:** only the Xcode templates and the `FilmRoomKit` skeleton.
-  - The SwiftUI look lab waits until Luis asks.
-  - App screens come after design.
+  - 130 engine tests pass (Nov 23).
+- **Backend:**
+  - The Supabase schema is applied and tested (31 checks, Nov 20); nothing
+    writes to it yet.
+  - The `WeekPayload` contract (`contract/`) is built and checked on both
+    sides (Nov 23).
+  - The writer is next.
+- **App code (Nov 23):** the design system plus This Week, the Player case
+  and round 18's five pages, on the bundled week 11 sample. 13 Swift tests
+  pass. The other tabs are placeholders. Details: To do, UI app.
 - **Git:** `main`, pushed to `origin` through `ccffc7e` (Nov 23, at
   Luis's request; the Player case and round 18's pages). Agents commit locally; push only when Luis asks after
   seeing the content.
@@ -876,7 +1010,10 @@ History of each question. The current list is To do, Waiting on Luis.
 |---|---|
 | Repo | `~/film-room` (GitHub `luistap/film-room`, private) |
 | Design canvas | https://claude.ai/artifact/EwWsMgkkx5CRz34yRMYkxt (Design type; pages r1–r18, b1, b2; opens on r18; Version 67, picks marked Nov 23) |
-| Scheduled snapshots | Railway service `tick` (`engine/railway-worker`, `engine/railway-job`; pull with `ops/railway/pull`); the Mac's `ops/job` and `ops/mac/install` (launchd, until Nov 23; log `data/logs/job.log`); `ops/lab/` (not needed); `ops/README.md` |
+| Scheduled snapshots | Railway service `tick` (`engine/railway-worker`, `engine/railway-job`: the tick every quarter hour, lines at 10a/2p/6p/10p ET; pull with `ops/railway/pull`); the Mac's `ops/job` and `ops/mac/install` (removed Nov 23, kept as a fallback); `ops/lab/` (not needed); `ops/README.md` |
+| The contract | `contract/week_payload.schema.json`, `contract/fixtures/week11-sat.json` (and its builder); Python check `engine/src/filmroom/payload.py`; Swift models `FilmRoomKit/Sources/FilmRoomKit/WeekPayload.swift` |
+| The frozen rule | `docs/preregistration/endpoint-2025.json` (Nov 23; confirm logged in `docs/experiment-log.csv`) |
+| App | `FilmRoom/` (Xcode project: app, widgets; pages in `FilmRoom/FilmRoom/`), `FilmRoomKit/` (models, design system, fonts, the bundled sample); simulator screenshots with `ops/sim/shoot` |
 | Supabase | `supabase/` (migration, tests); project `film-room`, ref in the ignored `supabase/.temp` |
 | Concept page (Nov 9) | https://claude.ai/artifact/CqjLcmHNxPGuRZjjY6YZkT |
 | Secrets | `secrets/odds-api.env`, `secrets/espn.env` (SOPS); run with `with-secrets FILE -- CMD` |

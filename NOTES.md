@@ -331,6 +331,10 @@ free data (`DESIGN.md`). `candidate-fp-open` was frozen Nov 23 and passed
 its one held-out run (+0.74 points per disagreement with ESPN, 95% +0.37 to
 +1.12, on 2025 and 2026 weeks 1–9), so week 12 gets the first live calls and
 this season's data is open.
+Nov 23, built: the `WeekPayload` contract (`contract/`), and in SwiftUI the design
+system, This Week, the Player case and round 18's five pages on the week 11 sample.
+Next (Luis, Nov 23): the server writer, so the app shows week 12 from live data
+(brief in `docs/handoff.md`, "The next session: the server writer").
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
