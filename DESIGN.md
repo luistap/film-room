@@ -120,6 +120,8 @@ Facts and sources behind these choices are in `docs/research.md`.
   chips name each candidate; tapping a bundle or a chip opens that pair.
   Past seasons' maps keep each manager's spot from the current season.
 - **Decided (Nov 11).** Mockups may show league mates' real names.
+- **Decided (Nov 23, Luis).** The `WeekPayload` fixtures are committed with
+  league mates' real team and manager names (the repo goes to the course).
 - Round 4 on the design canvas is a working Playbook prototype of all this.
 - **Decided (Nov 14, round 9).** Tapping a clip opens its Player case as a
   sheet over This Week (the sheet rule: 4/5 tall, X, scrolls). It uses

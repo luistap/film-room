@@ -1,0 +1,6313 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-11-21T10:00:00Z",
+ "league": {
+  "provider": "espn",
+  "name": "LA CRIB CUP v4",
+  "season": 2026,
+  "scoring": "PPR",
+  "team_count": 10
+ },
+ "week": {
+  "season": 2026,
+  "week": 11,
+  "first_kickoff": "2026-11-20T01:15:00Z",
+  "last_kickoff": "2026-11-24T01:15:00Z",
+  "phase": "in_progress",
+  "byes": [
+   "ATL",
+   "CLE",
+   "GB",
+   "LA",
+   "NE",
+   "SEA"
+  ]
+ },
+ "me": "1",
+ "teams": {
+  "1": {
+   "id": "1",
+   "name": "LT",
+   "abbrev": "LT",
+   "manager": "Luis Tapia",
+   "logo": "https://g.espncdn.com/lm-static/logo-packs/core/Incredibles/incredibles_12.svg",
+   "record": {
+    "wins": 9,
+    "losses": 1,
+    "ties": 0
+   },
+   "seed": 1,
+   "points_for": 1453.54,
+   "points_against": 1263.4,
+   "last_five": "WWWWW"
+  },
+  "2": {
+   "id": "2",
+   "name": "Ceedeez nuts on your face",
+   "abbrev": "LLT",
+   "manager": "Larry Harrison",
+   "logo": "https://g.espncdn.com/lm-static/ffl/images/default_logos/6.svg",
+   "record": {
+    "wins": 6,
+    "losses": 4,
+    "ties": 0
+   },
+   "seed": 4,
+   "points_for": 1394.46,
+   "points_against": 1307.48,
+   "last_five": "WWLLL"
+  },
+  "3": {
+   "id": "3",
+   "name": "Wakanda Warriors",
+   "abbrev": "KTT",
+   "manager": "Kj Chestnutt",
+   "logo": "https://g.espncdn.com/lm-static/logo-packs/ffl/1stStringAllStars-SportsManias/london-01.svg",
+   "record": {
+    "wins": 3,
+    "losses": 7,
+    "ties": 0
+   },
+   "seed": 10,
+   "points_for": 1061.78,
+   "points_against": 1344.24,
+   "last_five": "LLWLL"
+  },
+  "4": {
+   "id": "4",
+   "name": "All Gibbs No Brakes",
+   "abbrev": "JST",
+   "manager": "Justin Viloria",
+   "logo": "https://g.espncdn.com/lm-static/ffl/images/default_logos/19.svg",
+   "record": {
+    "wins": 4,
+    "losses": 6,
+    "ties": 0
+   },
+   "seed": 5,
+   "points_for": 1325.68,
+   "points_against": 1366.18,
+   "last_five": "LWWWL"
+  },
+  "5": {
+   "id": "5",
+   "name": "Huzzi",
+   "abbrev": "HUZI",
+   "manager": "Huzayfah Syed",
+   "logo": "https://g.espncdn.com/lm-static/logo-packs/ffl/SmackTalk-LeoEspinosa/the_damn_ball-11.svg",
+   "record": {
+    "wins": 4,
+    "losses": 6,
+    "ties": 0
+   },
+   "seed": 8,
+   "points_for": 1216.72,
+   "points_against": 1213.3,
+   "last_five": "LLLLW"
+  },
+  "6": {
+   "id": "6",
+   "name": "GrangersYeast",
+   "abbrev": "666",
+   "manager": "Ethan Earle",
+   "logo": "https://g.espncdn.com/lm-static/logo-packs/core/Solo/ESPN_Star_Wars_Beckett-01.svg",
+   "record": {
+    "wins": 4,
+    "losses": 6,
+    "ties": 0
+   },
+   "seed": 7,
+   "points_for": 1252.26,
+   "points_against": 1341.42,
+   "last_five": "WLLWW"
+  },
+  "7": {
+   "id": "7",
+   "name": "Durieisfat",
+   "abbrev": "CCS",
+   "manager": "Ray Grasso",
+   "logo": "https://g.espncdn.com/lm-static/logo-packs/core/DIS_Avengers_EndGame/DIS_Avengers_EndGame_Thor.svg",
+   "record": {
+    "wins": 6,
+    "losses": 4,
+    "ties": 0
+   },
+   "seed": 2,
+   "points_for": 1451.88,
+   "points_against": 1262.24,
+   "last_five": "LWWLL"
+  },
+  "8": {
+   "id": "8",
+   "name": "BigBro",
+   "abbrev": "DDT",
+   "manager": "Durie Quad",
+   "logo": "https://g.espncdn.com/lm-static/logo-packs/ffl/BlitznBears-MartinLaksman/bears-15.svg",
+   "record": {
+    "wins": 7,
+    "losses": 3,
+    "ties": 0
+   },
+   "seed": 3,
+   "points_for": 1580.28,
+   "points_against": 1261.98,
+   "last_five": "LWWWW"
+  },
+  "9": {
+   "id": "9",
+   "name": "Kirking off Mahomies",
+   "abbrev": "KoM",
+   "manager": "Souce H",
+   "logo": null,
+   "record": {
+    "wins": 3,
+    "losses": 7,
+    "ties": 0
+   },
+   "seed": 9,
+   "points_for": 1158.7,
+   "points_against": 1441.02,
+   "last_five": "WLLLL"
+  },
+  "10": {
+   "id": "10",
+   "name": "Winner",
+   "abbrev": "WIN",
+   "manager": "Brock B",
+   "logo": null,
+   "record": {
+    "wins": 4,
+    "losses": 6,
+    "ties": 0
+   },
+   "seed": 6,
+   "points_for": 1260.98,
+   "points_against": 1355.02,
+   "last_five": "WLLWW"
+  }
+ },
+ "matchup": {
+  "opponent": "8",
+  "my_projected": 153.11,
+  "their_projected": 141.58,
+  "my_score": null,
+  "their_score": null,
+  "opponent_lineup": [
+   {
+    "slot": "QB",
+    "player": "4426348"
+   },
+   {
+    "slot": "RB",
+    "player": "4596448"
+   },
+   {
+    "slot": "RB",
+    "player": "4882093"
+   },
+   {
+    "slot": "WR",
+    "player": "4241389"
+   },
+   {
+    "slot": "WR",
+    "player": "4239993"
+   },
+   {
+    "slot": "TE",
+    "player": "4036133"
+   },
+   {
+    "slot": "FLEX",
+    "player": "4612826"
+   },
+   {
+    "slot": "FLEX",
+    "player": "4695883"
+   },
+   {
+    "slot": "D/ST",
+    "player": "-16002"
+   },
+   {
+    "slot": "K",
+    "player": "4567104"
+   },
+   {
+    "slot": "BE",
+    "player": "4430807"
+   },
+   {
+    "slot": "BE",
+    "player": "4429059"
+   },
+   {
+    "slot": "BE",
+    "player": "-16016"
+   },
+   {
+    "slot": "BE",
+    "player": "5083076"
+   },
+   {
+    "slot": "BE",
+    "player": "4685247"
+   },
+   {
+    "slot": "BE",
+    "player": "4360438"
+   },
+   {
+    "slot": "BE",
+    "player": "4360635"
+   }
+  ]
+ },
+ "lineup": [
+  {
+   "slot": "QB",
+   "player": "3918298"
+  },
+  {
+   "slot": "RB",
+   "player": "4832955"
+  },
+  {
+   "slot": "RB",
+   "player": "4361579"
+  },
+  {
+   "slot": "WR",
+   "player": "4569618"
+  },
+  {
+   "slot": "WR",
+   "player": "4429615"
+  },
+  {
+   "slot": "TE",
+   "player": "4723086"
+  },
+  {
+   "slot": "FLEX",
+   "player": "4241416"
+  },
+  {
+   "slot": "FLEX",
+   "player": "4241478"
+  },
+  {
+   "slot": "D/ST",
+   "player": "-16008"
+  },
+  {
+   "slot": "K",
+   "player": "17372"
+  },
+  {
+   "slot": "BE",
+   "player": "4567048"
+  },
+  {
+   "slot": "BE",
+   "player": "4426388"
+  },
+  {
+   "slot": "BE",
+   "player": "3916433"
+  },
+  {
+   "slot": "BE",
+   "player": "4697815"
+  },
+  {
+   "slot": "BE",
+   "player": "3126486"
+  },
+  {
+   "slot": "BE",
+   "player": "4360310"
+  },
+  {
+   "slot": "BE",
+   "player": "4431459"
+  },
+  {
+   "slot": "IR",
+   "player": "4429205"
+  }
+ ],
+ "players": {
+  "4567048": {
+   "id": "4567048",
+   "name": "Kenneth Walker III",
+   "short_name": "Walker",
+   "position": "RB",
+   "nfl_team": "KC",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4567048.png",
+   "fantasy_team": "1",
+   "status": "out",
+   "game": "2026_11_ARI_KC",
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3918298": {
+   "id": "3918298",
+   "name": "Josh Allen",
+   "short_name": "Allen",
+   "position": "QB",
+   "nfl_team": "BUF",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3918298.png",
+   "fantasy_team": "1",
+   "status": "active",
+   "game": "2026_11_MIA_BUF",
+   "projection": {
+    "espn": 23.38,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4569618": {
+   "id": "4569618",
+   "name": "Garrett Wilson",
+   "short_name": "Wilson",
+   "position": "WR",
+   "nfl_team": "NYJ",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4569618.png",
+   "fantasy_team": "1",
+   "status": "active",
+   "game": "2026_11_NYJ_LAC",
+   "projection": {
+    "espn": 14.09,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4429615": {
+   "id": "4429615",
+   "name": "Zay Flowers",
+   "short_name": "Flowers",
+   "position": "WR",
+   "nfl_team": "BAL",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4429615.png",
+   "fantasy_team": "1",
+   "status": "active",
+   "game": "2026_11_BAL_CAR",
+   "projection": {
+    "espn": 14.12,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4723086": {
+   "id": "4723086",
+   "name": "Colston Loveland",
+   "short_name": "Loveland",
+   "position": "TE",
+   "nfl_team": "CHI",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4723086.png",
+   "fantasy_team": "1",
+   "status": "active",
+   "game": "2026_11_NO_CHI",
+   "projection": {
+    "espn": 12.64,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4426388": {
+   "id": "4426388",
+   "name": "Jameson Williams",
+   "short_name": "Jameson",
+   "position": "WR",
+   "nfl_team": "DET",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4426388.png",
+   "fantasy_team": "1",
+   "status": "active",
+   "game": "2026_11_TB_DET",
+   "projection": {
+    "espn": 11.16,
+    "sleeper": 12.12
+   },
+   "score": null,
+   "season": [
+    {
+     "week": 1,
+     "opponent": "NO",
+     "points": 8.5,
+     "projection": 12.12
+    },
+    {
+     "week": 2,
+     "opponent": "BUF",
+     "points": 5.3,
+     "projection": 12.33
+    },
+    {
+     "week": 3,
+     "opponent": "NYJ",
+     "points": 8.9,
+     "projection": 10.92
+    },
+    {
+     "week": 4,
+     "opponent": "CAR",
+     "points": 16.2,
+     "projection": 10.36
+    },
+    {
+     "week": 5,
+     "opponent": "ARI",
+     "points": 18.7,
+     "projection": 10.94
+    },
+    {
+     "week": 6,
+     "opponent": null,
+     "points": null,
+     "projection": null
+    },
+    {
+     "week": 7,
+     "opponent": "GB",
+     "points": 26.1,
+     "projection": 10.77
+    },
+    {
+     "week": 8,
+     "opponent": "MIN",
+     "points": 17.0,
+     "projection": 11.1
+    },
+    {
+     "week": 9,
+     "opponent": "MIA",
+     "points": 5.0,
+     "projection": 14.01
+    },
+    {
+     "week": 10,
+     "opponent": "NE",
+     "points": 9.0,
+     "projection": 12.09
+    }
+   ],
+   "matchup": {
+    "opponent": "TB",
+    "basis": {
+     "this_season": "2024 (stand-in)",
+     "last_season": "2024 (stand-in)"
+    },
+    "effect": 0.23,
+    "defense": {
+     "allowed_vs_usual": 3.3,
+     "rank": 5,
+     "ci": [
+      -5.8,
+      12.4
+     ],
+     "games": 17,
+     "reliability": 0.22,
+     "shrunk": 0.7
+    },
+    "targets": {
+     "count": 91,
+     "games": 15,
+     "per_target": 2.08
+    },
+    "field": [
+     {
+      "depth": "deep",
+      "side": "left",
+      "share_pct": 16.5,
+      "targets": 15,
+      "defense_per_target": 1.48,
+      "league_per_target": 1.91,
+      "defense_targets": 30
+     },
+     {
+      "depth": "deep",
+      "side": "middle",
+      "share_pct": 6.6,
+      "targets": 6,
+      "defense_per_target": 3.71,
+      "league_per_target": 2.44,
+      "defense_targets": 17
+     },
+     {
+      "depth": "deep",
+      "side": "right",
+      "share_pct": 6.6,
+      "targets": 6,
+      "defense_per_target": 1.66,
+      "league_per_target": 1.93,
+      "defense_targets": 38
+     },
+     {
+      "depth": "short",
+      "side": "left",
+      "share_pct": 27.5,
+      "targets": 25,
+      "defense_per_target": 1.65,
+      "league_per_target": 1.57,
+      "defense_targets": 106
+     },
+     {
+      "depth": "short",
+      "side": "middle",
+      "share_pct": 20.9,
+      "targets": 19,
+      "defense_per_target": 1.77,
+      "league_per_target": 1.84,
+      "defense_targets": 57
+     },
+     {
+      "depth": "short",
+      "side": "right",
+      "share_pct": 22.0,
+      "targets": 20,
+      "defense_per_target": 1.54,
+      "league_per_target": 1.62,
+      "defense_targets": 103
+     }
+    ],
+    "routes": [
+     {
+      "route": "quick out",
+      "share_pct": 12.1,
+      "targets": 11,
+      "defense_per_target": 1.62,
+      "league_per_target": 1.56,
+      "defense_targets": 58
+     },
+     {
+      "route": "hitch/curl",
+      "share_pct": 19.8,
+      "targets": 18,
+      "defense_per_target": 1.71,
+      "league_per_target": 1.54,
+      "defense_targets": 81
+     },
+     {
+      "route": "slant",
+      "share_pct": 2.2,
+      "targets": 2,
+      "defense_per_target": 2.1,
+      "league_per_target": 1.62,
+      "defense_targets": 22
+     },
+     {
+      "route": "dig",
+      "share_pct": 12.1,
+      "targets": 11,
+      "defense_per_target": 1.09,
+      "league_per_target": 1.85,
+      "defense_targets": 27
+     },
+     {
+      "route": "drag",
+      "share_pct": 8.8,
+      "targets": 8,
+      "defense_per_target": 1.22,
+      "league_per_target": 1.83,
+      "defense_targets": 16
+     },
+     {
+      "route": "deep out",
+      "share_pct": 7.7,
+      "targets": 7,
+      "defense_per_target": 1.53,
+      "league_per_target": 1.56,
+      "defense_targets": 42
+     },
+     {
+      "route": "go",
+      "share_pct": 7.7,
+      "targets": 7,
+      "defense_per_target": 1.81,
+      "league_per_target": 1.94,
+      "defense_targets": 41
+     },
+     {
+      "route": "post",
+      "share_pct": 7.7,
+      "targets": 7,
+      "defense_per_target": 4.39,
+      "league_per_target": 2.51,
+      "defense_targets": 18
+     },
+     {
+      "route": "corner",
+      "share_pct": 7.7,
+      "targets": 7,
+      "defense_per_target": 1.76,
+      "league_per_target": 2.4,
+      "defense_targets": 15
+     },
+     {
+      "route": "screen",
+      "share_pct": 9.9,
+      "targets": 9,
+      "defense_per_target": 1.3,
+      "league_per_target": 1.61,
+      "defense_targets": 23
+     },
+     {
+      "route": "swing",
+      "share_pct": 3.3,
+      "targets": 3,
+      "defense_per_target": 1.33,
+      "league_per_target": 1.69,
+      "defense_targets": 3
+     },
+     {
+      "route": "wheel",
+      "share_pct": 1.1,
+      "targets": 1,
+      "defense_per_target": 0.0,
+      "league_per_target": 2.25,
+      "defense_targets": 1
+     }
+    ],
+    "coverage": {
+     "man_pct": 33.1,
+     "league_man_pct": 48.5,
+     "his_per_target_man": 2.47,
+     "his_per_target_zone": 1.86
+    },
+    "fit": {
+     "routes": -0.48,
+     "field": -0.09,
+     "coverage": -0.57
+    },
+    "pass_rush": {
+     "pressure_pct": 34.2,
+     "pressure_rank": 6,
+     "blitz_pct": 36.8,
+     "blitz_rank": 2
+    },
+    "defense_out": [
+     {
+      "name": "Antoine Winfield Jr.",
+      "position": "S",
+      "status": "out"
+     },
+     {
+      "name": "Josh Hayes",
+      "position": "CB",
+      "status": "out"
+     },
+     {
+      "name": "Yaya Diaby",
+      "position": "LB",
+      "status": "questionable"
+     }
+    ]
+   },
+   "props": {
+    "market_points": [
+     {
+      "at": "2026-11-17T08:00:00Z",
+      "value": 11.06
+     },
+     {
+      "at": "2026-11-18T12:00:00Z",
+      "value": 11.28
+     },
+     {
+      "at": "2026-11-19T22:00:00Z",
+      "value": 11.45
+     },
+     {
+      "at": "2026-11-20T14:00:00Z",
+      "value": 11.67
+     },
+     {
+      "at": "2026-11-20T16:00:00Z",
+      "value": 12.17
+     }
+    ],
+    "lines": [
+     {
+      "market": "receptions",
+      "history": [
+       {
+        "at": "2026-11-17T08:00:00Z",
+        "line": 3.5,
+        "price": -110
+       },
+       {
+        "at": "2026-11-20T16:00:00Z",
+        "line": 4.0,
+        "price": -110
+       }
+      ]
+     },
+     {
+      "market": "receiving_yards",
+      "history": [
+       {
+        "at": "2026-11-17T08:00:00Z",
+        "line": 46.5,
+        "price": -110
+       },
+       {
+        "at": "2026-11-18T12:00:00Z",
+        "line": 48.5,
+        "price": -110
+       },
+       {
+        "at": "2026-11-20T14:00:00Z",
+        "line": 50.5,
+        "price": -110
+       }
+      ]
+     },
+     {
+      "market": "anytime_td",
+      "history": [
+       {
+        "at": "2026-11-17T08:00:00Z",
+        "line": null,
+        "price": 190
+       },
+       {
+        "at": "2026-11-19T22:00:00Z",
+        "line": null,
+        "price": 175
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "3916433": {
+   "id": "3916433",
+   "name": "Jakobi Meyers",
+   "short_name": "Meyers",
+   "position": "WR",
+   "nfl_team": "JAX",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3916433.png",
+   "fantasy_team": "1",
+   "status": "active",
+   "game": "2026_11_JAX_NYG",
+   "projection": {
+    "espn": 10.91,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4697815": {
+   "id": "4697815",
+   "name": "Rachaad White",
+   "short_name": "White",
+   "position": "RB",
+   "nfl_team": "WAS",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4697815.png",
+   "fantasy_team": "1",
+   "status": "questionable",
+   "game": "2026_11_CIN_WAS",
+   "projection": {
+    "espn": 7.71,
+    "sleeper": 8.66
+   },
+   "score": null,
+   "season": [
+    {
+     "week": 1,
+     "opponent": "PHI",
+     "points": 4.7,
+     "projection": 8.85
+    },
+    {
+     "week": 2,
+     "opponent": "DAL",
+     "points": 14.3,
+     "projection": 7.56
+    },
+    {
+     "week": 3,
+     "opponent": "SEA",
+     "points": 11.1,
+     "projection": 9.3
+    },
+    {
+     "week": 4,
+     "opponent": "IND",
+     "points": 0.0,
+     "projection": 0.0
+    },
+    {
+     "week": 5,
+     "opponent": "NYG",
+     "points": 3.0,
+     "projection": 7.94
+    },
+    {
+     "week": 6,
+     "opponent": "SF",
+     "points": 15.7,
+     "projection": 10.48
+    },
+    {
+     "week": 7,
+     "opponent": null,
+     "points": null,
+     "projection": null
+    },
+    {
+     "week": 8,
+     "opponent": "PHI",
+     "points": 14.0,
+     "projection": 12.43
+    },
+    {
+     "week": 9,
+     "opponent": "LA",
+     "points": 6.9,
+     "projection": 11.94
+    },
+    {
+     "week": 10,
+     "opponent": "NYG",
+     "points": 6.2,
+     "projection": 10.85
+    }
+   ],
+   "report": {
+    "injury": "Heel",
+    "practice": [
+     {
+      "day": "2026-11-20",
+      "status": "limited"
+     }
+    ],
+    "game_status": null,
+    "final_report_at": "2026-11-21T21:00:00Z"
+   }
+  },
+  "3126486": {
+   "id": "3126486",
+   "name": "Deebo Samuel Sr.",
+   "short_name": "Samuel",
+   "position": "WR",
+   "nfl_team": "SF",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3126486.png",
+   "fantasy_team": "1",
+   "status": "active",
+   "game": "2026_11_MIN_SF",
+   "projection": {
+    "espn": 10.33,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4241416": {
+   "id": "4241416",
+   "name": "Chuba Hubbard",
+   "short_name": "Hubbard",
+   "position": "RB",
+   "nfl_team": "CAR",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4241416.png",
+   "fantasy_team": "1",
+   "status": "active",
+   "game": "2026_11_BAL_CAR",
+   "projection": {
+    "espn": 19.99,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4360310": {
+   "id": "4360310",
+   "name": "Trevor Lawrence",
+   "short_name": "Lawrence",
+   "position": "QB",
+   "nfl_team": "JAX",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4360310.png",
+   "fantasy_team": "1",
+   "status": "active",
+   "game": "2026_11_JAX_NYG",
+   "projection": {
+    "espn": 19.49,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4241478": {
+   "id": "4241478",
+   "name": "DeVonta Smith",
+   "short_name": "Smith",
+   "position": "WR",
+   "nfl_team": "PHI",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4241478.png",
+   "fantasy_team": "1",
+   "status": "active",
+   "game": "2026_11_PIT_PHI",
+   "projection": {
+    "espn": 13.27,
+    "sleeper": 12.5
+   },
+   "score": null,
+   "season": [
+    {
+     "week": 1,
+     "opponent": "WAS",
+     "points": 8.3,
+     "projection": 14.83
+    },
+    {
+     "week": 2,
+     "opponent": "TEN",
+     "points": 27.7,
+     "projection": 13.96
+    },
+    {
+     "week": 3,
+     "opponent": "CHI",
+     "points": 12.5,
+     "projection": 15.62
+    },
+    {
+     "week": 4,
+     "opponent": "LA",
+     "points": 0.0,
+     "projection": 0.0
+    },
+    {
+     "week": 5,
+     "opponent": "JAX",
+     "points": 0.0,
+     "projection": 0.0
+    },
+    {
+     "week": 6,
+     "opponent": "CAR",
+     "points": 20.5,
+     "projection": 13.5
+    },
+    {
+     "week": 7,
+     "opponent": "DAL",
+     "points": 0.0,
+     "projection": 0.0
+    },
+    {
+     "week": 8,
+     "opponent": "WAS",
+     "points": 0.0,
+     "projection": 0.0
+    },
+    {
+     "week": 9,
+     "opponent": "NYG",
+     "points": 0.0,
+     "projection": 0.0
+    },
+    {
+     "week": 10,
+     "opponent": null,
+     "points": null,
+     "projection": null
+    }
+   ],
+   "matchup": {
+    "opponent": "PIT",
+    "basis": {
+     "this_season": "2024 (stand-in)",
+     "last_season": "2024 (stand-in)"
+    },
+    "effect": -0.16,
+    "defense": {
+     "allowed_vs_usual": -2.0,
+     "rank": 25,
+     "ci": [
+      -8.3,
+      4.3
+     ],
+     "games": 17,
+     "reliability": 0.22,
+     "shrunk": -0.4
+    },
+    "targets": {
+     "count": 89,
+     "games": 13,
+     "per_target": 2.24
+    },
+    "field": [
+     {
+      "depth": "deep",
+      "side": "left",
+      "share_pct": 9.0,
+      "targets": 8,
+      "defense_per_target": 1.5,
+      "league_per_target": 1.91,
+      "defense_targets": 37
+     },
+     {
+      "depth": "deep",
+      "side": "middle",
+      "share_pct": 4.5,
+      "targets": 4,
+      "defense_per_target": 3.05,
+      "league_per_target": 2.44,
+      "defense_targets": 15
+     },
+     {
+      "depth": "deep",
+      "side": "right",
+      "share_pct": 5.6,
+      "targets": 5,
+      "defense_per_target": 1.92,
+      "league_per_target": 1.93,
+      "defense_targets": 24
+     },
+     {
+      "depth": "short",
+      "side": "left",
+      "share_pct": 42.7,
+      "targets": 38,
+      "defense_per_target": 1.61,
+      "league_per_target": 1.57,
+      "defense_targets": 96
+     },
+     {
+      "depth": "short",
+      "side": "middle",
+      "share_pct": 11.2,
+      "targets": 10,
+      "defense_per_target": 1.85,
+      "league_per_target": 1.84,
+      "defense_targets": 71
+     },
+     {
+      "depth": "short",
+      "side": "right",
+      "share_pct": 27.0,
+      "targets": 24,
+      "defense_per_target": 1.53,
+      "league_per_target": 1.62,
+      "defense_targets": 80
+     }
+    ],
+    "routes": [
+     {
+      "route": "quick out",
+      "share_pct": 15.7,
+      "targets": 14,
+      "defense_per_target": 1.14,
+      "league_per_target": 1.56,
+      "defense_targets": 29
+     },
+     {
+      "route": "hitch/curl",
+      "share_pct": 24.7,
+      "targets": 22,
+      "defense_per_target": 1.56,
+      "league_per_target": 1.54,
+      "defense_targets": 59
+     },
+     {
+      "route": "slant",
+      "share_pct": 10.1,
+      "targets": 9,
+      "defense_per_target": 2.32,
+      "league_per_target": 1.62,
+      "defense_targets": 37
+     },
+     {
+      "route": "dig",
+      "share_pct": 9.0,
+      "targets": 8,
+      "defense_per_target": 1.6,
+      "league_per_target": 1.85,
+      "defense_targets": 50
+     },
+     {
+      "route": "drag",
+      "share_pct": 12.4,
+      "targets": 11,
+      "defense_per_target": 2.76,
+      "league_per_target": 1.83,
+      "defense_targets": 18
+     },
+     {
+      "route": "deep out",
+      "share_pct": 3.4,
+      "targets": 3,
+      "defense_per_target": 1.52,
+      "league_per_target": 1.56,
+      "defense_targets": 26
+     },
+     {
+      "route": "go",
+      "share_pct": 6.7,
+      "targets": 6,
+      "defense_per_target": 1.8,
+      "league_per_target": 1.94,
+      "defense_targets": 34
+     },
+     {
+      "route": "post",
+      "share_pct": 2.2,
+      "targets": 2,
+      "defense_per_target": 3.36,
+      "league_per_target": 2.51,
+      "defense_targets": 18
+     },
+     {
+      "route": "corner",
+      "share_pct": 5.6,
+      "targets": 5,
+      "defense_per_target": 1.04,
+      "league_per_target": 2.4,
+      "defense_targets": 12
+     },
+     {
+      "route": "screen",
+      "share_pct": 5.6,
+      "targets": 5,
+      "defense_per_target": 1.35,
+      "league_per_target": 1.61,
+      "defense_targets": 20
+     },
+     {
+      "route": "swing",
+      "share_pct": 0.0,
+      "targets": 0,
+      "defense_per_target": 2.66,
+      "league_per_target": 1.69,
+      "defense_targets": 5
+     },
+     {
+      "route": "wheel",
+      "share_pct": 1.1,
+      "targets": 1,
+      "defense_per_target": 0.38,
+      "league_per_target": 2.25,
+      "defense_targets": 5
+     }
+    ],
+    "coverage": {
+     "man_pct": 45.0,
+     "league_man_pct": 48.5,
+     "his_per_target_man": 2.15,
+     "his_per_target_zone": 2.38
+    },
+    "fit": {
+     "routes": -0.01,
+     "field": -0.11,
+     "coverage": 0.06
+    },
+    "pass_rush": {
+     "pressure_pct": 31.9,
+     "pressure_rank": 13,
+     "blitz_pct": 28.1,
+     "blitz_rank": 13
+    },
+    "defense_out": [
+     {
+      "name": "DeShon Elliott",
+      "position": "S",
+      "status": "questionable"
+     },
+     {
+      "name": "Patrick Queen",
+      "position": "LB",
+      "status": "questionable"
+     },
+     {
+      "name": "Nick Herbig",
+      "position": "LB",
+      "status": "questionable"
+     }
+    ]
+   },
+   "props": {
+    "market_points": [
+     {
+      "at": "2026-11-17T08:00:00Z",
+      "value": 12.55
+     },
+     {
+      "at": "2026-11-18T22:00:00Z",
+      "value": 12.45
+     },
+     {
+      "at": "2026-11-20T00:00:00Z",
+      "value": 12.35
+     },
+     {
+      "at": "2026-11-20T22:00:00Z",
+      "value": 12.14
+     }
+    ],
+    "lines": [
+     {
+      "market": "receptions",
+      "history": [
+       {
+        "at": "2026-11-17T08:00:00Z",
+        "line": 4.5,
+        "price": -110
+       }
+      ]
+     },
+     {
+      "market": "receiving_yards",
+      "history": [
+       {
+        "at": "2026-11-17T08:00:00Z",
+        "line": 52.5,
+        "price": -110
+       },
+       {
+        "at": "2026-11-18T22:00:00Z",
+        "line": 51.5,
+        "price": -110
+       },
+       {
+        "at": "2026-11-20T22:00:00Z",
+        "line": 49.5,
+        "price": -110
+       }
+      ]
+     },
+     {
+      "market": "anytime_td",
+      "history": [
+       {
+        "at": "2026-11-17T08:00:00Z",
+        "line": null,
+        "price": 205
+       },
+       {
+        "at": "2026-11-20T00:00:00Z",
+        "line": null,
+        "price": 215
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "4832955": {
+   "id": "4832955",
+   "name": "Emmett Johnson",
+   "short_name": "Johnson",
+   "position": "RB",
+   "nfl_team": "KC",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4832955.png",
+   "fantasy_team": "1",
+   "status": "active",
+   "game": "2026_11_ARI_KC",
+   "projection": {
+    "espn": 20.19,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4361579": {
+   "id": "4361579",
+   "name": "Javonte Williams",
+   "short_name": "Javonte",
+   "position": "RB",
+   "nfl_team": "DAL",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4361579.png",
+   "fantasy_team": "1",
+   "status": "active",
+   "game": "2026_11_TEN_DAL",
+   "projection": {
+    "espn": 19.54,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "17372": {
+   "id": "17372",
+   "name": "Chris Boswell",
+   "short_name": "Boswell",
+   "position": "K",
+   "nfl_team": "PIT",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/17372.png",
+   "fantasy_team": "1",
+   "status": "active",
+   "game": "2026_11_PIT_PHI",
+   "projection": {
+    "espn": 10.16,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4431459": {
+   "id": "4431459",
+   "name": "Tyler Warren",
+   "short_name": "Warren",
+   "position": "TE",
+   "nfl_team": "IND",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4431459.png",
+   "fantasy_team": "1",
+   "status": "active",
+   "game": "2026_11_IND_HOU",
+   "projection": {
+    "espn": 8.64,
+    "sleeper": null
+   },
+   "score": 3.2
+  },
+  "4429205": {
+   "id": "4429205",
+   "name": "Jordan Addison",
+   "short_name": "Addison",
+   "position": "WR",
+   "nfl_team": "MIN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4429205.png",
+   "fantasy_team": "1",
+   "status": "out",
+   "game": "2026_11_MIN_SF",
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "-16008": {
+   "id": "-16008",
+   "name": "Lions D/ST",
+   "short_name": "Lions",
+   "position": "D/ST",
+   "nfl_team": "DET",
+   "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/det.png",
+   "fantasy_team": "1",
+   "status": "active",
+   "game": "2026_11_TB_DET",
+   "projection": {
+    "espn": 5.73,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4430878": {
+   "id": "4430878",
+   "name": "Jaxon Smith-Njigba",
+   "short_name": "Smith-Njigba",
+   "position": "WR",
+   "nfl_team": "SEA",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4430878.png",
+   "fantasy_team": "2",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4361307": {
+   "id": "4361307",
+   "name": "Trey McBride",
+   "short_name": "McBride",
+   "position": "TE",
+   "nfl_team": "ARI",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4361307.png",
+   "fantasy_team": "2",
+   "status": "active",
+   "game": "2026_11_ARI_KC",
+   "projection": {
+    "espn": 13.09,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4685472": {
+   "id": "4685472",
+   "name": "Tetairoa McMillan",
+   "short_name": "McMillan",
+   "position": "WR",
+   "nfl_team": "CAR",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4685472.png",
+   "fantasy_team": "2",
+   "status": "active",
+   "game": "2026_11_BAL_CAR",
+   "projection": {
+    "espn": 13.86,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4685512": {
+   "id": "4685512",
+   "name": "Jadarian Price",
+   "short_name": "Price",
+   "position": "RB",
+   "nfl_team": "SEA",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4685512.png",
+   "fantasy_team": "2",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "-16023": {
+   "id": "-16023",
+   "name": "Steelers D/ST",
+   "short_name": "Steelers",
+   "position": "D/ST",
+   "nfl_team": "PIT",
+   "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/pit.png",
+   "fantasy_team": "2",
+   "status": "active",
+   "game": "2026_11_PIT_PHI",
+   "projection": {
+    "espn": 8.3,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "-16026": {
+   "id": "-16026",
+   "name": "Seahawks D/ST",
+   "short_name": "Seahawks",
+   "position": "D/ST",
+   "nfl_team": "SEA",
+   "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/sea.png",
+   "fantasy_team": "2",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4686361": {
+   "id": "4686361",
+   "name": "Cam Little",
+   "short_name": "Little",
+   "position": "K",
+   "nfl_team": "JAX",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4686361.png",
+   "fantasy_team": "2",
+   "status": "active",
+   "game": "2026_11_JAX_NYG",
+   "projection": {
+    "espn": 10.85,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4361741": {
+   "id": "4361741",
+   "name": "Brock Purdy",
+   "short_name": "Purdy",
+   "position": "QB",
+   "nfl_team": "SF",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4361741.png",
+   "fantasy_team": "2",
+   "status": "active",
+   "game": "2026_11_MIN_SF",
+   "projection": {
+    "espn": 17.58,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3912547": {
+   "id": "3912547",
+   "name": "Sam Darnold",
+   "short_name": "Darnold",
+   "position": "QB",
+   "nfl_team": "SEA",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3912547.png",
+   "fantasy_team": "2",
+   "status": "out",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4428718": {
+   "id": "4428718",
+   "name": "Tre Tucker",
+   "short_name": "Tucker",
+   "position": "WR",
+   "nfl_team": "LV",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4428718.png",
+   "fantasy_team": "2",
+   "status": "active",
+   "game": "2026_11_LV_DEN",
+   "projection": {
+    "espn": 8.18,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "2473037": {
+   "id": "2473037",
+   "name": "Jason Myers",
+   "short_name": "Myers",
+   "position": "K",
+   "nfl_team": "SEA",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/2473037.png",
+   "fantasy_team": "2",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3045147": {
+   "id": "3045147",
+   "name": "James Conner",
+   "short_name": "Conner",
+   "position": "RB",
+   "nfl_team": "ARI",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3045147.png",
+   "fantasy_team": "2",
+   "status": "injured_reserve",
+   "game": "2026_11_ARI_KC",
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4597500": {
+   "id": "4597500",
+   "name": "Adonai Mitchell",
+   "short_name": "Mitchell",
+   "position": "WR",
+   "nfl_team": "NYJ",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4597500.png",
+   "fantasy_team": "2",
+   "status": "active",
+   "game": "2026_11_NYJ_LAC",
+   "projection": {
+    "espn": 10.68,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4685702": {
+   "id": "4685702",
+   "name": "Quinshon Judkins",
+   "short_name": "Judkins",
+   "position": "RB",
+   "nfl_team": "CLE",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4685702.png",
+   "fantasy_team": "2",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4870653": {
+   "id": "4870653",
+   "name": "KC Concepcion",
+   "short_name": "Concepcion",
+   "position": "WR",
+   "nfl_team": "CLE",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4870653.png",
+   "fantasy_team": "2",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4366031": {
+   "id": "4366031",
+   "name": "Tank Dell",
+   "short_name": "Dell",
+   "position": "WR",
+   "nfl_team": "HOU",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4366031.png",
+   "fantasy_team": "2",
+   "status": "active",
+   "game": "2026_11_IND_HOU",
+   "projection": {
+    "espn": 10.42,
+    "sleeper": null
+   },
+   "score": 5.7
+  },
+  "4575131": {
+   "id": "4575131",
+   "name": "Jacory Croskey-Merritt",
+   "short_name": "Croskey-Merritt",
+   "position": "RB",
+   "nfl_team": "WAS",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4575131.png",
+   "fantasy_team": "2",
+   "status": "injured_reserve",
+   "game": "2026_11_CIN_WAS",
+   "projection": {
+    "espn": 7.49,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4241985": {
+   "id": "4241985",
+   "name": "J.K. Dobbins",
+   "short_name": "Dobbins",
+   "position": "RB",
+   "nfl_team": "DEN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4241985.png",
+   "fantasy_team": "2",
+   "status": "active",
+   "game": "2026_11_LV_DEN",
+   "projection": {
+    "espn": 8.52,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4360248": {
+   "id": "4360248",
+   "name": "Kyle Pitts Sr.",
+   "short_name": "Pitts",
+   "position": "TE",
+   "nfl_team": "ATL",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4360248.png",
+   "fantasy_team": "3",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "2971573": {
+   "id": "2971573",
+   "name": "Ka'imi Fairbairn",
+   "short_name": "Fairbairn",
+   "position": "K",
+   "nfl_team": "HOU",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/2971573.png",
+   "fantasy_team": "3",
+   "status": "active",
+   "game": "2026_11_IND_HOU",
+   "projection": {
+    "espn": 10.65,
+    "sleeper": null
+   },
+   "score": 6.0
+  },
+  "3042519": {
+   "id": "3042519",
+   "name": "Aaron Jones Sr.",
+   "short_name": "Jones",
+   "position": "RB",
+   "nfl_team": "MIN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3042519.png",
+   "fantasy_team": "3",
+   "status": "active",
+   "game": "2026_11_MIN_SF",
+   "projection": {
+    "espn": 8.42,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4871023": {
+   "id": "4871023",
+   "name": "Carnell Tate",
+   "short_name": "Tate",
+   "position": "WR",
+   "nfl_team": "TEN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4871023.png",
+   "fantasy_team": "3",
+   "status": "questionable",
+   "game": "2026_11_TEN_DAL",
+   "projection": {
+    "espn": 13.11,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3054850": {
+   "id": "3054850",
+   "name": "Alvin Kamara",
+   "short_name": "Kamara",
+   "position": "RB",
+   "nfl_team": "NO",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3054850.png",
+   "fantasy_team": "3",
+   "status": "active",
+   "game": "2026_11_NO_CHI",
+   "projection": {
+    "espn": 8.06,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4870808": {
+   "id": "4870808",
+   "name": "Jeremiyah Love",
+   "short_name": "Love",
+   "position": "RB",
+   "nfl_team": "ARI",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4870808.png",
+   "fantasy_team": "3",
+   "status": "injured_reserve",
+   "game": "2026_11_ARI_KC",
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4427095": {
+   "id": "4427095",
+   "name": "DeMario Douglas",
+   "short_name": "Douglas",
+   "position": "WR",
+   "nfl_team": "NE",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4427095.png",
+   "fantasy_team": "3",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4567750": {
+   "id": "4567750",
+   "name": "Emeka Egbuka",
+   "short_name": "Egbuka",
+   "position": "WR",
+   "nfl_team": "TB",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4567750.png",
+   "fantasy_team": "3",
+   "status": "active",
+   "game": "2026_11_TB_DET",
+   "projection": {
+    "espn": 10.91,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4702555": {
+   "id": "4702555",
+   "name": "Jonah Coleman",
+   "short_name": "Coleman",
+   "position": "RB",
+   "nfl_team": "DEN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4702555.png",
+   "fantasy_team": "3",
+   "status": "active",
+   "game": "2026_11_LV_DEN",
+   "projection": {
+    "espn": 19.39,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3046779": {
+   "id": "3046779",
+   "name": "Jared Goff",
+   "short_name": "Goff",
+   "position": "QB",
+   "nfl_team": "DET",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3046779.png",
+   "fantasy_team": "3",
+   "status": "active",
+   "game": "2026_11_TB_DET",
+   "projection": {
+    "espn": 14.76,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4428331": {
+   "id": "4428331",
+   "name": "Rashee Rice",
+   "short_name": "Rice",
+   "position": "WR",
+   "nfl_team": "KC",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4428331.png",
+   "fantasy_team": "3",
+   "status": "active",
+   "game": "2026_11_ARI_KC",
+   "projection": {
+    "espn": 12.78,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "-16030": {
+   "id": "-16030",
+   "name": "Jaguars D/ST",
+   "short_name": "Jaguars",
+   "position": "D/ST",
+   "nfl_team": "JAX",
+   "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/jax.png",
+   "fantasy_team": "3",
+   "status": "active",
+   "game": "2026_11_JAX_NYG",
+   "projection": {
+    "espn": 7.05,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4426502": {
+   "id": "4426502",
+   "name": "Drake London",
+   "short_name": "London",
+   "position": "WR",
+   "nfl_team": "ATL",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4426502.png",
+   "fantasy_team": "3",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4431299": {
+   "id": "4431299",
+   "name": "Rome Odunze",
+   "short_name": "Odunze",
+   "position": "WR",
+   "nfl_team": "CHI",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4431299.png",
+   "fantasy_team": "3",
+   "status": "active",
+   "game": "2026_11_NO_CHI",
+   "projection": {
+    "espn": 11.47,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4373626": {
+   "id": "4373626",
+   "name": "Tyler Allgeier",
+   "short_name": "Allgeier",
+   "position": "RB",
+   "nfl_team": "ARI",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4373626.png",
+   "fantasy_team": "3",
+   "status": "active",
+   "game": "2026_11_ARI_KC",
+   "projection": {
+    "espn": 7.12,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4685261": {
+   "id": "4685261",
+   "name": "Germie Bernard",
+   "short_name": "Bernard",
+   "position": "WR",
+   "nfl_team": "PIT",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4685261.png",
+   "fantasy_team": "3",
+   "status": "active",
+   "game": "2026_11_PIT_PHI",
+   "projection": {
+    "espn": 3.18,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4880281": {
+   "id": "4880281",
+   "name": "Jordyn Tyson",
+   "short_name": "Tyson",
+   "position": "WR",
+   "nfl_team": "NO",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4880281.png",
+   "fantasy_team": "3",
+   "status": "active",
+   "game": "2026_11_NO_CHI",
+   "projection": {
+    "espn": 11.75,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3116365": {
+   "id": "3116365",
+   "name": "Mark Andrews",
+   "short_name": "Andrews",
+   "position": "TE",
+   "nfl_team": "BAL",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3116365.png",
+   "fantasy_team": "3",
+   "status": "active",
+   "game": "2026_11_BAL_CAR",
+   "projection": {
+    "espn": 7.68,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4429795": {
+   "id": "4429795",
+   "name": "Jahmyr Gibbs",
+   "short_name": "Gibbs",
+   "position": "RB",
+   "nfl_team": "DET",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4429795.png",
+   "fantasy_team": "4",
+   "status": "active",
+   "game": "2026_11_TB_DET",
+   "projection": {
+    "espn": 21.94,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4372016": {
+   "id": "4372016",
+   "name": "Jaylen Waddle",
+   "short_name": "Waddle",
+   "position": "WR",
+   "nfl_team": "DEN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4372016.png",
+   "fantasy_team": "4",
+   "status": "active",
+   "game": "2026_11_LV_DEN",
+   "projection": {
+    "espn": 12.49,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4701936": {
+   "id": "4701936",
+   "name": "Matthew Golden",
+   "short_name": "Golden",
+   "position": "WR",
+   "nfl_team": "GB",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4701936.png",
+   "fantasy_team": "4",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4572680": {
+   "id": "4572680",
+   "name": "Tucker Kraft",
+   "short_name": "Kraft",
+   "position": "TE",
+   "nfl_team": "GB",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4572680.png",
+   "fantasy_team": "4",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3916148": {
+   "id": "3916148",
+   "name": "Tony Pollard",
+   "short_name": "Pollard",
+   "position": "RB",
+   "nfl_team": "TEN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3916148.png",
+   "fantasy_team": "4",
+   "status": "active",
+   "game": "2026_11_TEN_DAL",
+   "projection": {
+    "espn": 18.46,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4608686": {
+   "id": "4608686",
+   "name": "Kyle Monangai",
+   "short_name": "Monangai",
+   "position": "RB",
+   "nfl_team": "CHI",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4608686.png",
+   "fantasy_team": "4",
+   "status": "active",
+   "game": "2026_11_NO_CHI",
+   "projection": {
+    "espn": 8.92,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "15847": {
+   "id": "15847",
+   "name": "Travis Kelce",
+   "short_name": "Kelce",
+   "position": "TE",
+   "nfl_team": "KC",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/15847.png",
+   "fantasy_team": "4",
+   "status": "active",
+   "game": "2026_11_ARI_KC",
+   "projection": {
+    "espn": 11.34,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4635008": {
+   "id": "4635008",
+   "name": "Keon Coleman",
+   "short_name": "Coleman",
+   "position": "WR",
+   "nfl_team": "BUF",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4635008.png",
+   "fantasy_team": "4",
+   "status": "active",
+   "game": "2026_11_MIA_BUF",
+   "projection": {
+    "espn": 8.24,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4248528": {
+   "id": "4248528",
+   "name": "Christian Watson",
+   "short_name": "Watson",
+   "position": "WR",
+   "nfl_team": "GB",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4248528.png",
+   "fantasy_team": "4",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4723820": {
+   "id": "4723820",
+   "name": "Omar Cooper Jr.",
+   "short_name": "Cooper",
+   "position": "WR",
+   "nfl_team": "NYJ",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4723820.png",
+   "fantasy_team": "4",
+   "status": "out",
+   "game": "2026_11_NYJ_LAC",
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "16800": {
+   "id": "16800",
+   "name": "Davante Adams",
+   "short_name": "Adams",
+   "position": "WR",
+   "nfl_team": "LA",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/16800.png",
+   "fantasy_team": "4",
+   "status": "injured_reserve",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4047365": {
+   "id": "4047365",
+   "name": "Josh Jacobs",
+   "short_name": "Jacobs",
+   "position": "RB",
+   "nfl_team": "GB",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4047365.png",
+   "fantasy_team": "4",
+   "status": "out",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "14880": {
+   "id": "14880",
+   "name": "Kirk Cousins",
+   "short_name": "Cousins",
+   "position": "QB",
+   "nfl_team": "MIN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/14880.png",
+   "fantasy_team": "4",
+   "status": "active",
+   "game": "2026_11_MIN_SF",
+   "projection": {
+    "espn": 14.66,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4258620": {
+   "id": "4258620",
+   "name": "Andre Szmyt",
+   "short_name": "Szmyt",
+   "position": "K",
+   "nfl_team": "CLE",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4258620.png",
+   "fantasy_team": "4",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4819231": {
+   "id": "4819231",
+   "name": "Kaleb Johnson",
+   "short_name": "Johnson",
+   "position": "RB",
+   "nfl_team": "GB",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4819231.png",
+   "fantasy_team": "4",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "-16011": {
+   "id": "-16011",
+   "name": "Colts D/ST",
+   "short_name": "Colts",
+   "position": "D/ST",
+   "nfl_team": "IND",
+   "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/ind.png",
+   "fantasy_team": "4",
+   "status": "active",
+   "game": "2026_11_IND_HOU",
+   "projection": {
+    "espn": 2.62,
+    "sleeper": null
+   },
+   "score": 2.0
+  },
+  "4038815": {
+   "id": "4038815",
+   "name": "Rico Dowdle",
+   "short_name": "Dowdle",
+   "position": "RB",
+   "nfl_team": "PIT",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4038815.png",
+   "fantasy_team": "4",
+   "status": "active",
+   "game": "2026_11_PIT_PHI",
+   "projection": {
+    "espn": 9.14,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4426338": {
+   "id": "4426338",
+   "name": "Bo Nix",
+   "short_name": "Nix",
+   "position": "QB",
+   "nfl_team": "DEN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4426338.png",
+   "fantasy_team": "4",
+   "status": "active",
+   "game": "2026_11_LV_DEN",
+   "projection": {
+    "espn": 20.78,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3953687": {
+   "id": "3953687",
+   "name": "Brandon Aubrey",
+   "short_name": "Aubrey",
+   "position": "K",
+   "nfl_team": "DAL",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3953687.png",
+   "fantasy_team": "5",
+   "status": "active",
+   "game": "2026_11_TEN_DAL",
+   "projection": {
+    "espn": 11.22,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "-16007": {
+   "id": "-16007",
+   "name": "Broncos D/ST",
+   "short_name": "Broncos",
+   "position": "D/ST",
+   "nfl_team": "DEN",
+   "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/den.png",
+   "fantasy_team": "5",
+   "status": "active",
+   "game": "2026_11_LV_DEN",
+   "projection": {
+    "espn": 6.47,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4685382": {
+   "id": "4685382",
+   "name": "Omarion Hampton",
+   "short_name": "Hampton",
+   "position": "RB",
+   "nfl_team": "LAC",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4685382.png",
+   "fantasy_team": "5",
+   "status": "active",
+   "game": "2026_11_NYJ_LAC",
+   "projection": {
+    "espn": 13.46,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3916387": {
+   "id": "3916387",
+   "name": "Lamar Jackson",
+   "short_name": "Jackson",
+   "position": "QB",
+   "nfl_team": "BAL",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3916387.png",
+   "fantasy_team": "5",
+   "status": "injured_reserve",
+   "game": "2026_11_BAL_CAR",
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4036378": {
+   "id": "4036378",
+   "name": "Jordan Love",
+   "short_name": "Love",
+   "position": "QB",
+   "nfl_team": "GB",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4036378.png",
+   "fantasy_team": "5",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4890973": {
+   "id": "4890973",
+   "name": "Ashton Jeanty",
+   "short_name": "Jeanty",
+   "position": "RB",
+   "nfl_team": "LV",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4890973.png",
+   "fantasy_team": "5",
+   "status": "active",
+   "game": "2026_11_LV_DEN",
+   "projection": {
+    "espn": 13.76,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "16737": {
+   "id": "16737",
+   "name": "Mike Evans",
+   "short_name": "Evans",
+   "position": "WR",
+   "nfl_team": "SF",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/16737.png",
+   "fantasy_team": "5",
+   "status": "questionable",
+   "game": "2026_11_MIN_SF",
+   "projection": {
+    "espn": 11.47,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4426354": {
+   "id": "4426354",
+   "name": "George Pickens",
+   "short_name": "Pickens",
+   "position": "WR",
+   "nfl_team": "DAL",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4426354.png",
+   "fantasy_team": "5",
+   "status": "active",
+   "game": "2026_11_TEN_DAL",
+   "projection": {
+    "espn": 15.67,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4047646": {
+   "id": "4047646",
+   "name": "A.J. Brown",
+   "short_name": "Brown",
+   "position": "WR",
+   "nfl_team": "NE",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4047646.png",
+   "fantasy_team": "5",
+   "status": "doubtful",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4711533": {
+   "id": "4711533",
+   "name": "Ollie Gordon II",
+   "short_name": "Gordon",
+   "position": "RB",
+   "nfl_team": "MIA",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4711533.png",
+   "fantasy_team": "5",
+   "status": "active",
+   "game": "2026_11_MIA_BUF",
+   "projection": {
+    "espn": 13.81,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4361050": {
+   "id": "4361050",
+   "name": "Isaiah Likely",
+   "short_name": "Likely",
+   "position": "TE",
+   "nfl_team": "NYG",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4361050.png",
+   "fantasy_team": "5",
+   "status": "active",
+   "game": "2026_11_JAX_NYG",
+   "projection": {
+    "espn": 13.1,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4686658": {
+   "id": "4686658",
+   "name": "Mike Washington Jr.",
+   "short_name": "Washington",
+   "position": "RB",
+   "nfl_team": "LV",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4686658.png",
+   "fantasy_team": "5",
+   "status": "active",
+   "game": "2026_11_LV_DEN",
+   "projection": {
+    "espn": 6.38,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3929630": {
+   "id": "3929630",
+   "name": "Saquon Barkley",
+   "short_name": "Barkley",
+   "position": "RB",
+   "nfl_team": "PHI",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3929630.png",
+   "fantasy_team": "5",
+   "status": "active",
+   "game": "2026_11_PIT_PHI",
+   "projection": {
+    "espn": 12.02,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "15818": {
+   "id": "15818",
+   "name": "Keenan Allen",
+   "short_name": "Allen",
+   "position": "WR",
+   "nfl_team": "SF",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/15818.png",
+   "fantasy_team": "5",
+   "status": "active",
+   "game": "2026_11_MIN_SF",
+   "projection": {
+    "espn": 7.69,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "5083754": {
+   "id": "5083754",
+   "name": "Ryan Flournoy",
+   "short_name": "Flournoy",
+   "position": "WR",
+   "nfl_team": "DAL",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/5083754.png",
+   "fantasy_team": "5",
+   "status": "active",
+   "game": "2026_11_TEN_DAL",
+   "projection": {
+    "espn": 9.66,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4432577": {
+   "id": "4432577",
+   "name": "C.J. Stroud",
+   "short_name": "Stroud",
+   "position": "QB",
+   "nfl_team": "HOU",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4432577.png",
+   "fantasy_team": "5",
+   "status": "active",
+   "game": "2026_11_IND_HOU",
+   "projection": {
+    "espn": 21.84,
+    "sleeper": null
+   },
+   "score": 20.46
+  },
+  "4870847": {
+   "id": "4870847",
+   "name": "Ja'Kobi Lane",
+   "short_name": "Lane",
+   "position": "WR",
+   "nfl_team": "BAL",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4870847.png",
+   "fantasy_team": "5",
+   "status": "active",
+   "game": "2026_11_BAL_CAR",
+   "projection": {
+    "espn": 6.43,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3116406": {
+   "id": "3116406",
+   "name": "Tyreek Hill",
+   "short_name": "Hill",
+   "position": "WR",
+   "nfl_team": "FA",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3116406.png",
+   "fantasy_team": "5",
+   "status": "questionable",
+   "game": null,
+   "projection": {
+    "espn": null,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4426515": {
+   "id": "4426515",
+   "name": "Puka Nacua",
+   "short_name": "Nacua",
+   "position": "WR",
+   "nfl_team": "LA",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4426515.png",
+   "fantasy_team": "6",
+   "status": "injured_reserve",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3040151": {
+   "id": "3040151",
+   "name": "George Kittle",
+   "short_name": "Kittle",
+   "position": "TE",
+   "nfl_team": "SF",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3040151.png",
+   "fantasy_team": "6",
+   "status": "active",
+   "game": "2026_11_MIN_SF",
+   "projection": {
+    "espn": 13.06,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3139477": {
+   "id": "3139477",
+   "name": "Patrick Mahomes",
+   "short_name": "Mahomes",
+   "position": "QB",
+   "nfl_team": "KC",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3139477.png",
+   "fantasy_team": "6",
+   "status": "active",
+   "game": "2026_11_ARI_KC",
+   "projection": {
+    "espn": 21.78,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "-16014": {
+   "id": "-16014",
+   "name": "Rams D/ST",
+   "short_name": "Rams",
+   "position": "D/ST",
+   "nfl_team": "LA",
+   "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/la.png",
+   "fantasy_team": "6",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4047650": {
+   "id": "4047650",
+   "name": "DK Metcalf",
+   "short_name": "Metcalf",
+   "position": "WR",
+   "nfl_team": "PIT",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4047650.png",
+   "fantasy_team": "6",
+   "status": "active",
+   "game": "2026_11_PIT_PHI",
+   "projection": {
+    "espn": 11.13,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4239996": {
+   "id": "4239996",
+   "name": "Travis Etienne Jr.",
+   "short_name": "Etienne",
+   "position": "RB",
+   "nfl_team": "NO",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4239996.png",
+   "fantasy_team": "6",
+   "status": "active",
+   "game": "2026_11_NO_CHI",
+   "projection": {
+    "espn": 11.23,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4569173": {
+   "id": "4569173",
+   "name": "Rhamondre Stevenson",
+   "short_name": "Stevenson",
+   "position": "RB",
+   "nfl_team": "NE",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4569173.png",
+   "fantasy_team": "6",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4432708": {
+   "id": "4432708",
+   "name": "Marvin Harrison Jr.",
+   "short_name": "Harrison",
+   "position": "WR",
+   "nfl_team": "HOU",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4432708.png",
+   "fantasy_team": "6",
+   "status": "out",
+   "game": "2026_11_IND_HOU",
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": 0.0
+  },
+  "4379399": {
+   "id": "4379399",
+   "name": "James Cook III",
+   "short_name": "Cook",
+   "position": "RB",
+   "nfl_team": "BUF",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4379399.png",
+   "fantasy_team": "6",
+   "status": "active",
+   "game": "2026_11_MIA_BUF",
+   "projection": {
+    "espn": 20.88,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3917232": {
+   "id": "3917232",
+   "name": "Tyler Bass",
+   "short_name": "Bass",
+   "position": "K",
+   "nfl_team": "BUF",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3917232.png",
+   "fantasy_team": "6",
+   "status": "active",
+   "game": "2026_11_MIA_BUF",
+   "projection": {
+    "espn": 10.94,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4870795": {
+   "id": "4870795",
+   "name": "Makai Lemon",
+   "short_name": "Lemon",
+   "position": "WR",
+   "nfl_team": "PHI",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4870795.png",
+   "fantasy_team": "6",
+   "status": "active",
+   "game": "2026_11_PIT_PHI",
+   "projection": {
+    "espn": 7.78,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4429096": {
+   "id": "4429096",
+   "name": "Blake Corum",
+   "short_name": "Corum",
+   "position": "RB",
+   "nfl_team": "LA",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4429096.png",
+   "fantasy_team": "6",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4262921": {
+   "id": "4262921",
+   "name": "Justin Jefferson",
+   "short_name": "Jefferson",
+   "position": "WR",
+   "nfl_team": "MIN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4262921.png",
+   "fantasy_team": "6",
+   "status": "active",
+   "game": "2026_11_MIN_SF",
+   "projection": {
+    "espn": 19.96,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4432620": {
+   "id": "4432620",
+   "name": "Parker Washington",
+   "short_name": "Washington",
+   "position": "WR",
+   "nfl_team": "JAX",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4432620.png",
+   "fantasy_team": "6",
+   "status": "active",
+   "game": "2026_11_JAX_NYG",
+   "projection": {
+    "espn": 15.29,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4035538": {
+   "id": "4035538",
+   "name": "David Montgomery",
+   "short_name": "Montgomery",
+   "position": "RB",
+   "nfl_team": "HOU",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4035538.png",
+   "fantasy_team": "6",
+   "status": "active",
+   "game": "2026_11_IND_HOU",
+   "projection": {
+    "espn": 13.67,
+    "sleeper": null
+   },
+   "score": 15.4
+  },
+  "-16003": {
+   "id": "-16003",
+   "name": "Bears D/ST",
+   "short_name": "Bears",
+   "position": "D/ST",
+   "nfl_team": "CHI",
+   "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/chi.png",
+   "fantasy_team": "6",
+   "status": "active",
+   "game": "2026_11_NO_CHI",
+   "projection": {
+    "espn": 5.91,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4686422": {
+   "id": "4686422",
+   "name": "Xavier Hutchinson",
+   "short_name": "Hutchinson",
+   "position": "WR",
+   "nfl_team": "HOU",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4686422.png",
+   "fantasy_team": "6",
+   "status": "active",
+   "game": "2026_11_IND_HOU",
+   "projection": {
+    "espn": 10.68,
+    "sleeper": null
+   },
+   "score": 3.3
+  },
+  "4362478": {
+   "id": "4362478",
+   "name": "Emari Demercado",
+   "short_name": "Demercado",
+   "position": "RB",
+   "nfl_team": "HOU",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4362478.png",
+   "fantasy_team": "6",
+   "status": "active",
+   "game": "2026_11_IND_HOU",
+   "projection": {
+    "espn": 8.22,
+    "sleeper": null
+   },
+   "score": 4.9
+  },
+  "4362628": {
+   "id": "4362628",
+   "name": "Ja'Marr Chase",
+   "short_name": "Chase",
+   "position": "WR",
+   "nfl_team": "CIN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4362628.png",
+   "fantasy_team": "7",
+   "status": "active",
+   "game": "2026_11_CIN_WAS",
+   "projection": {
+    "espn": 25.41,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4432665": {
+   "id": "4432665",
+   "name": "Brock Bowers",
+   "short_name": "Bowers",
+   "position": "TE",
+   "nfl_team": "LV",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4432665.png",
+   "fantasy_team": "7",
+   "status": "questionable",
+   "game": "2026_11_LV_DEN",
+   "projection": {
+    "espn": 15.34,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4361370": {
+   "id": "4361370",
+   "name": "Chris Olave",
+   "short_name": "Olave",
+   "position": "WR",
+   "nfl_team": "NO",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4361370.png",
+   "fantasy_team": "7",
+   "status": "active",
+   "game": "2026_11_NO_CHI",
+   "projection": {
+    "espn": 14.15,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4259545": {
+   "id": "4259545",
+   "name": "D'Andre Swift",
+   "short_name": "Swift",
+   "position": "RB",
+   "nfl_team": "CHI",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4259545.png",
+   "fantasy_team": "7",
+   "status": "active",
+   "game": "2026_11_NO_CHI",
+   "projection": {
+    "espn": 16.85,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3121023": {
+   "id": "3121023",
+   "name": "Dallas Goedert",
+   "short_name": "Goedert",
+   "position": "TE",
+   "nfl_team": "PHI",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3121023.png",
+   "fantasy_team": "7",
+   "status": "active",
+   "game": "2026_11_PIT_PHI",
+   "projection": {
+    "espn": 8.18,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3915511": {
+   "id": "3915511",
+   "name": "Joe Burrow",
+   "short_name": "Burrow",
+   "position": "QB",
+   "nfl_team": "CIN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3915511.png",
+   "fantasy_team": "7",
+   "status": "active",
+   "game": "2026_11_CIN_WAS",
+   "projection": {
+    "espn": 22.86,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "-16034": {
+   "id": "-16034",
+   "name": "Texans D/ST",
+   "short_name": "Texans",
+   "position": "D/ST",
+   "nfl_team": "HOU",
+   "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
+   "fantasy_team": "7",
+   "status": "active",
+   "game": "2026_11_IND_HOU",
+   "projection": {
+    "espn": 6.7,
+    "sleeper": null
+   },
+   "score": 15.0
+  },
+  "4569987": {
+   "id": "4569987",
+   "name": "Jaylen Warren",
+   "short_name": "Warren",
+   "position": "RB",
+   "nfl_team": "PIT",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4569987.png",
+   "fantasy_team": "7",
+   "status": "active",
+   "game": "2026_11_PIT_PHI",
+   "projection": {
+    "espn": 15.68,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4688813": {
+   "id": "4688813",
+   "name": "Josh Downs",
+   "short_name": "Downs",
+   "position": "WR",
+   "nfl_team": "KC",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4688813.png",
+   "fantasy_team": "7",
+   "status": "active",
+   "game": "2026_11_ARI_KC",
+   "projection": {
+    "espn": 9.15,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4385690": {
+   "id": "4385690",
+   "name": "Dalton Kincaid",
+   "short_name": "Kincaid",
+   "position": "TE",
+   "nfl_team": "BUF",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4385690.png",
+   "fantasy_team": "7",
+   "status": "doubtful",
+   "game": "2026_11_MIA_BUF",
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4571557": {
+   "id": "4571557",
+   "name": "Spencer Shrader",
+   "short_name": "Shrader",
+   "position": "K",
+   "nfl_team": "IND",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4571557.png",
+   "fantasy_team": "7",
+   "status": "active",
+   "game": "2026_11_IND_HOU",
+   "projection": {
+    "espn": 9.38,
+    "sleeper": null
+   },
+   "score": 1.0
+  },
+  "4373678": {
+   "id": "4373678",
+   "name": "Khalil Shakir",
+   "short_name": "Shakir",
+   "position": "WR",
+   "nfl_team": "BUF",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4373678.png",
+   "fantasy_team": "7",
+   "status": "active",
+   "game": "2026_11_MIA_BUF",
+   "projection": {
+    "espn": 10.05,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4686468": {
+   "id": "4686468",
+   "name": "Seth McGowan",
+   "short_name": "McGowan",
+   "position": "RB",
+   "nfl_team": "IND",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4686468.png",
+   "fantasy_team": "7",
+   "status": "questionable",
+   "game": "2026_11_IND_HOU",
+   "projection": {
+    "espn": 5.33,
+    "sleeper": null
+   },
+   "score": 1.8
+  },
+  "4040761": {
+   "id": "4040761",
+   "name": "Devin Singletary",
+   "short_name": "Singletary",
+   "position": "RB",
+   "nfl_team": "NYG",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4040761.png",
+   "fantasy_team": "7",
+   "status": "active",
+   "game": "2026_11_JAX_NYG",
+   "projection": {
+    "espn": 3.69,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3915416": {
+   "id": "3915416",
+   "name": "DJ Moore",
+   "short_name": "Moore",
+   "position": "WR",
+   "nfl_team": "BUF",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3915416.png",
+   "fantasy_team": "7",
+   "status": "active",
+   "game": "2026_11_MIA_BUF",
+   "projection": {
+    "espn": 13.71,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4696981": {
+   "id": "4696981",
+   "name": "Cam Skattebo",
+   "short_name": "Skattebo",
+   "position": "RB",
+   "nfl_team": "NYG",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4696981.png",
+   "fantasy_team": "7",
+   "status": "active",
+   "game": "2026_11_JAX_NYG",
+   "projection": {
+    "espn": 14.46,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4710855": {
+   "id": "4710855",
+   "name": "Konata Mumpfield",
+   "short_name": "Mumpfield",
+   "position": "WR",
+   "nfl_team": "LA",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4710855.png",
+   "fantasy_team": "7",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4430807": {
+   "id": "4430807",
+   "name": "Bijan Robinson",
+   "short_name": "Robinson",
+   "position": "RB",
+   "nfl_team": "ATL",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4430807.png",
+   "fantasy_team": "8",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4429059": {
+   "id": "4429059",
+   "name": "Woody Marks",
+   "short_name": "Marks",
+   "position": "RB",
+   "nfl_team": "HOU",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4429059.png",
+   "fantasy_team": "8",
+   "status": "out",
+   "game": "2026_11_IND_HOU",
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": 0.0
+  },
+  "4241389": {
+   "id": "4241389",
+   "name": "CeeDee Lamb",
+   "short_name": "Lamb",
+   "position": "WR",
+   "nfl_team": "DAL",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4241389.png",
+   "fantasy_team": "8",
+   "status": "active",
+   "game": "2026_11_TEN_DAL",
+   "projection": {
+    "espn": 22.46,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4239993": {
+   "id": "4239993",
+   "name": "Tee Higgins",
+   "short_name": "Higgins",
+   "position": "WR",
+   "nfl_team": "CIN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4239993.png",
+   "fantasy_team": "8",
+   "status": "active",
+   "game": "2026_11_CIN_WAS",
+   "projection": {
+    "espn": 16.77,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "-16016": {
+   "id": "-16016",
+   "name": "Vikings D/ST",
+   "short_name": "Vikings",
+   "position": "D/ST",
+   "nfl_team": "MIN",
+   "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/min.png",
+   "fantasy_team": "8",
+   "status": "active",
+   "game": "2026_11_MIN_SF",
+   "projection": {
+    "espn": 4.47,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "5083076": {
+   "id": "5083076",
+   "name": "Harold Fannin Jr.",
+   "short_name": "Fannin",
+   "position": "TE",
+   "nfl_team": "CLE",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/5083076.png",
+   "fantasy_team": "8",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4685247": {
+   "id": "4685247",
+   "name": "Braelon Allen",
+   "short_name": "Allen",
+   "position": "RB",
+   "nfl_team": "NYJ",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4685247.png",
+   "fantasy_team": "8",
+   "status": "active",
+   "game": "2026_11_NYJ_LAC",
+   "projection": {
+    "espn": 7.66,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4426348": {
+   "id": "4426348",
+   "name": "Jayden Daniels",
+   "short_name": "Daniels",
+   "position": "QB",
+   "nfl_team": "WAS",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4426348.png",
+   "fantasy_team": "8",
+   "status": "active",
+   "game": "2026_11_CIN_WAS",
+   "projection": {
+    "espn": 19.57,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4596448": {
+   "id": "4596448",
+   "name": "Bucky Irving",
+   "short_name": "Irving",
+   "position": "RB",
+   "nfl_team": "TB",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4596448.png",
+   "fantasy_team": "8",
+   "status": "active",
+   "game": "2026_11_TB_DET",
+   "projection": {
+    "espn": 17.46,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4567104": {
+   "id": "4567104",
+   "name": "Will Reichard",
+   "short_name": "Reichard",
+   "position": "K",
+   "nfl_team": "MIN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4567104.png",
+   "fantasy_team": "8",
+   "status": "active",
+   "game": "2026_11_MIN_SF",
+   "projection": {
+    "espn": 10.07,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4612826": {
+   "id": "4612826",
+   "name": "Ladd McConkey",
+   "short_name": "McConkey",
+   "position": "WR",
+   "nfl_team": "LAC",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4612826.png",
+   "fantasy_team": "8",
+   "status": "questionable",
+   "game": "2026_11_NYJ_LAC",
+   "projection": {
+    "espn": 10.75,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "-16002": {
+   "id": "-16002",
+   "name": "Bills D/ST",
+   "short_name": "Bills",
+   "position": "D/ST",
+   "nfl_team": "BUF",
+   "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png",
+   "fantasy_team": "8",
+   "status": "active",
+   "game": "2026_11_MIA_BUF",
+   "projection": {
+    "espn": 7.12,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4036133": {
+   "id": "4036133",
+   "name": "T.J. Hockenson",
+   "short_name": "Hockenson",
+   "position": "TE",
+   "nfl_team": "MIN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4036133.png",
+   "fantasy_team": "8",
+   "status": "active",
+   "game": "2026_11_MIN_SF",
+   "projection": {
+    "espn": 11.69,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4882093": {
+   "id": "4882093",
+   "name": "Bhayshul Tuten",
+   "short_name": "Tuten",
+   "position": "RB",
+   "nfl_team": "JAX",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4882093.png",
+   "fantasy_team": "8",
+   "status": "active",
+   "game": "2026_11_JAX_NYG",
+   "projection": {
+    "espn": 16.9,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4695883": {
+   "id": "4695883",
+   "name": "Jalen Coker",
+   "short_name": "Coker",
+   "position": "WR",
+   "nfl_team": "CAR",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4695883.png",
+   "fantasy_team": "8",
+   "status": "active",
+   "game": "2026_11_BAL_CAR",
+   "projection": {
+    "espn": 8.79,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4360438": {
+   "id": "4360438",
+   "name": "Brandon Aiyuk",
+   "short_name": "Aiyuk",
+   "position": "WR",
+   "nfl_team": "SF",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4360438.png",
+   "fantasy_team": "8",
+   "status": "out",
+   "game": "2026_11_MIN_SF",
+   "projection": {
+    "espn": null,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4360635": {
+   "id": "4360635",
+   "name": "Chig Okonkwo",
+   "short_name": "Okonkwo",
+   "position": "TE",
+   "nfl_team": "WAS",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4360635.png",
+   "fantasy_team": "8",
+   "status": "active",
+   "game": "2026_11_CIN_WAS",
+   "projection": {
+    "espn": 10.06,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4374302": {
+   "id": "4374302",
+   "name": "Amon-Ra St. Brown",
+   "short_name": "Brown",
+   "position": "WR",
+   "nfl_team": "DET",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4374302.png",
+   "fantasy_team": "9",
+   "status": "active",
+   "game": "2026_11_TB_DET",
+   "projection": {
+    "espn": 17.7,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4430737": {
+   "id": "4430737",
+   "name": "Kyren Williams",
+   "short_name": "Williams",
+   "position": "RB",
+   "nfl_team": "LA",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4430737.png",
+   "fantasy_team": "9",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4242355": {
+   "id": "4242355",
+   "name": "Jake Ferguson",
+   "short_name": "Ferguson",
+   "position": "TE",
+   "nfl_team": "DAL",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4242355.png",
+   "fantasy_team": "9",
+   "status": "out",
+   "game": "2026_11_TEN_DAL",
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "2976212": {
+   "id": "2976212",
+   "name": "Stefon Diggs",
+   "short_name": "Diggs",
+   "position": "WR",
+   "nfl_team": "WAS",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/2976212.png",
+   "fantasy_team": "9",
+   "status": "active",
+   "game": "2026_11_CIN_WAS",
+   "projection": {
+    "espn": 12.91,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4371733": {
+   "id": "4371733",
+   "name": "Kenny Gainwell",
+   "short_name": "Gainwell",
+   "position": "RB",
+   "nfl_team": "TB",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4371733.png",
+   "fantasy_team": "9",
+   "status": "active",
+   "game": "2026_11_TB_DET",
+   "projection": {
+    "espn": 8.85,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4426385": {
+   "id": "4426385",
+   "name": "Zach Charbonnet",
+   "short_name": "Charbonnet",
+   "position": "RB",
+   "nfl_team": "SEA",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4426385.png",
+   "fantasy_team": "9",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3043078": {
+   "id": "3043078",
+   "name": "Derrick Henry",
+   "short_name": "Henry",
+   "position": "RB",
+   "nfl_team": "BAL",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3043078.png",
+   "fantasy_team": "9",
+   "status": "active",
+   "game": "2026_11_BAL_CAR",
+   "projection": {
+    "espn": 14.54,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4832800": {
+   "id": "4832800",
+   "name": "Denzel Boston",
+   "short_name": "Boston",
+   "position": "WR",
+   "nfl_team": "CLE",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4832800.png",
+   "fantasy_team": "9",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3150744": {
+   "id": "3150744",
+   "name": "Chase McLaughlin",
+   "short_name": "McLaughlin",
+   "position": "K",
+   "nfl_team": "TB",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3150744.png",
+   "fantasy_team": "9",
+   "status": "active",
+   "game": "2026_11_TB_DET",
+   "projection": {
+    "espn": 9.51,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4428850": {
+   "id": "4428850",
+   "name": "Dontayvion Wicks",
+   "short_name": "Wicks",
+   "position": "WR",
+   "nfl_team": "PHI",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4428850.png",
+   "fantasy_team": "9",
+   "status": "out",
+   "game": "2026_11_PIT_PHI",
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4569603": {
+   "id": "4569603",
+   "name": "Malik Washington",
+   "short_name": "Washington",
+   "position": "WR",
+   "nfl_team": "MIA",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4569603.png",
+   "fantasy_team": "9",
+   "status": "active",
+   "game": "2026_11_MIA_BUF",
+   "projection": {
+    "espn": 7.65,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4242335": {
+   "id": "4242335",
+   "name": "Jonathan Taylor",
+   "short_name": "Taylor",
+   "position": "RB",
+   "nfl_team": "IND",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4242335.png",
+   "fantasy_team": "9",
+   "status": "active",
+   "game": "2026_11_IND_HOU",
+   "projection": {
+    "espn": 16.62,
+    "sleeper": null
+   },
+   "score": 6.7
+  },
+  "4430539": {
+   "id": "4430539",
+   "name": "Brenton Strange",
+   "short_name": "Strange",
+   "position": "TE",
+   "nfl_team": "JAX",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4430539.png",
+   "fantasy_team": "9",
+   "status": "active",
+   "game": "2026_11_JAX_NYG",
+   "projection": {
+    "espn": 8.01,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4363538": {
+   "id": "4363538",
+   "name": "Chad Ryland",
+   "short_name": "Ryland",
+   "position": "K",
+   "nfl_team": "ARI",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4363538.png",
+   "fantasy_team": "9",
+   "status": "active",
+   "game": "2026_11_ARI_KC",
+   "projection": {
+    "espn": 7.11,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4360689": {
+   "id": "4360689",
+   "name": "Tyler Shough",
+   "short_name": "Shough",
+   "position": "QB",
+   "nfl_team": "NO",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4360689.png",
+   "fantasy_team": "9",
+   "status": "active",
+   "game": "2026_11_NO_CHI",
+   "projection": {
+    "espn": 14.9,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4361411": {
+   "id": "4361411",
+   "name": "Pat Freiermuth",
+   "short_name": "Freiermuth",
+   "position": "TE",
+   "nfl_team": "PIT",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4361411.png",
+   "fantasy_team": "9",
+   "status": "active",
+   "game": "2026_11_PIT_PHI",
+   "projection": {
+    "espn": 7.57,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3128429": {
+   "id": "3128429",
+   "name": "Courtland Sutton",
+   "short_name": "Sutton",
+   "position": "WR",
+   "nfl_team": "DEN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3128429.png",
+   "fantasy_team": "9",
+   "status": "active",
+   "game": "2026_11_LV_DEN",
+   "projection": {
+    "espn": 10.33,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "-16020": {
+   "id": "-16020",
+   "name": "Jets D/ST",
+   "short_name": "Jets",
+   "position": "D/ST",
+   "nfl_team": "NYJ",
+   "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/nyj.png",
+   "fantasy_team": "9",
+   "status": "active",
+   "game": "2026_11_NYJ_LAC",
+   "projection": {
+    "espn": 6.17,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3117251": {
+   "id": "3117251",
+   "name": "Christian McCaffrey",
+   "short_name": "McCaffrey",
+   "position": "RB",
+   "nfl_team": "SF",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3117251.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": "2026_11_MIN_SF",
+   "projection": {
+    "espn": 19.81,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4362238": {
+   "id": "4362238",
+   "name": "Chase Brown",
+   "short_name": "Brown",
+   "position": "RB",
+   "nfl_team": "CIN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4362238.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": "2026_11_CIN_WAS",
+   "projection": {
+    "espn": 15.6,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4595348": {
+   "id": "4595348",
+   "name": "Malik Nabers",
+   "short_name": "Nabers",
+   "position": "WR",
+   "nfl_team": "NYG",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4595348.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": "2026_11_JAX_NYG",
+   "projection": {
+    "espn": 16.19,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4427366": {
+   "id": "4427366",
+   "name": "Breece Hall",
+   "short_name": "Hall",
+   "position": "RB",
+   "nfl_team": "NYJ",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4427366.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": "2026_11_NYJ_LAC",
+   "projection": {
+    "espn": 13.07,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4685278": {
+   "id": "4685278",
+   "name": "Luther Burden III",
+   "short_name": "Burden",
+   "position": "WR",
+   "nfl_team": "CHI",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4685278.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": "2026_11_NO_CHI",
+   "projection": {
+    "espn": 15.09,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4430027": {
+   "id": "4430027",
+   "name": "Sam LaPorta",
+   "short_name": "LaPorta",
+   "position": "TE",
+   "nfl_team": "DET",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4430027.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": "2026_11_TB_DET",
+   "projection": {
+    "espn": 9.53,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "2577417": {
+   "id": "2577417",
+   "name": "Dak Prescott",
+   "short_name": "Prescott",
+   "position": "QB",
+   "nfl_team": "DAL",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/2577417.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": "2026_11_TEN_DAL",
+   "projection": {
+    "espn": 21.9,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4360569": {
+   "id": "4360569",
+   "name": "Jordan Mason",
+   "short_name": "Mason",
+   "position": "RB",
+   "nfl_team": "MIN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4360569.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": "2026_11_MIN_SF",
+   "projection": {
+    "espn": 8.57,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4431611": {
+   "id": "4431611",
+   "name": "Caleb Williams",
+   "short_name": "Williams",
+   "position": "QB",
+   "nfl_team": "CHI",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4431611.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": "2026_11_NO_CHI",
+   "projection": {
+    "espn": 18.95,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4432710": {
+   "id": "4432710",
+   "name": "TreVeyon Henderson",
+   "short_name": "Henderson",
+   "position": "RB",
+   "nfl_team": "NE",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4432710.png",
+   "fantasy_team": "10",
+   "status": "injured_reserve",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4258173": {
+   "id": "4258173",
+   "name": "Nico Collins",
+   "short_name": "Collins",
+   "position": "WR",
+   "nfl_team": "HOU",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4258173.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": "2026_11_IND_HOU",
+   "projection": {
+    "espn": 15.75,
+    "sleeper": null
+   },
+   "score": 14.8
+  },
+  "4869645": {
+   "id": "4869645",
+   "name": "Caleb Douglas",
+   "short_name": "Douglas",
+   "position": "WR",
+   "nfl_team": "MIA",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4869645.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": "2026_11_MIA_BUF",
+   "projection": {
+    "espn": 9.67,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4685720": {
+   "id": "4685720",
+   "name": "Bryce Young",
+   "short_name": "Young",
+   "position": "QB",
+   "nfl_team": "CAR",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4685720.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": "2026_11_BAL_CAR",
+   "projection": {
+    "espn": 17.37,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "3046439": {
+   "id": "3046439",
+   "name": "Hunter Henry",
+   "short_name": "Henry",
+   "position": "TE",
+   "nfl_team": "NE",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3046439.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": null,
+   "projection": {
+    "espn": 0.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "-16012": {
+   "id": "-16012",
+   "name": "Chiefs D/ST",
+   "short_name": "Chiefs",
+   "position": "D/ST",
+   "nfl_team": "KC",
+   "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/kc.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": "2026_11_ARI_KC",
+   "projection": {
+    "espn": 7.03,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "5082424": {
+   "id": "5082424",
+   "name": "Dominic Zvada",
+   "short_name": "Zvada",
+   "position": "K",
+   "nfl_team": "NYG",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/5082424.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": "2026_11_JAX_NYG",
+   "projection": {
+    "espn": 9.0,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4696044": {
+   "id": "4696044",
+   "name": "Kaelon Black",
+   "short_name": "Black",
+   "position": "RB",
+   "nfl_team": "SF",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4696044.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": "2026_11_MIN_SF",
+   "projection": {
+    "espn": 6.45,
+    "sleeper": null
+   },
+   "score": null
+  },
+  "4883647": {
+   "id": "4883647",
+   "name": "Elic Ayomanor",
+   "short_name": "Ayomanor",
+   "position": "WR",
+   "nfl_team": "TEN",
+   "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4883647.png",
+   "fantasy_team": "10",
+   "status": "active",
+   "game": "2026_11_TEN_DAL",
+   "projection": {
+    "espn": 9.41,
+    "sleeper": null
+   },
+   "score": null
+  }
+ },
+ "games": {
+  "2026_11_IND_HOU": {
+   "id": "2026_11_IND_HOU",
+   "home": "HOU",
+   "away": "IND",
+   "kickoff": "2026-11-20T01:15:00Z",
+   "venue": "Reliant Stadium",
+   "roof": "open",
+   "line": {
+    "at": "2026-11-20T00:00:19Z",
+    "spread_home": -12.5,
+    "total": 44.0,
+    "implied_home": 28.25,
+    "implied_away": 15.75,
+    "books": 9
+   },
+   "line_history": [
+    {
+     "at": "2026-11-17T08:12:58Z",
+     "spread_home": -12.0,
+     "total": 44.0,
+     "implied_home": 28.0,
+     "implied_away": 16.0,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T10:13:01Z",
+     "spread_home": -12.0,
+     "total": 44.0,
+     "implied_home": 28.0,
+     "implied_away": 16.0,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T15:00:33Z",
+     "spread_home": -12.5,
+     "total": 44.5,
+     "implied_home": 28.5,
+     "implied_away": 16.0,
+     "books": 9
+    },
+    {
+     "at": "2026-11-18T15:00:07Z",
+     "spread_home": -12.5,
+     "total": 44.0,
+     "implied_home": 28.25,
+     "implied_away": 15.75,
+     "books": 9
+    },
+    {
+     "at": "2026-11-19T15:00:09Z",
+     "spread_home": -12.5,
+     "total": 44.0,
+     "implied_home": 28.25,
+     "implied_away": 15.75,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T00:00:19Z",
+     "spread_home": -12.5,
+     "total": 44.0,
+     "implied_home": 28.25,
+     "implied_away": 15.75,
+     "books": 9
+    }
+   ],
+   "news": [],
+   "weather": null,
+   "pace": null,
+   "score": null
+  },
+  "2026_11_MIA_BUF": {
+   "id": "2026_11_MIA_BUF",
+   "home": "BUF",
+   "away": "MIA",
+   "kickoff": "2026-11-22T18:00:00Z",
+   "venue": "Highmark Stadium",
+   "roof": "outdoors",
+   "line": {
+    "at": "2026-11-20T15:00:07Z",
+    "spread_home": -16.5,
+    "total": 44.5,
+    "implied_home": 30.5,
+    "implied_away": 14.0,
+    "books": 9
+   },
+   "line_history": [
+    {
+     "at": "2026-11-17T08:12:58Z",
+     "spread_home": -16.5,
+     "total": 45.5,
+     "implied_home": 31.0,
+     "implied_away": 14.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T10:13:01Z",
+     "spread_home": -16.5,
+     "total": 45.5,
+     "implied_home": 31.0,
+     "implied_away": 14.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T15:00:33Z",
+     "spread_home": -16.5,
+     "total": 45.5,
+     "implied_home": 31.0,
+     "implied_away": 14.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-18T15:00:07Z",
+     "spread_home": -16.5,
+     "total": 45.5,
+     "implied_home": 31.0,
+     "implied_away": 14.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-19T15:00:09Z",
+     "spread_home": -16.5,
+     "total": 45.5,
+     "implied_home": 31.0,
+     "implied_away": 14.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T00:00:19Z",
+     "spread_home": -16.5,
+     "total": 44.5,
+     "implied_home": 30.5,
+     "implied_away": 14.0,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T15:00:07Z",
+     "spread_home": -16.5,
+     "total": 44.5,
+     "implied_home": 30.5,
+     "implied_away": 14.0,
+     "books": 9
+    }
+   ],
+   "news": [],
+   "weather": null,
+   "pace": null,
+   "score": null
+  },
+  "2026_11_BAL_CAR": {
+   "id": "2026_11_BAL_CAR",
+   "home": "CAR",
+   "away": "BAL",
+   "kickoff": "2026-11-22T18:00:00Z",
+   "venue": "Bank of America Stadium",
+   "roof": "outdoors",
+   "line": {
+    "at": "2026-11-20T15:00:07Z",
+    "spread_home": -3.0,
+    "total": 43.5,
+    "implied_home": 23.25,
+    "implied_away": 20.25,
+    "books": 9
+   },
+   "line_history": [
+    {
+     "at": "2026-11-17T08:12:58Z",
+     "spread_home": -2.25,
+     "total": 44.25,
+     "implied_home": 23.25,
+     "implied_away": 21.0,
+     "books": 4
+    },
+    {
+     "at": "2026-11-17T10:13:01Z",
+     "spread_home": -2.25,
+     "total": 43.75,
+     "implied_home": 23.0,
+     "implied_away": 20.75,
+     "books": 4
+    },
+    {
+     "at": "2026-11-17T15:00:33Z",
+     "spread_home": -2.5,
+     "total": 43.5,
+     "implied_home": 23.0,
+     "implied_away": 20.5,
+     "books": 8
+    },
+    {
+     "at": "2026-11-18T15:00:07Z",
+     "spread_home": -2.5,
+     "total": 44.0,
+     "implied_home": 23.25,
+     "implied_away": 20.75,
+     "books": 9
+    },
+    {
+     "at": "2026-11-19T15:00:09Z",
+     "spread_home": -2.5,
+     "total": 43.5,
+     "implied_home": 23.0,
+     "implied_away": 20.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T00:00:19Z",
+     "spread_home": -3.0,
+     "total": 43.5,
+     "implied_home": 23.25,
+     "implied_away": 20.25,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T15:00:07Z",
+     "spread_home": -3.0,
+     "total": 43.5,
+     "implied_home": 23.25,
+     "implied_away": 20.25,
+     "books": 9
+    }
+   ],
+   "news": [],
+   "weather": null,
+   "pace": null,
+   "score": null
+  },
+  "2026_11_NO_CHI": {
+   "id": "2026_11_NO_CHI",
+   "home": "CHI",
+   "away": "NO",
+   "kickoff": "2026-11-22T18:00:00Z",
+   "venue": "Soldier Field",
+   "roof": "outdoors",
+   "line": {
+    "at": "2026-11-20T15:00:07Z",
+    "spread_home": -11.5,
+    "total": 48.5,
+    "implied_home": 30.0,
+    "implied_away": 18.5,
+    "books": 9
+   },
+   "line_history": [
+    {
+     "at": "2026-11-17T08:12:58Z",
+     "spread_home": -11.5,
+     "total": 49.0,
+     "implied_home": 30.25,
+     "implied_away": 18.75,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T10:13:01Z",
+     "spread_home": -11.5,
+     "total": 49.0,
+     "implied_home": 30.25,
+     "implied_away": 18.75,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T15:00:33Z",
+     "spread_home": -11.5,
+     "total": 49.0,
+     "implied_home": 30.25,
+     "implied_away": 18.75,
+     "books": 9
+    },
+    {
+     "at": "2026-11-18T15:00:07Z",
+     "spread_home": -11.5,
+     "total": 48.5,
+     "implied_home": 30.0,
+     "implied_away": 18.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-19T15:00:09Z",
+     "spread_home": -11.5,
+     "total": 48.5,
+     "implied_home": 30.0,
+     "implied_away": 18.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T00:00:19Z",
+     "spread_home": -11.5,
+     "total": 48.5,
+     "implied_home": 30.0,
+     "implied_away": 18.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T15:00:07Z",
+     "spread_home": -11.5,
+     "total": 48.5,
+     "implied_home": 30.0,
+     "implied_away": 18.5,
+     "books": 9
+    }
+   ],
+   "news": [],
+   "weather": null,
+   "pace": null,
+   "score": null
+  },
+  "2026_11_TEN_DAL": {
+   "id": "2026_11_TEN_DAL",
+   "home": "DAL",
+   "away": "TEN",
+   "kickoff": "2026-11-22T18:00:00Z",
+   "venue": "AT&T Stadium",
+   "roof": "closed",
+   "line": {
+    "at": "2026-11-20T15:00:07Z",
+    "spread_home": -8.0,
+    "total": 55.0,
+    "implied_home": 31.5,
+    "implied_away": 23.5,
+    "books": 9
+   },
+   "line_history": [
+    {
+     "at": "2026-11-17T08:12:58Z",
+     "spread_home": -8.0,
+     "total": 54.5,
+     "implied_home": 31.25,
+     "implied_away": 23.25,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T10:13:01Z",
+     "spread_home": -8.0,
+     "total": 54.75,
+     "implied_home": 31.38,
+     "implied_away": 23.38,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T15:00:33Z",
+     "spread_home": -8.0,
+     "total": 54.75,
+     "implied_home": 31.38,
+     "implied_away": 23.38,
+     "books": 9
+    },
+    {
+     "at": "2026-11-18T15:00:07Z",
+     "spread_home": -8.0,
+     "total": 55.0,
+     "implied_home": 31.5,
+     "implied_away": 23.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-19T15:00:09Z",
+     "spread_home": -8.0,
+     "total": 55.0,
+     "implied_home": 31.5,
+     "implied_away": 23.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T00:00:19Z",
+     "spread_home": -8.0,
+     "total": 55.0,
+     "implied_home": 31.5,
+     "implied_away": 23.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T15:00:07Z",
+     "spread_home": -8.0,
+     "total": 55.0,
+     "implied_home": 31.5,
+     "implied_away": 23.5,
+     "books": 9
+    }
+   ],
+   "news": [],
+   "weather": null,
+   "pace": null,
+   "score": null
+  },
+  "2026_11_TB_DET": {
+   "id": "2026_11_TB_DET",
+   "home": "DET",
+   "away": "TB",
+   "kickoff": "2026-11-22T18:00:00Z",
+   "venue": "Ford Field",
+   "roof": "dome",
+   "line": {
+    "at": "2026-11-20T15:00:07Z",
+    "spread_home": -6.0,
+    "total": 45.5,
+    "implied_home": 25.75,
+    "implied_away": 19.75,
+    "books": 9
+   },
+   "line_history": [
+    {
+     "at": "2026-11-17T08:12:58Z",
+     "spread_home": -6.5,
+     "total": 46.5,
+     "implied_home": 26.5,
+     "implied_away": 20.0,
+     "books": 8
+    },
+    {
+     "at": "2026-11-17T10:13:01Z",
+     "spread_home": -6.5,
+     "total": 46.5,
+     "implied_home": 26.5,
+     "implied_away": 20.0,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T15:00:33Z",
+     "spread_home": -6.5,
+     "total": 45.5,
+     "implied_home": 26.0,
+     "implied_away": 19.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-18T15:00:07Z",
+     "spread_home": -7.0,
+     "total": 44.0,
+     "implied_home": 25.5,
+     "implied_away": 18.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-19T15:00:09Z",
+     "spread_home": -7.0,
+     "total": 44.0,
+     "implied_home": 25.5,
+     "implied_away": 18.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T00:00:19Z",
+     "spread_home": -6.5,
+     "total": 45.5,
+     "implied_home": 26.0,
+     "implied_away": 19.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T15:00:07Z",
+     "spread_home": -6.0,
+     "total": 45.5,
+     "implied_home": 25.75,
+     "implied_away": 19.75,
+     "books": 9
+    }
+   ],
+   "news": [
+    {
+     "at": "2026-11-18T02:00:00Z",
+     "team": "TB",
+     "text": "S Antoine Winfield Jr. doesn't practice (ankle)"
+    },
+    {
+     "at": "2026-11-19T21:00:00Z",
+     "team": "TB",
+     "text": "Winfield ruled out; DET back to -6.5"
+    },
+    {
+     "at": "2026-11-20T13:00:00Z",
+     "team": "TB",
+     "text": "CB Josh Hayes ruled out (knee)"
+    }
+   ],
+   "weather": null,
+   "pace": null,
+   "score": null
+  },
+  "2026_11_ARI_KC": {
+   "id": "2026_11_ARI_KC",
+   "home": "KC",
+   "away": "ARI",
+   "kickoff": "2026-11-22T18:00:00Z",
+   "venue": "GEHA Field at Arrowhead Stadium",
+   "roof": "outdoors",
+   "line": {
+    "at": "2026-11-20T15:00:07Z",
+    "spread_home": -16.5,
+    "total": 41.0,
+    "implied_home": 28.75,
+    "implied_away": 12.25,
+    "books": 9
+   },
+   "line_history": [
+    {
+     "at": "2026-11-17T08:12:58Z",
+     "spread_home": -16.5,
+     "total": 41.0,
+     "implied_home": 28.75,
+     "implied_away": 12.25,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T10:13:01Z",
+     "spread_home": -16.5,
+     "total": 41.0,
+     "implied_home": 28.75,
+     "implied_away": 12.25,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T15:00:33Z",
+     "spread_home": -16.5,
+     "total": 41.0,
+     "implied_home": 28.75,
+     "implied_away": 12.25,
+     "books": 9
+    },
+    {
+     "at": "2026-11-18T15:00:07Z",
+     "spread_home": -16.0,
+     "total": 41.5,
+     "implied_home": 28.75,
+     "implied_away": 12.75,
+     "books": 9
+    },
+    {
+     "at": "2026-11-19T15:00:09Z",
+     "spread_home": -16.0,
+     "total": 41.0,
+     "implied_home": 28.5,
+     "implied_away": 12.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T00:00:19Z",
+     "spread_home": -16.5,
+     "total": 41.0,
+     "implied_home": 28.75,
+     "implied_away": 12.25,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T15:00:07Z",
+     "spread_home": -16.5,
+     "total": 41.0,
+     "implied_home": 28.75,
+     "implied_away": 12.25,
+     "books": 9
+    }
+   ],
+   "news": [],
+   "weather": null,
+   "pace": null,
+   "score": null
+  },
+  "2026_11_PIT_PHI": {
+   "id": "2026_11_PIT_PHI",
+   "home": "PHI",
+   "away": "PIT",
+   "kickoff": "2026-11-22T18:00:00Z",
+   "venue": "Lincoln Financial Field",
+   "roof": "outdoors",
+   "line": {
+    "at": "2026-11-20T15:00:07Z",
+    "spread_home": 4.5,
+    "total": 38.0,
+    "implied_home": 16.75,
+    "implied_away": 21.25,
+    "books": 9
+   },
+   "line_history": [
+    {
+     "at": "2026-11-17T08:12:58Z",
+     "spread_home": 4.5,
+     "total": 38.5,
+     "implied_home": 17.0,
+     "implied_away": 21.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T10:13:01Z",
+     "spread_home": 4.5,
+     "total": 38.5,
+     "implied_home": 17.0,
+     "implied_away": 21.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T15:00:33Z",
+     "spread_home": 4.5,
+     "total": 38.5,
+     "implied_home": 17.0,
+     "implied_away": 21.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-18T15:00:07Z",
+     "spread_home": 4.5,
+     "total": 38.5,
+     "implied_home": 17.0,
+     "implied_away": 21.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-19T15:00:09Z",
+     "spread_home": 4.5,
+     "total": 37.5,
+     "implied_home": 16.5,
+     "implied_away": 21.0,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T00:00:19Z",
+     "spread_home": 4.5,
+     "total": 38.0,
+     "implied_home": 16.75,
+     "implied_away": 21.25,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T15:00:07Z",
+     "spread_home": 4.5,
+     "total": 38.0,
+     "implied_home": 16.75,
+     "implied_away": 21.25,
+     "books": 9
+    }
+   ],
+   "news": [
+    {
+     "at": "2026-11-19T02:00:00Z",
+     "team": "PIT",
+     "text": "LB Nick Herbig doesn't practice (hip); later questionable"
+    },
+    {
+     "at": "2026-11-19T14:00:00Z",
+     "team": "PHI",
+     "text": "WR Dontayvion Wicks ruled out"
+    },
+    {
+     "at": "2026-11-20T20:00:00Z",
+     "team": null,
+     "text": "Final report: PIT lists 6 questionable; PHI LB Zack Baun out"
+    },
+    {
+     "at": "2026-11-21T08:00:00Z",
+     "team": null,
+     "text": "Forecast: rain likely from 1p CT Sunday"
+    }
+   ],
+   "weather": {
+    "pulled_at": "2026-11-21T08:28:00Z",
+    "hours": [
+     {
+      "at": "2026-11-22T17:00:00Z",
+      "temp_f": 60,
+      "wind_mph": 7,
+      "gust_mph": 17,
+      "precip_pct": 14
+     },
+     {
+      "at": "2026-11-22T18:00:00Z",
+      "temp_f": 60,
+      "wind_mph": 8,
+      "gust_mph": 18,
+      "precip_pct": 18
+     },
+     {
+      "at": "2026-11-22T19:00:00Z",
+      "temp_f": 61,
+      "wind_mph": 7,
+      "gust_mph": 15,
+      "precip_pct": 80
+     },
+     {
+      "at": "2026-11-22T20:00:00Z",
+      "temp_f": 61,
+      "wind_mph": 6,
+      "gust_mph": 14,
+      "precip_pct": 80
+     },
+     {
+      "at": "2026-11-22T21:00:00Z",
+      "temp_f": 60,
+      "wind_mph": 6,
+      "gust_mph": 15,
+      "precip_pct": 80
+     }
+    ]
+   },
+   "pace": {
+    "basis": "2024 (stand-in)",
+    "teams": {
+     "PIT": {
+      "plays": 62.7,
+      "plays_rank": 11,
+      "pass_over_expected": -6.4,
+      "pass_over_expected_rank": 26
+     },
+     "PHI": {
+      "plays": 64.3,
+      "plays_rank": 4,
+      "pass_over_expected": -8.8,
+      "pass_over_expected_rank": 32
+     }
+    }
+   },
+   "score": null
+  },
+  "2026_11_NYJ_LAC": {
+   "id": "2026_11_NYJ_LAC",
+   "home": "LAC",
+   "away": "NYJ",
+   "kickoff": "2026-11-22T21:05:00Z",
+   "venue": "SoFi Stadium",
+   "roof": "dome",
+   "line": {
+    "at": "2026-11-20T15:00:07Z",
+    "spread_home": -3.0,
+    "total": 42.0,
+    "implied_home": 22.5,
+    "implied_away": 19.5,
+    "books": 9
+   },
+   "line_history": [
+    {
+     "at": "2026-11-17T08:12:58Z",
+     "spread_home": -3.0,
+     "total": 40.5,
+     "implied_home": 21.75,
+     "implied_away": 18.75,
+     "books": 5
+    },
+    {
+     "at": "2026-11-17T10:13:01Z",
+     "spread_home": -3.0,
+     "total": 40.5,
+     "implied_home": 21.75,
+     "implied_away": 18.75,
+     "books": 4
+    },
+    {
+     "at": "2026-11-17T15:00:33Z",
+     "spread_home": -3.5,
+     "total": 40.5,
+     "implied_home": 22.0,
+     "implied_away": 18.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-18T15:00:07Z",
+     "spread_home": -3.5,
+     "total": 41.0,
+     "implied_home": 22.25,
+     "implied_away": 18.75,
+     "books": 9
+    },
+    {
+     "at": "2026-11-19T15:00:09Z",
+     "spread_home": -3.0,
+     "total": 42.0,
+     "implied_home": 22.5,
+     "implied_away": 19.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T00:00:19Z",
+     "spread_home": -3.0,
+     "total": 42.0,
+     "implied_home": 22.5,
+     "implied_away": 19.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T15:00:07Z",
+     "spread_home": -3.0,
+     "total": 42.0,
+     "implied_home": 22.5,
+     "implied_away": 19.5,
+     "books": 9
+    }
+   ],
+   "news": [],
+   "weather": null,
+   "pace": null,
+   "score": null
+  },
+  "2026_11_LV_DEN": {
+   "id": "2026_11_LV_DEN",
+   "home": "DEN",
+   "away": "LV",
+   "kickoff": "2026-11-22T21:25:00Z",
+   "venue": "Empower Field at Mile High",
+   "roof": "outdoors",
+   "line": {
+    "at": "2026-11-20T15:00:07Z",
+    "spread_home": -10.0,
+    "total": 40.5,
+    "implied_home": 25.25,
+    "implied_away": 15.25,
+    "books": 9
+   },
+   "line_history": [
+    {
+     "at": "2026-11-17T08:12:58Z",
+     "spread_home": -10.0,
+     "total": 40.0,
+     "implied_home": 25.0,
+     "implied_away": 15.0,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T10:13:01Z",
+     "spread_home": -10.0,
+     "total": 40.0,
+     "implied_home": 25.0,
+     "implied_away": 15.0,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T15:00:33Z",
+     "spread_home": -10.0,
+     "total": 40.0,
+     "implied_home": 25.0,
+     "implied_away": 15.0,
+     "books": 9
+    },
+    {
+     "at": "2026-11-18T15:00:07Z",
+     "spread_home": -10.0,
+     "total": 40.5,
+     "implied_home": 25.25,
+     "implied_away": 15.25,
+     "books": 9
+    },
+    {
+     "at": "2026-11-19T15:00:09Z",
+     "spread_home": -10.0,
+     "total": 40.5,
+     "implied_home": 25.25,
+     "implied_away": 15.25,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T00:00:19Z",
+     "spread_home": -10.0,
+     "total": 40.5,
+     "implied_home": 25.25,
+     "implied_away": 15.25,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T15:00:07Z",
+     "spread_home": -10.0,
+     "total": 40.5,
+     "implied_home": 25.25,
+     "implied_away": 15.25,
+     "books": 9
+    }
+   ],
+   "news": [],
+   "weather": null,
+   "pace": null,
+   "score": null
+  },
+  "2026_11_JAX_NYG": {
+   "id": "2026_11_JAX_NYG",
+   "home": "NYG",
+   "away": "JAX",
+   "kickoff": "2026-11-22T21:25:00Z",
+   "venue": "MetLife Stadium",
+   "roof": "outdoors",
+   "line": {
+    "at": "2026-11-20T15:00:07Z",
+    "spread_home": 6.0,
+    "total": 46.5,
+    "implied_home": 20.25,
+    "implied_away": 26.25,
+    "books": 9
+   },
+   "line_history": [
+    {
+     "at": "2026-11-17T08:12:58Z",
+     "spread_home": 5.5,
+     "total": 46.5,
+     "implied_home": 20.5,
+     "implied_away": 26.0,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T10:13:01Z",
+     "spread_home": 5.5,
+     "total": 46.5,
+     "implied_home": 20.5,
+     "implied_away": 26.0,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T15:00:33Z",
+     "spread_home": 5.5,
+     "total": 46.5,
+     "implied_home": 20.5,
+     "implied_away": 26.0,
+     "books": 9
+    },
+    {
+     "at": "2026-11-18T15:00:07Z",
+     "spread_home": 6.0,
+     "total": 46.5,
+     "implied_home": 20.25,
+     "implied_away": 26.25,
+     "books": 9
+    },
+    {
+     "at": "2026-11-19T15:00:09Z",
+     "spread_home": 6.0,
+     "total": 46.5,
+     "implied_home": 20.25,
+     "implied_away": 26.25,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T00:00:19Z",
+     "spread_home": 6.0,
+     "total": 46.5,
+     "implied_home": 20.25,
+     "implied_away": 26.25,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T15:00:07Z",
+     "spread_home": 6.0,
+     "total": 46.5,
+     "implied_home": 20.25,
+     "implied_away": 26.25,
+     "books": 9
+    }
+   ],
+   "news": [],
+   "weather": null,
+   "pace": null,
+   "score": null
+  },
+  "2026_11_MIN_SF": {
+   "id": "2026_11_MIN_SF",
+   "home": "SF",
+   "away": "MIN",
+   "kickoff": "2026-11-23T01:20:00Z",
+   "venue": "Estadio Banorte",
+   "roof": "outdoors",
+   "line": {
+    "at": "2026-11-20T15:00:07Z",
+    "spread_home": -3.0,
+    "total": 46.5,
+    "implied_home": 24.75,
+    "implied_away": 21.75,
+    "books": 9
+   },
+   "line_history": [
+    {
+     "at": "2026-11-17T08:12:58Z",
+     "spread_home": -3.0,
+     "total": 46.5,
+     "implied_home": 24.75,
+     "implied_away": 21.75,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T10:13:01Z",
+     "spread_home": -3.0,
+     "total": 46.5,
+     "implied_home": 24.75,
+     "implied_away": 21.75,
+     "books": 9
+    },
+    {
+     "at": "2026-11-17T15:00:33Z",
+     "spread_home": -3.0,
+     "total": 46.5,
+     "implied_home": 24.75,
+     "implied_away": 21.75,
+     "books": 9
+    },
+    {
+     "at": "2026-11-18T15:00:07Z",
+     "spread_home": -3.0,
+     "total": 46.0,
+     "implied_home": 24.5,
+     "implied_away": 21.5,
+     "books": 9
+    },
+    {
+     "at": "2026-11-19T15:00:09Z",
+     "spread_home": -3.0,
+     "total": 46.5,
+     "implied_home": 24.75,
+     "implied_away": 21.75,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T00:00:19Z",
+     "spread_home": -3.0,
+     "total": 46.5,
+     "implied_home": 24.75,
+     "implied_away": 21.75,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T15:00:07Z",
+     "spread_home": -3.0,
+     "total": 46.5,
+     "implied_home": 24.75,
+     "implied_away": 21.75,
+     "books": 9
+    }
+   ],
+   "news": [],
+   "weather": null,
+   "pace": null,
+   "score": null
+  },
+  "2026_11_CIN_WAS": {
+   "id": "2026_11_CIN_WAS",
+   "home": "WAS",
+   "away": "CIN",
+   "kickoff": "2026-11-24T01:15:00Z",
+   "venue": "Northwest Stadium",
+   "roof": "outdoors",
+   "line": {
+    "at": "2026-11-20T15:00:07Z",
+    "spread_home": 6.5,
+    "total": 54.0,
+    "implied_home": 23.75,
+    "implied_away": 30.25,
+    "books": 9
+   },
+   "line_history": [
+    {
+     "at": "2026-11-17T08:12:58Z",
+     "spread_home": 6.5,
+     "total": 52.5,
+     "implied_home": 23.0,
+     "implied_away": 29.5,
+     "books": 8
+    },
+    {
+     "at": "2026-11-17T10:13:01Z",
+     "spread_home": 6.5,
+     "total": 52.5,
+     "implied_home": 23.0,
+     "implied_away": 29.5,
+     "books": 8
+    },
+    {
+     "at": "2026-11-17T15:00:33Z",
+     "spread_home": 6.5,
+     "total": 52.75,
+     "implied_home": 23.12,
+     "implied_away": 29.62,
+     "books": 8
+    },
+    {
+     "at": "2026-11-18T15:00:07Z",
+     "spread_home": 6.5,
+     "total": 54.0,
+     "implied_home": 23.75,
+     "implied_away": 30.25,
+     "books": 9
+    },
+    {
+     "at": "2026-11-19T15:00:09Z",
+     "spread_home": 6.5,
+     "total": 54.0,
+     "implied_home": 23.75,
+     "implied_away": 30.25,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T00:00:19Z",
+     "spread_home": 6.0,
+     "total": 54.0,
+     "implied_home": 24.0,
+     "implied_away": 30.0,
+     "books": 9
+    },
+    {
+     "at": "2026-11-20T15:00:07Z",
+     "spread_home": 6.5,
+     "total": 54.0,
+     "implied_home": 23.75,
+     "implied_away": 30.25,
+     "books": 9
+    }
+   ],
+   "news": [],
+   "weather": null,
+   "pace": null,
+   "score": null
+  }
+ },
+ "calls": [
+  {
+   "id": "w11-flex-smith-jameson",
+   "kind": "start_sit",
+   "slot": "FLEX",
+   "position": "WR",
+   "players": [
+    "4241478",
+    "4426388"
+   ],
+   "lock": "2026-11-22T17:00:00Z",
+   "state": "call",
+   "espn": [
+    13.27,
+    11.16
+   ],
+   "film_room": [
+    13.36,
+    11.25
+   ],
+   "pick": "4241478",
+   "edge": 2.11,
+   "settle": null,
+   "signals": [
+    {
+     "key": "q_tag",
+     "name": "Health",
+     "tag": "in_call",
+     "points": 0.0,
+     "reason": "Neither is tagged; both practiced in full by Friday.",
+     "evidence": "Week 11 reports · final Friday",
+     "page": null
+    },
+    {
+     "key": "fp_gap",
+     "name": "FantasyPros consensus",
+     "tag": "in_call",
+     "points": null,
+     "reason": "Not out yet: read Sunday about 1p ET, before the lock.",
+     "evidence": "0.64 a point of gap · fit 2018-2024",
+     "page": null
+    },
+    {
+     "key": "matchup",
+     "name": "Matchup",
+     "tag": "context",
+     "points": -0.39,
+     "reason": "Pittsburgh holds WRs 2.0 a game under usual; Tampa Bay gives up 3.3 over.",
+     "evidence": "17 games · shrunk ×0.22 · 2024 stand-in",
+     "page": "matchup"
+    },
+    {
+     "key": "implied",
+     "name": "Game line",
+     "tag": "context",
+     "points": null,
+     "reason": "Detroit is expected to score 25.75, Philadelphia 16.75.",
+     "evidence": "Tested: added nothing for WRs (2022-24)",
+     "page": "game_line"
+    },
+    {
+     "key": "props",
+     "name": "Props",
+     "tag": "tested",
+     "points": -0.03,
+     "reason": "The books' lines add up to 12.14 for Smith and 12.17 for Jameson.",
+     "evidence": "Sample week · props not bought",
+     "page": "props"
+    },
+    {
+     "key": "weather",
+     "name": "Weather",
+     "tag": "context",
+     "points": null,
+     "reason": "Rain likely in Philadelphia from 1p CT, light wind; Detroit plays under a roof.",
+     "evidence": "Open-Meteo, pulled Sat 2:28a CT",
+     "page": "game"
+    }
+   ],
+   "result": null
+  },
+  {
+   "id": "w11-health-white",
+   "kind": "health",
+   "slot": "BE",
+   "position": "RB",
+   "players": [
+    "4697815"
+   ],
+   "lock": "2026-11-24T00:15:00Z",
+   "state": "questionable",
+   "espn": [
+    7.71
+   ],
+   "film_room": [
+    7.22
+   ],
+   "pick": null,
+   "edge": null,
+   "settle": "His final report comes Saturday afternoon (a Monday game); inactives Monday 5:45p CT.",
+   "signals": [
+    {
+     "key": "q_tag",
+     "name": "Questionable",
+     "tag": "in_call",
+     "points": -0.49,
+     "reason": "Q-tagged RBs played 70.4% of the time and scored -1.42 vs ESPN when they did.",
+     "evidence": "767 Q RBs, 2018-2024",
+     "page": "injury"
+    }
+   ],
+   "result": null
+  }
+ ],
+ "history": {
+  "questionable": {
+   "RB": {
+    "seasons": "2018-2024",
+    "tagged": 767,
+    "active_pct": 70.4,
+    "played": 368,
+    "vs_espn": -1.42,
+    "vs_espn_ci": [
+     -2.12,
+     -0.72
+    ]
+   }
+  }
+ },
+ "league_map": {
+  "seasons": [
+   2026
+  ],
+  "spots": {
+   "5": [
+    215,
+    400
+   ],
+   "8": [
+    338,
+    288
+   ],
+   "3": [
+    96,
+    286
+   ],
+   "6": [
+    334,
+    520
+   ],
+   "1": [
+    98,
+    548
+   ],
+   "7": [
+    226,
+    192
+   ],
+   "4": [
+    56,
+    414
+   ],
+   "9": [
+    378,
+    406
+   ],
+   "10": [
+    196,
+    640
+   ],
+   "2": [
+    98,
+    168
+   ]
+  },
+  "trades": [
+   {
+    "season": 2026,
+    "week": 1,
+    "teams": [
+     "1",
+     "6"
+    ],
+    "sent": [
+     [
+      "D. Smith",
+      "O. Hampton"
+     ],
+     []
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 1,
+    "teams": [
+     "5",
+     "8"
+    ],
+    "sent": [
+     [
+      "R. Stevenson",
+      "H. Fannin Jr."
+     ],
+     [
+      "T. Warren",
+      "C. Lamb"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 1,
+    "teams": [
+     "3",
+     "5"
+    ],
+    "sent": [
+     [
+      "C. Tate",
+      "Q. Judkins"
+     ],
+     [
+      "G. Pickens"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 1,
+    "teams": [
+     "6",
+     "8"
+    ],
+    "sent": [
+     [
+      "T. Etienne Jr.",
+      "A.J. Brown"
+     ],
+     [
+      "T. Higgins"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 1,
+    "teams": [
+     "1",
+     "5"
+    ],
+    "sent": [
+     [],
+     [
+      "C. Godwin Jr.",
+      "J. Cook III",
+      "T. Henderson"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 1,
+    "teams": [
+     "5",
+     "6"
+    ],
+    "sent": [
+     [
+      "B. Thomas Jr."
+     ],
+     [
+      "DK Metcalf",
+      "D. Stribling"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 2,
+    "teams": [
+     "1",
+     "5"
+    ],
+    "sent": [
+     [],
+     [
+      "O. Hampton"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 2,
+    "teams": [
+     "5",
+     "10"
+    ],
+    "sent": [
+     [
+      "C. Watson"
+     ],
+     [
+      "T. Henderson",
+      "N. Collins"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 2,
+    "teams": [
+     "1",
+     "10"
+    ],
+    "sent": [
+     [
+      "J. Williams"
+     ],
+     []
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 3,
+    "teams": [
+     "5",
+     "8"
+    ],
+    "sent": [
+     [
+      "T. Warren"
+     ],
+     [
+      "H. Fannin Jr."
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 3,
+    "teams": [
+     "8",
+     "9"
+    ],
+    "sent": [
+     [
+      "A. Jeanty"
+     ],
+     [
+      "D. Henry"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 4,
+    "teams": [
+     "5",
+     "7"
+    ],
+    "sent": [
+     [
+      "D. Moore"
+     ],
+     [
+      "J. Jefferson"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 4,
+    "teams": [
+     "3",
+     "8"
+    ],
+    "sent": [
+     [
+      "J. Johnson"
+     ],
+     [
+      "M. Harrison Jr."
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 4,
+    "teams": [
+     "3",
+     "5"
+    ],
+    "sent": [
+     [
+      "G. Pickens",
+      "J. Love"
+     ],
+     [
+      "J. Taylor"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 5,
+    "teams": [
+     "5",
+     "8"
+    ],
+    "sent": [
+     [
+      "J. Hurts",
+      "M. Harrison Jr.",
+      "A. Pierce"
+     ],
+     [
+      "J. Daniels",
+      "B. Allen"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 5,
+    "teams": [
+     "5",
+     "7"
+    ],
+    "sent": [
+     [
+      "J. Jefferson"
+     ],
+     [
+      "D. Moore"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 5,
+    "teams": [
+     "5",
+     "9"
+    ],
+    "sent": [
+     [
+      "B. Irving",
+      "D. London"
+     ],
+     [
+      "J. Taylor"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 6,
+    "teams": [
+     "3",
+     "7"
+    ],
+    "sent": [
+     [
+      "T. Allgeier"
+     ],
+     []
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 6,
+    "teams": [
+     "7",
+     "9"
+    ],
+    "sent": [
+     [
+      "K. Shakir"
+     ],
+     []
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 6,
+    "teams": [
+     "6",
+     "8"
+    ],
+    "sent": [
+     [],
+     [
+      "K. Miller"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 7,
+    "teams": [
+     "5",
+     "6"
+    ],
+    "sent": [
+     [
+      "S. Barkley"
+     ],
+     [
+      "J. Cook III",
+      "M. Harrison Jr."
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 7,
+    "teams": [
+     "3",
+     "6"
+    ],
+    "sent": [
+     [
+      "E. Egbuka"
+     ],
+     [
+      "G. Pickens"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 7,
+    "teams": [
+     "6",
+     "8"
+    ],
+    "sent": [
+     [],
+     [
+      "B. Tuten"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 7,
+    "teams": [
+     "5",
+     "8"
+    ],
+    "sent": [
+     [
+      "B. Corum",
+      "A. Jeanty",
+      "D. Adams"
+     ],
+     [
+      "B. Irving"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 8,
+    "teams": [
+     "4",
+     "5"
+    ],
+    "sent": [
+     [
+      "A. Jeanty",
+      "C. Watson"
+     ],
+     [
+      "J. Jacobs",
+      "P. Washington"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 8,
+    "teams": [
+     "3",
+     "4"
+    ],
+    "sent": [
+     [
+      "R. Rice"
+     ],
+     []
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 8,
+    "teams": [
+     "3",
+     "5"
+    ],
+    "sent": [
+     [
+      "J. Goff"
+     ],
+     [
+      "L. Jackson",
+      "R. Odunze"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 8,
+    "teams": [
+     "4",
+     "8"
+    ],
+    "sent": [
+     [
+      "O. Cooper Jr."
+     ],
+     []
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 8,
+    "teams": [
+     "5",
+     "8"
+    ],
+    "sent": [
+     [],
+     [
+      "B. Corum"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 9,
+    "teams": [
+     "4",
+     "5"
+    ],
+    "sent": [
+     [
+      "J. Jacobs",
+      "D. Adams"
+     ],
+     [
+      "J. Love",
+      "A. Jeanty"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 9,
+    "teams": [
+     "5",
+     "6"
+    ],
+    "sent": [
+     [
+      "O. Gordon II",
+      "G. Pickens",
+      "A.J. Brown"
+     ],
+     [
+      "J. Jefferson",
+      "P. Washington"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 9,
+    "teams": [
+     "3",
+     "8"
+    ],
+    "sent": [
+     [
+      "T.J. Hockenson",
+      "Jaguars D/ST"
+     ],
+     [
+      "W. Reichard",
+      "G. Bernard"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 9,
+    "teams": [
+     "8",
+     "10"
+    ],
+    "sent": [
+     [
+      "J. Dobbins"
+     ],
+     []
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 9,
+    "teams": [
+     "3",
+     "5"
+    ],
+    "sent": [
+     [
+      "D. London",
+      "R. Odunze"
+     ],
+     [
+      "M. Evans"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 9,
+    "teams": [
+     "6",
+     "8"
+    ],
+    "sent": [
+     [
+      "B. Corum"
+     ],
+     []
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 9,
+    "teams": [
+     "2",
+     "5"
+    ],
+    "sent": [
+     [],
+     [
+      "I. Likely"
+     ]
+    ]
+   },
+   {
+    "season": 2026,
+    "week": 9,
+    "teams": [
+     "2",
+     "3"
+    ],
+    "sent": [
+     [
+      "Q. Judkins"
+     ],
+     []
+    ]
+   }
+  ],
+  "managers": {
+   "2": {
+    "vs_me": {
+     "wins": 2,
+     "losses": 0,
+     "ties": 0
+    },
+    "games_vs_me": [
+     {
+      "season": 2025,
+      "week": 14,
+      "result": "W",
+      "mine": 121.2,
+      "theirs": 102.4
+     },
+     {
+      "season": 2026,
+      "week": 3,
+      "result": "W",
+      "mine": 146.7,
+      "theirs": 108.2
+     }
+    ],
+    "trades": 2,
+    "positions_in": {
+     "RB": 1
+    },
+    "positions_out": {
+     "TE": 1
+    },
+    "weak_positions": [
+     {
+      "position": "RB",
+      "gap": -3.5
+     }
+    ]
+   },
+   "3": {
+    "vs_me": {
+     "wins": 1,
+     "losses": 2,
+     "ties": 0
+    },
+    "games_vs_me": [
+     {
+      "season": 2025,
+      "week": 4,
+      "result": "L",
+      "mine": 108.9,
+      "theirs": 208.5
+     },
+     {
+      "season": 2025,
+      "week": 13,
+      "result": "L",
+      "mine": 111.4,
+      "theirs": 118.9
+     },
+     {
+      "season": 2026,
+      "week": 6,
+      "result": "W",
+      "mine": 149.0,
+      "theirs": 93.1
+     }
+    ],
+    "trades": 10,
+    "positions_in": {
+     "WR": 6,
+     "RB": 3,
+     "TE": 2,
+     "QB": 1,
+     "D/ST": 1
+    },
+    "positions_out": {
+     "WR": 6,
+     "RB": 2,
+     "QB": 1,
+     "K": 1
+    },
+    "weak_positions": [
+     {
+      "position": "RB",
+      "gap": -6.8
+     },
+     {
+      "position": "QB",
+      "gap": -1.4
+     }
+    ]
+   },
+   "4": {
+    "vs_me": {
+     "wins": 1,
+     "losses": 0,
+     "ties": 0
+    },
+    "games_vs_me": [
+     {
+      "season": 2026,
+      "week": 2,
+      "result": "W",
+      "mine": 147.0,
+      "theirs": 104.5
+     }
+    ],
+    "trades": 4,
+    "positions_in": {
+     "RB": 2,
+     "WR": 3
+    },
+    "positions_out": {
+     "RB": 2,
+     "WR": 2,
+     "QB": 1
+    },
+    "weak_positions": [
+     {
+      "position": "RB",
+      "gap": -3.5
+     },
+     {
+      "position": "TE",
+      "gap": -2.0
+     }
+    ]
+   },
+   "5": {
+    "vs_me": {
+     "wins": 1,
+     "losses": 1,
+     "ties": 0
+    },
+    "games_vs_me": [
+     {
+      "season": 2025,
+      "week": 1,
+      "result": "L",
+      "mine": 102.2,
+      "theirs": 113.7
+     },
+     {
+      "season": 2026,
+      "week": 9,
+      "result": "W",
+      "mine": 132.8,
+      "theirs": 110.0
+     }
+    ],
+    "trades": 21,
+    "positions_in": {
+     "RB": 12,
+     "TE": 3,
+     "WR": 15,
+     "QB": 3
+    },
+    "positions_out": {
+     "TE": 2,
+     "WR": 15,
+     "RB": 10,
+     "QB": 2
+    },
+    "weak_positions": [
+     {
+      "position": "WR",
+      "gap": -8.9
+     },
+     {
+      "position": "QB",
+      "gap": -2.8
+     }
+    ]
+   },
+   "6": {
+    "vs_me": {
+     "wins": 2,
+     "losses": 1,
+     "ties": 0
+    },
+    "games_vs_me": [
+     {
+      "season": 2025,
+      "week": 6,
+      "result": "W",
+      "mine": 172.3,
+      "theirs": 87.1
+     },
+     {
+      "season": 2025,
+      "week": 8,
+      "result": "L",
+      "mine": 114.2,
+      "theirs": 130.6
+     },
+     {
+      "season": 2026,
+      "week": 7,
+      "result": "W",
+      "mine": 143.0,
+      "theirs": 137.0
+     }
+    ],
+    "trades": 9,
+    "positions_in": {
+     "RB": 3,
+     "WR": 7
+    },
+    "positions_out": {
+     "WR": 6,
+     "RB": 5
+    },
+    "weak_positions": [
+     {
+      "position": "QB",
+      "gap": -1.2
+     }
+    ]
+   },
+   "7": {
+    "vs_me": {
+     "wins": 0,
+     "losses": 3,
+     "ties": 0
+    },
+    "games_vs_me": [
+     {
+      "season": 2025,
+      "week": 5,
+      "result": "L",
+      "mine": 123.9,
+      "theirs": 149.9
+     },
+     {
+      "season": 2025,
+      "week": 7,
+      "result": "L",
+      "mine": 102.5,
+      "theirs": 195.1
+     },
+     {
+      "season": 2026,
+      "week": 5,
+      "result": "L",
+      "mine": 122.5,
+      "theirs": 180.8
+     }
+    ],
+    "trades": 4,
+    "positions_in": {
+     "WR": 3
+    },
+    "positions_out": {
+     "WR": 2,
+     "RB": 1
+    },
+    "weak_positions": [
+     {
+      "position": "RB",
+      "gap": -7.6
+     }
+    ]
+   },
+   "8": {
+    "vs_me": {
+     "wins": 1,
+     "losses": 1,
+     "ties": 0
+    },
+    "games_vs_me": [
+     {
+      "season": 2025,
+      "week": 12,
+      "result": "L",
+      "mine": 115.1,
+      "theirs": 184.4
+     },
+     {
+      "season": 2026,
+      "week": 1,
+      "result": "W",
+      "mine": 158.8,
+      "theirs": 157.7
+     }
+    ],
+    "trades": 14,
+    "positions_in": {
+     "TE": 2,
+     "WR": 4,
+     "RB": 7,
+     "QB": 1,
+     "K": 1
+    },
+    "positions_out": {
+     "RB": 6,
+     "TE": 4,
+     "WR": 5,
+     "QB": 1,
+     "D/ST": 1
+    },
+    "weak_positions": [
+     {
+      "position": "TE",
+      "gap": -1.3
+     },
+     {
+      "position": "QB",
+      "gap": -0.1
+     }
+    ]
+   },
+   "9": {
+    "vs_me": {
+     "wins": 2,
+     "losses": 1,
+     "ties": 0
+    },
+    "games_vs_me": [
+     {
+      "season": 2025,
+      "week": 2,
+      "result": "L",
+      "mine": 137.8,
+      "theirs": 155.6
+     },
+     {
+      "season": 2025,
+      "week": 11,
+      "result": "W",
+      "mine": 123.1,
+      "theirs": 68.0
+     },
+     {
+      "season": 2025,
+      "week": 16,
+      "result": "W",
+      "mine": 117.7,
+      "theirs": 93.1
+     }
+    ],
+    "trades": 3,
+    "positions_in": {
+     "RB": 2
+    },
+    "positions_out": {
+     "RB": 2,
+     "WR": 2
+    },
+    "weak_positions": [
+     {
+      "position": "QB",
+      "gap": -5.8
+     },
+     {
+      "position": "TE",
+      "gap": -1.8
+     }
+    ]
+   },
+   "10": {
+    "vs_me": {
+     "wins": 6,
+     "losses": 0,
+     "ties": 0
+    },
+    "games_vs_me": [
+     {
+      "season": 2025,
+      "week": 3,
+      "result": "W",
+      "mine": 143.6,
+      "theirs": 103.8
+     },
+     {
+      "season": 2025,
+      "week": 10,
+      "result": "W",
+      "mine": 185.1,
+      "theirs": 132.8
+     },
+     {
+      "season": 2025,
+      "week": 15,
+      "result": "W",
+      "mine": 158.6,
+      "theirs": 129.6
+     },
+     {
+      "season": 2025,
+      "week": 17,
+      "result": "W",
+      "mine": 124.7,
+      "theirs": 79.7
+     },
+     {
+      "season": 2026,
+      "week": 4,
+      "result": "W",
+      "mine": 168.7,
+      "theirs": 164.6
+     },
+     {
+      "season": 2026,
+      "week": 8,
+      "result": "W",
+      "mine": 134.4,
+      "theirs": 83.6
+     }
+    ],
+    "trades": 3,
+    "positions_in": {
+     "RB": 1,
+     "WR": 1
+    },
+    "positions_out": {
+     "WR": 1,
+     "RB": 2
+    },
+    "weak_positions": [
+     {
+      "position": "WR",
+      "gap": -0.3
+     },
+     {
+      "position": "TE",
+      "gap": -0.0
+     }
+    ]
+   }
+  }
+ },
+ "provenance": [
+  {
+   "about": "teams, lineup, matchup, players",
+   "kind": "real",
+   "text": "ESPN league read Sat Nov 21 1:47a CT: rosters, slots, records, projections, injury tags, Thursday's scores."
+  },
+  {
+   "about": "games.*.line, games.*.line_history",
+   "kind": "real",
+   "text": "The free Odds API snapshots our job took Tue-Fri (median of the books)."
+  },
+  {
+   "about": "games.2026_11_PIT_PHI.weather",
+   "kind": "real",
+   "text": "Open-Meteo forecast for Lincoln Financial Field, pulled Sat 2:28a CT."
+  },
+  {
+   "about": "players.*.season",
+   "kind": "real",
+   "text": "ESPN default-league projections and points, weeks 1-10."
+  },
+  {
+   "about": "players.*.projection.sleeper",
+   "kind": "real",
+   "text": "Sleeper, Thu night; only for Smith, Jameson and White."
+  },
+  {
+   "about": "history.questionable",
+   "kind": "real",
+   "text": "nflverse injury reports and ESPN projections, 2018-2024."
+  },
+  {
+   "about": "calls.*.film_room",
+   "kind": "real",
+   "text": "The frozen rule (candidate-fp-open, Nov 23); FantasyPros' Sunday consensus isn't known Saturday, so it adds nothing yet."
+  },
+  {
+   "about": "players.*.matchup, games.*.pace",
+   "kind": "stand_in",
+   "text": "2024 numbers: built while this season was held out. The writer uses this season's (2026) and last season's routes and coverage (2025)."
+  },
+  {
+   "about": "players.*.props",
+   "kind": "sample",
+   "text": "Made up, as if on a paid plan; market points are computed from them in your scoring."
+  },
+  {
+   "about": "games.*.news",
+   "kind": "sample",
+   "text": "The reports are real; the hour each one landed is made up."
+  },
+  {
+   "about": "players.4697815.report.practice",
+   "kind": "sample",
+   "text": "nflverse keeps only the week's last practice status (Limited); the day is assumed."
+  },
+  {
+   "about": "league_map",
+   "kind": "real",
+   "text": "ESPN league as of Nov 12: trades through week 9, records then."
+  }
+ ]
+}

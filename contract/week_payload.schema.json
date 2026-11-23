@@ -1,0 +1,535 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://film-room.local/contract/week_payload.schema.json",
+  "title": "WeekPayload",
+  "description": "One user's week in one league: everything the app, widgets and Live Activity render. The server writes it to public.week_payloads (one row per league, user and week; schema_version there equals this file's version and FilmRoomKit.payloadSchemaVersion). The engine owns every number; the app owns presentation (colors, wording around numbers, layout). Ids are strings. Times are UTC ISO 8601 with a Z. Percentages are 0-100. Points are the league's fantasy points. Signed matchup numbers are from the named player's side: positive helps him. Version 1, Nov 23, 2026.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated_at", "league", "week", "me", "teams", "matchup", "lineup", "players", "games", "calls", "history", "league_map", "provenance"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "generated_at": {"$ref": "#/$defs/time", "description": "When the server built it; the app's 'As of' stamp."},
+    "league": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "name", "season", "scoring", "team_count"],
+      "properties": {
+        "provider": {"enum": ["espn", "sleeper", "yahoo"]},
+        "name": {"type": "string"},
+        "season": {"type": "integer"},
+        "scoring": {"type": "string", "description": "Short label, e.g. PPR."},
+        "team_count": {"type": "integer", "minimum": 2}
+      }
+    },
+    "week": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["season", "week", "first_kickoff", "last_kickoff", "phase", "byes"],
+      "properties": {
+        "season": {"type": "integer"},
+        "week": {"type": "integer", "minimum": 1, "maximum": 22},
+        "first_kickoff": {"$ref": "#/$defs/time"},
+        "last_kickoff": {"$ref": "#/$defs/time"},
+        "phase": {"enum": ["upcoming", "in_progress", "final"], "description": "upcoming until the week's first kickoff (often Thursday); final once every game is over."},
+        "byes": {"type": "array", "items": {"$ref": "#/$defs/nfl_team"}}
+      }
+    },
+    "me": {"$ref": "#/$defs/id", "description": "The user's team id in teams."},
+    "teams": {"type": "object", "additionalProperties": {"$ref": "#/$defs/team"}, "description": "Every team in the league, by id."},
+    "matchup": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "This week's head-to-head (the Calls | Matchup switch, widgets, Live Activity).",
+      "required": ["opponent", "my_projected", "their_projected", "my_score", "their_score", "opponent_lineup"],
+      "properties": {
+        "opponent": {"$ref": "#/$defs/id"},
+        "my_projected": {"type": "number"},
+        "their_projected": {"type": "number"},
+        "my_score": {"type": ["number", "null"]},
+        "their_score": {"type": ["number", "null"]},
+        "opponent_lineup": {"type": "array", "items": {"$ref": "#/$defs/slot"}}
+      }
+    },
+    "lineup": {"type": "array", "items": {"$ref": "#/$defs/slot"}, "description": "The user's roster in lineup order, bench and IR last."},
+    "players": {"type": "object", "additionalProperties": {"$ref": "#/$defs/player"}, "description": "Every player named anywhere in the payload, by id (ESPN, Sleeper or Yahoo id as a string; a D/ST uses its team's id)."},
+    "games": {"type": "object", "additionalProperties": {"$ref": "#/$defs/game"}, "description": "NFL games this week that involve a player in the payload, by nflverse game id (2026_11_PIT_PHI)."},
+    "calls": {"type": "array", "items": {"$ref": "#/$defs/call"}, "description": "This Week's clips, in display order."},
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["questionable"],
+      "properties": {
+        "questionable": {"type": "object", "additionalProperties": {"$ref": "#/$defs/q_history"}, "description": "What a Questionable tag has meant, by position (RB, WR, ...)."}
+      }
+    },
+    "league_map": {"$ref": "#/$defs/league_map"},
+    "provenance": {
+      "type": "array",
+      "description": "What is real, a stand-in or a sample, so the app can label it (Luis's rule for every mockup carries into fixtures).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["about", "kind", "text"],
+        "properties": {
+          "about": {"type": "string", "description": "What it covers, as a path into this payload (players.*.props, games.*.news)."},
+          "kind": {"enum": ["real", "stand_in", "sample"]},
+          "text": {"type": "string"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "time": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+    "id": {"type": "string", "minLength": 1},
+    "nfl_team": {"type": "string", "pattern": "^[A-Z]{2,3}$"},
+    "position": {"enum": ["QB", "RB", "WR", "TE", "K", "D/ST"]},
+    "points": {"type": "number"},
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wins", "losses", "ties"],
+      "properties": {"wins": {"type": "integer"}, "losses": {"type": "integer"}, "ties": {"type": "integer"}}
+    },
+    "team": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "abbrev", "manager", "logo", "record", "seed", "points_for", "points_against", "last_five"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "abbrev": {"type": "string"},
+        "manager": {"type": "string", "description": "The manager's real name as the provider gives it."},
+        "logo": {"type": ["string", "null"], "format": "uri", "description": "Null when the provider's logo can't be loaded (the app draws a monogram)."},
+        "record": {"$ref": "#/$defs/record"},
+        "seed": {"type": "integer"},
+        "points_for": {"type": "number"},
+        "points_against": {"type": "number"},
+        "last_five": {"type": "string", "pattern": "^[WLT]{0,5}$", "description": "Oldest first."}
+      }
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slot", "player"],
+      "properties": {
+        "slot": {"enum": ["QB", "RB", "WR", "TE", "FLEX", "OP", "D/ST", "K", "BE", "IR"]},
+        "player": {"$ref": "#/$defs/id"}
+      }
+    },
+    "player": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "short_name", "position", "nfl_team", "headshot", "fantasy_team", "status", "game", "projection", "score"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "short_name": {"type": "string", "description": "What a tight label uses (Smith, Jameson)."},
+        "position": {"$ref": "#/$defs/position"},
+        "nfl_team": {"$ref": "#/$defs/nfl_team"},
+        "headshot": {"type": ["string", "null"], "format": "uri"},
+        "fantasy_team": {"type": ["string", "null"], "description": "Team id in teams, or null for a free agent."},
+        "status": {"enum": ["active", "questionable", "doubtful", "out", "injured_reserve", "suspended"], "description": "The provider's tag."},
+        "game": {"type": ["string", "null"], "description": "This week's game id in games; null on a bye."},
+        "projection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["espn", "sleeper"],
+          "properties": {"espn": {"type": ["number", "null"]}, "sleeper": {"type": ["number", "null"]}}
+        },
+        "score": {"type": ["number", "null"], "description": "Points so far this week; null before his game."},
+        "season": {"type": "array", "items": {"$ref": "#/$defs/season_game"}, "description": "Every week this season, for 'How they score'. Only for players in a call."},
+        "report": {"$ref": "#/$defs/injury_report"},
+        "matchup": {"$ref": "#/$defs/matchup_detail"},
+        "props": {"$ref": "#/$defs/props"}
+      }
+    },
+    "season_game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["week", "opponent", "points", "projection"],
+      "properties": {
+        "week": {"type": "integer"},
+        "opponent": {"oneOf": [{"$ref": "#/$defs/nfl_team"}, {"type": "null"}], "description": "Null on his bye."},
+        "points": {"type": ["number", "null"], "description": "Null when he didn't play."},
+        "projection": {"type": ["number", "null"], "description": "ESPN's projection for that week (the tick)."}
+      }
+    },
+    "injury_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["injury", "practice", "game_status", "final_report_at"],
+      "properties": {
+        "injury": {"type": ["string", "null"]},
+        "practice": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["day", "status"],
+            "properties": {
+              "day": {"type": "string", "format": "date"},
+              "status": {"enum": ["dnp", "limited", "full", "none"], "description": "none: no practice report that day yet."}
+            }
+          }
+        },
+        "game_status": {"enum": ["questionable", "doubtful", "out", null], "description": "The NFL report's designation; null until the final report or when there is none."},
+        "final_report_at": {"$ref": "#/$defs/time"}
+      }
+    },
+    "q_history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seasons", "tagged", "active_pct", "played", "vs_espn", "vs_espn_ci"],
+      "properties": {
+        "seasons": {"type": "string", "description": "e.g. 2018-2024"},
+        "tagged": {"type": "integer", "description": "Player-weeks with a Q tag."},
+        "active_pct": {"type": "number"},
+        "played": {"type": "integer", "description": "Of those, how many played (projected 5+)."},
+        "vs_espn": {"type": "number", "description": "Points vs ESPN's projection when they played."},
+        "vs_espn_ci": {"$ref": "#/$defs/interval"}
+      }
+    },
+    "interval": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "matchup_detail": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Matchup page (round 18 A): the player against this week's defense.",
+      "required": ["opponent", "basis", "effect", "defense", "targets", "field", "routes", "coverage", "fit", "pass_rush", "defense_out"],
+      "properties": {
+        "opponent": {"$ref": "#/$defs/nfl_team"},
+        "basis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["this_season", "last_season"],
+          "properties": {
+            "this_season": {"type": "string", "description": "Label for points allowed, field and pass rush (e.g. '2026, weeks 1-10')."},
+            "last_season": {"type": "string", "description": "Label for routes and coverage (published after each season)."}
+          }
+        },
+        "effect": {"$ref": "#/$defs/points", "description": "The matchup signal: his ESPN projection times the defense's shrunk adjustment, in points."},
+        "defense": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["allowed_vs_usual", "rank", "ci", "games", "reliability", "shrunk"],
+          "properties": {
+            "allowed_vs_usual": {"type": "number", "description": "Points a game to the position over (+) or under (-) what offenses usually score."},
+            "rank": {"type": "integer", "description": "1 = gives up the most."},
+            "ci": {"$ref": "#/$defs/interval"},
+            "games": {"type": "integer"},
+            "reliability": {"type": "number", "description": "Shrink factor, 0-1."},
+            "shrunk": {"type": "number", "description": "allowed_vs_usual after shrinking by reliability, points a game."}
+          }
+        },
+        "targets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "games", "per_target"],
+          "properties": {"count": {"type": "integer"}, "games": {"type": "integer"}, "per_target": {"type": "number"}}
+        },
+        "field": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "description": "Where his targets go: deep left/middle/right, then short left/middle/right.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["depth", "side", "share_pct", "targets", "defense_per_target", "league_per_target", "defense_targets"],
+            "properties": {
+              "depth": {"enum": ["deep", "short"]},
+              "side": {"enum": ["left", "middle", "right"]},
+              "share_pct": {"type": "number"},
+              "targets": {"type": "integer"},
+              "defense_per_target": {"type": ["number", "null"]},
+              "league_per_target": {"type": "number"},
+              "defense_targets": {"type": "integer"}
+            }
+          }
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["route", "share_pct", "targets", "defense_per_target", "league_per_target", "defense_targets"],
+            "properties": {
+              "route": {"type": "string", "description": "Plain name: slant, dig, go, hitch/curl, ..."},
+              "share_pct": {"type": "number"},
+              "targets": {"type": "integer"},
+              "defense_per_target": {"type": ["number", "null"]},
+              "league_per_target": {"type": "number"},
+              "defense_targets": {"type": "integer"}
+            }
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["man_pct", "league_man_pct", "his_per_target_man", "his_per_target_zone"],
+          "properties": {
+            "man_pct": {"type": "number"},
+            "league_man_pct": {"type": "number"},
+            "his_per_target_man": {"type": "number"},
+            "his_per_target_zone": {"type": "number"}
+          }
+        },
+        "fit": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Points a game before shrinking, three overlapping cuts of the same targets. Context only (tested Nov 17; none beat ESPN).",
+          "required": ["routes", "field", "coverage"],
+          "properties": {"routes": {"type": "number"}, "field": {"type": "number"}, "coverage": {"type": "number"}}
+        },
+        "pass_rush": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pressure_pct", "pressure_rank", "blitz_pct", "blitz_rank"],
+          "properties": {
+            "pressure_pct": {"type": "number"},
+            "pressure_rank": {"type": "integer"},
+            "blitz_pct": {"type": "number"},
+            "blitz_rank": {"type": "integer"}
+          }
+        },
+        "defense_out": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "position", "status"],
+            "properties": {"name": {"type": "string"}, "position": {"type": "string"}, "status": {"enum": ["questionable", "doubtful", "out"]}}
+          }
+        }
+      }
+    },
+    "props": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Props page (round 18 A): sportsbook lines turned into league points over the week.",
+      "required": ["market_points", "lines"],
+      "properties": {
+        "market_points": {"type": "array", "items": {"$ref": "#/$defs/point_at"}},
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["market", "history"],
+            "properties": {
+              "market": {"enum": ["receptions", "receiving_yards", "rushing_yards", "passing_yards", "passing_tds", "anytime_td"]},
+              "history": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["at", "line", "price"],
+                  "properties": {"at": {"$ref": "#/$defs/time"}, "line": {"type": ["number", "null"], "description": "Null for anytime_td."}, "price": {"type": "integer", "description": "American odds (over, or yes for a TD)."}}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "point_at": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "value"],
+      "properties": {"at": {"$ref": "#/$defs/time"}, "value": {"type": "number"}}
+    },
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "home", "away", "kickoff", "venue", "roof", "line", "line_history", "news", "weather", "pace", "score"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "home": {"$ref": "#/$defs/nfl_team"},
+        "away": {"$ref": "#/$defs/nfl_team"},
+        "kickoff": {"$ref": "#/$defs/time"},
+        "venue": {"type": "string"},
+        "roof": {"enum": ["outdoors", "open", "closed", "dome"]},
+        "line": {"oneOf": [{"$ref": "#/$defs/line"}, {"type": "null"}], "description": "The latest snapshot."},
+        "line_history": {"type": "array", "items": {"$ref": "#/$defs/line"}, "description": "Every snapshot this week, oldest first (game line page)."},
+        "news": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["at", "team", "text"],
+            "properties": {"at": {"$ref": "#/$defs/time"}, "team": {"oneOf": [{"$ref": "#/$defs/nfl_team"}, {"type": "null"}]}, "text": {"type": "string"}}
+          }
+        },
+        "weather": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["pulled_at", "hours"],
+              "properties": {
+                "pulled_at": {"$ref": "#/$defs/time"},
+                "hours": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["at", "temp_f", "wind_mph", "gust_mph", "precip_pct"],
+                    "properties": {"at": {"$ref": "#/$defs/time"}, "temp_f": {"type": "number"}, "wind_mph": {"type": "number"}, "gust_mph": {"type": "number"}, "precip_pct": {"type": "number"}}
+                  }
+                }
+              }
+            },
+            {"type": "null"}
+          ],
+          "description": "Hourly forecast around kickoff; null under a closed roof or when not pulled."
+        },
+        "pace": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["basis", "teams"],
+          "properties": {
+            "basis": {"type": "string"},
+            "teams": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["plays", "plays_rank", "pass_over_expected", "pass_over_expected_rank"],
+                "properties": {"plays": {"type": "number"}, "plays_rank": {"type": "integer"}, "pass_over_expected": {"type": "number"}, "pass_over_expected_rank": {"type": "integer"}}
+              }
+            }
+          }
+        },
+        "score": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["home", "away", "quarter", "clock", "final"],
+              "properties": {"home": {"type": "integer"}, "away": {"type": "integer"}, "quarter": {"type": "integer"}, "clock": {"type": "string"}, "final": {"type": "boolean"}}
+            },
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "spread_home", "total", "implied_home", "implied_away", "books"],
+      "properties": {
+        "at": {"$ref": "#/$defs/time"},
+        "spread_home": {"type": "number", "description": "Median across books; negative = home favored."},
+        "total": {"type": "number"},
+        "implied_home": {"type": "number"},
+        "implied_away": {"type": "number"},
+        "books": {"type": "integer"}
+      }
+    },
+    "call": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "slot", "position", "players", "lock", "state", "espn", "film_room", "pick", "edge", "settle", "signals", "result"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["start_sit", "health"], "description": "start_sit: a starter against a bench player at a slot. health: a tagged player on the roster (will he play)."},
+        "slot": {"type": "string"},
+        "position": {"$ref": "#/$defs/position"},
+        "players": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 1, "maxItems": 2, "description": "start_sit: [the one in your lineup now, the bench one]. health: [him]."},
+        "lock": {"$ref": "#/$defs/time", "description": "The earlier kickoff minus 60 minutes."},
+        "state": {"enum": ["call", "no_call", "bye", "questionable", "live", "final"], "description": "The clip's rail (DESIGN.md, round 15 row 1 B)."},
+        "espn": {"type": "array", "items": {"type": ["number", "null"]}, "description": "ESPN's projection for each of players, same order."},
+        "film_room": {"type": "array", "items": {"type": ["number", "null"]}, "description": "The frozen rule's number for each of players: ESPN plus the in-call signals."},
+        "pick": {"type": ["string", "null"], "description": "The player to start; null for No call."},
+        "edge": {"type": ["number", "null"], "description": "The pick's margin over the other, in points."},
+        "settle": {"type": ["string", "null"], "description": "On a No call: what would settle it."},
+        "signals": {"type": "array", "items": {"$ref": "#/$defs/signal"}},
+        "result": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["points", "right", "margin"],
+              "properties": {
+                "points": {"type": "array", "items": {"type": ["number", "null"]}},
+                "right": {"type": ["boolean", "null"], "description": "Null on a tie or No call."},
+                "margin": {"type": "number"}
+              }
+            },
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "name", "tag", "points", "reason", "evidence", "page"],
+      "properties": {
+        "key": {"type": "string", "description": "Stable id: q_tag, fp_gap, matchup, implied, weather, props, ..."},
+        "name": {"type": "string"},
+        "tag": {"enum": ["in_call", "tested", "context"], "description": "in_call: in the frozen rule. tested: being tested. context: shown, doesn't move the call."},
+        "points": {"type": ["number", "null"], "description": "Signed from the side of the call's first player (the one in your lineup now): positive helps him, negative helps the other (on a health call, negative hurts him). This is the color rule: green helps the player in your lineup. Null when not known yet."},
+        "reason": {"type": "string", "description": "One line, already worded."},
+        "evidence": {"type": "string", "description": "How much is behind it (games, freshness)."},
+        "page": {"enum": ["matchup", "game_line", "props", "injury", "game", null], "description": "The detail page its row opens."}
+      }
+    },
+    "league_map": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The League tab's Playbook map: spots, trades, and what each manager sheet and pair sheet shows.",
+      "required": ["seasons", "spots", "trades", "managers"],
+      "properties": {
+        "seasons": {"type": "array", "items": {"type": "integer"}},
+        "spots": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "description": "Team id to [x, y] in a 430 x 700 map space; kept from the current season for past seasons."},
+        "trades": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["season", "week", "teams", "sent"],
+            "properties": {
+              "season": {"type": "integer"},
+              "week": {"type": "integer"},
+              "teams": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 2, "maxItems": 2},
+              "sent": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}, "minItems": 2, "maxItems": 2, "description": "Player names each team sent, same order as teams. An empty side is 'Not in ESPN's data'."}
+            }
+          }
+        },
+        "managers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["vs_me", "games_vs_me", "trades", "positions_in", "positions_out", "weak_positions"],
+            "properties": {
+              "vs_me": {"$ref": "#/$defs/record"},
+              "games_vs_me": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["season", "week", "result", "mine", "theirs"],
+                  "properties": {"season": {"type": "integer"}, "week": {"type": "integer"}, "result": {"enum": ["W", "L", "T"]}, "mine": {"type": "number"}, "theirs": {"type": "number"}}
+                }
+              },
+              "trades": {"type": "integer", "description": "Trades this season."},
+              "positions_in": {"type": "object", "additionalProperties": {"type": "integer"}},
+              "positions_out": {"type": "object", "additionalProperties": {"type": "integer"}},
+              "weak_positions": {
+                "type": "array",
+                "description": "Suitor need: positions where his starters trail the league, points a week.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["position", "gap"],
+                  "properties": {"position": {"$ref": "#/$defs/position"}, "gap": {"type": "number"}}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
