@@ -802,6 +802,31 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   readable only by that user (row-level security). The app reads it with
   Supabase's Swift client; widgets read the copy the app keeps in its app
   group, and a widget push asks them to reload.
+- **Built (Nov 23): the `WeekPayload` contract, version 1.**
+  `contract/week_payload.schema.json` (JSON Schema 2020-12) is the one
+  source of truth. It holds the league, the week, teams, the
+  head-to-head, both lineups, every rostered player in the league, this
+  week's games, This Week's calls, Q history, the League map and
+  provenance labels.
+  - **The engine owns the numbers; the app owns presentation.** Signed
+    numbers follow the color rule: positive helps the call's first player,
+    the one in your lineup now, so the app colors by sign alone.
+  - **Pages hang off what they describe.** The matchup and props pages
+    and the injury report live on the player; the line over the week,
+    news, weather and pace on the game. A call's signals name the page
+    their row opens.
+  - **Checks.** `filmroom.payload.problems()` checks the schema and every
+    id reference (the writer runs it before each upsert).
+    `FilmRoomKit.WeekPayload.decode` refuses a schema version it doesn't
+    know. Both test suites read the same fixtures in `contract/fixtures`,
+    and both check the version against the schema's.
+  - **The fixture.** `week11-sat.json` is Luis's league as of Sat Nov 21
+    4a CT, the moment round 18 was drawn. Its matchup and pace numbers are
+    2024 stand-ins and its props are a sample; the provenance list says
+    which parts are which.
+  - **A call's pick, for now.** The frozen rule's higher number, with no
+    agreement threshold yet (*X* is still *calibrate*), so every close
+    pair shows a pick until the threshold is set.
 
 ## Out of scope for now
 

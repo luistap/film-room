@@ -93,10 +93,19 @@ Server and data (Supabase project `film-room`, Railway project
    (about 310 credits a month with the locks; 458 left Nov 23), deployed.
 2. Railway's usage page after a day of the worker (expected: well under
    $1 a month of the $5 plan).
-3. **The `WeekPayload` contract and fixtures,** shared by the engine
-   (Python tests) and the app (Swift decode tests). It's the one contract
-   between the tracks, and the UI's fixtures need it first.
-4. **The payload writer:** the server upserts `week_payloads` rows. It
+3. ~~The `WeekPayload` contract and fixtures~~ Done Nov 23 (`contract/`,
+   `filmroom.payload`, `FilmRoomKit` `WeekPayload.swift`; `DESIGN.md`
+   Platform). Rebuild the fixture with
+   `cd engine && uv run python -I ../contract/build_week11_fixture.py`
+   (reads local design data; byte-identical on rerun). Checks:
+   `uv run pytest tests/test_contract.py` and `swift test` in
+   `FilmRoomKit/`.
+4. **The payload writer:** the server upserts `week_payloads` rows. Same
+   shape as the fixture, from live data, with 2026 matchup numbers and
+   2025 routes and coverage now that the hold-out is over. Railway builds
+   from `engine/` only, so the schema in `contract/` must reach the image
+   (deploy from the repo root, or copy the schema into the package at
+   build). It
    needs Supabase's service-role key as a SOPS file under `secrets/` and a
    Railway variable (piped in, never printed, like `ODDS_API_KEY`).
 5. **Sign-in:** turn on Supabase Auth's Apple and Google providers. Apple's
@@ -177,8 +186,8 @@ App (SwiftUI in `FilmRoom/` and `FilmRoomKit/`; only the Xcode templates
 and the package skeleton exist; `NOTES.md` "Plan", app steps 3–7):
 
 1. The SwiftUI look lab, only when Luis asks.
-2. `WeekPayload` fixtures from real league data and Swift decode tests (with
-   backend item 3).
+2. ~~`WeekPayload` fixtures and Swift decode tests~~ Done Nov 23
+   (7 Swift tests; the app builds on the 14 Pro Max simulator).
 3. The design system and a gallery screen: every component in every state,
    light and dark, large text.
 4. Screens: This Week → Player case → Matchup → League → Receipts.

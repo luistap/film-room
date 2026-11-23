@@ -191,7 +191,9 @@ App (`FilmRoom/`, created by Luis in Xcode 27.1 with folder sync, so new
 files need no project-file edits; `xcode-select` points at the Command Line
 Tools, so CLI builds use `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
 Simulator "iPhone 14 Pro Max" on iOS 26.4 matches Luis's phone; the iOS 27.1
-runtime doesn't offer that model):
+runtime doesn't offer that model. Its runtime is 26.4.1, so `OS=26.4` doesn't
+match: build with `-destination 'id=E0277DD5-14B4-4CFD-A50E-1BC5EBC0F460'`;
+`swift test` in `FilmRoomKit/` runs the package tests on the Mac):
 
 1. Project: done Nov 10. Targets FilmRoom (`utcs.FilmRoom`), FilmRoomWidgets
    (widgets + Live Activity, `utcs.FilmRoom.FilmRoomWidgets`), unit and UI
@@ -296,8 +298,10 @@ runtime doesn't offer that model):
    Still waiting on Luis: every row of r14 (flows, 13 rows) and r16 (matchup
    detail, market, new sheets, 10 rows). The SwiftUI look lab waits until Luis asks (Nov 12).
    Engine work continues in parallel (Luis, Nov 10).
-3. `WeekPayload` contract and fixtures built from real league data; Swift
-   decode tests and Python tests read the same files.
+3. Done Nov 23: the `WeekPayload` contract (`contract/`, version 1), a
+   real week 11 fixture, Python checks (`filmroom.payload`) and Swift
+   models with decode tests (`FilmRoomKit/.../WeekPayload.swift`); both
+   read the same files (`DESIGN.md` Platform).
 4. Design system plus a gallery screen: every component in every state,
    light and dark, large text.
 5. Screens: This Week → Player case → Matchup → League → Receipts.
