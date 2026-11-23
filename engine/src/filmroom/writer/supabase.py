@@ -114,6 +114,24 @@ class Supabase:
         )
         return rows[0] if rows else None
 
+    # ---------- storage (the logos bucket) ----------
+
+    def upload(self, bucket: str, name: str, body: bytes, content_type: str, max_age: int) -> None:
+        """Put one file in a bucket, replacing any file of that name."""
+        self._call(
+            "POST",
+            f"/storage/v1/object/{bucket}/{name}",
+            content=body,
+            headers={
+                "Content-Type": content_type,
+                "x-upsert": "true",
+                "cache-control": f"max-age={max_age}",
+            },  # fmt: skip
+        )
+
+    def public_url(self, bucket: str, name: str) -> str:
+        return f"{str(self.client.base_url).rstrip('/')}/storage/v1/object/public/{bucket}/{name}"
+
     # ---------- one-time setup (hosted changes: Luis's OK, Nov 23) ----------
 
     def find_user(self, email: str) -> str | None:

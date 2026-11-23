@@ -228,3 +228,56 @@ def test_week11_replay_matches_the_fixture() -> None:
     flex = next(c for c in p["calls"] if set(c["players"]) == {"4241478", "4426388"})
     assert flex["film_room"] == [13.36, 11.25] and flex["pick"] == "4241478"
     assert flex["edge"] == 2.11 and flex["slot"] == "FLEX"
+
+
+# ---------- logos ----------
+
+SVG = (
+    b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
+    b'<circle cx="5" cy="5" r="4" fill="red"/></svg>'
+)
+
+
+def test_logos_convert_once_and_reuse(tmp_path) -> None:
+    from filmroom.store import RawStore
+    from filmroom.writer.logos import Logos, name_for
+
+    uploads: list[httpx.Request] = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        uploads.append(req)
+        return httpx.Response(200, json={"Key": "logos/x.png"})
+
+    sb = Supabase("https://example.supabase.co", "sb_secret_abc")
+    sb.client = httpx.Client(base_url="https://example.supabase.co", headers=sb.client.headers,
+                             transport=httpx.MockTransport(handler))  # fmt: skip
+    fetches: list[str] = []
+
+    def fetch(u: str) -> httpx.Response:
+        fetches.append(u)
+        if "broken" in u:
+            return httpx.Response(404, request=httpx.Request("GET", u))
+        return httpx.Response(200, content=SVG, request=httpx.Request("GET", u))
+
+    store = RawStore(tmp_path / "logos")
+    teams = {
+        "1": {"id": "1", "logo": "https://g.espncdn.com/a.svg"},
+        "2": {"id": "2", "logo": "https://g.espncdn.com/b.svg"},  # same drawing, other address
+        "3": {"id": "3", "logo": "https://g.espncdn.com/broken.svg"},
+        "4": {"id": "4", "logo": None},
+        "5": {"id": "5", "logo": "https://example.com/x.png"},
+    }
+    lg = Logos(store, sb, T0, fetch)
+    lg.apply(teams)
+    want = f"https://example.supabase.co/storage/v1/object/public/logos/{name_for(SVG)}"
+    assert teams["1"]["logo"] == want and teams["2"]["logo"] == want
+    assert teams["3"]["logo"].endswith("broken.svg") and lg.warnings  # kept, said why
+    assert teams["4"]["logo"] is None and teams["5"]["logo"].endswith(".png")
+    assert len(uploads) == 1  # one drawing, one upload
+    up = uploads[0]
+    assert up.url.path.endswith(name_for(SVG)) and up.headers["content-type"] == "image/png"
+    assert up.headers["cache-control"] == "max-age=31536000" and up.content[:4] == b"\x89PNG"
+
+    again = {"1": {"id": "1", "logo": "https://g.espncdn.com/a.svg"}}
+    Logos(store, sb, T0 + timedelta(hours=3), fetch).apply(again)
+    assert again["1"]["logo"] == want and fetches.count("https://g.espncdn.com/a.svg") == 1

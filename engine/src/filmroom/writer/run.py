@@ -35,6 +35,7 @@ from filmroom.tick import locks_due
 from filmroom.writer import forecast, league, lines
 from filmroom.writer.build import Inputs, build
 from filmroom.writer.calls import CENTRAL, GAME_LENGTH
+from filmroom.writer.logos import Logos
 from filmroom.writer.supabase import Member, Supabase
 
 KIND = "week_payload"
@@ -45,7 +46,7 @@ IDS_MAX_AGE = timedelta(days=1)
 def stores() -> dict[str, RawStore]:
     raw = data_dir() / "raw"
     names = ("espn", "espn_defaults", "nflverse", "odds_api", "sleeper", "dynastyprocess",
-             "openmeteo_live", "week_payloads")  # fmt: skip
+             "openmeteo_live", "week_payloads", "logos")  # fmt: skip
     return {n: RawStore(raw / n) for n in names}
 
 
@@ -190,10 +191,16 @@ def shared(st: dict[str, RawStore], now: datetime, week: int | None = None) -> S
 
 
 def build_for(
-    sh: Shared, body: dict[str, Any], team: str, prior: list[tuple[datetime, dict]]
+    sh: Shared,
+    body: dict[str, Any],
+    team: str,
+    prior: list[tuple[datetime, dict]],
+    logos: Logos | None = None,
 ) -> dict[str, Any]:
     lg = league.parse(body, sh.season, sh.week)
     sh.warnings.extend(lg.warnings)
+    if logos is not None:  # SVG logos to PNGs in the bucket (local builds keep the SVGs)
+        logos.apply(lg.teams)
     return build(
         Inputs(
             league=lg,
@@ -228,6 +235,7 @@ def run(sb: Supabase, *, now: datetime | None = None, week: int | None = None,
     now = now or datetime.now(UTC).replace(microsecond=0)
     sh = shared(st, now, week)
     out = [f"week {sh.week} as of {iso_z(now)}" + "".join(f"; {w}" for w in sh.warnings)]
+    logos = Logos(st["logos"], sb, now)
     by_league: dict[str, list[Member]] = {}
     for m in sb.members(sh.season):
         by_league.setdefault(m.league_id, []).append(m)
@@ -235,7 +243,7 @@ def run(sb: Supabase, *, now: datetime | None = None, week: int | None = None,
         body = read_league(st["espn"], ms[0].external_id, sh.season, sh.week)
         for m in ms:
             prior = prior_payloads(st["week_payloads"], league_key, m.team_id, sh.season, sh.week)
-            p = build_for(sh, body, m.team_id, prior)
+            p = build_for(sh, body, m.team_id, prior, logos)
             bad = payload.problems(p)
             tag = f"league {league_key[:8]} team {m.team_id}"
             if bad:
@@ -250,6 +258,7 @@ def run(sb: Supabase, *, now: datetime | None = None, week: int | None = None,
                 f"{c['state']} {c['position']}" for c in p["calls"] if c["kind"] == "start_sit"
             )
             out.append(f"{tag}: written, {len(p['calls'])} calls ({calls or 'no pairs'})")
+    out.extend(f"warning: {w}" for w in logos.warnings)
     return out
 
 
