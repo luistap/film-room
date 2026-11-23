@@ -119,8 +119,14 @@ Server and data (Supabase project `film-room`, Railway project
    (reads local design data; byte-identical on rerun). Checks:
    `uv run pytest tests/test_contract.py` and `swift test` in
    `FilmRoomKit/`.
-4. **The payload writer: NEXT (Luis, Nov 23).** Full brief below, "The
-   next session: the server writer".
+4. **The payload writer: built Nov 23** (commits 1c7d294, 29af168), not yet
+   deployed. Week 12's first lock is **Wed Nov 25, 6:00 PM CT** (GB at LA).
+   Left, in order: Luis's `secrets/supabase.env` → `filmroom writer setup
+   --email writer-test@film-room.invalid --team 1` (Luis OK'd the hosted
+   changes) → Railway variables → `ops/railway/deploy` → check the row. Then
+   FantasyPros' Sunday read (before Sunday's noon ET lock), red-zone use for
+   QB pairs, and the pages (matchup, Q history, injury, pace, League map).
+   Brief below, "The next session: the server writer".
 5. **Sign-in:** turn on Supabase Auth's Apple and Google providers. Apple's
    needs the Developer Program; Google's needs an OAuth client from Google
    Cloud. No email-and-password accounts.

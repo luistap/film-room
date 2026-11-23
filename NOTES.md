@@ -335,6 +335,11 @@ Nov 23, built: the `WeekPayload` contract (`contract/`), and in SwiftUI the desi
 system, This Week, the Player case and round 18's five pages on the week 11 sample.
 Next (Luis, Nov 23): the server writer, so the app shows week 12 from live data
 (brief in `docs/handoff.md`, "The next session: the server writer").
+Nov 23, later: the writer is built (`engine/src/filmroom/writer/`, `filmroom writer`;
+`DESIGN.md` Evaluation). Luis: calls only for his own team, same-position pairs only
+for now, and test cross-position pairs later (pinned in `DESIGN.md`). Week 12's first
+lock is **Wed Nov 25, 6:00 PM CT** (GB at LA, a Wednesday game per nflverse and ESPN),
+not Thursday. Waiting on Luis: the Supabase secret key (`secrets/supabase.env`).
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
