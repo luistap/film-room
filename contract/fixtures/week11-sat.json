@@ -902,8 +902,8 @@
     {
      "week": 4,
      "opponent": "IND",
-     "points": 0.0,
-     "projection": 0.0
+     "points": null,
+     "projection": null
     },
     {
      "week": 5,
@@ -1039,14 +1039,14 @@
     {
      "week": 4,
      "opponent": "LA",
-     "points": 0.0,
-     "projection": 0.0
+     "points": null,
+     "projection": null
     },
     {
      "week": 5,
      "opponent": "JAX",
-     "points": 0.0,
-     "projection": 0.0
+     "points": null,
+     "projection": null
     },
     {
      "week": 6,
@@ -1057,20 +1057,20 @@
     {
      "week": 7,
      "opponent": "DAL",
-     "points": 0.0,
-     "projection": 0.0
+     "points": null,
+     "projection": null
     },
     {
      "week": 8,
      "opponent": "WAS",
-     "points": 0.0,
-     "projection": 0.0
+     "points": null,
+     "projection": null
     },
     {
      "week": 9,
      "opponent": "NYG",
-     "points": 0.0,
-     "projection": 0.0
+     "points": null,
+     "projection": null
     },
     {
      "week": 10,

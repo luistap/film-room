@@ -11,7 +11,9 @@ let package = Package(
         .library(name: "FilmRoomKit", targets: ["FilmRoomKit"]),
     ],
     targets: [
-        .target(name: "FilmRoomKit"),
+        // Fonts (with their licenses) and a sample week; the sample is a copy of
+        // contract/fixtures/week11-sat.json, kept identical by a test.
+        .target(name: "FilmRoomKit", resources: [.process("Resources")]),
         .testTarget(name: "FilmRoomKitTests", dependencies: ["FilmRoomKit"]),
     ]
 )

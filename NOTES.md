@@ -302,7 +302,8 @@ match: build with `-destination 'id=E0277DD5-14B4-4CFD-A50E-1BC5EBC0F460'`;
    real week 11 fixture, Python checks (`filmroom.payload`) and Swift
    models with decode tests (`FilmRoomKit/.../WeekPayload.swift`); both
    read the same files (`DESIGN.md` Platform).
-4. Design system plus a gallery screen: every component in every state,
+4. (Started Nov 23: the design system and This Week on the week 11 sample;
+   handoff, UI app.) Design system plus a gallery screen: every component in every state,
    light and dark, large text.
 5. Screens: This Week → Player case → Matchup → League → Receipts.
 6. Widgets (home small/medium, Lock Screen), then Live Activity and Dynamic

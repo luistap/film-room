@@ -182,15 +182,38 @@ Design (the canvas, Version 67; "Next, in order", design track):
    settings and notifications were picked "for now".
 6. Fix the round 7 nits (three wrong numbers; "Known nits" below).
 
-App (SwiftUI in `FilmRoom/` and `FilmRoomKit/`; only the Xcode templates
-and the package skeleton exist; `NOTES.md` "Plan", app steps 3–7):
+App (SwiftUI in `FilmRoom/` and `FilmRoomKit/`; `NOTES.md` "Plan", app
+steps 3–7). Demo scope (Luis, Nov 23): This Week with the Player case and
+round 18's five pages, and the League map; the rest only if time is left.
+Started Nov 23: the design system and This Week (below).
 
 1. The SwiftUI look lab, only when Luis asks.
 2. ~~`WeekPayload` fixtures and Swift decode tests~~ Done Nov 23
    (7 Swift tests; the app builds on the 14 Pro Max simulator).
-3. The design system and a gallery screen: every component in every state,
-   light and dark, large text.
-4. Screens: This Week → Player case → Matchup → League → Receipts.
+3. The design system: started Nov 23 in `FilmRoomKit/.../Design/`.
+   - `Theme.swift`: the canvas's colors (`c_film.js`, `core.js`) and the
+     four bundled fonts (Barlow Condensed, JetBrains Mono, Permanent
+     Marker, Caveat; their licenses sit beside them).
+   - `Strokes.swift`: seeded chalk rings and lines, the marker loop.
+   - `Components.swift`: film base, chips, pips, the trend line, the state
+     rail, headshots, team marks.
+   - `ThisWeekParts.swift`: the scoreboard bar, the margin under the
+     marker, the season strip, a clip, the lineup board.
+
+   Still to build: the gallery screen, light mode, large text.
+   - Team logos that are SVGs (most ESPN ones) show the monogram, because
+     iOS can't decode SVG from the network. The server should convert them
+     to PNG.
+   - The "call" state (a verdict before the lock) wasn't drawn in round 15;
+     its rail is solid gray with ▶ for now.
+4. Screens: This Week built Nov 23 (`FilmRoom/FilmRoom/ThisWeekView.swift`)
+   on the bundled week 11 sample (`WeekPayload.week11Sample`, kept identical
+   to the contract fixture by a test). Calls | Matchup: Matchup isn't built.
+   A clip opens a stand-in Player case page. Tabs other than This Week are
+   placeholders. Screenshot loop: build with `-derivedDataPath`, `simctl
+   install` and `launch` (`-FRScroll board` starts scrolled to the board),
+   then `simctl io ... screenshot`. Next: the Player case → round 18's five
+   pages → the League map.
 5. Onboarding as r14 is picked: sign in with Apple or Google, add a league
    (ESPN public or private, Sleeper, Yahoo), pick your team, the
    notification ask; then settings and in-app account deletion.

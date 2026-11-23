@@ -380,9 +380,12 @@ def main() -> None:
                 dots.append({"week": w, "opponent": None, "points": None, "projection": None})
                 continue
             gg = g.row(0, named=True)
+            # ESPN marks a week he sat out (injured, inactive) as 0 points on a 0 projection:
+            # that's "didn't play" (null), as round 7's trend line read it, not a zero
+            out = r is None or r["actual"] is None or (not r["actual"] and not r["projected"])
             dots.append({"week": w, "opponent": gg["away"] if gg["home"] == team else gg["home"],
-                         "points": None if r is None or r["actual"] is None else r2(r["actual"]),
-                         "projection": None if r is None or r["projected"] is None else r2(r["projected"])})  # fmt: skip
+                         "points": None if out else r2(r["actual"]),
+                         "projection": None if out or r["projected"] is None else r2(r["projected"])})  # fmt: skip
         players[pid]["season"] = dots
     for p17, pid in zip(r17["pairs"], (SMITH, JAMESON), strict=True):
         players[pid]["matchup"] = matchup_detail(p17, r18["routes"][p17["name"]], r17)

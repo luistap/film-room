@@ -89,3 +89,11 @@ private func week11() throws -> WeekPayload {
     #expect(p.leagueMap.managers[p.me] == nil)
     for t in p.leagueMap.trades { #expect(t.teams.allSatisfy { p.teams[$0] != nil }) }
 }
+
+@Test func theBundledSampleIsTheContractFixture() throws {
+    let resource = contract.deletingLastPathComponent()
+        .appending(path: "FilmRoomKit/Sources/FilmRoomKit/Resources/Samples/week11-sat.json")
+    #expect(try Data(contentsOf: resource) == Data(contentsOf: contract.appending(path: "fixtures/week11-sat.json")),
+            "copy contract/fixtures/week11-sat.json to FilmRoomKit's Resources/Samples")
+    #expect(WeekPayload.week11Sample.week.week == 11)
+}
