@@ -339,7 +339,7 @@ Nov 23, later: the writer is built (`engine/src/filmroom/writer/`, `filmroom wri
 `DESIGN.md` Evaluation). Luis: calls only for his own team, same-position pairs only
 for now, and test cross-position pairs later (pinned in `DESIGN.md`). Week 12's first
 lock is **Wed Nov 25, 6:00 PM CT** (GB at LA, a Wednesday game per nflverse and ESPN),
-not Thursday. Waiting on Luis: the Supabase secret key (`secrets/supabase.env`).
+not Thursday. Deployed on Railway Nov 23 (~20:34 UTC); the first week 12 row is in Supabase for a test user tied to his team (`docs/handoff.md`, Backend item 4).
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):

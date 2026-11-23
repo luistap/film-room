@@ -119,13 +119,25 @@ Server and data (Supabase project `film-room`, Railway project
    (reads local design data; byte-identical on rerun). Checks:
    `uv run pytest tests/test_contract.py` and `swift test` in
    `FilmRoomKit/`.
-4. **The payload writer: built Nov 23** (commits 1c7d294, 29af168), not yet
-   deployed. Week 12's first lock is **Wed Nov 25, 6:00 PM CT** (GB at LA).
-   Left, in order: Luis's `secrets/supabase.env` → `filmroom writer setup
-   --email writer-test@film-room.invalid --team 1` (Luis OK'd the hosted
-   changes) → Railway variables → `ops/railway/deploy` → check the row. Then
-   FantasyPros' Sunday read (before Sunday's noon ET lock), red-zone use for
-   QB pairs, and the pages (matchup, Q history, injury, pace, League map).
+4. **The payload writer: built and running on Railway (Nov 23).** Commits
+   1c7d294, 29af168; deployed Nov 23 ~20:34 UTC with `ops/railway/deploy`.
+   - Supabase (Luis OK'd the hosted changes): test user
+     `writer-test@film-room.invalid` (716fc682…, no password, no sign-in yet),
+     league row 92211cd1… (his public league, 2026), membership team 1 (LT).
+     First row: week 12, written from the Mac 20:33 UTC and read back.
+   - Secrets: `secrets/supabase.env` (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`,
+     the `railway_writer` secret key; Supabase doesn't allow dashes in key
+     names). Railway has both as service variables. A bare `sops` on the Mac
+     can't edit secrets files: it needs
+     `SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt` (`with-secrets` sets it).
+   - The worker runs `filmroom writer run --if-due` after every tick: hourly,
+     and at each lock. It writes the week in play (week 11 until MNF ends).
+   - Week 12's first lock is **Wed Nov 25, 6:00 PM CT** (GB at LA); Luis's
+     first call locks Thu 11:00 AM CT.
+   - Next: FantasyPros' Sunday read (before Sunday's noon ET lock), red-zone
+     use for QB pairs, then the pages (matchup, Q history, injury, pace,
+     League map). Open with Luis: how many clips This Week shows (every
+     close pair gives 9 in week 12).
    Brief below, "The next session: the server writer".
 5. **Sign-in:** turn on Supabase Auth's Apple and Google providers. Apple's
    needs the Developer Program; Google's needs an OAuth client from Google
