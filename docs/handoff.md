@@ -347,8 +347,8 @@ minimum, and in what order.
 - **App code:** only the Xcode templates and the `FilmRoomKit` skeleton.
   - The SwiftUI look lab waits until Luis asks.
   - App screens come after design.
-- **Git:** `main`, pushed to `origin` through `d0e47af` (Nov 21, at
-  Luis's request). Agents commit locally; push only when Luis asks after
+- **Git:** `main`, pushed to `origin` through `ccffc7e` (Nov 23, at
+  Luis's request; the Player case and round 18's pages). Agents commit locally; push only when Luis asks after
   seeing the content.
 
 ### Decided Nov 12 (backtests) — recorded in `DESIGN.md`
