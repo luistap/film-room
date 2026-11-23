@@ -196,7 +196,12 @@ Facts and sources behind these choices are in `docs/research.md`.
 
     The single-player versions won (1A, 2A, 3A); the side-by-side ones
     (1C, 2B, 3B) and round 16's tabs (1B) are out. The market pages
-    assume a paid Odds API plan; the cost decision is still open.
+    assume a paid Odds API plan.
+  - **Decided (Nov 23, Luis): in the demo the market pages run on free
+    data.** The game line (2A) is drawn from our own Odds API snapshots,
+    with a few more line snapshots a day, still inside the free plan's
+    500 credits a month. The props page (3A) shows a sample week, labeled
+    as one. The $59 props month stays on hold.
   - Routes and coverage during the season: this season's file is
     published only after the season, so the page shows the defense's
     2025 coverage tendencies labeled "last season". Route-by-route
@@ -620,6 +625,11 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   - Then: `freeze --rule candidate-fp-open --positions QB,RB,WR,TE,K,D/ST
     --confirm-seasons 2025-2026 --goal more_points`, commit, and run
     `confirm` once.
+- **Decided (Nov 23, Luis): freeze `candidate-fp-open` now,** so week 12
+  gets the first live calls and the app shows this season's numbers. Run:
+  `freeze --rule candidate-fp-open --positions QB,RB,WR,TE,K,D/ST
+  --confirm-seasons 2025-2026 --goal more_points`, commit the file, then
+  `confirm` once. After the confirm run, this season's results may be read.
 - **Decided (Nov 12).** What a call is and when it's right:
   - The graded unit is a start/sit pair: two players at the same position on
     the same fantasy team and week.

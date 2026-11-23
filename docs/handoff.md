@@ -52,8 +52,12 @@ Ask again whatever is still open; he sometimes misses one.
    alone, stars, ▲ or sprockets), the ground. Ask before drawing.
 4. **Light mode's marker color** (`#C62828` is almost the signal red
    `#C8102E`).
-5. **When to freeze `candidate-fp-open`** (no hurry, he said). Week 12's
-   first live calls need the freeze first.
+5. ~~When to freeze `candidate-fp-open`~~ Answered Nov 23: now.
+   Also Nov 23: the demo must show This Week with the Player case (and
+   round 18's five pages) and the League map; Receipts, widgets and the
+   Live Activity only if time is left. The market pages run on free data
+   (more line snapshots a day inside the 500 credits; props from a
+   labeled sample week).
 6. **The shared league model and a Sleeper adapter:** start the engine side
    now? (Asked Nov 17.)
 7. **Yahoo API access:** he applies; I offered to draft the form text.
@@ -64,7 +68,8 @@ Ask again whatever is still open; he sometimes misses one.
    (TypeScript, next to the database) or a small HTTP API in the Python
    server on Railway (beside the engine's ESPN code). Ask before the
    add-league flow is built.
-9. On hold by his choice: the Odds API props month ($59).
+9. On hold by his choice: the Odds API props month ($59). Nov 23: still
+   on hold; the demo's props page uses a labeled sample week.
 10. The demo is about two weeks away (Luis, Nov 21: around Dec 5; exact
     date not recorded). Still unknown: the course repo's name and org.
 

@@ -318,8 +318,15 @@ Nov 21 (Luis): Swift starts now, in parallel with design: the
 `WeekPayload` contract, then This Week and the Player case on sample data.
 Navigation is full pages (This Week → case → details; `DESIGN.md`).
 
+Nov 23 (Luis): the demo must show **This Week with the Player case** (and
+the five round 18 pages under it, on real week data) **and the League map**.
+Receipts and the widgets and Live Activity aren't required for the demo;
+build them only if time is left, in that order. The market pages run on
+free data (`DESIGN.md`). `candidate-fp-open` is frozen Nov 23, so week 12
+gets the first live calls.
+
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
-Dec 5, so this calendar is out of date):
+Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
 
 - Week 10 (Nov 10–16): engine 2–4; app 1–3.
 - Week 11 (Nov 17–23): engine 5; This Week and Player case.
