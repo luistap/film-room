@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Deploy the Railway worker (service tick) from this checkout.
+#   ops/railway/deploy
+# Stages engine/ (as .dockerignore trims it) plus the two repo files the writer reads
+# into a temporary folder and uploads that, so the image never needs the whole repo.
+# Check first that no lock is due in the next 15 minutes (ops/README.md "Risks"):
+#   cd engine && uv run filmroom tick --now <next quarter hour> --dry-run
+set -euo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+stage="$(mktemp -d)"
+trap 'rm -rf "$stage"' EXIT
+
+rsync -a --exclude-from="$repo/engine/.dockerignore" "$repo/engine/" "$stage/"
+mkdir -p "$stage/repo/contract" "$stage/repo/docs/preregistration"
+cp "$repo/contract/week_payload.schema.json" "$stage/repo/contract/"
+cp "$repo/docs/preregistration/endpoint-2025.json" "$stage/repo/docs/preregistration/"
+
+cd "$repo"  # the checkout is linked to the film-room project (railway link)
+railway up "$stage" --path-as-root --service tick --ci

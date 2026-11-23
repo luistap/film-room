@@ -49,9 +49,19 @@ Railway project `film-room`, service `tick`. Luis's other Railway project,
 - **Secret:** `ODDS_API_KEY` is a Railway service variable. It was piped in from
   `secrets/odds-api.env`, never printed:
   `with-secrets secrets/odds-api.env -- sh -c 'printf %s "$ODDS_API_KEY" | railway variable set ODDS_API_KEY --stdin --service tick'`.
-- **Deploy after engine changes:** `railway up ./engine --path-as-root --service tick --ci`,
-  run from the repo root. The checkout is linked with `railway link`. The upload is
-  about 130 kB; `.venv` stays home.
+- **Deploy after engine changes:** `ops/railway/deploy` (since Nov 23). It stages
+  `engine/` plus the two repo files the writer reads (the contract schema and the frozen
+  rule) and runs `railway up <stage> --path-as-root --service tick --ci`. A bare
+  `railway up ./engine` now fails at the Dockerfile's COPY instead of shipping a writer
+  without them. The checkout is linked with `railway link`; the upload is under 1 MB.
+- **The writer (since Nov 23):** each run ends with `filmroom writer run --if-due`: on
+  the hour, and at any quarter hour whose tick snapshots a lock, it builds every league
+  member's `WeekPayload`, checks it (`payload.problems()`), keeps a copy on the volume
+  (`/data/raw/week_payloads`, which also freezes each call at its lock) and upserts it
+  into Supabase's `week_payloads`. Members come from the `leagues` and
+  `league_members` rows, so the league ID lives there, not in a Railway variable.
+  Secrets: `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (service variables, piped in from
+  `secrets/supabase.env` like `ODDS_API_KEY`). A run takes about 4 s and 400 MB.
 - **Settings outside the repo:** the restart policy, start command
   (`sh /app/railway-worker`), region and volume were set through Railway's API
   (`railway api`, `serviceInstanceUpdate` and `volumeCreate`); the cron schedule was

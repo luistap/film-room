@@ -18,7 +18,7 @@ files() { railway volume --service tick files --volume tick-volume "$@"; }
 # A failed listing (no key, worker down) stops here instead of looking like empty stores.
 # The listing prints names in columns, so split it to one name per line.
 on_volume="$(files list /raw | tr -s ' \t' '\n')"
-for s in odds_api espn_defaults sleeper; do
+for s in odds_api espn_defaults sleeper week_payloads; do
     if ! grep -qx "$s/" <<<"$on_volume"; then
         echo "$s: not on the volume yet"
         continue

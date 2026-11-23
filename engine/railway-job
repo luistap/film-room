@@ -4,6 +4,7 @@
 # and a line snapshot on the runs at 10:00, 14:00, 18:00 and 22:00 ET (Nov 23:
 # four a day instead of one, for the game line page's chart, inside the free
 # plan's 500 credits; each costs 2 and `--reserve 100` still guards the account).
+# Nov 23: then the writer (below).
 # Runs never overlap: the worker waits for one to finish before sleeping to the
 # next mark. Output goes to Railway's logs.
 rc=0
@@ -16,4 +17,7 @@ case "$(TZ=America/New_York date +%H)" in
     fi
     ;;
 esac
+# The WeekPayload writer, after the tick so a lock's call reads that lock's lines: on the
+# hour, and at any quarter hour with a lock (filmroom.writer.run.due).
+filmroom writer run --if-due || rc=$?
 exit $rc
