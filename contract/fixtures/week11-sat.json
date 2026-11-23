@@ -6,7 +6,9 @@
   "name": "LA CRIB CUP v4",
   "season": 2026,
   "scoring": "PPR",
-  "team_count": 10
+  "team_count": 10,
+  "regular_season_weeks": 14,
+  "playoff_weeks": 3
  },
  "week": {
   "season": 2026,
@@ -192,6 +194,7 @@
   "their_projected": 141.58,
   "my_score": null,
   "their_score": null,
+  "note": null,
   "opponent_lineup": [
    {
     "slot": "QB",
@@ -263,6 +266,68 @@
    }
   ]
  },
+ "my_season": [
+  {
+   "week": 1,
+   "opponent": "8",
+   "mine": 158.76,
+   "theirs": 157.72
+  },
+  {
+   "week": 2,
+   "opponent": "4",
+   "mine": 147.02,
+   "theirs": 104.52
+  },
+  {
+   "week": 3,
+   "opponent": "2",
+   "mine": 146.66,
+   "theirs": 108.22
+  },
+  {
+   "week": 4,
+   "opponent": "10",
+   "mine": 168.72,
+   "theirs": 164.56
+  },
+  {
+   "week": 5,
+   "opponent": "7",
+   "mine": 122.5,
+   "theirs": 180.8
+  },
+  {
+   "week": 6,
+   "opponent": "3",
+   "mine": 149.0,
+   "theirs": 93.12
+  },
+  {
+   "week": 7,
+   "opponent": "6",
+   "mine": 143.02,
+   "theirs": 137.0
+  },
+  {
+   "week": 8,
+   "opponent": "10",
+   "mine": 134.36,
+   "theirs": 83.6
+  },
+  {
+   "week": 9,
+   "opponent": "5",
+   "mine": 132.76,
+   "theirs": 109.98
+  },
+  {
+   "week": 10,
+   "opponent": "9",
+   "mine": 150.74,
+   "theirs": 123.88
+  }
+ ],
  "lineup": [
   {
    "slot": "QB",
@@ -5063,6 +5128,7 @@
    ],
    "lock": "2026-11-22T17:00:00Z",
    "state": "call",
+   "summary": "over Jameson Williams",
    "espn": [
     13.27,
     11.16
@@ -5142,6 +5208,7 @@
    ],
    "lock": "2026-11-24T00:15:00Z",
    "state": "questionable",
+   "summary": "Limited Friday (heel) · plays Monday night",
    "espn": [
     7.71
    ],

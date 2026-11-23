@@ -15,6 +15,8 @@ public struct WeekPayload: Codable, Sendable, Equatable {
     public var me: String
     public var teams: [String: Team]
     public var matchup: Matchup
+    /// Finished weeks this season, oldest first (the season strip).
+    public var mySeason: [WeekResult]
     public var lineup: [Slot]
     public var players: [String: Player]
     public var games: [String: Game]
@@ -25,7 +27,8 @@ public struct WeekPayload: Codable, Sendable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case schemaVersion = "schema_version", generatedAt = "generated_at", league, week, me, teams,
-             matchup, lineup, players, games, calls, history, leagueMap = "league_map", provenance
+             matchup, mySeason = "my_season", lineup, players, games, calls, history,
+             leagueMap = "league_map", provenance
     }
 }
 
@@ -64,9 +67,12 @@ public struct League: Codable, Sendable, Equatable {
     public var season: Int
     public var scoring: String
     public var teamCount: Int
+    public var regularSeasonWeeks: Int
+    public var playoffWeeks: Int
 
     enum CodingKeys: String, CodingKey {
-        case provider, name, season, scoring, teamCount = "team_count"
+        case provider, name, season, scoring, teamCount = "team_count",
+             regularSeasonWeeks = "regular_season_weeks", playoffWeeks = "playoff_weeks"
     }
 }
 
@@ -118,12 +124,23 @@ public struct Matchup: Codable, Sendable, Equatable {
     public var theirProjected: Double
     public var myScore: Double?
     public var theirScore: Double?
+    /// The marker's note beside the projected margin (five words at most), or nil.
+    public var note: String?
     public var opponentLineup: [Slot]
 
     enum CodingKeys: String, CodingKey {
         case opponent, myProjected = "my_projected", theirProjected = "their_projected",
-             myScore = "my_score", theirScore = "their_score", opponentLineup = "opponent_lineup"
+             myScore = "my_score", theirScore = "their_score", note,
+             opponentLineup = "opponent_lineup"
     }
+}
+
+public struct WeekResult: Codable, Sendable, Equatable {
+    public var week: Int
+    public var opponent: String
+    public var mine: Double
+    public var theirs: Double
+    public var margin: Double { mine - theirs }
 }
 
 public struct Slot: Codable, Sendable, Equatable {
@@ -461,6 +478,8 @@ public struct Call: Codable, Sendable, Equatable, Identifiable {
     public var players: [String]
     public var lock: Date
     public var state: State
+    /// The clip's line under its title, already worded.
+    public var summary: String
     /// ESPN's projection for each of players, same order.
     public var espn: [Double?]
     /// The frozen rule's number for each of players.
@@ -474,7 +493,7 @@ public struct Call: Codable, Sendable, Equatable, Identifiable {
     public var result: Result?
 
     enum CodingKeys: String, CodingKey {
-        case id, kind, slot, position, players, lock, state, espn, filmRoom = "film_room", pick,
+        case id, kind, slot, position, players, lock, state, summary, espn, filmRoom = "film_room", pick,
              edge, settle, signals, result
     }
 }

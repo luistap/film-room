@@ -5,20 +5,22 @@
   "description": "One user's week in one league: everything the app, widgets and Live Activity render. The server writes it to public.week_payloads (one row per league, user and week; schema_version there equals this file's version and FilmRoomKit.payloadSchemaVersion). The engine owns every number; the app owns presentation (colors, wording around numbers, layout). Ids are strings. Times are UTC ISO 8601 with a Z. Percentages are 0-100. Points are the league's fantasy points. Signed matchup numbers are from the named player's side: positive helps him. Version 1, Nov 23, 2026.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "generated_at", "league", "week", "me", "teams", "matchup", "lineup", "players", "games", "calls", "history", "league_map", "provenance"],
+  "required": ["schema_version", "generated_at", "league", "week", "me", "teams", "matchup", "my_season", "lineup", "players", "games", "calls", "history", "league_map", "provenance"],
   "properties": {
     "schema_version": {"const": 1},
     "generated_at": {"$ref": "#/$defs/time", "description": "When the server built it; the app's 'As of' stamp."},
     "league": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["provider", "name", "season", "scoring", "team_count"],
+      "required": ["provider", "name", "season", "scoring", "team_count", "regular_season_weeks", "playoff_weeks"],
       "properties": {
         "provider": {"enum": ["espn", "sleeper", "yahoo"]},
         "name": {"type": "string"},
         "season": {"type": "integer"},
         "scoring": {"type": "string", "description": "Short label, e.g. PPR."},
-        "team_count": {"type": "integer", "minimum": 2}
+        "team_count": {"type": "integer", "minimum": 2},
+        "regular_season_weeks": {"type": "integer", "minimum": 1},
+        "playoff_weeks": {"type": "integer", "minimum": 0}
       }
     },
     "week": {
@@ -40,14 +42,25 @@
       "type": "object",
       "additionalProperties": false,
       "description": "This week's head-to-head (the Calls | Matchup switch, widgets, Live Activity).",
-      "required": ["opponent", "my_projected", "their_projected", "my_score", "their_score", "opponent_lineup"],
+      "required": ["opponent", "my_projected", "their_projected", "my_score", "their_score", "note", "opponent_lineup"],
       "properties": {
         "opponent": {"$ref": "#/$defs/id"},
         "my_projected": {"type": "number"},
         "their_projected": {"type": "number"},
         "my_score": {"type": ["number", "null"]},
         "their_score": {"type": ["number", "null"]},
+        "note": {"type": ["string", "null"], "maxLength": 32, "description": "The marker's note beside the projected margin: the one thing that decides the week, five words at most. Null for none."},
         "opponent_lineup": {"type": "array", "items": {"$ref": "#/$defs/slot"}}
+      }
+    },
+    "my_season": {
+      "type": "array",
+      "description": "The user's finished weeks this season, oldest first (This Week's season strip).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["week", "opponent", "mine", "theirs"],
+        "properties": {"week": {"type": "integer"}, "opponent": {"$ref": "#/$defs/id"}, "mine": {"type": "number"}, "theirs": {"type": "number"}}
       }
     },
     "lineup": {"type": "array", "items": {"$ref": "#/$defs/slot"}, "description": "The user's roster in lineup order, bench and IR last."},
@@ -428,7 +441,7 @@
     "call": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "kind", "slot", "position", "players", "lock", "state", "espn", "film_room", "pick", "edge", "settle", "signals", "result"],
+      "required": ["id", "kind", "slot", "position", "players", "lock", "state", "summary", "espn", "film_room", "pick", "edge", "settle", "signals", "result"],
       "properties": {
         "id": {"$ref": "#/$defs/id"},
         "kind": {"enum": ["start_sit", "health"], "description": "start_sit: a starter against a bench player at a slot. health: a tagged player on the roster (will he play)."},
@@ -437,6 +450,7 @@
         "players": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 1, "maxItems": 2, "description": "start_sit: [the one in your lineup now, the bench one]. health: [him]."},
         "lock": {"$ref": "#/$defs/time", "description": "The earlier kickoff minus 60 minutes."},
         "state": {"enum": ["call", "no_call", "bye", "questionable", "live", "final"], "description": "The clip's rail (DESIGN.md, round 15 row 1 B)."},
+        "summary": {"type": "string", "description": "The clip's line under its title, worded (over Jameson Williams; CHI on bye, no TE on your bench)."},
         "espn": {"type": "array", "items": {"type": ["number", "null"]}, "description": "ESPN's projection for each of players, same order."},
         "film_room": {"type": "array", "items": {"type": ["number", "null"]}, "description": "The frozen rule's number for each of players: ESPN plus the in-call signals."},
         "pick": {"type": ["string", "null"], "description": "The player to start; null for No call."},

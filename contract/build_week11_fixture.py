@@ -166,7 +166,25 @@ def league_parts(league: dict, pro: dict) -> tuple[dict, dict, dict, list, dict,
     opp = str(
         mine["away"]["teamId"] if mine["home"]["teamId"] == MY_TEAM else mine["home"]["teamId"]
     )
-    return teams, players, rosters, byes, {"opponent": opp}, pro_abbr
+    season = []
+    for m in sorted(league["schedule"], key=lambda m: m["matchupPeriodId"]):
+        if m["matchupPeriodId"] >= WEEK or MY_TEAM not in (
+            m["home"]["teamId"],
+            m["away"]["teamId"],
+        ):
+            continue
+        me_, them = (
+            (m["home"], m["away"]) if m["home"]["teamId"] == MY_TEAM else (m["away"], m["home"])
+        )
+        season.append(
+            {
+                "week": m["matchupPeriodId"],
+                "opponent": str(them["teamId"]),
+                "mine": r2(me_["totalPoints"]),
+                "theirs": r2(them["totalPoints"]),
+            }
+        )
+    return teams, players, rosters, byes, {"opponent": opp, "season": season}, pro_abbr
 
 
 # ---------- NFL games, lines ----------
@@ -405,7 +423,7 @@ def main() -> None:
     mkt = lambda pid: players[pid]["props"]["market_points"][-1]["value"]  # noqa: E731
     flex = {
         "id": "w11-flex-smith-jameson", "kind": "start_sit", "slot": "FLEX", "position": "WR", "players": [SMITH, JAMESON],
-        "lock": lock(SMITH, JAMESON), "state": "call",
+        "lock": lock(SMITH, JAMESON), "state": "call", "summary": "over Jameson Williams",
         "espn": [players[SMITH]["projection"]["espn"], players[JAMESON]["projection"]["espn"]],
         "film_room": [fr(SMITH, "WR"), fr(JAMESON, "WR")], "pick": None, "edge": None, "settle": None,
         "signals": [
@@ -429,7 +447,8 @@ def main() -> None:
     flex["pick"], flex["edge"] = (SMITH if a >= b else JAMESON), r2(abs(a - b))
     white = {
         "id": "w11-health-white", "kind": "health", "slot": "BE", "position": "RB", "players": [WHITE], "lock": lock(WHITE),
-        "state": "questionable", "espn": [players[WHITE]["projection"]["espn"]], "film_room": [fr(WHITE, "RB")],
+        "state": "questionable", "summary": "Limited Friday (heel) · plays Monday night",
+        "espn": [players[WHITE]["projection"]["espn"]], "film_room": [fr(WHITE, "RB")],
         "pick": None, "edge": None, "settle": "His final report comes Saturday afternoon (a Monday game); inactives Monday 5:45p CT.",
         "signals": [
             {"key": "q_tag", "name": "Questionable", "tag": "in_call", "points": r2(nudge("RB", "q_tag", 1.0)),
@@ -467,12 +486,15 @@ def main() -> None:
     payload = {
         "schema_version": 1,
         "generated_at": z(AS_OF),
-        "league": {"provider": "espn", "name": league["settings"]["name"], "season": SEASON, "scoring": "PPR", "team_count": len(teams)},
+        "league": {"provider": "espn", "name": league["settings"]["name"], "season": SEASON, "scoring": "PPR", "team_count": len(teams),
+                   "regular_season_weeks": league["settings"]["scheduleSettings"]["matchupPeriodCount"],
+                   "playoff_weeks": math.ceil(math.log2(league["settings"]["scheduleSettings"]["playoffTeamCount"])) * league["settings"]["scheduleSettings"]["playoffMatchupPeriodLength"]},
         "week": {"season": SEASON, "week": WEEK, "first_kickoff": z(first), "last_kickoff": z(last), "phase": "in_progress", "byes": byes},
         "me": me,
         "teams": teams,
-        "matchup": {"opponent": opp, "my_projected": proj(me), "their_projected": proj(opp), "my_score": None, "their_score": None,
+        "matchup": {"opponent": opp, "my_projected": proj(me), "their_projected": proj(opp), "my_score": None, "their_score": None, "note": None,
                     "opponent_lineup": rosters[opp]},
+        "my_season": mu["season"],
         "lineup": rosters[me],
         "players": {pid: p for pid, p in players.items() if pid in named},
         "games": games,
