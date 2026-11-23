@@ -1,8 +1,10 @@
 # The snapshot job
 
-**Where it runs (Nov 20):** on Railway (below) and, for a few days of overlap, still on
-Luis's Mac under launchd (`ops/mac/install`). Once a Sunday's snapshots match, turn the
-Mac's agents off (`ops/mac/install --remove`). The lab host is no longer needed.
+**Where it runs:** on Railway only (below), since Nov 23. The Mac ran it under launchd
+from Nov 17 and overlapped Railway Nov 20–23. Sunday Nov 22 settled it: Railway took
+every lock on the quarter hour, the Mac (asleep) missed the early and late locks and the
+10:00 ET lines, and where both ran the snapshots matched. The Mac's agents were removed
+Nov 23 (`ops/mac/install` would bring them back). The lab host is no longer needed.
 
 The job takes the snapshots the backtests can't get later for free:
 
@@ -69,7 +71,7 @@ Railway project `film-room`, service `tick`. Luis's other Railway project,
 - **Cost:** the idle loop is one `sh` and one `sleep`. Check the usage page after
   a day; each run's Python process lives about 2 seconds.
 
-## The Mac (running since Nov 17)
+## The Mac (Nov 17–23; removed, kept as a fallback)
 
 - Install or reinstall: `ops/mac/install`. Remove: `ops/mac/install --remove`.
 - Log: `data/logs/job.log` (launchd's own errors: `data/logs/launchd.err`).

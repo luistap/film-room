@@ -73,10 +73,16 @@ Ask again whatever is still open; he sometimes misses one.
 Server and data (Supabase project `film-room`, Railway project
 `film-room`; `ops/README.md` "Railway"):
 
-1. **Monday Nov 23:** `ops/railway/pull`, then compare Railway's Sunday
-   snapshots with the Mac's: the same locks, lines and projections, and
-   each lock's run start (the worker's `run exit` lines). If they match,
-   `ops/mac/install --remove`. Until then both spend Odds API credits.
+1. ~~Monday Nov 23: pull, compare, remove the Mac's agents~~ Done Nov 23.
+   Railway took Sunday's four lock snapshots (16:45, 20:00, 20:15 and
+   00:15 UTC) and the 10:00 ET lines on the quarter hour; two Odds API
+   502s were retried. The Mac (asleep) missed the early and late locks
+   and Sunday's lines. Where both ran, they matched: Monday's lines
+   identical, SNF's lock identical (lines and 838 ESPN projections), the
+   rest only market moves in the minutes between. The Mac's agents are
+   removed; Railway is the only snapshotter. `ops/railway/pull` had a bug
+   (the volume listing prints names in columns, so every store read as
+   missing); fixed. Pull after each game week.
 2. Railway's usage page after a day of the worker (expected: well under
    $1 a month of the $5 plan).
 3. **The `WeekPayload` contract and fixtures,** shared by the engine
@@ -277,7 +283,7 @@ minimum, and in what order.
   - Coverage, routes and location were screened and don't beat ESPN; they
     are context in the app, not call inputs.
   - The snapshot job runs on Railway since Nov 20 (an always-on worker,
-    `ops/README.md`); the Mac's launchd agents overlap until Monday Nov 23.
+    `ops/README.md`); the Mac's launchd agents were removed Nov 23.
     The lab host isn't needed.
   - 123 engine tests pass (Nov 21).
 - **Backend (Nov 20):** the Supabase schema is applied and tested (31
@@ -675,6 +681,7 @@ Backend track (decided Nov 20; `DESIGN.md` Platform). Accounts as of Nov 20:
      is a service variable.
    - Verified: the image builds and runs; games.csv persists on the volume
      between runs; a dry run finds Sunday's 12:00 ET lock.
+   - (Done Nov 23: compared and the Mac's agents removed; see To do.)
    - Overlap: the Mac's launchd agents still run, so Sunday Nov 22's locks
      are snapshotted twice (and spend Odds API credits twice).
    - After Sunday: pull with `ops/railway/pull`, compare with the Mac's
