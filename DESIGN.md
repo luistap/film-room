@@ -630,6 +630,11 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   `freeze --rule candidate-fp-open --positions QB,RB,WR,TE,K,D/ST
   --confirm-seasons 2025-2026 --goal more_points`, commit the file, then
   `confirm` once. After the confirm run, this season's results may be read.
+  - **Done Nov 23. PASS.** On 2025 and 2026 weeks 1–9 (never read before):
+    +0.74 points per disagreement (week bootstrap +0.37 to +1.12; cluster t +0.35 to +1.14), right on 53.5% of 9,619 disagreements (51.6–55.3%); 27 weeks (2025 and 2026 weeks 1–9), design effect 3.6. The lower bound is above 0, so the decided goal is met. Film
+    Room's calls use these frozen weights
+    (`docs/preregistration/endpoint-2025.json`) from week 12 on; this
+    season's results are no longer held out.
 - **Decided (Nov 12).** What a call is and when it's right:
   - The graded unit is a start/sit pair: two players at the same position on
     the same fantasy team and week.

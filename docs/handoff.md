@@ -125,9 +125,9 @@ Engine (the calls; `NOTES.md` "Plan", engine steps 4–8):
 1. **Tuesday Nov 24:** the Sleeper rewrite check. Compare the week 11 lock
    snapshots with Sleeper's archive, then decide whether the three-app
    average becomes the baseline.
-2. Freeze `candidate-fp-open` when Luis says, commit the freeze file, and
-   run `confirm` once (Waiting on Luis, item 5). Until then nothing reads
-   2025–26 results.
+2. ~~Freeze and confirm~~ Done Nov 23: frozen (edf2957), confirm
+   **PASS**, +0.74 points per disagreement (week bootstrap +0.37 to +1.12; cluster t +0.35 to +1.14), right on 53.5% of 9,619 disagreements (51.6–55.3%); 27 weeks (2025 and 2026 weeks 1–9), design effect 3.6. The hold-out is over: this season's data may be read
+   (2025–26 pbp pulled). Live calls from week 12 use the frozen weights.
 3. Tune the agreement rule and conviction on 2018–2024 and write the
    thresholds into `DESIGN.md` (marked *calibrate* there).
 4. Refresh AusSportsBetting's xlsx weekly (`ausbet import`) for the

@@ -510,7 +510,11 @@ judged on 2022–2024.
     and writes `docs/preregistration/endpoint-2025.json` with a hash.
   - `confirm` refuses the run unless that file is committed, unedited and
     has Luis's three decisions, and it runs once (checked against the log).
-  - Neither has been run.
+  - **Run Nov 23** (Luis: freeze now). `candidate-fp-open` frozen at commit
+    c1404f6 (hash 33cead8c6aee); confirm on the held-out seasons: **PASS**,
+    +0.74 points per disagreement (week bootstrap +0.37 to +1.12; cluster t +0.35 to +1.14), right on 53.5% of 9,619 disagreements (51.6–55.3%); 27 weeks (2025 and 2026 weeks 1–9), design effect 3.6. The dev estimate on 2022–2024 was +0.88; the held-out edge is a
+    little smaller, as expected. Logged in `docs/experiment-log.csv`. It
+    ran once; it can't be rerun.
 
 **Results.** The candidate is fit on 2018–2021 and judged on 2022–2024. Its
 inputs:

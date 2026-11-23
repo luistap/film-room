@@ -322,8 +322,10 @@ Nov 23 (Luis): the demo must show **This Week with the Player case** (and
 the five round 18 pages under it, on real week data) **and the League map**.
 Receipts and the widgets and Live Activity aren't required for the demo;
 build them only if time is left, in that order. The market pages run on
-free data (`DESIGN.md`). `candidate-fp-open` is frozen Nov 23, so week 12
-gets the first live calls.
+free data (`DESIGN.md`). `candidate-fp-open` was frozen Nov 23 and passed
+its one held-out run (+0.74 points per disagreement with ESPN, 95% +0.37 to
++1.12, on 2025 and 2026 weeks 1–9), so week 12 gets the first live calls and
+this season's data is open.
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
