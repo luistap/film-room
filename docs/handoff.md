@@ -271,8 +271,17 @@ Started Nov 23: the design system and This Week (below).
      fixture and bundled sample regenerated (only `sent` order changed).
    - Done Nov 23: team logos as PNGs in the public `logos` bucket (Luis's
      option 1; the writer converts, the week 11 sample points there too).
-   - Next: the writer's live `league_map` (2026 trades from ESPN, managers,
-     round 4's spots for this league); then the Matchup switch on This Week.
+   - Done Nov 24: the writer's live `league_map` (`writer/league_map.py`):
+     trades rebuilt from the draft, weekly box scores and the live roster minus
+     adds (matches round 4's 37 for weeks 1-9 exactly; 44 through week 11 vs
+     ESPN's counter 50, stated in provenance); regular-season head to head
+     2025-26 (playoff-period games left out: the read doesn't tell the winners'
+     bracket from consolation); round 9's thin positions (QB/RB/WR/TE only);
+     round 4's spots from `writer/spots.json` (by Supabase league id). Live on
+     Railway since Nov 24 13:26 UTC; the live payload decodes in Swift.
+   - Next: the app reading Supabase (needs the sign-in answer, Waiting on Luis
+     item 11); FantasyPros' Sunday read before Sunday's noon ET lock; then the
+     Matchup switch on This Week.
 5. Onboarding as r14 is picked: sign in with Apple or Google, add a league
    (ESPN public or private, Sleeper, Yahoo), pick your team, the
    notification ask; then settings and in-app account deletion.
