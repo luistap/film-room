@@ -63,7 +63,7 @@ Ask again whatever is still open; he sometimes misses one.
 5. ~~When to freeze `candidate-fp-open`~~ Answered Nov 23: now.
    Also Nov 23: the demo must show This Week with the Player case (and
    round 18's five pages) and the League map; Receipts, widgets and the
-   Live Activity only if time is left. The market pages run on free data
+   Live Activity only if time is left (Nov 24: Receipts are back in, below). The market pages run on free data
    (more line snapshots a day inside the 500 credits; props from a
    labeled sample week).
 6. **The shared league model and a Sleeper adapter:** start the engine side
@@ -184,8 +184,8 @@ Engine (the calls; `NOTES.md` "Plan", engine steps 4–8):
 6. Loaders not built: Kalshi and depth charts; the check on ESPN
    projections for unrostered players.
 7. First frozen live calls, week 12 (Nov 26–Dec 1): the writer makes
-   them (brief below). Grading them for Receipts comes later (Receipts is
-   outside the demo's must-haves).
+   them (brief below). Grading them for Receipts: in the demo again (Luis,
+   Nov 24), as its independent check.
 8. Trade suitors.
 9. The props month and the market signal, when Luis lifts the hold.
 
@@ -222,6 +222,7 @@ Design (the canvas, Version 67; "Next, in order", design track):
 App (SwiftUI in `FilmRoom/` and `FilmRoomKit/`; `NOTES.md` "Plan", app
 steps 3–7). Demo scope (Luis, Nov 23): This Week with the Player case and
 round 18's five pages, and the League map; the rest only if time is left.
+Nov 24 (Luis): Receipts are back in.
 Started Nov 23: the design system and This Week (below).
 
 1. The SwiftUI look lab, only when Luis asks.
@@ -310,7 +311,8 @@ Started Nov 23: the design system and This Week (below).
 The demo is about Dec 5 (Luis, Nov 21). Its must-haves (Luis, Nov 23):
 - This Week, the Player case and round 18's five pages, on real week data
   from Supabase;
-- the League map.
+- the League map;
+- Receipts (Luis, Nov 24): graded live calls, the independent check.
 
 Status on Nov 23:
 - **Built:** the pages, on the week 11 sample.

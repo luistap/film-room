@@ -570,6 +570,11 @@ Not used: home/away defensive splits, public betting percentages, ADP.
 
 ## Evaluation
 
+- **Decided (Nov 24, Luis).** Receipts are in the demo ("I do want them"),
+  reversing the Nov 23 scope that left them for if time was left. Graded live
+  calls are the demo's independent check: the expected result (who outscored
+  whom) comes from the real games, not from Film Room. Widgets and the Live
+  Activity stay optional.
 - **Proposed.** Receipts: every call is saved with its inputs and timestamps
   before its game's kickoff and graded after Tuesday stat corrections. Report
   by signal and by position.

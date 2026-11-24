@@ -344,6 +344,9 @@ Nov 24: the live League map data is on Railway, and the app reads its week from
 Supabase. Luis chose a demo-only account (the test user, no password) that the Mac
 signs the simulator into (`ops/sim/signin`); new sign-ups are off (`DESIGN.md`,
 Platform, Accounts).
+Nov 24 (Luis): **Receipts are back in the demo**, as its independent check (graded
+live calls; `DESIGN.md` Evaluation, `SCOPE.md`). Widgets and the Live Activity stay
+optional. Next (Luis): the Matchup tab and page, with live data where it's easiest.
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):

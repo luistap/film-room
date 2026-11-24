@@ -3,6 +3,26 @@
 The course guide says: "Scope can change. Record what changed and why."
 Newest entry first.
 
+## 2026-11-24 — The demo: Receipts in; widgets and the Live Activity if time is left
+
+**Before.** The Nov 9 demo plan: This Week, a player case and a Live Activity
+replaying a recorded game, with Receipts as the independent check. On Nov 23
+the demo's must-haves were narrowed to This Week with the Player case and its
+five detail pages, on real week data, and the League map. Receipts, widgets
+and the Live Activity were left for if time was left; the market pages run
+on free data, with props from a labeled sample week.
+
+**After (Luis, Nov 24).** Receipts are a must-have again. Widgets and the Live
+Activity stay optional.
+
+**Why.** The course asks for a check whose expected result comes from an
+independent source. Graded live calls are that check: who outscored whom comes
+from the real games, not from Film Room. Week 12 (Nov 25–30) has the first
+frozen live calls, so the demo can show at least one or two graded weeks.
+
+**Also Nov 24.** The demo signs in as a demo-only account (no password; the Mac
+signs the simulator in), since Sign in with Apple waits on the Developer Program.
+
 ## 2026-11-17 — Leagues from Sleeper and Yahoo, not only ESPN
 
 **Before.** ESPN only (Nov 9): ESPN's unofficial API for rosters, scoring,
