@@ -26,13 +26,14 @@ from filmroom.espn.defaults import (
     EspnDefaults,
     fetched_at,
     latest_reads,
+    read_table,
     stored_player_weeks,
     weeks_over,
 )
 from filmroom.fantasypros import BASE as DP_BASE
 from filmroom.store import RawStore, iso_z
 from filmroom.tick import locks_due
-from filmroom.writer import forecast, league, lines
+from filmroom.writer import forecast, league, league_map, lines
 from filmroom.writer.build import Inputs, build
 from filmroom.writer.calls import CENTRAL, GAME_LENGTH
 from filmroom.writer.logos import Logos
@@ -196,6 +197,7 @@ def build_for(
     team: str,
     prior: list[tuple[datetime, dict]],
     logos: Logos | None = None,
+    map_data: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     lg = league.parse(body, sh.season, sh.week)
     sh.warnings.extend(lg.warnings)
@@ -213,8 +215,98 @@ def build_for(
             sleeper=sh.sleeper,
             season_weeks=sh.season_weeks,
             prior=prior,
-        )  # fmt: skip
+            league_map=map_data,
+        )
     )
+
+
+# ---------- the League map's inputs ----------
+
+TX_KIND = "espn_transactions"
+SEASON_KIND = "espn_league_season"
+
+
+def _final(store: RawStore, kind: str, season: int, week: int, after: datetime) -> Any | None:
+    """The newest stored read of (season, week) taken after ``after``, or None."""
+    best = None
+    for rec in store.records(kind, ok_only=True):
+        m = rec.meta
+        if (
+            m.get("season") == season
+            and m.get("week") == week
+            and (datetime.fromisoformat(rec.fetched_at) >= after)
+        ):
+            best = rec
+    return None if best is None else store.read_json(best)
+
+
+def map_inputs(
+    st: RawStore, defaults: RawStore, league_id: str, body: dict[str, Any], sh: Shared,
+    league_key: str | None, me: str,
+) -> dict[str, Any]:  # fmt: skip
+    """This season's trades rebuilt, head to head over 2025-26 and round 9's depth, as the
+    contract's league_map. Finished weeks' rosters and transactions are read once and
+    kept; the week in play is read on every run."""
+    games, season, week = sh.games, sh.season, sh.week
+    reg = games.filter((pl.col("season") == season) & (pl.col("game_type") == "REG"))
+    last_kick = dict(reg.group_by("week").agg(pl.col("kickoff").max()).iter_rows())
+    over = weeks_over(games, season, sh.now)
+    client = EspnLeague(league_id, st)
+    try:
+        timeline = []
+        for w in sorted(x for x in over if x < week):
+            settled = last_kick[w] + timedelta(hours=6)
+            box = _final(st, "espn_boxscore", season, w, settled) or client.boxscore(season, w)
+            timeline.append((w, league_map.box_owners(box, w)))
+        timeline.append((week, league_map.league_owners(body)))
+        txs = []
+        for w in range(1, week + 1):
+            settled = last_kick.get(w, sh.now) + timedelta(days=2)
+            tx = _final(st, TX_KIND, season, w, settled) if settled <= sh.now else None
+            if tx is None:
+                params = [("view", "mTransactions2"), ("scoringPeriodId", str(w))]
+                tx = client.get(season, params, TX_KIND, {"week": w})
+            txs.append(tx)
+        schedules = [(season, body["schedule"])]
+        prev = _final(st, SEASON_KIND, season - 1, 0, datetime(season, 3, 1, tzinfo=UTC))
+        if prev is None:
+            try:
+                prev = client.get(season - 1, [("view", "mMatchup")], SEASON_KIND, {"week": 0})
+            except Exception:  # noqa: BLE001  (last season is extra; head to head then has this season only)
+                prev = None
+                sh.warnings.append(f"no {season - 1} schedule for head to head")
+        if prev is not None:
+            schedules.insert(0, (season - 1, prev.get("schedule", [])))
+    finally:
+        client.close()
+    drafted, adds = league_map.draft_and_adds(txs)
+    moves = league_map.rebuild(timeline, drafted, adds)
+    season_trades = league_map.trades(moves, season)
+
+    # round 9's depth over the rest of the regular season, from ESPN's weekly projections
+    rosters: dict[str, list[tuple[str, str]]] = {}
+    for pid, (team, _, pos) in league_map.league_owners(body).items():
+        rosters.setdefault(team, []).append((pid, pos))
+    proj: dict[tuple[str, int], float] = {}
+    read = latest_reads(defaults).get(season)
+    if read is not None:
+        for r in read_table(defaults, read, games, only_over=False).iter_rows(named=True):
+            if r["projected"] is not None:
+                proj[(str(r["espn_id"]), r["week"])] = r["projected"]
+    last_reg = int(body["settings"]["scheduleSettings"]["matchupPeriodCount"])
+    ros_weeks = list(range(week, last_reg + 1)) or [week]
+    dep = league_map.depth(rosters, proj, ros_weeks,
+                           league_map.starters_per_position(body["settings"]))  # fmt: skip
+    teams = [str(t["id"]) for t in body["teams"]]
+    espn_count = (
+        sum(int(t.get("transactionCounter", {}).get("trades", 0)) for t in body["teams"]) // 2
+    )
+    out = league_map.build_map(
+        season=season, me=me, teams=teams, season_trades=season_trades, moves=moves,
+        h2h=league_map.head_to_head(schedules, me, last_reg), dep=dep, league_key=league_key,
+    )  # fmt: skip
+    out["_counts"] = {"rebuilt": len(season_trades), "espn": espn_count, "ros_weeks": ros_weeks}
+    return out
 
 
 def read_league(st: RawStore, league_id: str, season: int, week: int) -> dict[str, Any]:
@@ -243,7 +335,10 @@ def run(sb: Supabase, *, now: datetime | None = None, week: int | None = None,
         body = read_league(st["espn"], ms[0].external_id, sh.season, sh.week)
         for m in ms:
             prior = prior_payloads(st["week_payloads"], league_key, m.team_id, sh.season, sh.week)
-            p = build_for(sh, body, m.team_id, prior, logos)
+            md = map_inputs(
+                st["espn"], st["espn_defaults"], m.external_id, body, sh, league_key, m.team_id
+            )
+            p = build_for(sh, body, m.team_id, prior, logos, md)
             bad = payload.problems(p)
             tag = f"league {league_key[:8]} team {m.team_id}"
             if bad:
@@ -269,7 +364,8 @@ def local(league_id: str, team: str, *, now: datetime | None = None,
     now = now or datetime.now(UTC).replace(microsecond=0)
     sh = shared(st, now, week)
     body = read_league(st["espn"], league_id, sh.season, sh.week)
-    p = build_for(sh, body, team, [])
+    md = map_inputs(st["espn"], st["espn_defaults"], league_id, body, sh, None, team)
+    p = build_for(sh, body, team, [], None, md)
     for w in sh.warnings:
         print(f"warning: {w}")
     return p

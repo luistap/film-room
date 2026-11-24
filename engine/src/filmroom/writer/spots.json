@@ -1,0 +1,45 @@
+{
+ "_about": "Round 4's hand-placed League map spots (430 x 700 map space), by Supabase leagues.id and ESPN team id. Luis, Nov 23: hand spots for his league now, automatic placement later. Never key this by the ESPN league ID.",
+ "92211cd1-add9-4dec-840d-c812bdd1a944": {
+  "5": [
+   215,
+   400
+  ],
+  "8": [
+   338,
+   288
+  ],
+  "3": [
+   96,
+   286
+  ],
+  "6": [
+   334,
+   520
+  ],
+  "1": [
+   98,
+   548
+  ],
+  "7": [
+   226,
+   192
+  ],
+  "4": [
+   56,
+   414
+  ],
+  "9": [
+   378,
+   406
+  ],
+  "10": [
+   196,
+   640
+  ],
+  "2": [
+   98,
+   168
+  ]
+ }
+}

@@ -286,3 +286,58 @@ def test_logos_convert_once_and_reuse(tmp_path) -> None:
     again = {"1": {"id": "1", "logo": "https://g.espncdn.com/a.svg"}}
     Logos(store, sb, T0 + timedelta(hours=3), fetch).apply(again)
     assert again["1"]["logo"] == want and fetches.count("https://g.espncdn.com/a.svg") == 1
+
+
+# ---------- the League map ----------
+
+
+def test_trades_are_moves_without_an_add() -> None:
+    from filmroom.writer import league_map as lm
+
+    drafted = {"10": "1", "11": "2", "12": "1"}
+    adds = {("12", "3", 2)}  # 12 dropped by 1, picked up by 3 in week 2: not a trade
+    w1 = {"10": ("1", "Chris Godwin Jr.", "WR"), "11": ("2", "Omarion Hampton", "RB"),
+          "12": ("1", "Tyler Warren", "TE")}  # fmt: skip
+    w2 = {"10": ("2", "Chris Godwin Jr.", "WR"), "11": ("1", "Omarion Hampton", "RB"),
+          "12": ("3", "Tyler Warren", "TE")}  # fmt: skip
+    moves = lm.rebuild([(2, w2), (1, w1)], drafted, adds)
+    assert {(m.pid, m.frm, m.to, m.week) for m in moves} == {
+        ("10", "1", "2", 2),
+        ("11", "2", "1", 2),
+    }
+    t = lm.trades(moves, 2026)
+    assert t == [{"season": 2026, "week": 2, "teams": ["1", "2"],
+                  "sent": [["C. Godwin Jr."], ["O. Hampton"]]}]  # fmt: skip
+
+
+def test_head_to_head_from_my_side() -> None:
+    from filmroom.writer import league_map as lm
+
+    games = [{"matchupPeriodId": 3, "winner": "AWAY", "home": {"teamId": 5, "totalPoints": 108.2},
+              "away": {"teamId": 1, "totalPoints": 146.7}},
+             {"matchupPeriodId": 4, "winner": "UNDECIDED", "home": {"teamId": 1, "totalPoints": 0},
+              "away": {"teamId": 5, "totalPoints": 0}}]  # fmt: skip
+    h = lm.head_to_head([(2026, games)], "1", 14)
+    assert lm.head_to_head([(2026, games)], "1", 2) == {}  # a playoff-period game
+    assert h == {"5": [{"season": 2026, "week": 3, "result": "W", "mine": 146.7, "theirs": 108.2}]}
+
+
+def test_thin_means_bottom_three_below_average() -> None:
+    from filmroom.writer import league_map as lm
+
+    rosters = {str(t): [(f"{t}a", "WR"), (f"{t}b", "WR"), (f"{t}c", "WR")] for t in range(1, 7)}
+    proj = {(f"{t}{x}", w): float(t + (x == "a") * 2) for t in range(1, 7) for x in "abc"
+            for w in (12, 13)}  # fmt: skip
+    dep = lm.depth(rosters, proj, [12, 13], {"WR": 2})
+    assert dep["WR"]["6"] == 6 + 2 + 6  # best two: 8 and 6
+    assert lm.weak_positions(dep, "1") == [{"position": "WR", "gap": -5.0}]
+    assert lm.weak_positions(dep, "6") == []  # top of the league
+    assert lm.weak_positions(dep, "4") == []  # not bottom three
+
+
+def test_spots_only_for_known_leagues() -> None:
+    from filmroom.writer import league_map as lm
+
+    known = lm.spots_for("92211cd1-add9-4dec-840d-c812bdd1a944", [str(t) for t in range(1, 11)])
+    assert len(known) == 10 and known["5"] == [215, 400]
+    assert lm.spots_for(None, ["1"]) == {} and lm.spots_for("other", ["1"]) == {}

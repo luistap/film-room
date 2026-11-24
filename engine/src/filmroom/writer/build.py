@@ -68,6 +68,7 @@ class Inputs:
     sleeper: Mapping[str, float] | None = None  # ESPN id -> Sleeper's PPR projection
     season_weeks: pl.DataFrame | None = None  # espn.defaults.stored_player_weeks
     prior: list[tuple[datetime, dict[str, Any]]] = field(default_factory=list)
+    league_map: dict[str, Any] | None = None  # run.map_inputs (with its "_counts")
 
 
 def _week_games(inp: Inputs) -> list[dict[str, Any]]:
@@ -263,7 +264,9 @@ def build(inp: Inputs) -> dict[str, Any]:
         "games": games,
         "calls": calls,
         "history": {"questionable": {}},
-        "league_map": {"seasons": [lg.season], "spots": {}, "trades": [], "managers": {}},
+        "league_map": {k: v for k, v in inp.league_map.items() if not k.startswith("_")}
+        if inp.league_map
+        else {"seasons": [lg.season], "spots": {}, "trades": [], "managers": {}},
         "provenance": provenance(inp, late),
     }
     return payload
@@ -335,6 +338,18 @@ def provenance(inp: Inputs, late: list[str]) -> list[dict[str, str]]:
                 "text": "FantasyPros' Sunday consensus isn't read yet, so it adds nothing.",
             }
         )
+    if inp.league_map:
+        n = inp.league_map.get("_counts", {})
+        w = n.get("ros_weeks") or [inp.league.week]
+        out.append({
+            "about": "league_map", "kind": "real",
+            "text": f"ESPN, read {read} CT. Trades rebuilt from weekly rosters and transactions: "
+                    f"{n.get('rebuilt')} this season; ESPN counts {n.get('espn')} (two trades "
+                    "between the same teams in a week merge, and a player flipped or dropped "
+                    "before the next roster is missed). Head to head: 2025-26 regular seasons. "
+                    "Thin positions (QB, RB, WR, TE): "
+                    f"starters' ESPN projections over weeks {w[0]}-{w[-1]}, bottom three.",
+        })  # fmt: skip
     if late:
         out.append(
             {
