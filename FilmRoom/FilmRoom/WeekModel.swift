@@ -1,0 +1,115 @@
+import FilmRoomKit
+import FilmRoomLive
+import Observation
+import SwiftUI
+
+/// Which week the app shows and where it came from. Luis's labeling rule (real, stand-in or
+/// sample, always said) covers the whole screen too: when the app isn't showing a fresh read
+/// of the user's own week, a notice says what it is showing instead.
+///
+/// At launch: the saved copy of the last read if there is one, otherwise the week 11
+/// sample. Then a read from Supabase on launch, on coming back to the foreground and every
+/// five minutes while open (the server writes hourly and at each lock).
+@MainActor @Observable
+final class WeekModel {
+    enum Source: Equatable { case sample, saved, live }
+
+    private(set) var payload: WeekPayload = .week11Sample
+    private(set) var source: Source = .sample
+    private(set) var signedIn = false
+    /// Why the last read failed, until a read succeeds.
+    private(set) var problem: String?
+    /// `-FRSample`: the sample only, nothing read or saved (design screenshots, previews).
+    let sampleOnly: Bool
+
+    @ObservationIgnored private let live: WeekSource?
+    @ObservationIgnored private let saved = SavedWeek()
+    @ObservationIgnored private var adopted = false
+
+    init(arguments: [String] = ProcessInfo.processInfo.arguments) {
+        sampleOnly = arguments.contains("-FRSample")
+        live = sampleOnly ? nil : WeekSource()
+        signedIn = live?.signedIn ?? false
+        if !sampleOnly, let week = saved.load() {
+            payload = week.payload
+            source = .saved
+        }
+    }
+
+    /// Changes only with the week, so a new week starts every tab fresh while an hourly
+    /// update keeps your place.
+    var weekKey: String { "\(payload.league.season)-\(payload.week.week)" }
+
+    func refresh() async {
+        guard let live else { return }
+        do {
+            #if DEBUG
+            // ops/sim/signin launches the app with a session the Mac opened for the demo
+            // account; take it over once per launch. Release builds ignore it.
+            if !adopted, let token = ProcessInfo.processInfo.environment["FR_REFRESH_TOKEN"], !token.isEmpty {
+                adopted = true
+                try await live.adopt(refreshToken: token)
+            }
+            #endif
+            signedIn = live.signedIn
+            guard signedIn else { return }
+            guard let week = try await live.newest() else {
+                problem = "no week written for this account yet"
+                return
+            }
+            payload = week.payload
+            source = .live
+            problem = nil
+            try? saved.save(week)
+        } catch {
+            signedIn = live.signedIn
+            problem = Self.describe(error)
+        }
+    }
+
+    /// What the notice says, or nil when the screen shows a fresh read.
+    var notice: String? {
+        if sampleOnly { return nil }
+        let week = "week \(payload.week.week)"
+        switch source {
+        case .sample:
+            return signedIn ? "Sample \(week) · \(problem ?? "reading your week…")" : "Sample \(week) · not signed in"
+        case .saved, .live:
+            guard let why = signedIn ? problem : "not signed in" else { return nil }
+            let at = payload.generatedAt.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+            return "Saved \(week) from \(at) · \(why)"
+        }
+    }
+
+    private static func describe(_ error: Error) -> String {
+        if case PayloadError.unsupportedVersion = error { return "update the app to read this week" }
+        if let url = error as? URLError {
+            return url.code == .notConnectedToInternet ? "offline" : "can't reach the server"
+        }
+        return "couldn't read your week"
+    }
+}
+
+/// The one-line notice at the top of each tab when the screen isn't a fresh read of your
+/// week. Each page places it (This Week pins it over its scroll view, the map puts it above
+/// its top bar): an inset around the tab view doesn't reach the pages, which lay out their
+/// own tops.
+struct DataNotice: View {
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Circle().fill(FR.orange).frame(width: 6, height: 6)
+            Text(text).monoLabel(10, bold: true, color: FR.orange).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .padding(.horizontal, 12).frame(height: 26)
+        .background(FR.bg.opacity(0.9), in: .capsule)
+        .overlay(Capsule().strokeBorder(FR.orange.opacity(0.35)))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension EnvironmentValues {
+    /// WeekModel.notice, set once on the tab view.
+    @Entry var dataNotice: String? = nil
+}

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Sign the simulator app in as the demo account (Luis, Nov 24: the Mac signs it in). The
+# account has no password: this opens a session for it with the server key from
+# secrets/supabase.env and launches the app with that session's refresh token, which the app
+# trades for its own session and keeps in its keychain (debug builds only). Rerun after
+# erasing the simulator or reinstalling over a wiped keychain. The token is never printed.
+#   ops/sim/signin        # the app must be installed (ops/sim/shoot installs it)
+set -eu
+cd "$(dirname "$0")/../.."
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+SIM=${SIM:-E0277DD5-14B4-4CFD-A50E-1BC5EBC0F460}
+EMAIL=writer-test@film-room.invalid # the hand-made user that owns Luis's week rows
+xcrun simctl boot $SIM 2>/dev/null || true
+xcrun simctl bootstatus $SIM -b >/dev/null
+TOKEN=$(cd engine && with-secrets ../secrets/supabase.env -- uv run --quiet filmroom writer session --email "$EMAIL")
+[ -n "$TOKEN" ] || { echo "no session came back" >&2; exit 1; }
+xcrun simctl terminate $SIM utcs.FilmRoom 2>/dev/null || true
+SIMCTL_CHILD_FR_REFRESH_TOKEN="$TOKEN" xcrun simctl launch $SIM utcs.FilmRoom "$@" >/dev/null
+echo "launched signed in as the demo account; the app keeps the session"

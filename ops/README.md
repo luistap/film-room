@@ -108,6 +108,19 @@ Railway project `film-room`, service `tick`. Luis's other Railway project,
    (2 credits), then `crontab ~/film-room/ops/lab/crontab`. Turn the Mac's agents off
    first (`ops/mac/install --remove`), or both machines spend credits.
 
+## The app in the simulator (since Nov 24)
+
+- **Sign in:** `ops/sim/signin` (after `ops/sim/shoot` or Xcode has installed a debug
+  build). It opens a session for the demo account (`writer-test@film-room.invalid`, no
+  password) with the server key from `secrets/supabase.env`, then launches the app with
+  the refresh token in `FR_REFRESH_TOKEN`; the app trades it for its own session and keeps
+  that in the keychain. Rerun after erasing the simulator. The token is never printed, and
+  `filmroom writer session` refuses to write it to a terminal.
+- **Screenshots:** `ops/sim/shoot` launches with `-FRSample` (the week 11 sample the canvas
+  draws); `LIVE=1 ops/sim/shoot ...` shows the week read from Supabase.
+- The app saves its last read in `Library/Application Support/FilmRoom/week.json` inside
+  its container.
+
 ## Running it
 
 - See what a tick would do: `uv run filmroom tick --now 2026-11-22T16:46:00Z --dry-run`

@@ -340,6 +340,10 @@ Nov 23, later: the writer is built (`engine/src/filmroom/writer/`, `filmroom wri
 for now, and test cross-position pairs later (pinned in `DESIGN.md`). Week 12's first
 lock is **Wed Nov 25, 6:00 PM CT** (GB at LA, a Wednesday game per nflverse and ESPN),
 not Thursday. Deployed on Railway Nov 23 (~20:34 UTC); the first week 12 row is in Supabase for a test user tied to his team (`docs/handoff.md`, Backend item 4).
+Nov 24: the live League map data is on Railway, and the app reads its week from
+Supabase. Luis chose a demo-only account (the test user, no password) that the Mac
+signs the simulator into (`ops/sim/signin`); new sign-ups are off (`DESIGN.md`,
+Platform, Accounts).
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):

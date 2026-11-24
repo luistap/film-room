@@ -23,6 +23,7 @@ struct LeagueMapView: View {
     let payload: WeekPayload
     @State private var week: Int
     @State private var sheet: MapSheet?
+    @Environment(\.dataNotice) private var notice
     @State private var onMe = false
     @State private var playing: Task<Void, Never>?
     @State private var sheetHeight: CGFloat = 0
@@ -231,6 +232,15 @@ struct LeagueMapView: View {
     // MARK: Chrome
 
     var topBar: some View {
+        VStack(spacing: 8) {
+            if let notice { DataNotice(text: notice) }
+            topButtons
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 58)
+    }
+
+    var topButtons: some View {
         HStack(alignment: .top) {
             Menu {
                 Button(payload.league.name) {}
@@ -258,8 +268,6 @@ struct LeagueMapView: View {
                 .accessibilityLabel(onMe ? "Show the whole league" : "Center on me")
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 58)
     }
 
     // MARK: Actions

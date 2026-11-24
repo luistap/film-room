@@ -1153,6 +1153,21 @@ def cmd_writer_setup(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_writer_session(args: argparse.Namespace) -> int:
+    """A refresh token for the demo account, written only to a pipe (ops/sim/signin)."""
+    from filmroom.writer.supabase import Supabase
+
+    if sys.stdout.isatty():
+        sys.exit("this prints a credential: pipe it into the app (ops/sim/signin), not a terminal")
+    sb = Supabase()
+    try:
+        session = sb.session_for(args.email)
+    finally:
+        sb.close()
+    sys.stdout.write(session["refresh_token"])
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="filmroom")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -1292,6 +1307,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--email", required=True)
     sp.add_argument("--team", required=True)
     sp.set_defaults(func=cmd_writer_setup)
+    sp = wsub.add_parser("session", help="the demo account's refresh token, to a pipe only")
+    sp.add_argument("--email", required=True)
+    sp.set_defaults(func=cmd_writer_session)
 
     wp = sub.add_parser("weather", help="Open-Meteo forecasts as known before kickoff")
     sp = wp.add_subparsers(dest="weather_cmd", required=True).add_parser(

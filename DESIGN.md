@@ -447,6 +447,18 @@ Facts and sources behind these choices are in `docs/research.md`.
   settings. Yahoo needs API access approved first.
 - **Decided (Nov 17, Luis).** Accounts: sign up with Apple or with Google; no
   email-and-password accounts.
+  - **Decided (Nov 24, Luis).** Until Apple and Google sign-in exist, the demo
+    uses a demo-only account made by hand: the writer's test user, which owns
+    his league's week rows and has no password. The Mac signs the simulator in
+    (`ops/sim/signin`): it opens a session with the server key and hands the
+    refresh token to a debug build, which keeps its own session in the keychain.
+    New sign-ups are off on the hosted project until Apple and Google sign-in.
+  - Built Nov 24 (`FilmRoomLive`, `WeekModel.swift`): the app opens on its saved
+    copy of the last read, then reads its newest `week_payloads` row on launch,
+    on returning to the foreground and every five minutes. When the screen
+    isn't a fresh read (the week 11 sample, or a saved week it couldn't
+    refresh), an orange notice at the top of each tab says which and why
+    (the labeling rule). The notice isn't drawn on the canvas yet.
   - Release path: TestFlight first, then the App Store, so security is built
     to pass review from the start: in-app account deletion, a privacy
     policy, credentials encrypted at rest, and nothing secret in the app.

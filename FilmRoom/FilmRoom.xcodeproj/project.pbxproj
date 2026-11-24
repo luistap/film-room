@@ -12,6 +12,7 @@
 		A03BCCC630A2EC9100C56875 /* FilmRoomWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A03BCCB230A2EC8F00C56875 /* FilmRoomWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A03BCCE430A2EF9F00C56875 /* FilmRoomKit in Frameworks */ = {isa = PBXBuildFile; productRef = A03BCCE330A2EF9F00C56875 /* FilmRoomKit */; };
 		A03BCCE630A2F1E800C56875 /* FilmRoomKit in Frameworks */ = {isa = PBXBuildFile; productRef = A03BCCE530A2F1E800C56875 /* FilmRoomKit */; };
+		A03BCCF130A2F1E800C56875 /* FilmRoomLive in Frameworks */ = {isa = PBXBuildFile; productRef = A03BCCF230A2F1E800C56875 /* FilmRoomLive */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -100,6 +101,7 @@
 			isa = PBXFrameworksBuildPhase;
 			files = (
 				A03BCCE430A2EF9F00C56875 /* FilmRoomKit in Frameworks */,
+				A03BCCF130A2F1E800C56875 /* FilmRoomLive in Frameworks */,
 			);
 		};
 		A03BCC9030A2EBCA00C56875 /* Frameworks */ = {
@@ -178,6 +180,7 @@
 			name = FilmRoom;
 			packageProductDependencies = (
 				A03BCCE330A2EF9F00C56875 /* FilmRoomKit */,
+				A03BCCF230A2F1E800C56875 /* FilmRoomLive */,
 			);
 			productName = FilmRoom;
 			productReference = A03BCC8630A2EBC900C56875 /* FilmRoom.app */;
@@ -756,6 +759,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A03BCCE230A2EF9F00C56875 /* XCLocalSwiftPackageReference "../FilmRoomKit" */;
 			productName = FilmRoomKit;
+		};
+		A03BCCF230A2F1E800C56875 /* FilmRoomLive */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A03BCCE230A2EF9F00C56875 /* XCLocalSwiftPackageReference "../FilmRoomKit" */;
+			productName = FilmRoomLive;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

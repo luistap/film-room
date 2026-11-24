@@ -13,6 +13,8 @@ import SwiftUI
 /// (Luis, Nov 21), not sheets.
 struct RootView: View {
     let payload: WeekPayload
+    /// What the screen shows when it isn't a fresh read of your week (WeekModel.notice).
+    var notice: String? = nil
     enum Tabs: Hashable { case week, roster, league, receipts }
     /// For simulator screenshots, `-FRRoute map…` starts on the League tab.
     @State private var tab: Tabs = {
@@ -37,6 +39,7 @@ struct RootView: View {
             }
         }
         .tint(FR.ink)
+        .environment(\.dataNotice, notice)
     }
 }
 
@@ -44,11 +47,13 @@ struct RootView: View {
 struct NotYet: View {
     let title: String
     let note: String
+    @Environment(\.dataNotice) private var notice
 
     var body: some View {
         ZStack {
             FilmBackground()
             VStack(spacing: 10) {
+                if let notice { DataNotice(text: notice).padding(.bottom, 16) }
                 Text(title.uppercased()).font(FR.cond(34, .bold)).foregroundStyle(FR.ink)
                 Text(note).font(.system(size: 15)).foregroundStyle(FR.sub).multilineTextAlignment(.center)
                 Text("Not built yet").monoLabel()

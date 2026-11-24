@@ -177,5 +177,28 @@ class Supabase:
             headers={"Prefer": "resolution=merge-duplicates,return=minimal"},
         )
 
+    # ---------- the demo account's sign-in (Luis, Nov 24) ----------
+
+    def session_for(self, email: str) -> dict[str, Any]:
+        """A new session for an existing user, without a password: the admin API makes a
+        one-time magic-link token (nothing is emailed) and ``/verify`` spends it at once.
+        Only for the demo account, which has no password and no sign-in of its own; the
+        returned tokens are credentials, never printed. Works with sign-ups off."""
+        link = self._call(
+            "POST", "/auth/v1/admin/generate_link", json={"type": "magiclink", "email": email}
+        )
+        hashed = link.get("hashed_token") or link.get("properties", {}).get("hashed_token")
+        if not hashed:
+            raise SupabaseError("generate_link returned no token")
+        session = self._call(
+            "POST",
+            "/auth/v1/verify",
+            redact=(hashed,),
+            json={"type": "magiclink", "token_hash": hashed},
+        )
+        if not (session or {}).get("refresh_token"):
+            raise SupabaseError("verify returned no session")
+        return session
+
 
 __all__ = ["Member", "Supabase", "SupabaseError"]

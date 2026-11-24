@@ -9,6 +9,7 @@ struct ThisWeekView: View {
     let payload: WeekPayload
     @State private var mode: Mode = .calls
     @State private var path = NavigationPath()
+    @Environment(\.dataNotice) private var notice
 
     enum Mode: String, CaseIterable { case calls = "Calls", matchup = "Matchup" }
 
@@ -37,6 +38,9 @@ struct ThisWeekView: View {
                     .padding(.bottom, 40)
                 }
                 .scrollIndicators(.hidden)
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    if let notice { DataNotice(text: notice).padding(.bottom, 6) }
+                }
                 .onAppear { devScroll(reader); devRoute() }
             }
             .background(FilmBackground())

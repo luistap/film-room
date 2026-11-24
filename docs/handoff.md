@@ -80,7 +80,8 @@ Ask again whatever is still open; he sometimes misses one.
    on hold; the demo's props page uses a labeled sample week.
 10. The demo is about two weeks away (Luis, Nov 21: around Dec 5; exact
     date not recorded). Still unknown: the course repo's name and org.
-11. **Not asked yet: how the app signs in for the demo.** Rows are readable
+11. ~~How the app signs in for the demo~~ Answered Nov 24: a demo-only
+    account, signed in from the Mac (`ops/sim/signin`; no password). Was: rows are readable
     only by their owner, so the app needs a signed-in user to read its
     week. Sign in with Apple needs the Developer Program (renewed last), so
     the candidates are:
@@ -140,7 +141,11 @@ Server and data (Supabase project `film-room`, Railway project
    Brief below, "The next session: the server writer".
 5. **Sign-in:** turn on Supabase Auth's Apple and Google providers. Apple's
    needs the Developer Program; Google's needs an OAuth client from Google
-   Cloud. No email-and-password accounts.
+   Cloud. No email-and-password accounts. Until then (Nov 24): new sign-ups are
+   off on the hosted project (`enable_signup = false`, pushed alone with a
+   config file that declares only that; `supabase/config.toml` agrees), and
+   the demo account's sessions come from `filmroom writer session`. Turn
+   sign-ups back on with the providers.
 6. **Adding a league** (after item 8 of Waiting on Luis): validate the
    league, then fill `leagues` and `league_members`, and store a private
    league's login with `set_league_login()` (Vault).
@@ -279,13 +284,20 @@ Started Nov 23: the design system and This Week (below).
      bracket from consolation); round 9's thin positions (QB/RB/WR/TE only);
      round 4's spots from `writer/spots.json` (by Supabase league id). Live on
      Railway since Nov 24 13:26 UTC; the live payload decodes in Swift.
-   - Next: the app reading Supabase (needs the sign-in answer, Waiting on Luis
-     item 11); FantasyPros' Sunday read before Sunday's noon ET lock; then the
+   - Done Nov 24: the app reads its week from Supabase (`FilmRoomKit`'s
+     `FilmRoomLive` library on supabase-swift 2.55.8, Auth and PostgREST only;
+     `FilmRoom/FilmRoom/WeekModel.swift`). Sign the simulator in with
+     `ops/sim/signin`; `ops/sim/shoot` stays on the sample (`-FRSample`) unless
+     `LIVE=1`. Checked in the simulator: signed out (sample plus notice), signed
+     in (week 12, no notice), and a reinstall keeps the session. Not checked:
+     the offline notice.
+   - Next: FantasyPros' Sunday read before Sunday's noon ET lock; then the
      Matchup switch on This Week.
 5. Onboarding as r14 is picked: sign in with Apple or Google, add a league
    (ESPN public or private, Sleeper, Yahoo), pick your team, the
    notification ask; then settings and in-app account deletion.
-6. Supabase in the app: the Swift client reads its `week_payloads` rows;
+6. Supabase in the app: the Swift client reads its `week_payloads` rows (done
+   Nov 24, as the demo account);
    push tokens go through `register_push_token()`; an App Group copy for
    the widgets.
 7. Widgets (small, medium B, large, Lock Screen, extra-large), then the Live

@@ -189,6 +189,30 @@ def test_secret_key_goes_only_in_apikey_and_errors_hide_the_league() -> None:
     assert seen[0].headers["apikey"] == "sb_secret_abc" and "authorization" not in seen[0].headers
 
 
+def test_demo_session_spends_the_magic_link_token_and_hides_it_on_error() -> None:
+    seen: list[tuple[str, dict]] = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        body = json.loads(req.content)
+        seen.append((req.url.path, body))
+        if req.url.path.endswith("/admin/generate_link"):
+            return httpx.Response(200, json={"properties": {"hashed_token": "h4sh"}})
+        if body["token_hash"] == "h4sh" and len(seen) == 2:
+            return httpx.Response(200, json={"access_token": "a", "refresh_token": "r"})
+        return httpx.Response(403, text='{"msg":"token h4sh has expired"}')
+
+    sb = Supabase("https://example.supabase.co", "sb_secret_abc")
+    sb.client = httpx.Client(base_url="https://example.supabase.co", headers=sb.client.headers,
+                             transport=httpx.MockTransport(handler))  # fmt: skip
+    assert sb.session_for("demo@film-room.invalid")["refresh_token"] == "r"
+    assert seen[0] == ("/auth/v1/admin/generate_link",
+                       {"type": "magiclink", "email": "demo@film-room.invalid"})  # fmt: skip
+    assert seen[1] == ("/auth/v1/verify", {"type": "magiclink", "token_hash": "h4sh"})
+    with pytest.raises(SupabaseError) as e:  # the third call finds the token spent
+        sb.session_for("demo@film-room.invalid")
+    assert "h4sh" not in str(e.value)
+
+
 # ---------- week 11 replay ----------
 
 RAW_LEAGUE = REPO_ROOT / "design" / "gen" / "week11" / "raw_league.json"
