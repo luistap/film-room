@@ -6,6 +6,7 @@
 #   ops/sim/shoot DD OUTDIR "case:0 matchup:800 line:0"
 # Each spec is PAGE:Y: PAGE is case, matchup, line, props, injury or game (-FRRoute; anything
 # else stays on This Week), Y is how far down the page to start (-FRPageY, points).
+# PAGE h2h opens This Week on its Matchup view (-FRMode matchup).
 # The app runs on the week 11 sample (-FRSample), which the canvas draws; LIVE=1 shows the
 # week it reads from Supabase instead (sign the simulator in first: ops/sim/signin).
 set -eu
@@ -20,7 +21,8 @@ xcrun simctl install $SIM "$APP"
 for spec in $3; do
     r=${spec%%:*}; y=${spec##*:}
     xcrun simctl terminate $SIM utcs.FilmRoom 2>/dev/null || true
-    xcrun simctl launch $SIM utcs.FilmRoom $DATA -FRRoute "$r" -FRPageY "$y" >/dev/null
+    MODE=; [ "$r" = h2h ] && MODE="-FRMode matchup"
+    xcrun simctl launch $SIM utcs.FilmRoom $DATA $MODE -FRRoute "$r" -FRPageY "$y" >/dev/null
     sleep 5 # headshots load from ESPN
     xcrun simctl io $SIM screenshot "$2/$r-$y.png" >/dev/null 2>&1
     echo "$2/$r-$y.png"

@@ -7,7 +7,9 @@ import SwiftUI
 /// case as a full page.
 struct ThisWeekView: View {
     let payload: WeekPayload
-    @State private var mode: Mode = .calls
+    /// `-FRMode matchup` starts on Matchup (simulator screenshots).
+    @State private var mode: Mode = ProcessInfo.processInfo.arguments.contains("matchup") &&
+        ProcessInfo.processInfo.arguments.contains("-FRMode") ? .matchup : .calls
     @State private var path = NavigationPath()
     @Environment(\.dataNotice) private var notice
 
@@ -25,13 +27,16 @@ struct ThisWeekView: View {
                         .pickerStyle(.segmented)
                         .controlSize(.large)
                         .padding(.bottom, 14)
-                        ScoreBar(me: payload.myTeam, them: payload.opponent,
-                                 mine: payload.matchup.myScore ?? payload.matchup.myProjected,
-                                 theirs: payload.matchup.theirScore ?? payload.matchup.theirProjected,
-                                 live: payload.matchup.myScore != nil)
                         switch mode {
-                        case .calls: calls(reader)
-                        case .matchup: matchupNotYet
+                        case .calls:
+                            ScoreBar(me: payload.myTeam, them: payload.opponent,
+                                     mine: payload.matchup.myScore ?? payload.matchup.myProjected,
+                                     theirs: payload.matchup.theirScore ?? payload.matchup.theirProjected,
+                                     live: payload.matchup.myScore != nil)
+                            calls(reader)
+                        case .matchup:
+                            // round 7: the chalk scoreboard takes the score bar's place
+                            HeadToHeadBoard(payload)
                         }
                     }
                     .padding(.horizontal, 18)
@@ -103,12 +108,6 @@ struct ThisWeekView: View {
         .id("board")
         LineupBoard(payload)
         BoardLegend().padding(.top, 10).padding(.leading, 4)
-    }
-
-    var matchupNotYet: some View {
-        Text("Matchup: ESPN's head-to-head view, live on game days. Next after the Player case.")
-            .font(.system(size: 15)).foregroundStyle(FR.sub)
-            .padding(.top, 24)
     }
 
     /// A start/sit clip opens its Player case; a health clip opens the injury page (round 18).
