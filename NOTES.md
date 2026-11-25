@@ -360,6 +360,15 @@ the canvas (page r19, Version 69), six looks for the win chance, each on the
 Matchup tab and through week 10's real swing (59% Thursday, 15% Sunday
 morning, won 150.7–123.9). The number is a stand-in until the engine fits one.
 
+Nov 25 (Luis): deploy the Receipts writer to Railway. Onboarding asks for no
+email (Apple or Google only, as decided Nov 17); a private ESPN league connects
+through ESPN's sign-in in a sheet (round 14 row 4 A). Round 20 redraws onboarding
+in today's look: the first run in a few visual directions, and several leagues
+from several platforms on one account (`DESIGN.md` Leagues and access). On the
+canvas Nov 25 (Version 70): page r20 (seven screens in three looks, A Chalk
+talk, B Title cards, C Quiet glass) and page r20b (This Week with two leagues
+A–C, Account, three trouble states). Waiting on his pick.
+
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
 

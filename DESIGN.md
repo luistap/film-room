@@ -471,6 +471,34 @@ Facts and sources behind these choices are in `docs/research.md`.
   settings. Yahoo needs API access approved first.
 - **Decided (Nov 17, Luis).** Accounts: sign up with Apple or with Google; no
   email-and-password accounts.
+  - **Decided (Nov 25, Luis).** Onboarding asks for no email: no email field,
+    no emailed code and no recap email. The account's email is whatever Apple
+    or Google shares (Apple may give a private relay address), shown read-only
+    in Settings › Account.
+  - **Decided (Nov 25, Luis).** Onboarding is redrawn in today's look (round 20):
+    the whole first run in two or three visual directions, on Claude's
+    recommended path through round 14's open rows, plus a page for several
+    leagues from several platforms on one account. Round 14's rows stay
+    unpicked; picking round 20 settles them.
+  - **Proposed (Nov 25, round 20; canvas Version 70).** Page r20 draws the first
+    run as seven screens: welcome (Apple or Google, a sample-week link, "no
+    email, no password"), where you play (three platform cards), your ESPN
+    league (paste a link, see the league), a private league (ESPN's sign-in in
+    a sheet, under what Film Room keeps and never does), your team (the
+    list), your leagues (platform tags, "Add another league") and alerts (Film
+    Room's screen before iOS asks). Three looks, one per row: A Chalk talk (a
+    chalkboard opens each step, Caveat titles, the four steps drawn as a play,
+    chalk circles the one thing to tap), B Title cards (a film strip counts
+    the steps, film-type titles, the white marker, a film-white primary
+    button), C Quiet glass (closest to iOS: violet glow, a step bar, system
+    titles, a violet outline on what you pick). The welcome carries the Slate
+    Crest in each. Page r20b, after onboarding: This Week with two leagues'
+    calls (A one league at a time with a capsule for the others, B "All
+    leagues" in one list by lock, C a section per league), Settings › Account
+    (the Apple relay email read-only, every league in one list, the one
+    sign-in kept), and three trouble states (a pasted link is private, ESPN
+    signed you out later, a Sleeper username with no 2026 league). Waiting
+    on Luis's pick.
   - **Decided (Nov 24, Luis).** Until Apple and Google sign-in exist, the demo
     uses a demo-only account made by hand: the writer's test user, which owns
     his league's week rows and has no password. The Mac signs the simulator in
@@ -510,6 +538,11 @@ Facts and sources behind these choices are in `docs/research.md`.
   readable only by the server's service role, never sent back to the app.
   Built this way Nov 20 (`supabase/migrations/…_core_schema.sql`, tested).
   Sleeper and public ESPN leagues need only an ID.
+  - **Decided (Nov 25, Luis; round 14 row 4 A).** A private ESPN league
+    connects through ESPN's own sign-in page in a sheet. After sign-in the app
+    reads `espn_s2` and `SWID` from the sheet's cookies, sends them to the
+    server (stored as above) and doesn't keep them. Nobody pastes cookies.
+    Check before building that ESPN's sign-in works inside a web view.
 - **Decided (Nov 9).** Multiple leagues. Public leagues read without login.
   Private leagues need `espn_s2` and `SWID`, stored only as SOPS-encrypted files
   under `secrets/` and read through `with-secrets`. (That is Luis's own
