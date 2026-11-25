@@ -348,6 +348,11 @@ Nov 24 (Luis): **Receipts are back in the demo**, as its independent check (grad
 live calls; `DESIGN.md` Evaluation, `SCOPE.md`). Widgets and the Live Activity stay
 optional. Next (Luis): the Matchup tab and page, with live data where it's easiest.
 
+Nov 24 (Luis: "play around with the look of the win chance bar"): round 19 on
+the canvas (page r19, Version 69), six looks for the win chance, each on the
+Matchup tab and through week 10's real swing (59% Thursday, 15% Sunday
+morning, won 150.7–123.9). The number is a stand-in until the engine fits one.
+
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
 

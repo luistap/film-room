@@ -191,8 +191,13 @@ Engine (the calls; `NOTES.md` "Plan", engine steps 4–8):
 
 ### UI
 
-Design (the canvas, Version 67; "Next, in order", design track):
+Design (the canvas, Version 69; "Next, in order", design track):
 
+0. r19, the win chance (Nov 24; Luis asked to play with its look): six
+   versions A–F, two rows (in place; through week 10). Waiting on his
+   pick. `design/gen/sysgen/r19.js`, `build19.js`, data from
+   `design/gen/r19/r19_data.py` (week 10's live log; the chance is a
+   stand-in); previews in `sysgen/out19`.
 1. r18 picks recorded Nov 23 (1A 2A 3A 4A 5B; marked on the canvas).
    Record r14's when he sends them (`DESIGN.md`, `NOTES.md` and here, the
    same turn; mark the pick on the canvas).

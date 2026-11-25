@@ -921,6 +921,16 @@ Not used: home/away defensive splits, public betting percentages, ADP.
       drawn: the engine has no win probability yet. **Proposed:** one
       from the projected margin and the spread of past margins in his
       leagues, if Luis wants the bar back.
+    - **Proposed (Nov 24, round 19; Luis: "play around with the look of
+      the win chance bar").** Canvas page r19 (Version 69) draws it six
+      ways, each in place on the Matchup tab and through week 10 as it
+      went: A the rope (round 7's line, a midfield mark and a knot),
+      B field position (the ball spotted at the chance), C tally (100
+      tries in chalk), D the curve (the final margin's spread, shaded
+      past a tie), E the worm (the chance over points played), F the
+      board is the bar (a purple wash across the slate). The chance on
+      the boards is a stand-in (normal, 28-point spread at kickoff,
+      shrinking with the points left). Waiting on his pick.
     - The Matchup page's numbers come from nflverse on live seasons
       (`writer/matchup.py`), split as round 17's notes planned: this
       season through last week for points allowed vs usual, targets and
