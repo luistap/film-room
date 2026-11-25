@@ -62,6 +62,12 @@ Railway project `film-room`, service `tick`. Luis's other Railway project,
   `league_members` rows, so the league ID lives there, not in a Railway variable.
   Secrets: `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (service variables, piped in from
   `secrets/supabase.env` like `ODDS_API_KEY`). A run takes about 4 s and 400 MB.
+- **The Matchup page's files (since Nov 24):** the writer keeps nflverse files on the volume
+  (`/data/raw/nflverse`, 39 MB at first): this season's play-by-play and stats, read again
+  12 hours after each game day's kickoffs; the injury report every three hours; last
+  season's play-by-play, participation and stats once. Play-by-play adds about 13 MB a
+  read (about 300 MB by the end of the season, on a 4.6 GB volume). The tables it builds are
+  cached there too (`matchup_tables`). A failed fetch keeps the stored files.
 - **Settings outside the repo:** the restart policy, start command
   (`sh /app/railway-worker`), region and volume were set through Railway's API
   (`railway api`, `serviceInstanceUpdate` and `volumeCreate`); the cron schedule was
