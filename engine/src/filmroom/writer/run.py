@@ -6,7 +6,9 @@ written from the lines taken 0-15 minutes before its lock, and frozen there).
 
 Every payload written is also kept in the raw store (``data/raw/week_payloads``,
 append-only). Those copies are how a call stays as it was at its lock (``calls.freeze``)
-and are the record Receipts will grade.
+and are the record Receipts grades: each finished week's last copy holds its frozen calls,
+graded once ESPN's box score is read after Tuesday's stat corrections
+(``receipt_inputs``, ``writer/receipts.py``).
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ import polars as pl
 
 from filmroom import nflverse, payload, sleeper
 from filmroom.config import data_dir
-from filmroom.espn.client import EspnLeague
+from filmroom.espn.client import EspnError, EspnLeague
 from filmroom.espn.defaults import (
     EspnDefaults,
     fetched_at,
@@ -34,7 +36,7 @@ from filmroom.espn.defaults import (
 from filmroom.fantasypros import BASE as DP_BASE
 from filmroom.store import RawStore, iso_z
 from filmroom.tick import locks_due
-from filmroom.writer import forecast, league, league_map, lines, matchup
+from filmroom.writer import forecast, league, league_map, lines, matchup, receipts, rule
 from filmroom.writer.build import Inputs, build
 from filmroom.writer.calls import CENTRAL, GAME_LENGTH
 from filmroom.writer.logos import Logos
@@ -227,6 +229,7 @@ def build_for(
     prior: list[tuple[datetime, dict]],
     logos: Logos | None = None,
     map_data: dict[str, Any] | None = None,
+    receipts_past: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     lg = league.parse(body, sh.season, sh.week)
     sh.warnings.extend(lg.warnings)
@@ -246,8 +249,108 @@ def build_for(
             prior=prior,
             league_map=map_data,
             matchup=sh.matchup,
+            receipts=receipts_past,
         )
     )
+
+
+# ---------- Receipts' inputs ----------
+
+BOX_KIND = "espn_boxscore"
+
+
+def graded_boxes(store: RawStore, league_id: str, season: int,
+                 after: dict[int, datetime]) -> dict[int, tuple[Any, datetime]]:  # fmt: skip
+    """The newest stored box score of each week read at or after ``after[week]`` (its
+    grading time), with when it was read; only this league's (ESPN echoes its id)."""
+    best: dict[int, Any] = {}
+    for rec in store.records(BOX_KIND, ok_only=True):
+        w = rec.meta.get("week")
+        if (rec.meta.get("season") == season and w in after
+                and datetime.fromisoformat(rec.fetched_at) >= after[w]):  # fmt: skip
+            best.setdefault(w, []).append(rec)
+    out = {}
+    for w, recs in best.items():
+        for rec in reversed(recs):
+            body = store.read_json(rec)
+            if str(body.get("id", league_id)) == str(league_id):
+                out[w] = (body, datetime.fromisoformat(rec.fetched_at))
+                break
+    return out
+
+
+def kept_weeks(st: RawStore, league_key: str, team: str, season: int) -> dict[int, list]:
+    """This member's kept payloads by week, oldest first."""
+    out: dict[int, list] = {}
+    for rec in st.records(KIND, ok_only=True):
+        m = rec.meta
+        if (m.get("league"), m.get("team"), m.get("season")) == (league_key, team, season):
+            out.setdefault(int(m["week"]), []).append(rec)
+    return out
+
+
+def receipt_inputs(espn: RawStore, kept: RawStore, league_id: str, league_key: str | None,
+                   team: str, sh: Shared) -> dict[str, Any]:  # fmt: skip
+    """Every finished week's receipts for one member (``build`` adds the week in play's
+    frozen calls): ESPN's stand-in before Film Room's first week, then Film Room's frozen
+    calls from the kept payloads, graded on the box score read after each week's
+    ``grade_at``. A week past its grading time with no such read is read now, once."""
+    reg = sh.games.filter((pl.col("season") == sh.season) & (pl.col("game_type") == "REG"))
+    kicks = reg.group_by("week").agg(first=pl.col("kickoff").min(), last=pl.col("kickoff").max())
+    first_kick = {int(w): f for w, f, _ in kicks.iter_rows()}
+    at = {int(w): receipts.grade_at(lk) for w, _, lk in kicks.iter_rows() if w < sh.week}
+    weeks = kept_weeks(kept, league_key, team, sh.season) if league_key else {}
+    frozen_at = datetime.fromisoformat(rule.frozen()["created"])
+    first = receipts.first_live_week(first_kick, frozen_at, weeks, sh.week)
+
+    due = {w: t for w, t in at.items() if sh.now >= t}
+    boxes = graded_boxes(espn, league_id, sh.season, due)
+    missing = sorted(set(due) - set(boxes))
+    if missing:
+        client = EspnLeague(league_id, espn)
+        try:
+            for w in missing:
+                try:
+                    boxes[w] = (client.boxscore(sh.season, w), sh.now)
+                except EspnError as e:
+                    sh.warnings.append(f"Receipts: week {w} box score: {e}"[:200])
+        finally:
+            client.close()
+
+    items: list[dict[str, Any]] = []
+    left: dict[str, int] = {}
+    for w in sorted(at):
+        box = boxes.get(w)
+        rows = receipts.box_rows(box[0], w, team) if box else None
+        if w < first:
+            if box and rows is not None:
+                items += receipts.stand_in(w, rows, box[1])
+            continue
+        recs = weeks.get(w)
+        if not recs:
+            continue
+        last = kept.read_json(recs[-1])
+        first_kept = datetime.fromisoformat(recs[0].fetched_at)
+        for c in receipts.film_room_calls(last, first_kept):
+            if box and rows is not None:
+                r, why = receipts.grade_call(c, last["players"], w, rows, box[1])
+                if why:
+                    left[why] = left.get(why, 0) + 1
+            else:
+                r = receipts.pending_call(c, last["players"], w, last["lineup"], at[w])
+            if r:
+                items.append(r)
+    return {"first_live": first, "items": items, "left_out": left}
+
+
+def receipts_or_none(st: dict[str, RawStore], league_id: str, league_key: str | None,
+                     team: str, sh: Shared) -> dict[str, Any] | None:  # fmt: skip
+    """Receipts' inputs, or None (and a warning) if they fail: the week is still written."""
+    try:
+        return receipt_inputs(st["espn"], st["week_payloads"], league_id, league_key, team, sh)
+    except Exception as e:  # noqa: BLE001  (Receipts are one tab; say why they're missing)
+        sh.warnings.append(f"Receipts: {type(e).__name__}: {e}"[:200])
+        return None
 
 
 # ---------- the League map's inputs ----------
@@ -368,7 +471,8 @@ def run(sb: Supabase, *, now: datetime | None = None, week: int | None = None,
             md = map_inputs(
                 st["espn"], st["espn_defaults"], m.external_id, body, sh, league_key, m.team_id
             )
-            p = build_for(sh, body, m.team_id, prior, logos, md)
+            rc = receipts_or_none(st, m.external_id, league_key, m.team_id, sh)
+            p = build_for(sh, body, m.team_id, prior, logos, md, rc)
             bad = payload.problems(p)
             tag = f"league {league_key[:8]} team {m.team_id}"
             if bad:
@@ -395,10 +499,12 @@ def local(league_id: str, team: str, *, now: datetime | None = None,
     sh = shared(st, now, week)
     body = read_league(st["espn"], league_id, sh.season, sh.week)
     md = map_inputs(st["espn"], st["espn_defaults"], league_id, body, sh, None, team)
-    p = build_for(sh, body, team, [], None, md)
+    rc = receipts_or_none(st, league_id, None, team, sh)
+    p = build_for(sh, body, team, [], None, md, rc)
     for w in sh.warnings:
         print(f"warning: {w}")
     return p
 
 
-__all__ = ["due", "keep", "local", "prior_payloads", "run", "shared", "writer_week"]
+__all__ = ["due", "keep", "local", "prior_payloads", "receipt_inputs", "run", "shared",
+           "writer_week"]  # fmt: skip

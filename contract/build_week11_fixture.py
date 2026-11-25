@@ -8,7 +8,8 @@ The moment round 18 was drawn, so the app can be checked against the boards Luis
 - design/gen/r17/r17.json and r18/r18.json: the matchup, routes, Q history, weather and
   pace behind rounds 17-18 (r17_data.py, r18_data.py).
 - design/gen/geo/live_data.json: the Playbook map behind round 4 (Nov 12).
-- data/raw: the Odds API game lines, ESPN's default-league weeks, nflverse games.
+- data/raw: the Odds API game lines, ESPN's default-league weeks, nflverse games, and
+  the league's box scores (Receipts).
 - docs/preregistration/endpoint-2025.json: the frozen rule's weights.
 
 Made-up parts (props, the hour each news item landed) are listed in the payload's
@@ -34,6 +35,7 @@ from filmroom.config import data_dir
 from filmroom.espn.defaults import stored_player_weeks
 from filmroom.store import RawStore
 from filmroom.teams import ODDS_API_NAMES
+from filmroom.writer import receipts
 
 REPO = Path(__file__).resolve().parent.parent
 GEN = REPO / "design" / "gen"
@@ -500,6 +502,25 @@ def main() -> None:
         }  # fmt: skip
     managers.pop(me, None)
 
+    # Receipts as the writer makes them (writer/receipts.py): Film Room's first live week is
+    # 12, so this week shows ESPN's projection as the stand-in caller, on the box scores read
+    # after each week's Tuesday grading and before Saturday (weeks 1-9, read Nov 12)
+    espn = RawStore(data_dir() / "raw" / "espn")
+    reg = games_df.filter((pl.col("season") == SEASON) & (pl.col("game_type") == "REG"))
+    kicks = reg.group_by("week").agg(first=pl.col("kickoff").min(), last=pl.col("kickoff").max())
+    first_kick = {w: f for w, f, _ in kicks.iter_rows()}
+    last_kick = {w: lk for w, _, lk in kicks.iter_rows()}
+    boxes = {}
+    for rec in espn.records("espn_boxscore", ok_only=True):
+        w, t = rec.meta.get("week"), datetime.fromisoformat(rec.fetched_at)
+        if rec.meta.get("season") == SEASON and w < WEEK and receipts.grade_at(last_kick[w]) <= t <= AS_OF:
+            boxes[w] = rec
+    graded = [r for w, rec in sorted(boxes.items())
+              for r in receipts.stand_in(w, receipts.box_rows(espn.read_json(rec), w, me), datetime.fromisoformat(rec.fetched_at))]  # fmt: skip
+    first_live = receipts.first_live_week(first_kick, datetime.fromisoformat(prereg["created"]), [], WEEK)
+    receipts_block = receipts.assemble(first_live, graded, {})
+    rweeks = sorted(boxes)
+
     named = {s["player"] for tid in rosters for s in rosters[tid]}
     payload = {
         "schema_version": 1,
@@ -520,6 +541,7 @@ def main() -> None:
         "history": {"questionable": {"RB": {"seasons": "2018-2024", "tagged": r18["qRb"]["n"], "active_pct": r18["qRb"]["active"],
                                             "played": r18["qRb"]["nPlay"], "vs_espn": r18["qRb"]["vsEspn"], "vs_espn_ci": r18["qRb"]["ci"]}}},
         "league_map": {"seasons": [SEASON], "spots": {k: v for k, v in geo["P"].items()}, "trades": trades, "managers": managers},
+        "receipts": receipts_block,
         "provenance": [
             {"about": "teams, lineup, matchup, players", "kind": "real", "text": "ESPN league read Sat Nov 21 1:47a CT: rosters, slots, records, projections, injury tags, Thursday's scores."
                                                                                   + (" Team logos: ESPN's SVGs, converted to PNG in our logos bucket." if converted else "")},
@@ -534,12 +556,16 @@ def main() -> None:
             {"about": "games.*.news", "kind": "sample", "text": "The reports are real; the hour each one landed is made up."},
             {"about": "players.4697815.report.practice", "kind": "sample", "text": "nflverse keeps only the week's last practice status (Limited); the day is assumed."},
             {"about": "league_map", "kind": "real", "text": "ESPN league as of Nov 12: trades through week 9, records then."},
+            {"about": "receipts", "kind": "real", "text": f"Points: your league's, from ESPN's box scores read Nov 12 (weeks {rweeks[0]}-{rweeks[-1]}); "
+                                                          f"week 10's wasn't read again after its Tuesday grading by Saturday. Film Room's calls start in week {first_live}."},
+            {"about": "receipts.items (caller espn)", "kind": "stand_in", "text": f"Weeks 1-{first_live - 1}: ESPN's projection stands in as the caller, on the same close pairs Film Room calls."},
         ],
     }  # fmt: skip
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n")
     print(f"wrote {OUT.relative_to(REPO)}: {len(payload['players'])} players, {len(games)} games, {len(payload['calls'])} calls, "
-          f"{len(trades)} trades; FLEX {flex['film_room']} pick {players[flex['pick']]['short_name']} by {flex['edge']}")  # fmt: skip
+          f"{len(trades)} trades; FLEX {flex['film_room']} pick {players[flex['pick']]['short_name']} by {flex['edge']}; "
+          f"receipts weeks {rweeks}: ESPN right on {sum(r['right'] for r in graded)} of {len(graded)}")  # fmt: skip
 
 
 if __name__ == "__main__":

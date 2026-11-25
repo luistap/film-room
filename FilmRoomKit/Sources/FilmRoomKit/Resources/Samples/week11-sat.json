@@ -6493,6 +6493,669 @@
    }
   }
  },
+ "receipts": {
+  "first_live_week": 12,
+  "items": [
+   {
+    "id": "espn-w9-qb-3918298-4360310",
+    "week": 9,
+    "caller": "espn",
+    "position": "QB",
+    "lock": null,
+    "pick": {
+     "id": "4360310",
+     "name": "Trevor Lawrence",
+     "short_name": "Lawrence",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4360310.png",
+     "called": 20.06,
+     "espn": 20.06,
+     "points": 13.58
+    },
+    "other": {
+     "id": "3918298",
+     "name": "Josh Allen",
+     "short_name": "Allen",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3918298.png",
+     "called": 19.94,
+     "espn": 19.94,
+     "points": 12.86
+    },
+    "state": "graded",
+    "right": true,
+    "margin": 0.72,
+    "you_started": "other",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:54Z"
+   },
+   {
+    "id": "espn-w9-qb-3918298-4432577",
+    "week": 9,
+    "caller": "espn",
+    "position": "QB",
+    "lock": null,
+    "pick": {
+     "id": "3918298",
+     "name": "Josh Allen",
+     "short_name": "Allen",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3918298.png",
+     "called": 19.94,
+     "espn": 19.94,
+     "points": 12.86
+    },
+    "other": {
+     "id": "4432577",
+     "name": "C.J. Stroud",
+     "short_name": "Stroud",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4432577.png",
+     "called": 16.95,
+     "espn": 16.95,
+     "points": 35.36
+    },
+    "state": "graded",
+    "right": false,
+    "margin": -22.5,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:54Z"
+   },
+   {
+    "id": "espn-w9-wr-3916433-4429615",
+    "week": 9,
+    "caller": "espn",
+    "position": "WR",
+    "lock": null,
+    "pick": {
+     "id": "4429615",
+     "name": "Zay Flowers",
+     "short_name": "Flowers",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4429615.png",
+     "called": 13.33,
+     "espn": 13.33,
+     "points": 5.3
+    },
+    "other": {
+     "id": "3916433",
+     "name": "Jakobi Meyers",
+     "short_name": "Meyers",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3916433.png",
+     "called": 10.59,
+     "espn": 10.59,
+     "points": 10.5
+    },
+    "state": "graded",
+    "right": false,
+    "margin": -5.2,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:54Z"
+   },
+   {
+    "id": "espn-w7-te-4361411-4723086",
+    "week": 7,
+    "caller": "espn",
+    "position": "TE",
+    "lock": null,
+    "pick": {
+     "id": "4723086",
+     "name": "Colston Loveland",
+     "short_name": "Loveland",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4723086.png",
+     "called": 11.53,
+     "espn": 11.53,
+     "points": 19.9
+    },
+    "other": {
+     "id": "4361411",
+     "name": "Pat Freiermuth",
+     "short_name": "Freiermuth",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4361411.png",
+     "called": 10.04,
+     "espn": 10.04,
+     "points": 4.0
+    },
+    "state": "graded",
+    "right": true,
+    "margin": 15.9,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:53Z"
+   },
+   {
+    "id": "espn-w6-te-4361411-4723086",
+    "week": 6,
+    "caller": "espn",
+    "position": "TE",
+    "lock": null,
+    "pick": {
+     "id": "4361411",
+     "name": "Pat Freiermuth",
+     "short_name": "Freiermuth",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4361411.png",
+     "called": 11.11,
+     "espn": 11.11,
+     "points": 3.1
+    },
+    "other": {
+     "id": "4723086",
+     "name": "Colston Loveland",
+     "short_name": "Loveland",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4723086.png",
+     "called": 8.62,
+     "espn": 8.62,
+     "points": 18.5
+    },
+    "state": "graded",
+    "right": false,
+    "margin": -15.4,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:53Z"
+   },
+   {
+    "id": "espn-w5-qb-3918298-4360310",
+    "week": 5,
+    "caller": "espn",
+    "position": "QB",
+    "lock": null,
+    "pick": {
+     "id": "3918298",
+     "name": "Josh Allen",
+     "short_name": "Allen",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3918298.png",
+     "called": 19.9,
+     "espn": 19.9,
+     "points": 30.5
+    },
+    "other": {
+     "id": "4360310",
+     "name": "Trevor Lawrence",
+     "short_name": "Lawrence",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4360310.png",
+     "called": 18.87,
+     "espn": 18.87,
+     "points": 21.74
+    },
+    "state": "graded",
+    "right": true,
+    "margin": 8.76,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:52Z"
+   },
+   {
+    "id": "espn-w5-wr-3126486-3916433",
+    "week": 5,
+    "caller": "espn",
+    "position": "WR",
+    "lock": null,
+    "pick": {
+     "id": "3126486",
+     "name": "Deebo Samuel Sr.",
+     "short_name": "Samuel",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3126486.png",
+     "called": 11.09,
+     "espn": 11.09,
+     "points": 2.5
+    },
+    "other": {
+     "id": "3916433",
+     "name": "Jakobi Meyers",
+     "short_name": "Meyers",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3916433.png",
+     "called": 10.7,
+     "espn": 10.7,
+     "points": 5.7
+    },
+    "state": "graded",
+    "right": false,
+    "margin": -3.2,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:52Z"
+   },
+   {
+    "id": "espn-w5-wr-3916433-4426388",
+    "week": 5,
+    "caller": "espn",
+    "position": "WR",
+    "lock": null,
+    "pick": {
+     "id": "4426388",
+     "name": "Jameson Williams",
+     "short_name": "Jameson",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4426388.png",
+     "called": 10.94,
+     "espn": 10.94,
+     "points": 18.7
+    },
+    "other": {
+     "id": "3916433",
+     "name": "Jakobi Meyers",
+     "short_name": "Meyers",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3916433.png",
+     "called": 10.7,
+     "espn": 10.7,
+     "points": 5.7
+    },
+    "state": "graded",
+    "right": true,
+    "margin": 13.0,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:52Z"
+   },
+   {
+    "id": "espn-w4-wr-3126486-3916433",
+    "week": 4,
+    "caller": "espn",
+    "position": "WR",
+    "lock": null,
+    "pick": {
+     "id": "3916433",
+     "name": "Jakobi Meyers",
+     "short_name": "Meyers",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3916433.png",
+     "called": 10.79,
+     "espn": 10.79,
+     "points": 6.3
+    },
+    "other": {
+     "id": "3126486",
+     "name": "Deebo Samuel Sr.",
+     "short_name": "Samuel",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3126486.png",
+     "called": 10.76,
+     "espn": 10.76,
+     "points": 18.0
+    },
+    "state": "graded",
+    "right": false,
+    "margin": -11.7,
+    "you_started": "other",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:51Z"
+   },
+   {
+    "id": "espn-w4-wr-3126486-4426388",
+    "week": 4,
+    "caller": "espn",
+    "position": "WR",
+    "lock": null,
+    "pick": {
+     "id": "3126486",
+     "name": "Deebo Samuel Sr.",
+     "short_name": "Samuel",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3126486.png",
+     "called": 10.76,
+     "espn": 10.76,
+     "points": 18.0
+    },
+    "other": {
+     "id": "4426388",
+     "name": "Jameson Williams",
+     "short_name": "Jameson",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4426388.png",
+     "called": 10.36,
+     "espn": 10.36,
+     "points": 16.2
+    },
+    "state": "graded",
+    "right": true,
+    "margin": 1.8,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:51Z"
+   },
+   {
+    "id": "espn-w4-te-2576925-4723086",
+    "week": 4,
+    "caller": "espn",
+    "position": "TE",
+    "lock": null,
+    "pick": {
+     "id": "2576925",
+     "name": "Darren Waller",
+     "short_name": "Waller",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/2576925.png",
+     "called": 10.12,
+     "espn": 10.12,
+     "points": 6.6
+    },
+    "other": {
+     "id": "4723086",
+     "name": "Colston Loveland",
+     "short_name": "Loveland",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4723086.png",
+     "called": 8.66,
+     "espn": 8.66,
+     "points": 11.7
+    },
+    "state": "graded",
+    "right": false,
+    "margin": -5.1,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:51Z"
+   },
+   {
+    "id": "espn-w3-wr-4426388-4429615",
+    "week": 3,
+    "caller": "espn",
+    "position": "WR",
+    "lock": null,
+    "pick": {
+     "id": "4429615",
+     "name": "Zay Flowers",
+     "short_name": "Flowers",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4429615.png",
+     "called": 13.86,
+     "espn": 13.86,
+     "points": 15.4
+    },
+    "other": {
+     "id": "4426388",
+     "name": "Jameson Williams",
+     "short_name": "Jameson",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4426388.png",
+     "called": 10.92,
+     "espn": 10.92,
+     "points": 8.9
+    },
+    "state": "graded",
+    "right": true,
+    "margin": 6.5,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:51Z"
+   },
+   {
+    "id": "espn-w3-te-3117256-4723086",
+    "week": 3,
+    "caller": "espn",
+    "position": "TE",
+    "lock": null,
+    "pick": {
+     "id": "3117256",
+     "name": "Dalton Schultz",
+     "short_name": "Schultz",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3117256.png",
+     "called": 10.99,
+     "espn": 10.99,
+     "points": 6.0
+    },
+    "other": {
+     "id": "4723086",
+     "name": "Colston Loveland",
+     "short_name": "Loveland",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4723086.png",
+     "called": 9.69,
+     "espn": 9.69,
+     "points": 7.1
+    },
+    "state": "graded",
+    "right": false,
+    "margin": -1.1,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:51Z"
+   },
+   {
+    "id": "espn-w2-wr-3126486-4241478",
+    "week": 2,
+    "caller": "espn",
+    "position": "WR",
+    "lock": null,
+    "pick": {
+     "id": "4241478",
+     "name": "DeVonta Smith",
+     "short_name": "Smith",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4241478.png",
+     "called": 13.96,
+     "espn": 13.96,
+     "points": 27.7
+    },
+    "other": {
+     "id": "3126486",
+     "name": "Deebo Samuel Sr.",
+     "short_name": "Samuel",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3126486.png",
+     "called": 12.03,
+     "espn": 12.03,
+     "points": 6.5
+    },
+    "state": "graded",
+    "right": true,
+    "margin": 21.2,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:50Z"
+   },
+   {
+    "id": "espn-w2-wr-3126486-4426388",
+    "week": 2,
+    "caller": "espn",
+    "position": "WR",
+    "lock": null,
+    "pick": {
+     "id": "4426388",
+     "name": "Jameson Williams",
+     "short_name": "Jameson",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4426388.png",
+     "called": 12.33,
+     "espn": 12.33,
+     "points": 5.3
+    },
+    "other": {
+     "id": "3126486",
+     "name": "Deebo Samuel Sr.",
+     "short_name": "Samuel",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3126486.png",
+     "called": 12.03,
+     "espn": 12.03,
+     "points": 6.5
+    },
+    "state": "graded",
+    "right": false,
+    "margin": -1.2,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:50Z"
+   },
+   {
+    "id": "espn-w2-wr-3916433-4426388",
+    "week": 2,
+    "caller": "espn",
+    "position": "WR",
+    "lock": null,
+    "pick": {
+     "id": "4426388",
+     "name": "Jameson Williams",
+     "short_name": "Jameson",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4426388.png",
+     "called": 12.33,
+     "espn": 12.33,
+     "points": 5.3
+    },
+    "other": {
+     "id": "3916433",
+     "name": "Jakobi Meyers",
+     "short_name": "Meyers",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3916433.png",
+     "called": 9.78,
+     "espn": 9.78,
+     "points": 3.8
+    },
+    "state": "graded",
+    "right": true,
+    "margin": 1.5,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:50Z"
+   },
+   {
+    "id": "espn-w2-dst--16029--16021",
+    "week": 2,
+    "caller": "espn",
+    "position": "D/ST",
+    "lock": null,
+    "pick": {
+     "id": "-16021",
+     "name": "Eagles D/ST",
+     "short_name": "Eagles",
+     "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/phi.png",
+     "called": 7.09,
+     "espn": 7.09,
+     "points": 4.0
+    },
+    "other": {
+     "id": "-16029",
+     "name": "Panthers D/ST",
+     "short_name": "Panthers",
+     "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/car.png",
+     "called": 5.61,
+     "espn": 5.61,
+     "points": 24.0
+    },
+    "state": "graded",
+    "right": false,
+    "margin": -20.0,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:50Z"
+   },
+   {
+    "id": "espn-w1-qb-3918298-4360310",
+    "week": 1,
+    "caller": "espn",
+    "position": "QB",
+    "lock": null,
+    "pick": {
+     "id": "3918298",
+     "name": "Josh Allen",
+     "short_name": "Allen",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3918298.png",
+     "called": 19.32,
+     "espn": 19.32,
+     "points": 35.66
+    },
+    "other": {
+     "id": "4360310",
+     "name": "Trevor Lawrence",
+     "short_name": "Lawrence",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4360310.png",
+     "called": 16.91,
+     "espn": 16.91,
+     "points": 26.1
+    },
+    "state": "graded",
+    "right": true,
+    "margin": 9.56,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:50Z"
+   },
+   {
+    "id": "espn-w1-rb-4241416-4567048",
+    "week": 1,
+    "caller": "espn",
+    "position": "RB",
+    "lock": null,
+    "pick": {
+     "id": "4567048",
+     "name": "Kenneth Walker III",
+     "short_name": "Walker",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4567048.png",
+     "called": 14.7,
+     "espn": 14.7,
+     "points": 34.1
+    },
+    "other": {
+     "id": "4241416",
+     "name": "Chuba Hubbard",
+     "short_name": "Hubbard",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4241416.png",
+     "called": 12.22,
+     "espn": 12.22,
+     "points": 23.7
+    },
+    "state": "graded",
+    "right": true,
+    "margin": 10.4,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:50Z"
+   },
+   {
+    "id": "espn-w1-wr-3916433-4426388",
+    "week": 1,
+    "caller": "espn",
+    "position": "WR",
+    "lock": null,
+    "pick": {
+     "id": "4426388",
+     "name": "Jameson Williams",
+     "short_name": "Jameson",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4426388.png",
+     "called": 12.12,
+     "espn": 12.12,
+     "points": 8.5
+    },
+    "other": {
+     "id": "3916433",
+     "name": "Jakobi Meyers",
+     "short_name": "Meyers",
+     "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3916433.png",
+     "called": 10.41,
+     "espn": 10.41,
+     "points": 12.2
+    },
+    "state": "graded",
+    "right": false,
+    "margin": -3.7,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:50Z"
+   },
+   {
+    "id": "espn-w1-dst--16030--16021",
+    "week": 1,
+    "caller": "espn",
+    "position": "D/ST",
+    "lock": null,
+    "pick": {
+     "id": "-16030",
+     "name": "Jaguars D/ST",
+     "short_name": "Jaguars",
+     "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/jax.png",
+     "called": 8.21,
+     "espn": 8.21,
+     "points": 14.0
+    },
+    "other": {
+     "id": "-16021",
+     "name": "Eagles D/ST",
+     "short_name": "Eagles",
+     "headshot": "https://a.espncdn.com/i/teamlogos/nfl/500/phi.png",
+     "called": 6.14,
+     "espn": 6.14,
+     "points": 5.0
+    },
+    "state": "graded",
+    "right": true,
+    "margin": 9.0,
+    "you_started": "pick",
+    "espn_agreed": null,
+    "grade_at": "2026-11-12T20:15:50Z"
+   }
+  ],
+  "left_out": {
+   "both_started": 0,
+   "both_benched": 0,
+   "injured_reserve": 0,
+   "off_roster": 0,
+   "tie": 0
+  }
+ },
  "provenance": [
   {
    "about": "teams, lineup, matchup, players",
@@ -6553,6 +7216,16 @@
    "about": "league_map",
    "kind": "real",
    "text": "ESPN league as of Nov 12: trades through week 9, records then."
+  },
+  {
+   "about": "receipts",
+   "kind": "real",
+   "text": "Points: your league's, from ESPN's box scores read Nov 12 (weeks 1-9); week 10's wasn't read again after its Tuesday grading by Saturday. Film Room's calls start in week 12."
+  },
+  {
+   "about": "receipts.items (caller espn)",
+   "kind": "stand_in",
+   "text": "Weeks 1-11: ESPN's projection stands in as the caller, on the same close pairs Film Room calls."
   }
  ]
 }

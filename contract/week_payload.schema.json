@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://film-room.local/contract/week_payload.schema.json",
   "title": "WeekPayload",
-  "description": "One user's week in one league: everything the app, widgets and Live Activity render. The server writes it to public.week_payloads (one row per league, user and week; schema_version there equals this file's version and FilmRoomKit.payloadSchemaVersion). The engine owns every number; the app owns presentation (colors, wording around numbers, layout). Ids are strings. Times are UTC ISO 8601 with a Z. Percentages are 0-100. Points are the league's fantasy points. Signed matchup numbers are from the named player's side: positive helps him. Version 1, Nov 23, 2026.",
+  "description": "One user's week in one league: everything the app, widgets and Live Activity render. The server writes it to public.week_payloads (one row per league, user and week; schema_version there equals this file's version and FilmRoomKit.payloadSchemaVersion). The engine owns every number; the app owns presentation (colors, wording around numbers, layout). Ids are strings. Times are UTC ISO 8601 with a Z. Percentages are 0-100. Points are the league's fantasy points. Signed matchup numbers are from the named player's side: positive helps him. Version 1, Nov 23, 2026; the optional receipts added Nov 24 (an added optional field keeps the version, so older readers still decode).",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "generated_at", "league", "week", "me", "teams", "matchup", "my_season", "lineup", "players", "games", "calls", "history", "league_map", "provenance"],
@@ -76,6 +76,29 @@
       }
     },
     "league_map": {"$ref": "#/$defs/league_map"},
+    "receipts": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The Receipts tab: start/sit calls graded on the league's real points (DESIGN.md, round 9 and Evaluation). Optional, added Nov 24 without a version bump: older readers ignore it, and a payload without it (an older writer) means Receipts aren't written yet.",
+      "required": ["first_live_week", "items", "left_out"],
+      "properties": {
+        "first_live_week": {"type": "integer", "minimum": 1, "description": "Film Room's first week of frozen calls for this user. Earlier weeks show ESPN's projection as the stand-in caller."},
+        "items": {"type": "array", "items": {"$ref": "#/$defs/receipt"}, "description": "Newest week first; within a week, by lock."},
+        "left_out": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Film Room's frozen calls in graded weeks that aren't receipts, by why: not one started and one benched in the final lineup, a player gone from the roster, or a tie.",
+          "required": ["both_started", "both_benched", "injured_reserve", "off_roster", "tie"],
+          "properties": {
+            "both_started": {"type": "integer", "minimum": 0},
+            "both_benched": {"type": "integer", "minimum": 0},
+            "injured_reserve": {"type": "integer", "minimum": 0},
+            "off_roster": {"type": "integer", "minimum": 0},
+            "tie": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    },
     "provenance": {
       "type": "array",
       "description": "What is real, a stand-in or a sample, so the app can label it (Luis's rule for every mockup carries into fixtures).",
@@ -473,6 +496,41 @@
             {"type": "null"}
           ]
         }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One start/sit call that was made (same position, one started and one benched), with the caller's pick first.",
+      "required": ["id", "week", "caller", "position", "lock", "pick", "other", "state", "right", "margin", "you_started", "espn_agreed", "grade_at"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id", "description": "Film Room's: the call's id. The stand-in's: espn-w<week>-<position>-<ids>."},
+        "week": {"type": "integer", "minimum": 1, "maximum": 22},
+        "caller": {"enum": ["film_room", "espn"], "description": "film_room: Film Room's frozen call. espn: ESPN's higher projection, standing in before Film Room's first week."},
+        "position": {"$ref": "#/$defs/position"},
+        "lock": {"oneOf": [{"$ref": "#/$defs/time"}, {"type": "null"}], "description": "Film Room's calls: when it froze. Null for the stand-in."},
+        "pick": {"$ref": "#/$defs/receipt_side", "description": "The caller's pick."},
+        "other": {"$ref": "#/$defs/receipt_side"},
+        "state": {"enum": ["pending", "graded"], "description": "pending: frozen, waiting for the week's grading (Tuesday, after stat corrections)."},
+        "right": {"type": ["boolean", "null"], "description": "The pick outscored the other. Null while pending (ties are left out)."},
+        "margin": {"type": ["number", "null"], "description": "The pick's points minus the other's: positive when right. Null while pending."},
+        "you_started": {"enum": ["pick", "other"], "description": "Which of the two was in your lineup (pending: as last read)."},
+        "espn_agreed": {"type": ["boolean", "null"], "description": "Film Room's calls: whether ESPN's projection at the lock picked the same player (null if ESPN had them even). Null for the stand-in."},
+        "grade_at": {"$ref": "#/$defs/time", "description": "Graded: when ESPN's box score was read. Pending: when it will be (Tuesday 5 PM ET after the week)."}
+      }
+    },
+    "receipt_side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "short_name", "headshot", "called", "espn", "points"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string"},
+        "short_name": {"type": "string"},
+        "headshot": {"type": ["string", "null"], "format": "uri"},
+        "called": {"type": ["number", "null"], "description": "The caller's number for him: Film Room's (ESPN plus the in-call signals) or ESPN's projection."},
+        "espn": {"type": ["number", "null"], "description": "ESPN's projection (Film Room's calls: at the lock; the stand-in: its last before kickoff)."},
+        "points": {"type": ["number", "null"], "description": "His points that week, in the league's scoring; 0 if he didn't play. Null while pending."}
       }
     },
     "signal": {

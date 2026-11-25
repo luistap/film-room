@@ -578,6 +578,47 @@ Not used: home/away defensive splits, public betting percentages, ADP.
 - **Proposed.** Receipts: every call is saved with its inputs and timestamps
   before its game's kickoff and graded after Tuesday stat corrections. Report
   by signal and by position.
+- **Proposed (Nov 24): how Receipts are graded** (built in
+  `engine/src/filmroom/writer/receipts.py`; round 9's rule, Decided Nov 14,
+  made exact).
+  - Film Room's receipts are its frozen start/sit calls with a pick: the last
+    call the writer showed before each lock. A call made after its lock (the
+    writer wasn't running before it), a No call and a health call aren't
+    graded.
+  - "Made" is read from ESPN's box score, the week's final lineup: one of the
+    two started and the other sat on the bench. Both started, both benched,
+    one moved to IR, one off the roster, and ties are left out. Film Room's
+    left-out calls are counted by reason, so none disappear silently.
+  - Right: the pick outscored the other, in the league's own points from that
+    box score. The margin is the pick's points minus the other's. A player who
+    didn't play scores 0, as ESPN scores him.
+  - When: from the box score read on or after the Tuesday after the week's last
+    game, 5 PM ET (4p CT); the writer reads each week once after that time.
+    Until then a frozen call is pending ("graded Tuesday"). Assumption, not
+    checked: ESPN has applied the week's stat corrections by then. Week 11's
+    points read Tuesday 8:24a ET and 10:41p ET matched for all 178 rostered
+    players; whether ESPN corrects later in the week is unknown.
+  - The stand-in: before Film Room's first week, ESPN's projection is the
+    caller on the same close pairs the writer calls (all six positions, both
+    projected 5+, under 3 apart, a starter and a bench player). Round 9
+    counted RB/WR/TE only, from before the Nov 17 decision to pool all six,
+    so weeks 1–9 read ESPN right on 11 of 21 instead of 7 of 15 (the RB/WR/TE
+    part is still 7 of 15). With weeks 10–11, ESPN is right on 14 of 29 and
+    Luis started its pick on 27.
+  - Film Room's first week for a user: the first week that starts after the
+    rule was frozen (Nov 23, so week 12), and no earlier than the first week
+    the writer kept a payload for them. Railway kept week 11 payloads on the
+    evening of Nov 23; that doesn't make week 11 a Film Room week.
+- **Proposed (Nov 24): Receipts ride in the week row.** The `WeekPayload`
+  gets an optional `receipts`: the graded history, the frozen calls still
+  pending, and the left-out counts, rebuilt on every writer run from its kept
+  payloads and the stored box scores. Why: the app already reads that one row
+  under row-level security ("read your week rows"), so there's no new table,
+  policy, migration or read path, and a season is about 40 rows. Adding an
+  optional field keeps contract version 1, so the app and the writer can ship
+  in either order: an older app ignores it, and the new app says Receipts
+  aren't written yet when it's missing. The cost: each week row repeats the
+  season's receipts.
 - **Proposed.** Baselines: ESPN projection, FantasyPros weekly consensus, and
   the player's trailing average. Market vs. experts is graded on disagreements
   of at least *N* ranks (*calibrate*).

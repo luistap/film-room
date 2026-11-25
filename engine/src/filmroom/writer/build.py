@@ -13,6 +13,7 @@ import polars as pl
 from filmroom.payload import schema_version
 from filmroom.writer import calls as calls_
 from filmroom.writer import forecast, lines, matchup
+from filmroom.writer import receipts as receipts_
 from filmroom.writer.calls import Side, ct, z
 from filmroom.writer.league import League
 from filmroom.writer.rule import Q_TAG_LEAD, WIND_LEAD, Reading
@@ -70,6 +71,7 @@ class Inputs:
     prior: list[tuple[datetime, dict[str, Any]]] = field(default_factory=list)
     league_map: dict[str, Any] | None = None  # run.map_inputs (with its "_counts")
     matchup: dict[str, Any] | None = None  # run.matchup_inputs: tables, out, reliability, gsis
+    receipts: dict[str, Any] | None = None  # run.receipt_inputs: first_live, items, left_out
 
 
 def _week_games(inp: Inputs) -> list[dict[str, Any]]:
@@ -273,7 +275,27 @@ def build(inp: Inputs) -> dict[str, Any]:
         else {"seasons": [lg.season], "spots": {}, "trades": [], "managers": {}},
         "provenance": provenance(inp, late),
     }
+    if inp.receipts is not None:
+        payload["receipts"] = _receipts(inp, calls, late, players, last_kick)
     return payload
+
+
+def _receipts(inp: Inputs, calls: list[dict[str, Any]], late: list[str],
+              players: dict[str, Any], last_kick: datetime) -> dict[str, Any]:  # fmt: skip
+    """Finished weeks' receipts plus this week's frozen calls, pending until it's graded."""
+    rc = inp.receipts or {}
+    first, items = rc["first_live"], list(rc["items"])
+    lg = inp.league
+    if lg.week >= first:
+        when = receipts_.grade_at(last_kick)
+        for c in calls:
+            if (c["kind"] != "start_sit" or c["pick"] is None or c["id"] in late
+                    or calls_.parse_z(c["lock"]) > inp.now):  # fmt: skip
+                continue
+            r = receipts_.pending_call(c, players, lg.week, lg.rosters[inp.me], when)
+            if r:
+                items.append(r)
+    return receipts_.assemble(first, items, rc["left_out"])
 
 
 def _matchup_pages(
@@ -393,6 +415,20 @@ def provenance(inp: Inputs, late: list[str]) -> list[dict[str, str]]:
                     "Thin positions (QB, RB, WR, TE): "
                     f"starters' ESPN projections over weeks {w[0]}-{w[-1]}, bottom three.",
         })  # fmt: skip
+    if inp.receipts is not None:
+        first = inp.receipts["first_live"]
+        out.append({
+            "about": "receipts", "kind": "real",
+            "text": "Points: your league's, from ESPN's box score read after Tuesday 4p CT each "
+                    "week (after stat corrections). Film Room's calls as frozen at their lock, "
+                    f"from week {first}.",
+        })  # fmt: skip
+        if first > 1:
+            out.append({
+                "about": "receipts.items (caller espn)", "kind": "stand_in",
+                "text": f"Weeks 1-{first - 1}: ESPN's projection stands in as the caller, on the "
+                        "same close pairs Film Room calls.",
+            })  # fmt: skip
     if late:
         out.append(
             {

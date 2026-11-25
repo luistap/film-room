@@ -347,6 +347,10 @@ Platform, Accounts).
 Nov 24 (Luis): **Receipts are back in the demo**, as its independent check (graded
 live calls; `DESIGN.md` Evaluation, `SCOPE.md`). Widgets and the Live Activity stay
 optional. Next (Luis): the Matchup tab and page, with live data where it's easiest.
+Nov 24, later: the writer grades Receipts (`writer/receipts.py`): Film Room's frozen
+calls from week 12, ESPN's projection as the stand-in before it, on the league's box
+score read Tuesday 4p CT; they ride in the week row as an optional `receipts`
+(proposals in `DESIGN.md` Evaluation). Not deployed to Railway yet (needs Luis's OK).
 
 Nov 24 (Luis: "play around with the look of the win chance bar"): round 19 on
 the canvas (page r19, Version 69), six looks for the win chance, each on the

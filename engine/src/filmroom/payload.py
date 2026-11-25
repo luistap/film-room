@@ -90,6 +90,15 @@ def _reference_problems(p: dict[str, Any]) -> list[str]:
     for i, t in enumerate(lm["trades"]):
         for k in t["teams"]:
             need("team", teams, k, f"league_map.trades[{i}]")
+    for i, r in enumerate((p.get("receipts") or {}).get("items", [])):
+        where = f"receipts.items[{i}]"
+        pending = r["state"] == "pending"
+        if pending != (r["right"] is None) or pending != (r["margin"] is None):
+            out.append(f"{where}: right and margin are null exactly while pending")
+        elif not pending and r["right"] != (r["margin"] > 0):
+            out.append(f"{where}: right must mean a positive margin")
+        if (r["caller"] == "espn") != (r["lock"] is None):
+            out.append(f"{where}: only Film Room's calls have a lock")
     return out
 
 
