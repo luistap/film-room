@@ -11,6 +11,7 @@ and are the record Receipts will grade.
 
 from __future__ import annotations
 
+import contextlib
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -33,7 +34,7 @@ from filmroom.espn.defaults import (
 from filmroom.fantasypros import BASE as DP_BASE
 from filmroom.store import RawStore, iso_z
 from filmroom.tick import locks_due
-from filmroom.writer import forecast, league, league_map, lines
+from filmroom.writer import forecast, league, league_map, lines, matchup
 from filmroom.writer.build import Inputs, build
 from filmroom.writer.calls import CENTRAL, GAME_LENGTH
 from filmroom.writer.logos import Logos
@@ -151,6 +152,7 @@ class Shared:
     sleeper: dict[str, float] | None
     season_weeks: pl.DataFrame | None
     warnings: list[str]
+    matchup: dict[str, Any] | None = None  # build.Inputs.matchup
 
 
 def shared(st: dict[str, RawStore], now: datetime, week: int | None = None) -> Shared:
@@ -177,18 +179,45 @@ def shared(st: dict[str, RawStore], now: datetime, week: int | None = None) -> S
     except httpx.HTTPError as e:
         weather = {}
         warnings.append(f"Open-Meteo: {type(e).__name__}")
+    ids = None
     try:
         ids = player_ids(st["dynastyprocess"], now)
         slp = sleeper_now(st["sleeper"], ids, season, week)
     except httpx.HTTPError as e:
         slp = None
         warnings.append(f"Sleeper: {type(e).__name__}")
+    mt = None
+    if ids is not None:
+        try:
+            mt = matchup_inputs(st["nflverse"], ids, games, season, week, now)
+        except Exception as e:  # noqa: BLE001  (the Matchup page is optional; say why it's missing)
+            warnings.append(f"Matchup page: {type(e).__name__}: {e}"[:200])
     try:
         sw = season_weeks(st["espn_defaults"], games, season, week)
     except Exception as e:  # noqa: BLE001  (season dots are optional; say why they're missing)
         sw = None
         warnings.append(f"ESPN season read: {type(e).__name__}")
-    return Shared(now, season, week, games, snaps, vs, weather, slp, sw, warnings)
+    return Shared(now, season, week, games, snaps, vs, weather, slp, sw, warnings, mt)
+
+
+def matchup_inputs(
+    store: RawStore, ids: pl.DataFrame, games: pl.DataFrame, season: int, week: int, now: datetime
+) -> dict[str, Any]:
+    """The Matchup page's tables (fetching what's stale from nflverse), this week's injury
+    report by defense, the frozen reliabilities and ESPN-to-nflverse player ids."""
+    # stale or missing nflverse files; on a failed fetch, the stored ones do
+    with contextlib.suppress(httpx.HTTPError):
+        matchup.refresh(store, season, games, now)
+    gsis = {
+        str(r["espn_id"]): str(r["gsis_id"])
+        for r in ids.select(["espn_id", "gsis_id"]).drop_nulls().iter_rows(named=True)
+    }
+    return {
+        "tables": matchup.tables(store, season, week),
+        "out": matchup.defense_out(store, season, week),
+        "reliability": matchup.load_reliability(),
+        "gsis": gsis,
+    }
 
 
 def build_for(
@@ -216,6 +245,7 @@ def build_for(
             season_weeks=sh.season_weeks,
             prior=prior,
             league_map=map_data,
+            matchup=sh.matchup,
         )
     )
 

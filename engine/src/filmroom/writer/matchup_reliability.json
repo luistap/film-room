@@ -1,0 +1,33 @@
+{
+ "_about": "One-game reliability of a defense's points allowed vs usual, by position: odd vs even weeks over 2018-2024 regular seasons, stepped down to one game with Spearman-Brown. Made by `filmroom writer reliability`; read by writer/matchup.py.",
+ "seasons": [
+  2018,
+  2024
+ ],
+ "positions": {
+  "QB": {
+   "one_game": 0.037,
+   "split_half": 0.2408,
+   "games_per_half": 8.26,
+   "defense_seasons": 224
+  },
+  "RB": {
+   "one_game": 0.0697,
+   "split_half": 0.383,
+   "games_per_half": 8.28,
+   "defense_seasons": 224
+  },
+  "WR": {
+   "one_game": 0.0163,
+   "split_half": 0.1208,
+   "games_per_half": 8.28,
+   "defense_seasons": 224
+  },
+  "TE": {
+   "one_game": 0.0188,
+   "split_half": 0.1365,
+   "games_per_half": 8.26,
+   "defense_seasons": 224
+  }
+ }
+}

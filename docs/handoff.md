@@ -292,8 +292,14 @@ Started Nov 23: the design system and This Week (below).
      `LIVE=1`. Checked in the simulator: signed out (sample plus notice), signed
      in (week 12, no notice), and a reinstall keeps the session. Not checked:
      the offline notice.
-   - Next: FantasyPros' Sunday read before Sunday's noon ET lock; then the
-     Matchup switch on This Week.
+   - Done Nov 24: Receipts back in the demo (Luis). This Week's Matchup
+     view (round 7, live data, `ops/sim/shoot ... h2h:0`). The Matchup page
+     on live data: `writer/matchup.py` (nflverse 2026 through last week,
+     2025 participation, this week's injury report), cached tables in the
+     nflverse store; Railway fetches the files itself. WRs and TEs only.
+   - Still empty on live weeks: the injury page's practice report and Q
+     history, the game page's pace and news, props (labeled sample, not
+     wired). Next: FantasyPros' Sunday read before Sunday's noon ET lock.
 5. Onboarding as r14 is picked: sign in with Apple or Google, add a league
    (ESPN public or private, Sleeper, Yahoo), pick your team, the
    notification ask; then settings and in-app account deletion.

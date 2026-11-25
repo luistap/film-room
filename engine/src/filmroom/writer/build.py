@@ -12,7 +12,7 @@ import polars as pl
 
 from filmroom.payload import schema_version
 from filmroom.writer import calls as calls_
-from filmroom.writer import forecast, lines
+from filmroom.writer import forecast, lines, matchup
 from filmroom.writer.calls import Side, ct, z
 from filmroom.writer.league import League
 from filmroom.writer.rule import Q_TAG_LEAD, WIND_LEAD, Reading
@@ -69,6 +69,7 @@ class Inputs:
     season_weeks: pl.DataFrame | None = None  # espn.defaults.stored_player_weeks
     prior: list[tuple[datetime, dict[str, Any]]] = field(default_factory=list)
     league_map: dict[str, Any] | None = None  # run.map_inputs (with its "_counts")
+    matchup: dict[str, Any] | None = None  # run.matchup_inputs: tables, out, reliability, gsis
 
 
 def _week_games(inp: Inputs) -> list[dict[str, Any]]:
@@ -199,6 +200,7 @@ def build(inp: Inputs) -> dict[str, Any]:
         return Side(pid, p, g, r)
 
     made = calls_.make(lg.week, lg.rosters[me], players, side)
+    pages = _matchup_pages(inp, made, players, games)
     calls, late = calls_.freeze(made, inp.prior, inp.now)
     calls = calls_.settle(calls, players, games, inp.now)
 
@@ -209,6 +211,8 @@ def build(inp: Inputs) -> dict[str, Any]:
             dots = _season_dots(inp, pid, players[pid]["nfl_team"])
             if dots is not None:
                 players[pid]["season"] = dots
+            if pages.get(pid):
+                players[pid]["matchup"] = pages[pid]
 
     starters = lambda tid: [s for s in lg.rosters[tid] if s["slot"] not in ("BE", "IR")]  # noqa: E731
 
@@ -272,6 +276,33 @@ def build(inp: Inputs) -> dict[str, Any]:
     return payload
 
 
+def _matchup_pages(
+    inp: Inputs, made: list[dict[str, Any]], players: dict[str, Any], games: dict[str, Any]
+) -> dict[str, dict[str, Any] | None]:
+    """The Matchup page for each receiver in a start/sit call, and the call's Matchup row
+    (context) when both sides have one. Added before the freeze, so a locked call keeps the
+    row it had at its lock."""
+    mt = inp.matchup
+    pages: dict[str, dict[str, Any] | None] = {}
+    if not mt:
+        return pages
+    for c in made:
+        if c["kind"] != "start_sit":
+            continue
+        for pid in c["players"]:
+            p, g = players[pid], games.get(players[pid]["game"] or "")
+            if pid in pages or g is None or mt["gsis"].get(pid) is None:
+                continue
+            opp = g["away"] if g["home"] == p["nfl_team"] else g["home"]
+            pages[pid] = matchup.detail(mt["tables"], mt["gsis"][pid], opp,
+                                        p["projection"]["espn"], mt["out"].get(opp, []),
+                                        mt["reliability"])  # fmt: skip
+        a, b = (pages.get(x) for x in c["players"])
+        if a and b:
+            c["signals"].append(matchup.signal(a, b, c["position"]))
+    return pages
+
+
 def provenance(inp: Inputs, late: list[str]) -> list[dict[str, str]]:
     read = ct(inp.now, "%a %b %-d %-I:%M%p")
     pngs = any("/object/public/logos/" in (t["logo"] or "") for t in inp.league.teams.values())
@@ -322,6 +353,18 @@ def provenance(inp: Inputs, late: list[str]) -> list[dict[str, str]]:
                 "text": "Sleeper's weekly projections, mapped through DynastyProcess ids.",
             }
         )
+    if inp.matchup:
+        t = inp.matchup["tables"]
+        w = t["this"]["weeks"]
+        span = f"{t['season']} weeks {w[0]}-{w[-1]}" if w else str(t["season"])
+        out.append({
+            "about": "players.*.matchup", "kind": "real",
+            "text": f"nflverse. Points allowed vs usual, targets and where they go: {span} "
+                    "(play-by-play and weekly stats), shrunk by 2018-2024 reliability. Routes, "
+                    f"man coverage and the pass rush: {t['season'] - 1} (participation, published "
+                    "after the season). Who's out: this week's injury report, from Wednesday. "
+                    "Context only: none of it moves a call.",
+        })  # fmt: skip
     if inp.rz_pg is None:
         out.append(
             {

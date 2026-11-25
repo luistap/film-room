@@ -149,12 +149,13 @@ struct MatchupPage: View {
 
     var rest: some View {
         let d = detail.defense, r = detail.passRush
-        let out = detail.defenseOut.isEmpty ? "nobody tagged"
+        // the week's injury report starts Wednesday; before that, empty means not out yet
+        let out = detail.defenseOut.isEmpty ? "nobody on the injury report (it starts Wednesday)"
             : detail.defenseOut.map { "\($0.position) \($0.name.split(separator: " ").last ?? "") \($0.status.rawValue)" }.joined(separator: " · ")
         return VStack(spacing: 0) {
             RowLink("Points allowed to \(pos)s", "\(String.signed(d.allowedVsUsual)) a game vs usual · \(String.ordinal(d.rank)) of 32 · \(d.games) games", chevron: false)
             Divider().overlay(FR.line)
-            RowLink("Pass rush", "Pressure \(Int(r.pressurePct.rounded()))% (\(String.ordinal(r.pressureRank))) · blitz \(String.ordinal(r.blitzRank))", chevron: false)
+            RowLink("Pass rush · last season", "Pressure \(Int(r.pressurePct.rounded()))% (\(String.ordinal(r.pressureRank))) · blitz \(String.ordinal(r.blitzRank)) · \(detail.basis.lastSeason)", chevron: false)
             Divider().overlay(FR.line)
             RowLink("Who’s out", out, chevron: false)
         }

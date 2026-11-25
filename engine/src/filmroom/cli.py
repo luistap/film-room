@@ -1153,6 +1153,29 @@ def cmd_writer_setup(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_writer_reliability(args: argparse.Namespace) -> int:
+    """Freeze the Matchup page's one-game reliabilities from 2018-2024 weekly stats."""
+    import json
+
+    from filmroom.writer import matchup
+
+    stats = nflverse.load(nflverse_store(), "stats_week", matchup.TUNE, columns=[
+        "season", "week", "season_type", "position", "team", "opponent_team",
+        "fantasy_points_ppr"]).filter(pl.col("season_type") == "REG")  # fmt: skip
+    rel = matchup.reliability(stats)
+    out = {
+        "_about": "One-game reliability of a defense's points allowed vs usual, by position: "
+        "odd vs even weeks over 2018-2024 regular seasons, stepped down to one game with "
+        "Spearman-Brown. Made by `filmroom writer reliability`; read by writer/matchup.py.",
+        "seasons": [matchup.TUNE[0], matchup.TUNE[-1]],
+        "positions": rel,
+    }
+    matchup.RELIABILITY_FILE.write_text(json.dumps(out, indent=1) + "\n")
+    for pos, r in rel.items():
+        print(pos, r)
+    return 0
+
+
 def cmd_writer_session(args: argparse.Namespace) -> int:
     """A refresh token for the demo account, written only to a pipe (ops/sim/signin)."""
     from filmroom.writer.supabase import Supabase
@@ -1307,6 +1330,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--email", required=True)
     sp.add_argument("--team", required=True)
     sp.set_defaults(func=cmd_writer_setup)
+    sp = wsub.add_parser("reliability", help="freeze the Matchup page's shrinkage (2018-2024)")
+    sp.set_defaults(func=cmd_writer_reliability)
     sp = wsub.add_parser("session", help="the demo account's refresh token, to a pipe only")
     sp.add_argument("--email", required=True)
     sp.set_defaults(func=cmd_writer_session)

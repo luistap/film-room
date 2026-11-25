@@ -911,6 +911,32 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     - A retractable roof not yet announced is `retractable` in the
       contract (added Nov 23); its wind stays unknown, so it nudges
       nothing.
+  - **Built Nov 24 (Luis: "start working on the matchup page / tab and
+    wiring in the live data where it's easiest"):**
+    - This Week's Calls | Matchup switch opens the head-to-head as round 7
+      drew it (`HeadToHeadBoard`): the chalk scoreboard, then the tale of
+      the tape slot by slot, the marker on the slot that swings the week
+      (3+ points). Points are the engine's: the live score once a player's
+      game starts, ESPN's projection before. Round 7's win chance isn't
+      drawn: the engine has no win probability yet. **Proposed:** one
+      from the projected margin and the spread of past margins in his
+      leagues, if Luis wants the bar back.
+    - The Matchup page's numbers come from nflverse on live seasons
+      (`writer/matchup.py`), split as round 17's notes planned: this
+      season through last week for points allowed vs usual, targets and
+      the field grid; last season (participation, published after the
+      season) for routes, man coverage and the pass rush; this week's
+      injury report for who's out.
+    - **Proposed (Nov 24): shrinking by games played.** A defense's mean
+      is multiplied by its reliability at n games, n·r/(1+(n−1)·r), with r
+      the one-game reliability from 2018–2024 split halves
+      (`writer/matchup_reliability.json`; WR 0.016, so ×0.14 at ten
+      games). The 2024 stand-ins used the full-season reliability. The
+      design table's prior from last season and recency decay aren't
+      built.
+    - Pages for WRs and TEs in a start/sit call only, as drawn ("pass
+      defense against WRs"); RBs and QBs get none yet, and their case
+      rows show a dash.
 
 ## Out of scope for now
 
