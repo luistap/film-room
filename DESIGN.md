@@ -261,6 +261,30 @@ Facts and sources behind these choices are in `docs/research.md`.
   pick, both scores and a ✓/✗ stamp with the margin, and a chalk panel
   states the grading rules. Until Film Room makes calls, ESPN's projection
   stands in as the caller.
+- **Proposed (Nov 24): Receipts in SwiftUI with two callers**
+  (`FilmRoom/FilmRoom/ReceiptsView.swift`, `FilmRoomKit/.../ReceiptsModel.swift`,
+  `Design/ReceiptsParts.swift`). Round 9's layout, plus what it didn't draw:
+  - ESPN's record leads until one of Film Room's calls is graded; from then
+    Film Room's leads ("Caller · Film Room · frozen rule"), and ESPN's
+    receipts stay below it under "Before week 12 · ESPN as caller".
+  - Frozen calls not graded yet sit above the list as pending ("Week 12 · 8
+    frozen · graded Tue 4p CT"), with "Pending" and their Tuesday in place of
+    the scores, and as dashed boxes in the week strip.
+  - Film Room's rows read "FR 14.5 vs 12.3" (its numbers, where round 9 had
+    ESPN's) and add "ESPN said Jameson" when ESPN picked the other. Once
+    Film Room leads, a line under the sentence gives those disagreements and
+    Film Room's points gained a call (the Nov 17 goal).
+  - "You followed N" sits under the loop's right end: beside it, as drawn,
+    only fits figures narrower than "11 of 21".
+  - The chalk panel ("How we grade", was "How we'll grade") keeps round 9's
+    notes, but the bar is Nov 17's (more points where we disagree; passed on
+    2025–26, +0.74 a call) instead of Nov 12's, and "4 of 4 must hit more
+    often than 3 of 4" is dropped: Receipts don't grade conviction. Film
+    Room's left-out calls get a line when there are any.
+  - Rows don't open anything yet: round 9's "tap to open" needs a past
+    week's case, which the week row doesn't carry.
+  - With no `receipts` in the row (the writer on Railway before the new one
+    is deployed), the tab says they aren't written yet.
 - **Decided (Nov 14, round 10).** Widgets by size: small shows the
   matchup; medium and the Lock Screen set lead with the calls. (Its rule
   that no widget shows a score during games, only a locked state, was

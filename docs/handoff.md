@@ -314,6 +314,18 @@ Started Nov 23: the design system and This Week (below).
      on live data: `writer/matchup.py` (nflverse 2026 through last week,
      2025 participation, this week's injury report), cached tables in the
      nflverse store; Railway fetches the files itself. WRs and TEs only.
+   - **Built Nov 24: the Receipts tab** (`ReceiptsView.swift`, FilmRoomKit's
+     `ReceiptsModel.swift` and `Design/ReceiptsParts.swift`; `DESIGN.md`
+     Proposed Nov 24). Round 9's board on the row's `receipts`: ESPN's
+     stand-in leads until a Film Room call is graded, pending calls above the
+     list, the chalk panel last. Screenshots: `ops/sim/shoot DD OUT
+     "receipts:0 receipts:800"`; `FILE=payload.json` (debug builds,
+     `-FRPayloadFile`) shows a payload the server hasn't written, with a
+     "File …" notice. Checked Nov 24 on the sample (weeks 1–9, 11 of 21),
+     on the Nov 23 week 12 row with the new writer's receipts (weeks 1–11, 14
+     of 29), with week 12's calls pending, with made-up week 12 grades (layout
+     only), and `LIVE=1` (the deployed writer's row: "not written yet"). Not
+     checked: VoiceOver, large text, light mode.
    - Still empty on live weeks: the injury page's practice report and Q
      history, the game page's pace and news, props (labeled sample, not
      wired). Next: FantasyPros' Sunday read before Sunday's noon ET lock.
@@ -336,6 +348,8 @@ The demo is about Dec 5 (Luis, Nov 21). Its must-haves (Luis, Nov 23):
   from Supabase;
 - the League map;
 - Receipts (Luis, Nov 24): graded live calls, the independent check.
+  Built Nov 24 (grading in the writer, the tab in the app); live once the
+  writer is deployed; first real grades Tue Dec 1.
 
 Status on Nov 23:
 - **Built:** the pages, on the week 11 sample.

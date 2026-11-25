@@ -6,9 +6,11 @@
 #   ops/sim/shoot DD OUTDIR "case:0 matchup:800 line:0"
 # Each spec is PAGE:Y: PAGE is case, matchup, line, props, injury or game (-FRRoute; anything
 # else stays on This Week), Y is how far down the page to start (-FRPageY, points).
-# PAGE h2h opens This Week on its Matchup view (-FRMode matchup).
+# PAGE h2h opens This Week on its Matchup view (-FRMode matchup); PAGE receipts opens the
+# Receipts tab, Y down.
 # The app runs on the week 11 sample (-FRSample), which the canvas draws; LIVE=1 shows the
-# week it reads from Supabase instead (sign the simulator in first: ops/sim/signin).
+# week it reads from Supabase instead (sign the simulator in first: ops/sim/signin);
+# FILE=path.json shows that payload (debug builds; copied into the app's container).
 set -eu
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 SIM=E0277DD5-14B4-4CFD-A50E-1BC5EBC0F460
@@ -18,6 +20,11 @@ DATA=-FRSample; [ "${LIVE:-}" = 1 ] && DATA=
 xcrun simctl boot $SIM 2>/dev/null || true
 xcrun simctl bootstatus $SIM -b >/dev/null
 xcrun simctl install $SIM "$APP"
+if [ -n "${FILE:-}" ]; then
+    BOX=$(xcrun simctl get_app_container $SIM utcs.FilmRoom data)/tmp/payload.json
+    cp "$FILE" "$BOX"
+    DATA="-FRPayloadFile $BOX"
+fi
 for spec in $3; do
     r=${spec%%:*}; y=${spec##*:}
     xcrun simctl terminate $SIM utcs.FilmRoom 2>/dev/null || true

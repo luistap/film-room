@@ -351,6 +351,9 @@ Nov 24, later: the writer grades Receipts (`writer/receipts.py`): Film Room's fr
 calls from week 12, ESPN's projection as the stand-in before it, on the league's box
 score read Tuesday 4p CT; they ride in the week row as an optional `receipts`
 (proposals in `DESIGN.md` Evaluation). Not deployed to Railway yet (needs Luis's OK).
+The Receipts tab is built in SwiftUI as round 9 drew it, with ESPN's stand-in leading
+until a Film Room call is graded and week 12's frozen calls shown as pending (`DESIGN.md`,
+Proposed Nov 24); the sample shows weeks 1-9.
 
 Nov 24 (Luis: "play around with the look of the win chance bar"): round 19 on
 the canvas (page r19, Version 69), six looks for the win chance, each on the

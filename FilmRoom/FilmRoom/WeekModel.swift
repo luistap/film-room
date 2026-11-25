@@ -21,6 +21,9 @@ final class WeekModel {
     private(set) var problem: String?
     /// `-FRSample`: the sample only, nothing read or saved (design screenshots, previews).
     let sampleOnly: Bool
+    /// Debug builds, `-FRPayloadFile <path>`: that payload only, nothing read or saved (a
+    /// payload the server hasn't written, for simulator screenshots). Its name is the notice.
+    private(set) var file: String?
 
     @ObservationIgnored private let live: WeekSource?
     @ObservationIgnored private let saved = SavedWeek()
@@ -28,9 +31,21 @@ final class WeekModel {
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         sampleOnly = arguments.contains("-FRSample")
-        live = sampleOnly ? nil : WeekSource()
+        var loaded: (payload: WeekPayload, name: String)?
+        #if DEBUG
+        if let i = arguments.firstIndex(of: "-FRPayloadFile"), i + 1 < arguments.count {
+            let url = URL(fileURLWithPath: arguments[i + 1])
+            if let data = try? Data(contentsOf: url), let p = try? WeekPayload.decode(data) {
+                loaded = (p, url.lastPathComponent)
+            }
+        }
+        #endif
+        live = sampleOnly || loaded != nil ? nil : WeekSource()
         signedIn = live?.signedIn ?? false
-        if !sampleOnly, let week = saved.load() {
+        if let loaded {
+            payload = loaded.payload
+            file = loaded.name
+        } else if !sampleOnly, let week = saved.load() {
             payload = week.payload
             source = .saved
         }
@@ -69,6 +84,7 @@ final class WeekModel {
 
     /// What the notice says, or nil when the screen shows a fresh read.
     var notice: String? {
+        if let file { return "File \(file) · week \(payload.week.week)" }
         if sampleOnly { return nil }
         let week = "week \(payload.week.week)"
         switch source {

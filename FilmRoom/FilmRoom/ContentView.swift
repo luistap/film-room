@@ -16,10 +16,12 @@ struct RootView: View {
     /// What the screen shows when it isn't a fresh read of your week (WeekModel.notice).
     var notice: String? = nil
     enum Tabs: Hashable { case week, roster, league, receipts }
-    /// For simulator screenshots, `-FRRoute map…` starts on the League tab.
+    /// For simulator screenshots, `-FRRoute map…` starts on the League tab and
+    /// `-FRRoute receipts` on Receipts.
     @State private var tab: Tabs = {
         let args = ProcessInfo.processInfo.arguments
         guard let i = args.firstIndex(of: "-FRRoute"), i + 1 < args.count else { return .week }
+        if args[i + 1] == "receipts" { return .receipts }
         return args[i + 1].hasPrefix("map") ? .league : .week
     }()
 
@@ -35,7 +37,7 @@ struct RootView: View {
                 LeagueMapView(payload: payload)
             }
             Tab("Receipts", systemImage: "doc.text", value: .receipts) {
-                NotYet(title: "Receipts", note: "Graded calls, after the demo's must-haves.")
+                ReceiptsView(payload: payload)
             }
         }
         .tint(FR.ink)
