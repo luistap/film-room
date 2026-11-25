@@ -24,11 +24,13 @@ public struct WeekPayload: Codable, Sendable, Equatable {
     public var history: History
     public var leagueMap: LeagueMap
     public var provenance: [Provenance]
+    /// The Receipts tab; nil when the server hasn't written them (a payload from before Nov 24).
+    public var receipts: Receipts?
 
     enum CodingKeys: String, CodingKey {
         case schemaVersion = "schema_version", generatedAt = "generated_at", league, week, me, teams,
              matchup, mySeason = "my_season", lineup, players, games, calls, history,
-             leagueMap = "league_map", provenance
+             leagueMap = "league_map", provenance, receipts
     }
 }
 
@@ -558,6 +560,83 @@ public struct LeagueMap: Codable, Sendable, Equatable {
     public var spots: [String: [Double]]
     public var trades: [Trade]
     public var managers: [String: Manager]
+}
+
+// MARK: - Receipts
+
+/// Start/sit calls that were made (one started, one benched), graded on the league's points
+/// after Tuesday's stat corrections. Before Film Room's first week, ESPN's projection stands
+/// in as the caller.
+public struct Receipts: Codable, Sendable, Equatable {
+    /// Film Room's frozen calls in graded weeks that aren't receipts, by why.
+    public struct LeftOut: Codable, Sendable, Equatable {
+        public var bothStarted: Int
+        public var bothBenched: Int
+        public var injuredReserve: Int
+        public var offRoster: Int
+        public var tie: Int
+
+        public var total: Int { bothStarted + bothBenched + injuredReserve + offRoster + tie }
+
+        enum CodingKeys: String, CodingKey {
+            case bothStarted = "both_started", bothBenched = "both_benched",
+                 injuredReserve = "injured_reserve", offRoster = "off_roster", tie
+        }
+    }
+    public var firstLiveWeek: Int
+    /// Newest week first.
+    public var items: [Receipt]
+    public var leftOut: LeftOut
+
+    enum CodingKeys: String, CodingKey {
+        case firstLiveWeek = "first_live_week", items, leftOut = "left_out"
+    }
+}
+
+public struct Receipt: Codable, Sendable, Equatable, Identifiable {
+    public enum Caller: String, Codable, Sendable { case filmRoom = "film_room", espn }
+    public enum State: String, Codable, Sendable { case pending, graded }
+    public enum Started: String, Codable, Sendable { case pick, other }
+    public struct Side: Codable, Sendable, Equatable {
+        public var id: String
+        public var name: String
+        public var shortName: String
+        public var headshot: URL?
+        /// The caller's number for him (Film Room's, or ESPN's projection for the stand-in).
+        public var called: Double?
+        public var espn: Double?
+        /// His points; nil while pending.
+        public var points: Double?
+
+        enum CodingKeys: String, CodingKey {
+            case id, name, shortName = "short_name", headshot, called, espn, points
+        }
+    }
+
+    public var id: String
+    public var week: Int
+    public var caller: Caller
+    public var position: Position
+    /// When Film Room's call froze; nil for the stand-in.
+    public var lock: Date?
+    /// The caller's pick, then the other.
+    public var pick: Side
+    public var other: Side
+    public var state: State
+    /// Nil while pending.
+    public var right: Bool?
+    /// The pick's points minus the other's (positive when right); nil while pending.
+    public var margin: Double?
+    public var youStarted: Started
+    /// Film Room's calls: whether ESPN's projection picked the same player.
+    public var espnAgreed: Bool?
+    /// Graded: when the box score was read. Pending: when it will be.
+    public var gradeAt: Date
+
+    enum CodingKeys: String, CodingKey {
+        case id, week, caller, position, lock, pick, other, state, right, margin,
+             youStarted = "you_started", espnAgreed = "espn_agreed", gradeAt = "grade_at"
+    }
 }
 
 // MARK: - Provenance
