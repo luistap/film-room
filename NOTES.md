@@ -350,7 +350,7 @@ optional. Next (Luis): the Matchup tab and page, with live data where it's easie
 Nov 24, later: the writer grades Receipts (`writer/receipts.py`): Film Room's frozen
 calls from week 12, ESPN's projection as the stand-in before it, on the league's box
 score read Tuesday 4p CT; they ride in the week row as an optional `receipts`
-(proposals in `DESIGN.md` Evaluation). Not deployed to Railway yet (needs Luis's OK).
+(proposals in `DESIGN.md` Evaluation). Deployed Nov 25 (Luis's OK) at 23:46 UTC, after the 23:45 lock run; the 00:00 UTC run wrote them and the app shows ESPN's 14 of 29 from Supabase.
 The Receipts tab is built in SwiftUI as round 9 drew it, with ESPN's stand-in leading
 until a Film Room call is graded and week 12's frozen calls shown as pending (`DESIGN.md`,
 Proposed Nov 24); the sample shows weeks 1-9.

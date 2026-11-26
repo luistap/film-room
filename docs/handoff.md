@@ -186,7 +186,7 @@ Engine (the calls; `NOTES.md` "Plan", engine steps 4–8):
 7. First frozen live calls, week 12 (Nov 26–Dec 1): the writer makes
    them (brief below). Grading them for Receipts: in the demo again (Luis,
    Nov 24), as its independent check.
-   - **Built Nov 24, not deployed** (`writer/receipts.py`, `run.receipt_inputs`;
+   - **Built Nov 24, deployed Nov 25** (`writer/receipts.py`, `run.receipt_inputs`;
      rules in `DESIGN.md` Evaluation, Proposed). Every writer run rebuilds the
      week row's optional `receipts`: weeks 1–11 with ESPN's projection as the
      stand-in caller, Film Room's frozen calls from week 12 (pending until the
@@ -194,9 +194,11 @@ Engine (the calls; `NOTES.md` "Plan", engine steps 4–8):
      box score once after that time. Checked on copies of the Mac's stores
      with the real league (Nov 25 03:41 UTC): ESPN right on 14 of 29 through
      week 11; week 11's read came in on that run.
-   - To go live: Luis's OK, then `ops/railway/deploy`. No Supabase change
-     (no migration; the field is optional, contract still version 1). Until
-     then the app's Receipts tab says the server hasn't written them.
+   - Live since Nov 25: Luis OK'd it; `ops/railway/deploy` at 23:46 UTC, just after the
+     23:45 lock run (GB@LA). The 00:00 UTC run wrote week 12 with receipts, and
+     `LIVE=1 ops/sim/shoot` shows them from Supabase (14 of 29, you followed 27). No
+     Supabase change. Week 12's calls appear as pending once each passes its lock
+     (Luis's first: Thu 11:00 AM CT).
    - First real grades: Tue Dec 1, the first hourly run after 4p CT.
 8. Trade suitors.
 9. The props month and the market signal, when Luis lifts the hold.
