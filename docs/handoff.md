@@ -135,8 +135,9 @@ Server and data (Supabase project `film-room`, Railway project
      and at each lock. It writes the week in play (week 11 until MNF ends).
    - Week 12's first lock is **Wed Nov 25, 6:00 PM CT** (GB at LA); Luis's
      first call locks Thu 11:00 AM CT.
-   - Next: FantasyPros' Sunday read (before Sunday's noon ET lock), red-zone
-     use for QB pairs, then the pages (matchup, Q history, injury, pace,
+   - FantasyPros' Sunday read: built Nov 28 (a2cbdb3; the tick reads the pages at
+     each Sunday lock, the writer computes `fp_gap`), deploy pending Luis's OK.
+     Next: red-zone use for QB pairs, then the pages (matchup, Q history, injury, pace,
      League map). Decided Nov 23 (Luis): every close pair is a clip.
    Brief below, "The next session: the server writer".
 5. **Sign-in:** turn on Supabase Auth's Apple and Google providers. Apple's
@@ -340,7 +341,7 @@ Started Nov 23: the design system and This Week (below).
      checked: VoiceOver, large text, light mode.
    - Still empty on live weeks: the injury page's practice report and Q
      history, the game page's pace and news, props (labeled sample, not
-     wired). Next: FantasyPros' Sunday read before Sunday's noon ET lock.
+     wired). FantasyPros' Sunday read: built Nov 28 (see Backend).
 5. Onboarding as r14 is picked: sign in with Apple or Google, add a league
    (ESPN public or private, Sleeper, Yahoo), pick your team, the
    notification ask; then settings and in-app account deletion.

@@ -534,6 +534,10 @@ Facts and sources behind these choices are in `docs/research.md`.
     this itself).
   - Luis will apply for Yahoo API access.
   - He has no Sleeper or Yahoo leagues to test with yet.
+  - **Decided (Nov 28, Luis).** Onboarding is in the demo (~Dec 5). ESPN
+    alone is fine for it: Sleeper and Yahoo don't have to work by then, and
+    each platform's full implementation isn't the priority. The screens
+    still show all three (round 20 B).
 - **Decided (Nov 20, Luis).** Storage and accounts: Supabase, free plan
   (Postgres, sign-in with Apple and Google, row-level security). Firebase
   and Neon were compared Nov 17. Free projects pause after about a week of
@@ -635,6 +639,15 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     from blending forecasts.
   - For the app: "the experts' consensus" is a signal with a direction and
     points, like the line.
+  - **Built Nov 28 (Luis: "build the fantasypros sunday read tonight"),
+    not deployed yet.** At each Sunday lock the tick reads this week's QB,
+    RB, WR and TE pages (robots.txt first, 5 s apart, stop on 403/429;
+    about 25 s), and the writer computes `fp_gap` from the newest pages and
+    ESPN's default-league projections from the same lock, exactly as the
+    backtest did (`fp_sunday.gaps`; identical on 2026 wk 9, 2025 wk 14 and
+    2024 wk 7). Before Sunday's first lock the gap is unknown and adds 0, so
+    Thursday, Friday, Saturday and morning international calls never use it,
+    as in the backtest. Monday's players use Sunday's last read.
 
 ## Evaluation
 

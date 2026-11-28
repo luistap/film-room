@@ -34,6 +34,9 @@ Railway project `film-room`, service `tick`. Luis's other Railway project,
   - Every run is a tick. The runs at 10:00, 14:00, 18:00 and 22:00 ET also take a
     line snapshot (the hour is read in New York time, so the time-zone change needs
     no edit).
+  - At a Sunday lock (Eastern time) the tick also reads FantasyPros' QB, RB, WR and
+    TE consensus pages for the week (since Nov 28; about 25 s with the 5 s crawl
+    delay), into `/data/raw/fantasypros`, before the writer runs.
   - A fresh start or restart waits for the next quarter hour; a run that outlasts
     its slot skips the marks it overran. Each run logs one line:
     `<start> run exit <status>, <seconds>s`.
