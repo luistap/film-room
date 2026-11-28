@@ -22,13 +22,16 @@ from typing import Any
 import httpx
 import polars as pl
 
-from filmroom import nflverse, payload, sleeper
+from filmroom import fp_sunday, nflverse, payload, sleeper
 from filmroom.config import data_dir
 from filmroom.espn.client import EspnError, EspnLeague
+from filmroom.espn.defaults import KIND as DEFAULTS_KIND
+from filmroom.espn.defaults import SCHEMA as DEFAULTS_SCHEMA
 from filmroom.espn.defaults import (
     EspnDefaults,
     fetched_at,
     latest_reads,
+    player_weeks,
     read_table,
     stored_player_weeks,
     weeks_over,
@@ -50,7 +53,7 @@ IDS_MAX_AGE = timedelta(days=1)
 def stores() -> dict[str, RawStore]:
     raw = data_dir() / "raw"
     names = ("espn", "espn_defaults", "nflverse", "odds_api", "sleeper", "dynastyprocess",
-             "openmeteo_live", "week_payloads", "logos")  # fmt: skip
+             "openmeteo_live", "week_payloads", "logos", "fantasypros")  # fmt: skip
     return {n: RawStore(raw / n) for n in names}
 
 
@@ -104,6 +107,35 @@ def sleeper_now(st: RawStore, ids: pl.DataFrame, season: int, week: int) -> dict
     return {str(r["espn_id"]): round(r["sleeper"], 2) for r in pw.iter_rows(named=True)}
 
 
+def espn_week(st: RawStore, season: int, week: int) -> pl.DataFrame:
+    """ESPN's default-league projections for ``week`` from the newest read that asked for it
+    (the tick's snapshot at each lock, or the writer's season read): espn_id, position,
+    projected."""
+    recs = [
+        r for r in st.records(DEFAULTS_KIND, ok_only=True)
+        if (r.meta.get("season"), r.meta.get("week")) == (season, week)
+    ]  # fmt: skip
+    body = st.read_json(recs[-1]) if recs else {}
+    rows = [x for x in player_weeks(body, season) if x["week"] == week]
+    return pl.DataFrame(rows, schema=DEFAULTS_SCHEMA).select("espn_id", "position", "projected")
+
+
+def fp_now(
+    fp_store: RawStore, defaults: RawStore, ids: pl.DataFrame, season: int, week: int
+) -> tuple[dict[str, tuple[float, datetime]] | None, str | None]:
+    """The rule's ``fp_gap`` for this week once a Sunday lock has read FantasyPros' pages
+    (the tick, ``fp_sunday.read_now``); None before that, so it adds 0. Also a warning, if
+    any."""
+    r, bad = fp_sunday.week_pages(fp_store, season, week)
+    warn = f"FantasyPros pages not read: {'; '.join(bad)}"[:200] if bad else None
+    if r.is_empty():
+        return None, warn
+    espn = espn_week(defaults, season, week)
+    if espn.is_empty():
+        return None, "FantasyPros: no ESPN projections stored for this week"
+    return fp_sunday.gaps(r, ids, espn), warn
+
+
 def season_weeks(st: RawStore, games: pl.DataFrame, season: int, week: int) -> pl.DataFrame:
     """ESPN's default-league weeks, reading the season again when the newest read was
     taken before last week was over (else last week would read as "didn't play")."""
@@ -155,6 +187,7 @@ class Shared:
     season_weeks: pl.DataFrame | None
     warnings: list[str]
     matchup: dict[str, Any] | None = None  # build.Inputs.matchup
+    fp: dict[str, tuple[float, datetime]] | None = None  # build.Inputs.fp
 
 
 def shared(st: dict[str, RawStore], now: datetime, week: int | None = None) -> Shared:
@@ -188,18 +221,24 @@ def shared(st: dict[str, RawStore], now: datetime, week: int | None = None) -> S
     except httpx.HTTPError as e:
         slp = None
         warnings.append(f"Sleeper: {type(e).__name__}")
-    mt = None
+    mt = fp = None
     if ids is not None:
         try:
             mt = matchup_inputs(st["nflverse"], ids, games, season, week, now)
         except Exception as e:  # noqa: BLE001  (the Matchup page is optional; say why it's missing)
             warnings.append(f"Matchup page: {type(e).__name__}: {e}"[:200])
+        try:
+            fp, w = fp_now(st["fantasypros"], st["espn_defaults"], ids, season, week)
+            if w:
+                warnings.append(w)
+        except Exception as e:  # noqa: BLE001  (without it fp_gap adds 0, as before Sunday)
+            warnings.append(f"FantasyPros: {type(e).__name__}: {e}"[:200])
     try:
         sw = season_weeks(st["espn_defaults"], games, season, week)
     except Exception as e:  # noqa: BLE001  (season dots are optional; say why they're missing)
         sw = None
         warnings.append(f"ESPN season read: {type(e).__name__}")
-    return Shared(now, season, week, games, snaps, vs, weather, slp, sw, warnings, mt)
+    return Shared(now, season, week, games, snaps, vs, weather, slp, sw, warnings, mt, fp)
 
 
 def matchup_inputs(
@@ -250,6 +289,7 @@ def build_for(
             league_map=map_data,
             matchup=sh.matchup,
             receipts=receipts_past,
+            fp=sh.fp,
         )
     )
 

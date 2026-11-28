@@ -26,6 +26,12 @@ Point in time:
 
 Players map to ESPN through DynastyProcess's db_playerids (``fantasypros_id`` →
 ``espn_id``); a D/ST maps through its team to ESPN's D/ST id, -(16000 + proTeamId).
+
+Live (Nov 28): the tick reads this week's QB, RB, WR and TE pages at each Sunday lock
+(``read_now``), and the writer turns the newest into the rule's ``fp_gap`` (``gaps``), with
+ESPN's default-league projections from the same lock as the points scale. A page read at
+11:45 AM ET is stamped then or earlier, so it counts at the noon lock as the backtest's
+~1 PM page did (stamp - 60 min). Before Sunday's first lock the gap is unknown and adds 0.
 """
 
 from __future__ import annotations
@@ -41,10 +47,12 @@ import polars as pl
 
 from filmroom.espn.defaults import PRO_TEAMS
 from filmroom.pit import LOCK_BEFORE_KICKOFF, Allowance
+from filmroom.schedule import EASTERN
 from filmroom.store import RawStore
 
 SITE = "https://www.fantasypros.com"
 PAGES = {"QB": "qb", "RB": "ppr-rb", "WR": "ppr-wr", "TE": "ppr-te", "K": "k", "D/ST": "dst"}
+LIVE_POSITIONS = ("QB", "RB", "WR", "TE")  # the frozen rule's fp_gap positions
 PAGE_POSITION = {"QB": "QB", "RB": "RB", "WR": "WR", "TE": "TE", "K": "K", "DST": "D/ST"}
 KIND = "fantasypros_weekly"
 CRAWL_DELAY = 5.0  # robots.txt, read Nov 17
@@ -286,6 +294,75 @@ def with_espn_ids(r: pl.DataFrame, ids: pl.DataFrame) -> pl.DataFrame:
         )
         .drop("espn_map")
     )
+
+
+def is_sunday(lock: datetime) -> bool:
+    """A lock on Sunday, Eastern time: the tick reads this week's pages at each one."""
+    return lock.astimezone(EASTERN).weekday() == 6
+
+
+def read_now(
+    store: RawStore,
+    season: int,
+    week: int,
+    *,
+    client: httpx.Client | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+    clock: Callable[[], float] = time.monotonic,
+) -> int:
+    """This week's QB, RB, WR and TE pages as they stand now, a new copy of each (the newest
+    wins). The archive's manners: robots.txt first, the crawl delay apart, stop on 403/429."""
+    pages = [(season, week, p) for p in LIVE_POSITIONS]
+    return fetch(store, pages, client=client, sleep=sleep, clock=clock, refetch=pages)
+
+
+def week_pages(store: RawStore, season: int, week: int) -> tuple[pl.DataFrame, list[str]]:
+    """This week's newest stored page per position, as rows, and the pages that couldn't be
+    read (``ranks`` for one week, without reading the whole archive)."""
+    latest = {}
+    for rec in store.records(KIND, ok_only=True):
+        m = rec.meta
+        if (m.get("season"), m.get("week")) == (season, week):
+            latest[m["position"]] = rec
+    rows, bad = [], []
+    for pos, rec in sorted(latest.items()):
+        try:
+            rows += page_rows(parse(store.read(rec)), season, week, pos)
+        except (ValueError, KeyError) as e:
+            bad.append(f"{pos}: {e}")
+    return pl.DataFrame(rows, schema=SCHEMA), bad
+
+
+def gaps(
+    r: pl.DataFrame, ids: pl.DataFrame, espn: pl.DataFrame
+) -> dict[str, tuple[float, datetime]]:
+    """ESPN id -> (fp_gap, the page's stamp), as ``endpoint.with_fp`` computes it: the
+    consensus rank on his position's page, read as ESPN points (rank 3 = the third-highest
+    ESPN projection at the position this week, over every player ESPN projected), minus his
+    own ESPN projection. ``espn`` is ESPN's default-league projections for the week
+    (``espn_id``, ``position``, ``projected``); ``ids`` is DynastyProcess's db_playerids.
+    Players unranked, unmapped, ranked on another position's page or past the end of
+    ESPN's list get no gap (unknown, as in the backtest)."""
+    c = consensus(with_espn_ids(r, ids)).select("espn_id", "position", "rank_ecr", "fp_stamp")
+    proj = (
+        espn.filter(pl.col("projected").is_not_null())
+        .select(pl.col("espn_id").cast(pl.Int64), "position", pl.col("projected").cast(pl.Float64))
+        .sort("espn_id")
+    )
+    curve = proj.select(
+        "position",
+        rank_ecr=pl.col("projected")
+        .rank("ordinal", descending=True)
+        .over("position")
+        .cast(pl.Int64),
+        fp_pts="projected",
+    )
+    out = (
+        c.join(proj, on=["espn_id", "position"])
+        .join(curve, on=["position", "rank_ecr"])
+        .with_columns(gap=pl.col("fp_pts") - pl.col("projected"))
+    )
+    return {str(e): (g, s) for e, g, s in out.select("espn_id", "gap", "fp_stamp").iter_rows()}
 
 
 def consensus(r: pl.DataFrame) -> pl.DataFrame:

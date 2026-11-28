@@ -1008,7 +1008,28 @@ def cmd_tick(args: argparse.Namespace) -> int:
         rc = 1
     rc |= cmd_defaults_snapshot(argparse.Namespace(week=None))
     rc |= sleeper_snapshot(games, now)
+    rc |= fp_snapshot(due, games, now)
     return rc
+
+
+def fp_snapshot(due: pl.DataFrame, games: pl.DataFrame, now) -> int:
+    """At a Sunday lock: FantasyPros' consensus for the coming week as it stands now, the
+    frozen rule's fp_gap (``fp_sunday.read_now``; the writer reads it after the tick)."""
+    import httpx
+
+    from filmroom import fp_sunday
+
+    if not any(fp_sunday.is_sunday(lock) for lock in due["lock"]):
+        return 0
+    season = current_season()
+    week = coming_week(games, season, now)
+    try:
+        n = fp_sunday.read_now(fp_sunday_store(), season, week)
+    except (httpx.HTTPError, RuntimeError, PermissionError) as e:
+        print(f"fantasypros read failed: {e}", file=sys.stderr)
+        return 1
+    print(f"{season} week {week}: FantasyPros consensus saved ({n} of 4 pages)")
+    return 0 if n == len(fp_sunday.LIVE_POSITIONS) else 1
 
 
 def sleeper_snapshot(games: pl.DataFrame, now) -> int:

@@ -265,3 +265,51 @@ def test_the_registered_fp_rules_add_fp_gap_at_the_screen_survivors_only():
         assert [p for p, fs in r.features.items() if "fp_gap" in fs] == ["QB", "RB", "WR", "TE"]
     assert endpoint.CANDIDATE_FP_OPEN.fallback == endpoint.OPEN_LINES
     assert not endpoint.CANDIDATE_FP.fallback
+
+
+# ---------- live: the pages read at each Sunday lock (Nov 28) ----------
+
+
+def test_the_live_gap_is_the_backtests():
+    wr = lambda fp, rank: {"position": "WR", "fp_id": fp, "team_now": "SEA", "rank_ecr": rank}  # noqa: E731
+    ids = pl.DataFrame({"fantasypros_id": ["100", "200", "300"], "espn_id": ["2", "3", "4"]})
+    # fp 100 -> ESPN 2 (rank 3), 200 -> 3 (rank 2), 300 -> 4 (rank 1); 400 isn't in the id table
+    got = fp_sunday.gaps(ranked([wr("100", 3), wr("200", 2), wr("300", 1), wr("400", 4)]), ids,
+                         espn_week())  # fmt: skip
+    # the numbers endpoint.with_fp gives: rank 3 -> 12.0 vs 14.5, rank 2 -> 14.5 vs 12.0
+    assert got == {"2": (-2.5, STAMP), "3": (2.5, STAMP), "4": (10.5, STAMP)}
+    # ranked past the end of ESPN's four WRs, or only on another position's page: no gap
+    assert fp_sunday.gaps(ranked([wr("100", 9)]), ids, espn_week()) == {}
+    te = ranked([wr("100", 3) | {"position": "TE"}])
+    assert fp_sunday.gaps(te, ids, espn_week()) == {}
+
+
+def test_only_sunday_locks_read_the_pages():
+    assert fp_sunday.is_sunday(datetime(2026, 11, 29, 17, tzinfo=UTC))  # noon ET
+    assert fp_sunday.is_sunday(datetime(2026, 11, 30, 0, 20, tzinfo=UTC))  # 7:20 PM ET Sunday
+    assert not fp_sunday.is_sunday(datetime(2026, 11, 27, 1, 15, tzinfo=UTC))  # Thursday night
+    assert not fp_sunday.is_sunday(datetime(2026, 12, 1, 0, 15, tzinfo=UTC))  # Monday night
+
+
+def test_each_sunday_lock_reads_the_four_pages_again(tmp_path):
+    clock, seen = Clock(), []
+
+    def h(req):
+        seen.append(req.url.path)
+        if req.url.path == "/robots.txt":
+            return httpx.Response(200, text=ROBOTS)
+        return httpx.Response(200, content=FIXTURE.read_bytes())
+
+    store = RawStore(tmp_path / "fp")
+    client = httpx.Client(transport=httpx.MockTransport(h))
+    for _ in range(2):  # noon, then 3:05 PM: a new copy each time
+        n = fp_sunday.read_now(store, 2022, 5, client=client, sleep=clock.sleep, clock=clock.now)
+        assert n == 4
+    pages = [p for p in seen if p != "/robots.txt"]
+    assert pages == ["/nfl/rankings/qb.php", "/nfl/rankings/ppr-rb.php",
+                     "/nfl/rankings/ppr-wr.php", "/nfl/rankings/ppr-te.php"] * 2  # fmt: skip
+    assert all(s >= 5 for s in clock.sleeps)
+    # the WR page (the fixture is a WR page) reads; the newest copy of each wins
+    rows, bad = fp_sunday.week_pages(store, 2022, 5)
+    assert rows["position"].unique().to_list() == ["WR"] and len(bad) == 3
+    assert fp_sunday.week_pages(store, 2022, 6)[0].is_empty()

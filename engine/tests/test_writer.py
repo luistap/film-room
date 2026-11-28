@@ -365,3 +365,39 @@ def test_spots_only_for_known_leagues() -> None:
     known = lm.spots_for("92211cd1-add9-4dec-840d-c812bdd1a944", [str(t) for t in range(1, 11)])
     assert len(known) == 10 and known["5"] == [215, 400]
     assert lm.spots_for(None, ["1"]) == {} and lm.spots_for("other", ["1"]) == {}
+
+
+# ---------- FantasyPros' gap, once a Sunday lock has read the pages (Nov 28) ----------
+
+
+def test_the_writer_reads_the_gap_from_the_pages_and_the_locks_espn_projections(tmp_path):
+    from pathlib import Path
+
+    from filmroom import fp_sunday
+    from filmroom.espn.defaults import KIND as DEFAULTS_KIND
+    from filmroom.store import RawStore
+    from filmroom.writer import run as run_
+
+    page = Path(__file__).parent / "fixtures" / "fantasypros" / "ppr-wr_2022_w5_trimmed.html"
+    fps, dfl = RawStore(tmp_path / "fp"), RawStore(tmp_path / "dfl")
+    ids = pl.DataFrame(
+        {"fantasypros_id": ["16433", "13981", "19236"], "espn_id": ["11", "12", "13"]}
+    )
+    # before Sunday's first lock: nothing read, so fp_gap stays unknown (adds 0)
+    assert run_.fp_now(fps, dfl, ids, 2022, 5) == (None, None)
+    fps.put(page.read_bytes(), kind=fp_sunday.KIND, url="u", status=200,
+            meta={"season": 2022, "week": 5, "position": "WR"})  # fmt: skip
+
+    def wr(pid, pts):
+        return {"player": {"id": pid, "fullName": f"P{pid}", "defaultPositionId": 3, "stats": [
+            {"seasonId": 2022, "statSplitTypeId": 1, "scoringPeriodId": 5, "statSourceId": 1,
+             "appliedTotal": pts}]}}  # fmt: skip
+
+    body = {"players": [wr(11, 15.0), wr(12, 21.0), wr(13, 18.0)]}
+    dfl.put(json.dumps(body).encode(), kind=DEFAULTS_KIND, url="u", status=200,
+            meta={"season": 2022, "week": 5, "purpose": "snapshot week 5"})  # fmt: skip
+    got, warn = run_.fp_now(fps, dfl, ids, 2022, 5)
+    # Kupp is the consensus WR1 (ESPN's top WR is 21.0, he's at 15.0): +6.0
+    assert warn is None
+    assert {k: v[0] for k, v in got.items()} == {"11": 6.0, "12": -3.0, "13": -3.0}
+    assert {v[1] for v in got.values()} == {datetime(2022, 10, 9, 16, 59, 45, tzinfo=UTC)}
