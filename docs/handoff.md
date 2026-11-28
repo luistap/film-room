@@ -69,13 +69,10 @@ Ask again whatever is still open; he sometimes misses one.
 6. **The shared league model and a Sleeper adapter:** start the engine side
    now? (Asked Nov 17.)
 7. **Yahoo API access:** he applies; I offered to draft the form text.
-8. **Not asked yet: how the app hands a league to the server.** The tables
-   only take writes from the server (service role), so adding a league (an
-   ESPN ID, a private league's cookies, a Sleeper username, a Yahoo sign-in)
-   needs an endpoint. The two candidates: a Supabase Edge Function
-   (TypeScript, next to the database) or a small HTTP API in the Python
-   server on Railway (beside the engine's ESPN code). Ask before the
-   add-league flow is built.
+8. ~~How the app hands a league to the server~~ Answered Nov 28: a small
+   web endpoint in the Python server on Railway (`DESIGN.md` Platform), not
+   a Supabase Edge Function. Also Nov 28: onboarding is in the demo, ESPN
+   alone is fine.
 9. On hold by his choice: the Odds API props month ($59). Nov 23: still
    on hold; the demo's props page uses a labeled sample week.
 10. The demo is about two weeks away (Luis, Nov 21: around Dec 5; exact
@@ -147,7 +144,7 @@ Server and data (Supabase project `film-room`, Railway project
    config file that declares only that; `supabase/config.toml` agrees), and
    the demo account's sessions come from `filmroom writer session`. Turn
    sign-ups back on with the providers.
-6. **Adding a league** (after item 8 of Waiting on Luis): validate the
+6. **Adding a league** (Railway web endpoint, decided Nov 28): validate the
    league, then fill `leagues` and `league_members`, and store a private
    league's login with `set_league_login()` (Vault).
 7. **Live polling on game days:** one poll per league every 30–60 s while

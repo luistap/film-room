@@ -372,7 +372,8 @@ as drawn (settles round 14's onboarding rows 1–4, 7, 8 and 10); r20b still ope
 Nov 28 (Luis): onboarding is in the demo, ESPN alone is fine for it, and each
 platform's full implementation isn't the priority. FantasyPros' Sunday read
 built the same night (`DESIGN.md` Signals); it needs a deploy before Sunday's
-11:45 AM ET mark to count for week 12.
+11:45 AM ET mark to count for week 12. Also Nov 28: adding a league goes through
+a small web endpoint in the Python server on Railway (`DESIGN.md` Platform).
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):

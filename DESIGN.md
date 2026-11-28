@@ -947,6 +947,18 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   afterwards. Not yet tested: polling every 30–60 s for hours from one
   cloud address, a private league read with cookies, and Railway's other
   regions (Supabase is in us-east-1).
+- **Decided (Nov 28, Luis).** The app hands a league to the server through a
+  small web endpoint in the Python server on Railway, not a Supabase Edge
+  Function: it reuses the engine's ESPN client (already reading ESPN from
+  Railway every hour) to preview a league (name, teams, your team when ESPN
+  knows it) and, on save, fills `leagues` and `league_members`, stores a
+  private league's ESPN sign-in with `set_league_login()` (Vault) and writes
+  the first week at once, so This Week fills in seconds after onboarding.
+  Account deletion goes there too. **Proposed:** a second Railway service from
+  the same image, so the endpoint's deploys and crashes never touch the
+  quarter-hour tick; every request carries the user's Supabase session,
+  checked by the endpoint; ESPN cookies never logged. Costs accepted: a public
+  URL and doing that check ourselves.
 - **Decided (Nov 20, Luis).** The Railway job keeps its snapshots on a
   Railway volume, which `ops/railway/pull` copies into the Mac's store. The
   alternative was Supabase tables: a season of ESPN projection snapshots
