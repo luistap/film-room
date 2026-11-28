@@ -19,7 +19,8 @@ const LABEL_W = 440, GAP = 300, LETTER_H = 150;
 const COLX = Array.from({ length: 7 }, (_, j) => 520 + j * 510);
 const OWN = /^(O20|L20)/;
 const PAGES = [
-  { id: 'r20', name: 'Round 20 · Onboarding look', rows: R.PAGE1, picks: {}, pickedOn: '',
+  { id: 'r20', name: 'Round 20 · Onboarding look', rows: R.PAGE1, picks: {}, pickedOn: 'Nov 28', pickedRow: 'O20B',
+    pickedText: 'B, Title cards, as drawn, with the path it is drawn on (round 14’s 1A with 1C’s sample-week link, 2A, 3A, 4A, 7A, 8A, 10A).',
     howto: 'Round 20 · Onboarding (Nov 25). The first run, start to finish, in today’s look, so we can settle how onboarding looks. Each row is one look; left to right are the seven screens between installing Film Room and This Week.\n\nThe path is my recommendation through round 14’s open rows (1A with 1C’s sample-week link, 2A, 3A, 4A, 7A, 8A, 10A), so round 14’s questions are answered here too. Decided Nov 25: no email anywhere (Apple or Google only), and a private ESPN league signs in on ESPN’s own page (4A).\n\nPick a row: A, B or C. Mixing is fine (for example A’s welcome with C’s steps); say which screens.',
     real: R.NOTES.real1 },
   { id: 'r20b', name: 'Round 20 · Leagues on one account', rows: R.PAGE2, picks: {}, pickedOn: '',
@@ -37,8 +38,9 @@ function build(filter) {
       const n = ri + 1;
       const rk = `${P.id}row${n}`;
       const picked = P.picks[row.key];
+      const rowPick = P.pickedRow ? (P.pickedRow === row.key ? 'yes' : 'no') : null; // a page whose rows are the choice
       notes[rk] = { x: 0, y, w: LABEL_W, size: 30, fill: 'teal', page: P.id,
-        text: `${row.item.toUpperCase()}\n${picked ? `✓ Picked (${P.pickedOn})` : row.pick || ''}\n\n${row.sub}${row.list ? `\n\n${row.list}` : ''}` };
+        text: `${row.item.toUpperCase()}\n${picked || rowPick === 'yes' ? `✓ Picked (${P.pickedOn})` : rowPick === 'no' ? 'Not picked' : row.pick || ''}\n\n${row.sub}${row.list ? `\n\n${row.list}` : ''}` };
       noteOrder.push(rk);
       let rowH = 0;
       maxCols = Math.max(maxCols, row.variants.length);
@@ -50,7 +52,7 @@ function build(filter) {
         const h = skip && prev.boards[file] ? prev.boards[file].h : v.v.h;
         boards[file] = { x: COLX[j], y: y + LETTER_H, w: 430, h, title, page: P.id };
         const lk = `${P.id}r${n}c${j + 1}`;
-        notes[lk] = { x: COLX[j], y, w: 430, size: 24, fill: picked && picked !== v.label ? 'gray' : 'blue', page: P.id, text: `${v.label} · ${v.name}${v.what ? `\n${v.what}` : ''}` };
+        notes[lk] = { x: COLX[j], y, w: 430, size: 24, fill: (picked && picked !== v.label) || rowPick === 'no' ? 'gray' : 'blue', page: P.id, text: `${v.label} · ${v.name}${v.what ? `\n${v.what}` : ''}` };
         noteOrder.push(lk);
         rowH = Math.max(rowH, LETTER_H + h);
         if (skip) return;
@@ -73,7 +75,7 @@ function build(filter) {
     });
     const right = COLX[maxCols - 1] + 430 + 80;
     const picks = Object.entries(P.picks).map(([k, l]) => `${k}: ${l}`).join(', ');
-    notes[`${P.id}howto`] = { x: 0, y: -620, w: right - 80, size: 26, fill: 'teal', page: P.id, text: picks ? `${P.howto}\n\nPicked ${P.pickedOn}: ${picks}.` : P.howto };
+    notes[`${P.id}howto`] = { x: 0, y: -620, w: right - 80, size: 26, fill: 'teal', page: P.id, text: picks ? `${P.howto}\n\nPicked ${P.pickedOn}: ${picks}.` : P.pickedRow ? `${P.howto}\n\nPicked ${P.pickedOn}: ${P.pickedText}` : P.howto };
     notes[`${P.id}real`] = { x: right, y: 0, w: 430, size: 22, fill: 'gray', page: P.id, text: P.real };
     noteOrder.unshift(`${P.id}howto`);
     noteOrder.push(`${P.id}real`);

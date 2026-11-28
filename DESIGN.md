@@ -499,6 +499,17 @@ Facts and sources behind these choices are in `docs/research.md`.
     sign-in kept), and three trouble states (a pasted link is private, ESPN
     signed you out later, a Sleeper username with no 2026 league). Waiting
     on Luis's pick.
+  - **Decided (Nov 28, Luis): onboarding is round 20's B, Title cards**, as
+    drawn on page r20 (canvas Version 73 marks it): a film strip counts the
+    four steps (sign in, league, team, alerts), titles in film type, the
+    white marker circles the one thing to tap, a film-white primary button,
+    the Slate Crest large on the welcome. The pick comes with the path it is
+    drawn on, which settles round 14's rows 1 (A, plus 1C's sample-week
+    link), 2 (A), 3 (A), 4 (A), 7 (A; C after a private sign-in), 8 (A) and
+    10 (A). Still open: page r20b (row 1, This Week with several leagues;
+    rows 2–3 as drawn), round 14's Sleeper (5) and Yahoo (6) rows, and its
+    rows 11–13 (where Settings opens, the Sunday Live Activity handover,
+    trade suitors).
   - **Decided (Nov 24, Luis).** Until Apple and Google sign-in exist, the demo
     uses a demo-only account made by hand: the writer's test user, which owns
     his league's week rows and has no password. The Mac signs the simulator in

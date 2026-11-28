@@ -205,14 +205,15 @@ Engine (the calls; `NOTES.md` "Plan", engine steps 4–8):
 
 ### UI
 
-Design (the canvas, Version 70; "Next, in order", design track):
+Design (the canvas, Version 73; "Next, in order", design track):
 
 0. r20, onboarding (Nov 25; Luis: "finalize the overall look"): page r20,
    the first run (seven screens) in three looks as rows A–C, on the
    recommended path through r14 (1A with 1C's link, 2A, 3A, 4A, 7A, 8A,
    10A); page r20b, several leagues on one account (This Week A–C,
-   Account, three trouble states). Waiting on his pick; a pick of r20 also
-   settles r14's onboarding rows. `design/gen/sysgen/r20.js`, `build20.js`
+   Account, three trouble states). **Picked Nov 28: B (Title cards), as
+   drawn**, marked on the canvas (`build20.js` `pickedRow`); it settles r14's
+   rows 1–4, 7, 8 and 10. Still open: r20b row 1 (and rows 2–3 as drawn). `design/gen/sysgen/r20.js`, `build20.js`
    (round 14's account and platform pieces are exported from `r14.js`);
    previews in `sysgen/out20`. No data script: real data comes from the
    round 7 files already on disk.

@@ -367,7 +367,8 @@ in today's look: the first run in a few visual directions, and several leagues
 from several platforms on one account (`DESIGN.md` Leagues and access). On the
 canvas Nov 25 (Version 70): page r20 (seven screens in three looks, A Chalk
 talk, B Title cards, C Quiet glass) and page r20b (This Week with two leagues
-A–C, Account, three trouble states). Waiting on his pick.
+A–C, Account, three trouble states). Nov 28 (Luis): onboarding is B, Title cards,
+as drawn (settles round 14's onboarding rows 1–4, 7, 8 and 10); r20b still open.
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
