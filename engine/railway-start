@@ -1,0 +1,16 @@
+#!/bin/sh
+# Railway's start command (Nov 28): the add-a-league endpoint beside the quarter-hour worker,
+# in one container so both use the volume at /data (a Railway volume mounts on one service).
+# The endpoint (filmroom serve, on Railway's $PORT) restarts itself 5 s after any exit, so a
+# crash there never stops the worker. The worker replaces this shell as the main process:
+# a deploy's SIGTERM reaches it (railway-worker), and the container's end stops the endpoint.
+dir="$(dirname "$0")"
+(
+    while :; do
+        filmroom serve
+        rc=$?
+        echo "$(date -u +%FT%TZ) web exited $rc, restarting in 5 s"
+        sleep 5
+    done
+) &
+exec sh "$dir/railway-worker"

@@ -53,6 +53,39 @@ def read_week(league: EspnLeague, season: int, week: int) -> Any:
     return league.get(season, params, KIND, {"week": week})
 
 
+PREVIEW_VIEWS = ("mTeam", "mSettings")
+
+
+def read_preview(league: EspnLeague, season: int) -> Any:
+    """The league's name and teams, for the add-a-league preview (a client with no store
+    keeps nothing of a league that may never be saved)."""
+    return league.get(season, [("view", v) for v in PREVIEW_VIEWS], "espn_preview", {})
+
+
+def preview(body: dict[str, Any]) -> dict[str, Any]:
+    """What the app shows before you save a league: its name and each team (id, name,
+    abbreviation, manager, ESPN's logo unless it is an upload, record), in ESPN's order."""
+    members = {
+        m["id"]: f"{m.get('firstName', '')} {m.get('lastName', '')}".strip()
+        or m.get("displayName", "")
+        for m in body.get("members", [])
+    }
+    teams = []
+    for t in sorted(body.get("teams", []), key=lambda t: t["id"]):
+        rec = (t.get("record") or {}).get("overall") or {}
+        owner = t.get("primaryOwner") or (t.get("owners") or [None])[0]
+        name = t.get("name") or f"{t.get('location', '')} {t.get('nickname', '')}"
+        teams.append({
+            "id": str(t["id"]),
+            "name": name.strip(),
+            "abbrev": (t.get("abbrev") or "").strip(),
+            "manager": members.get(owner, ""),
+            "logo": None if t.get("logoType") == "CUSTOM_UPLOAD" else t.get("logo"),
+            "record": {k: rec.get(k, 0) for k in ("wins", "losses", "ties")},
+        })  # fmt: skip
+    return {"name": body["settings"]["name"], "teams": teams}
+
+
 @dataclass
 class League:
     name: str

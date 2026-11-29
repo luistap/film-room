@@ -14,7 +14,10 @@ graded once ESPN's box score is read after Tuesday's stat corrections
 from __future__ import annotations
 
 import contextlib
+import fcntl
 import json
+import time
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -496,6 +499,12 @@ def read_league(st: RawStore, league_id: str, season: int, week: int) -> dict[st
 def run(sb: Supabase, *, now: datetime | None = None, week: int | None = None,
         dry_run: bool = False) -> list[str]:  # fmt: skip
     """One payload per member; returns one line per member (no league IDs)."""
+    with writer_lock():
+        return _run(sb, now=now, week=week, dry_run=dry_run)
+
+
+def _run(sb: Supabase, *, now: datetime | None, week: int | None,
+         dry_run: bool) -> list[str]:  # fmt: skip
     st = stores()
     now = now or datetime.now(UTC).replace(microsecond=0)
     sh = shared(st, now, week)
@@ -504,31 +513,87 @@ def run(sb: Supabase, *, now: datetime | None = None, week: int | None = None,
     by_league: dict[str, list[Member]] = {}
     for m in sb.members(sh.season):
         by_league.setdefault(m.league_id, []).append(m)
-    for league_key, ms in by_league.items():
+    for ms in by_league.values():
         body = read_league(st["espn"], ms[0].external_id, sh.season, sh.week)
-        for m in ms:
-            prior = prior_payloads(st["week_payloads"], league_key, m.team_id, sh.season, sh.week)
-            md = map_inputs(
-                st["espn"], st["espn_defaults"], m.external_id, body, sh, league_key, m.team_id
-            )
-            rc = receipts_or_none(st, m.external_id, league_key, m.team_id, sh)
-            p = build_for(sh, body, m.team_id, prior, logos, md, rc)
-            bad = payload.problems(p)
-            tag = f"league {league_key[:8]} team {m.team_id}"
-            if bad:
-                out.append(f"{tag}: NOT written, {len(bad)} problems: {'; '.join(bad[:3])}")
-                continue
-            if dry_run:
-                out.append(f"{tag}: ok (dry run), {len(p['calls'])} calls")
-                continue
-            keep(st["week_payloads"], league_key, m.team_id, p)
-            sb.upsert_week(m, sh.season, sh.week, p)
-            calls = ", ".join(
-                f"{c['state']} {c['position']}" for c in p["calls"] if c["kind"] == "start_sit"
-            )
-            out.append(f"{tag}: written, {len(p['calls'])} calls ({calls or 'no pairs'})")
+        out.extend(write_member(sb, st, sh, m, body, logos, dry_run=dry_run)[0] for m in ms)
     out.extend(f"warning: {w}" for w in (logos.warnings if logos else []))
     return out
+
+
+def write_member(sb: Supabase, st: dict[str, RawStore], sh: Shared, m: Member,
+                 body: dict[str, Any], logos: Logos | None, *,
+                 dry_run: bool = False) -> tuple[str, dict[str, Any] | None]:  # fmt: skip
+    """One member's payload: built, checked, kept and upserted. Returns the log line (no
+    league ID) and the payload, or None when it failed its checks."""
+    prior = prior_payloads(st["week_payloads"], m.league_id, m.team_id, sh.season, sh.week)
+    md = map_inputs(
+        st["espn"], st["espn_defaults"], m.external_id, body, sh, m.league_id, m.team_id
+    )
+    rc = receipts_or_none(st, m.external_id, m.league_id, m.team_id, sh)
+    p = build_for(sh, body, m.team_id, prior, logos, md, rc)
+    bad = payload.problems(p)
+    tag = f"league {m.league_id[:8]} team {m.team_id}"
+    if bad:
+        return f"{tag}: NOT written, {len(bad)} problems: {'; '.join(bad[:3])}", None
+    if dry_run:
+        return f"{tag}: ok (dry run), {len(p['calls'])} calls", p
+    keep(st["week_payloads"], m.league_id, m.team_id, p)
+    sb.upsert_week(m, sh.season, sh.week, p)
+    calls = ", ".join(
+        f"{c['state']} {c['position']}" for c in p["calls"] if c["kind"] == "start_sit"
+    )
+    return f"{tag}: written, {len(p['calls'])} calls ({calls or 'no pairs'})", p
+
+
+@dataclass
+class FirstWeek:
+    written: bool
+    season: int
+    week: int
+    calls: int
+    line: str  # for the log; no league ID
+
+
+def first_week(sb: Supabase, m: Member, *, now: datetime | None = None) -> FirstWeek:
+    """A new member's week, written at once (the add-a-league endpoint, Nov 28), so This
+    Week fills in seconds instead of at the next hourly run. The same build as ``run``."""
+    st = stores()
+    now = now or datetime.now(UTC).replace(microsecond=0)
+    with writer_lock():
+        sh = shared(st, now)
+        logos = Logos(st["logos"], sb, now)
+        body = read_league(st["espn"], m.external_id, sh.season, sh.week)
+        line, p = write_member(sb, st, sh, m, body, logos)
+    return FirstWeek(p is not None, sh.season, sh.week, len(p["calls"]) if p else 0, line)
+
+
+# ---------- one writer at a time ----------
+
+LOCK_WAIT = 180.0  # seconds; a writer run takes about 7 s on Railway (Nov 28)
+
+
+@contextlib.contextmanager
+def writer_lock(wait: float = LOCK_WAIT, *, sleep: Callable[[float], None] = time.sleep,
+                clock: Callable[[], float] = time.monotonic) -> Iterator[None]:  # fmt: skip
+    """The worker's runs and the endpoint's first weeks both keep payload copies and upsert
+    rows from one data folder, so they take turns (``flock`` on ``data/writer.lock``).
+    Raises TimeoutError after ``wait`` seconds."""
+    path = data_dir() / "writer.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as f:
+        start = clock()
+        while True:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if clock() - start > wait:
+                    raise TimeoutError("another writer holds the lock") from None
+                sleep(0.5)
+        try:
+            yield
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
 
 
 def local(league_id: str, team: str, *, now: datetime | None = None,
@@ -546,5 +611,5 @@ def local(league_id: str, team: str, *, now: datetime | None = None,
     return p
 
 
-__all__ = ["due", "keep", "local", "prior_payloads", "receipt_inputs", "run", "shared",
-           "writer_week"]  # fmt: skip
+__all__ = ["FirstWeek", "due", "first_week", "keep", "local", "prior_payloads", "receipt_inputs",
+           "run", "season_of", "shared", "write_member", "writer_lock", "writer_week"]  # fmt: skip

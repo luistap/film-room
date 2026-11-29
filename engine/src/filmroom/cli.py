@@ -1212,6 +1212,14 @@ def cmd_writer_session(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    """The add-a-league endpoint (filmroom.web); on Railway, beside the worker."""
+    from filmroom import web
+
+    web.serve(args.port)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="filmroom")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -1358,6 +1366,10 @@ def build_parser() -> argparse.ArgumentParser:
     who.add_argument("--email")
     who.add_argument("--user", help="the user's id; its email is looked up (Nov 28: Luis's Gmail)")
     sp.set_defaults(func=cmd_writer_session)
+
+    sp = sub.add_parser("serve", help="the add-a-league endpoint (filmroom.web)")
+    sp.add_argument("--port", type=int, default=int(os.environ.get("PORT") or 8080))
+    sp.set_defaults(func=cmd_serve)
 
     wp = sub.add_parser("weather", help="Open-Meteo forecasts as known before kickoff")
     sp = wp.add_subparsers(dest="weather_cmd", required=True).add_parser(

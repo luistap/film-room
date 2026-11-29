@@ -21,13 +21,18 @@ USER_AGENT = "Mozilla/5.0 (Film Room engine)"
 
 
 class EspnError(RuntimeError):
-    """An ESPN read failed. The message never contains the league ID."""
+    """An ESPN read failed. The message never contains the league ID. ``status`` is ESPN's
+    HTTP status when it answered (401: a private league; 404: no such league that season)."""
+
+    def __init__(self, message: str, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
 
 
 @dataclass
 class EspnLeague:
     league_id: str
-    store: RawStore
+    store: RawStore | None  # None: nothing kept (the add-a-league preview)
     client: httpx.Client | None = None
     pause: float = 0.4  # seconds between calls; ESPN has no published rate limit
 
@@ -58,16 +63,16 @@ class EspnLeague:
             raise EspnError(self.redact(f"{kind} {season}: {type(e).__name__}: {e}")) from None
         finally:
             self._last = time.monotonic()
-        shown = self.redact(str(resp.request.url))
-        self.store.put(
-            resp.content,
-            kind=kind,
-            url=shown,
-            status=resp.status_code,
-            meta={"season": season, **meta},
-        )
+        if self.store is not None:
+            self.store.put(
+                resp.content,
+                kind=kind,
+                url=self.redact(str(resp.request.url)),
+                status=resp.status_code,
+                meta={"season": season, **meta},
+            )
         if resp.status_code != 200:
-            raise EspnError(f"{kind} {season} {meta}: HTTP {resp.status_code}")
+            raise EspnError(f"{kind} {season} {meta}: HTTP {resp.status_code}", resp.status_code)
         return resp.json()
 
     def settings(self, season: int) -> Any:

@@ -959,6 +959,24 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   quarter-hour tick; every request carries the user's Supabase session,
   checked by the endpoint; ESPN cookies never logged. Costs accepted: a public
   URL and doing that check ourselves.
+  - **Decided (Nov 28, Luis): the endpoint runs inside the tick's service**, as
+    a second process in the same container, not as its own service: a Railway
+    volume mounts on one service, and writing the first week needs the
+    writer's volume (line snapshots, ESPN projections, FantasyPros pages, past
+    weeks). The endpoint restarts itself if it crashes, so the tick keeps
+    going; a deploy of either restarts both (the deploy rule already covers
+    it). Rejected: a separate service whose leagues the worker picks up within
+    a minute, and a separate service calling the worker over Railway's private
+    network.
+  - **Decided (Nov 28, Luis): public ESPN leagues first**; private leagues
+    next, through ESPN's own sign-in page in a sheet (round 14 row 4 A), the
+    way the FantasyPros app asks for an ESPN sign-in. Built Nov 28
+    (`engine/src/filmroom/web.py`): preview (a league link or ID: name, teams,
+    the team the link names), save (`leagues`, `league_members`, then the first
+    week written at once, about 7 s), account deletion (the user and every row
+    of theirs; leagues no one else is in). Every call carries the user's
+    Supabase session, which Supabase Auth checks; 30 previews and 10 saves per
+    user per 10 minutes.
 - **Decided (Nov 20, Luis).** The Railway job keeps its snapshots on a
   Railway volume, which `ops/railway/pull` copies into the Mac's store. The
   alternative was Supabase tables: a season of ESPN projection snapshots

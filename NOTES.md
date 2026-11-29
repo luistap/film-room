@@ -378,6 +378,9 @@ Nov 28 (Luis): the FantasyPros read is OK to deploy (deployed that night). He se
 up Google Cloud (project Film Room, a web client) and turned on Supabase's Google
 provider; the app's welcome (round 20 B) has Continue with Google. With his OK the
 demo account took his Gmail, and his first Google sign-in landed on his week (Nov 28).
+Nov 28 (Luis): the add-a-league endpoint runs inside the tick's service (a volume mounts
+on one service); public ESPN leagues first, private ones next through ESPN's sign-in in a
+sheet, as the FantasyPros app does. Built that night (`DESIGN.md` Platform).
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):

@@ -177,6 +177,49 @@ class Supabase:
             headers={"Prefer": "resolution=merge-duplicates,return=minimal"},
         )
 
+    # ---------- the add-a-league endpoint (Nov 28) ----------
+
+    def user_of(self, access_token: str) -> str | None:
+        """The user a session belongs to, checked by Supabase Auth itself (``/auth/v1/user``
+        rejects an expired, forged or signed-out token), or None."""
+        try:
+            resp = self.client.get(
+                "/auth/v1/user", headers={"Authorization": f"Bearer {access_token}"}
+            )
+        except httpx.HTTPError as e:
+            raise SupabaseError(f"GET /auth/v1/user: {type(e).__name__}") from None
+        if resp.status_code in (401, 403):
+            return None
+        if resp.status_code != 200:
+            raise SupabaseError(f"GET /auth/v1/user: HTTP {resp.status_code}")
+        return (resp.json() or {}).get("id")
+
+    def leagues_of(self, user_id: str) -> list[str]:
+        rows = self._call(
+            "GET",
+            "/rest/v1/league_members",
+            params={"select": "league_id", "user_id": f"eq.{user_id}"},
+        )
+        return [r["league_id"] for r in rows]
+
+    def delete_account(self, user_id: str) -> int:
+        """Deletes the user (their memberships, league logins, week rows and push tokens go
+        with it: every table's user_id cascades), then any of their leagues no one else is
+        in. Returns how many leagues went."""
+        leagues = self.leagues_of(user_id)
+        self._call("DELETE", f"/auth/v1/admin/users/{user_id}")
+        gone = 0
+        for lid in leagues:
+            left = self._call(
+                "GET",
+                "/rest/v1/league_members",
+                params={"select": "user_id", "league_id": f"eq.{lid}", "limit": "1"},
+            )
+            if not left:
+                self._call("DELETE", "/rest/v1/leagues", params={"id": f"eq.{lid}"})
+                gone += 1
+        return gone
+
     # ---------- the demo account's sign-in (Luis, Nov 24) ----------
 
     def email_of(self, user_id: str) -> str:

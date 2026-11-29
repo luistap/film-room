@@ -159,7 +159,16 @@ Server and data (Supabase project `film-room`, Railway project
    sign-ups back on with the providers.
 6. **Adding a league** (Railway web endpoint, decided Nov 28): validate the
    league, then fill `leagues` and `league_members`, and store a private
-   league's login with `set_league_login()` (Vault).
+   league's login with `set_league_login()` (Vault). Built Nov 28 for public
+   ESPN leagues (`filmroom.web`; Luis: inside the tick's service, public
+   first): preview, save plus the first week written at once, account
+   deletion. Checked from the Mac against the hosted project and ESPN (no
+   saves): sessions checked, his league previews (10 teams, the linked team),
+   a private league answers `private`, made-up IDs `not_found`. Not deployed:
+   needs Luis's OK for the start command, `PORT` and a public domain
+   (`ops/README.md`). Next: the app's onboarding screens (round 20 B) calling
+   it, then private leagues (the ESPN sign-in sheet, Vault, the writer
+   reading with cookies).
 7. **Live polling on game days:** one poll per league every 30–60 s while
    its starters play, with backoff, inside the Railway worker. Not yet
    tested from Railway: hours of polling from one address, and a private

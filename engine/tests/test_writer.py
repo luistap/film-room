@@ -401,3 +401,21 @@ def test_the_writer_reads_the_gap_from_the_pages_and_the_locks_espn_projections(
     assert warn is None
     assert {k: v[0] for k, v in got.items()} == {"11": 6.0, "12": -3.0, "13": -3.0}
     assert {v[1] for v in got.values()} == {datetime(2022, 10, 9, 16, 59, 45, tzinfo=UTC)}
+
+
+def test_one_writer_at_a_time(tmp_path, monkeypatch):
+    """The worker's runs and the endpoint's first weeks take turns on data/writer.lock."""
+    from filmroom.writer.run import writer_lock
+
+    monkeypatch.setenv("FILMROOM_DATA", str(tmp_path))
+    t = [0.0]
+
+    def tick(s: float) -> None:
+        t[0] += s
+
+    with writer_lock():
+        with pytest.raises(TimeoutError), writer_lock(wait=2, sleep=tick, clock=lambda: t[0]):
+            pass
+        assert t[0] > 2
+    with writer_lock(wait=0):  # free again once the first is done
+        pass
