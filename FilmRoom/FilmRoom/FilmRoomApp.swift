@@ -33,6 +33,7 @@ struct FilmRoomApp: App {
                     // The user's week from Supabase (WeekModel: saved copy, then a fresh read).
                     RootView(payload: model.payload, notice: model.notice)
                         .id(model.weekKey)
+                        .environment(\.leagueChoice, model.leagueChoice)
                 }
             }
             .preferredColorScheme(.dark) // dark first; light mode is designed second

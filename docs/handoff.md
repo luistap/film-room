@@ -381,7 +381,8 @@ Started Nov 23: the design system and This Week (below).
    person's. Server: `/v1/espn/*` and `espn_logins` (Vault), deployed Nov 29
    02:31 UTC; Luis signed in to ESPN in the simulator at 02:32, the fan profile
    listed his two leagues, and he added the second (first week written). His
-   account now has two leagues, so This Week needs r20b row 1 (open). Proposed copy changes in
+   account now has two leagues: r20b row 1 decided A (Nov 29) and built, the
+   league pill switches (`LeaguePill`). Proposed copy changes in
    `DESIGN.md` (Leagues and access). Not yet: the private-league sheet,
    Settings with account deletion, This Week with several leagues (r20b). Proposed with it, not yet
    decided by Luis: Google only until Apple is set up; the copy says "your

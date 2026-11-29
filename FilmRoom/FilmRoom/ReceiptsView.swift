@@ -37,16 +37,7 @@ struct ReceiptsView: View {
     // League pill and notifications, as on This Week (round 12 row 1 A).
     var header: some View {
         HStack {
-            Button {} label: {
-                HStack(spacing: 8) {
-                    TeamMark(payload.myTeam, size: 26)
-                    Text(payload.league.name).font(.system(size: 17, weight: .semibold)).foregroundStyle(FR.ink)
-                    Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(FR.sub)
-                }
-                .padding(.leading, 6).padding(.trailing, 14).frame(height: 44)
-            }
-            .glassEffect(.regular.interactive(), in: .capsule)
-            .accessibilityLabel("League: \(payload.league.name)")
+            LeaguePill(payload: payload)
             Spacer()
             Button {} label: {
                 Image(systemName: "bell").font(.system(size: 17, weight: .medium)).foregroundStyle(FR.ink).frame(width: 44, height: 44)

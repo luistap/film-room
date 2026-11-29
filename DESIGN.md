@@ -532,6 +532,16 @@ Facts and sources behind these choices are in `docs/research.md`.
     profile listed his two football leagues (LA Crib Cup already on the account),
     he added the other and its first week was written (10 calls), then alerts
     and This Week. His ESPN sign-in is kept in Vault.
+  - **Decided (Nov 29, Luis): r20b row 1 is A**, one league at a time: the
+    league pill at the top of This Week, Receipts and the League map opens a
+    menu of your leagues (a check on the one shown) and "Add a league"; the
+    tabs follow the pick, remembered on the phone. Rejected: B, every league's
+    calls in one list by lock; C, a section per league. Built Nov 29
+    (`LeaguePill.swift`, `WeekModel`): each read fetches every league's newest
+    week and keeps a copy of each, so switching is instant; "Add a league" runs
+    the first run's steps with a way back to This Week, and shows the league
+    added. `LeaguePillUITests` switches his two leagues. r20b rows 2–3 (Settings ›
+    Account, the trouble states) stay open.
   - Built Nov 28–29 (`WelcomeView.swift`, `OnboardingView.swift`,
     `OnboardingModel.swift`): the welcome, then, for a signed-in account with no
     league, where you play, your ESPN league (paste a link or ID; it looks itself

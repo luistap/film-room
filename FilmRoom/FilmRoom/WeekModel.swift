@@ -10,6 +10,10 @@ import SwiftUI
 /// At launch: the saved copy of the last read if there is one, otherwise the week 11
 /// sample. Then a read from Supabase on launch, on coming back to the foreground and every
 /// five minutes while open (the server writes hourly and at each lock).
+///
+/// Several leagues (Luis, Nov 29, r20b row 1 A): the tabs show one league at a time, the
+/// league pill switches (LeaguePill), and the pick is remembered on this phone. Each read
+/// fetches every league's newest week, so switching is instant, and keeps a copy of each.
 @MainActor @Observable
 final class WeekModel {
     enum Source: Equatable { case sample, saved, live }
@@ -23,8 +27,13 @@ final class WeekModel {
     private(set) var signInProblem: String?
     /// The welcome's "Look at a sample week first": the tabs, on the sample, until a launch.
     private(set) var browsingSample = false
-    /// The first run (OnboardingView), while a signed-in account has no league yet.
+    /// The first run (OnboardingView), while a signed-in account has no league yet, or to
+    /// add one from the league pill.
     private(set) var onboarding: OnboardingModel?
+    /// The account's leagues, first added first.
+    private(set) var leagues: [AccountLeague] = []
+    /// The league the tabs show (leagues.id).
+    private(set) var leagueID: String? = UserDefaults.standard.string(forKey: WeekModel.pickKey)
     /// Why the last read failed, until a read succeeds.
     private(set) var problem: String?
     /// `-FRSample`: the sample only, nothing read or saved (design screenshots, previews).
@@ -34,8 +43,9 @@ final class WeekModel {
     private(set) var file: String?
 
     @ObservationIgnored private let live: WeekSource?
-    @ObservationIgnored private let saved = SavedWeek()
+    @ObservationIgnored private var weeks: [String: LiveWeek] = [:]
     @ObservationIgnored private var adopted = false
+    private static let pickKey = "FRLeagueID"
     /// Debug builds: a demo session is waiting to be taken over (ops/sim/signin), so the welcome
     /// doesn't flash first. `-FRWelcome` shows the welcome even when signed in (screenshots,
     /// trying Google over the demo session).
@@ -65,15 +75,48 @@ final class WeekModel {
         if let loaded {
             payload = loaded.payload
             file = loaded.name
-        } else if !sampleOnly, let week = saved.load() {
+        } else if !sampleOnly, let week = Self.saved(leagueID).load() ?? SavedWeek().load() {
             payload = week.payload
             source = .saved
         }
     }
 
+    /// One saved copy per league (the first build kept one, `week.json`: read as a fallback).
+    private static func saved(_ league: String?) -> SavedWeek {
+        guard let league else { return SavedWeek() }
+        return SavedWeek(file: URL.applicationSupportDirectory.appending(path: "FilmRoom/weeks/\(league).json"))
+    }
+
+    /// The league pill's menu, once the account's leagues are known.
+    var leagueChoice: LeagueChoice? {
+        guard !leagues.isEmpty else { return nil }
+        return LeagueChoice(
+            leagues: leagues, selected: leagueID,
+            select: { [weak self] id in self?.select(id) },
+            add: { [weak self] in self?.addLeague() }
+        )
+    }
+
+    /// Show another of the account's leagues: its last read at once, then a fresh one.
+    func select(_ id: String) {
+        guard id != leagueID, leagues.contains(where: { $0.id == id }) else { return }
+        leagueID = id
+        UserDefaults.standard.set(id, forKey: Self.pickKey)
+        if let week = weeks[id] ?? Self.saved(id).load() {
+            payload = week.payload
+            source = .saved
+        }
+        Task { await refresh() }
+    }
+
+    /// The league pill's "Add a league": the first run's steps, from where you play.
+    func addLeague() {
+        startOnboarding()
+    }
+
     /// Changes only with the week, so a new week starts every tab fresh while an hourly
     /// update keeps your place.
-    var weekKey: String { "\(payload.league.season)-\(payload.week.week)" }
+    var weekKey: String { "\(leagueID ?? "")-\(payload.league.season)-\(payload.week.week)" }
 
     /// The welcome (WelcomeView) stands in for the tabs while no one is signed in, unless the
     /// app is showing a sample or file on purpose or the person chose the sample week.
@@ -89,13 +132,19 @@ final class WeekModel {
         guard onboarding == nil, let live else { return }
         onboarding = OnboardingModel(
             server: live.leagues, accountLeagues: { try await live.accountLeagues() },
+            cancellable: !leagues.isEmpty,
             done: { [weak self] in Task { await self?.finishOnboarding() } }
         )
     }
 
     private func finishOnboarding() async {
+        let newest = onboarding?.added.last?.id
         forceOnboarding = false
         onboarding = nil
+        if let newest { // show the league just added
+            leagueID = newest
+            UserDefaults.standard.set(newest, forKey: Self.pickKey)
+        }
         await refresh()
     }
 
@@ -135,18 +184,27 @@ final class WeekModel {
             signedIn = live.signedIn
             guard signedIn else { return }
             if forceOnboarding { startOnboarding() }
-            guard let week = try await live.newest() else {
-                if try await live.accountLeagues().isEmpty {
-                    startOnboarding() // a new account: add a league first
-                } else {
-                    problem = "no week written for this account yet"
-                }
+            leagues = try await live.accountLeagues()
+            guard let pick = leagues.first(where: { $0.id == leagueID }) ?? leagues.first else {
+                startOnboarding() // a new account: add a league first
+                return
+            }
+            if pick.id != leagueID {
+                leagueID = pick.id
+                UserDefaults.standard.set(pick.id, forKey: Self.pickKey)
+            }
+            for lg in [pick] + leagues.filter({ $0.id != pick.id }) {
+                guard let week = try await live.newest(league: lg.id) else { continue }
+                weeks[lg.id] = week
+                try? Self.saved(lg.id).save(week)
+            }
+            guard leagueID == pick.id, let week = weeks[pick.id] else {
+                if leagueID == pick.id { problem = "no week written for this league yet" }
                 return
             }
             payload = week.payload
             source = .live
             problem = nil
-            try? saved.save(week)
         } catch {
             signedIn = live.signedIn
             problem = Self.describe(error)

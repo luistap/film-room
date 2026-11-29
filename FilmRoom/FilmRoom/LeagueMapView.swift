@@ -242,17 +242,7 @@ struct LeagueMapView: View {
 
     var topButtons: some View {
         HStack(alignment: .top) {
-            Menu {
-                Button(payload.league.name) {}
-            } label: {
-                HStack(spacing: 8) {
-                    TeamMark(payload.myTeam, size: 26)
-                    Text(payload.league.name).font(FR.cond(18, .bold)).foregroundStyle(FR.ink).lineLimit(1)
-                    Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).foregroundStyle(FR.sub)
-                }
-                .padding(.leading, 6).padding(.trailing, 14).frame(height: 40)
-                .glassEffect(.regular.interactive(), in: .capsule)
-            }
+            LeaguePill(payload: payload, font: FR.cond(18, .bold), height: 40)
             Spacer()
             VStack(spacing: 10) {
                 Text(String(season))

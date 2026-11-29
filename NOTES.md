@@ -388,6 +388,8 @@ Nov 29 (Luis): adding an ESPN league is signing in to ESPN, only (no link to pas
 Film Room lists every league you're in, with your team. Built straight in B; one
 ESPN login per user in Vault (he OK'd the database change). `DESIGN.md` Leagues and
 access. Deployed with his OK; he signed in to ESPN and added his second league (it works).
+Nov 29 (Luis): several leagues are one at a time, the league pill switches (r20b row 1 A);
+built that night.
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):

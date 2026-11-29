@@ -98,11 +98,13 @@ public final class WeekSource: Sendable {
         return try JSONDecoder().decode([AccountLeague].self, from: response.data)
     }
 
-    /// The newest week row the user has (highest season, then week): the week in play,
-    /// since the server writes that one. nil when the user has no rows yet.
-    public func newest() async throws -> LiveWeek? {
-        let response = try await rest.from("week_payloads")
-            .select("season,week,payload")
+    /// The newest week row the user has in a league (highest season, then week): the week in
+    /// play, since the server writes that one. nil when there is no row yet. Without a league,
+    /// any league's (one league only: with several, This Week shows the one picked, Nov 29).
+    public func newest(league: String? = nil) async throws -> LiveWeek? {
+        var query = rest.from("week_payloads").select("season,week,payload")
+        if let league { query = query.eq("league_id", value: league) }
+        let response = try await query
             .order("season", ascending: false)
             .order("week", ascending: false)
             .limit(1)

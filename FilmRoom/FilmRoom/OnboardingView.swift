@@ -57,7 +57,11 @@ private struct PlatformStep: View {
                 MarkerNote("↑ start with one").frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 12)
             }
         } footer: {
-            if model.canGoBack { SecondaryLink("Back", action: model.back) }
+            if model.canGoBack {
+                SecondaryLink("Back", action: model.back)
+            } else if model.cancellable {
+                SecondaryLink("Back to This Week", action: model.cancel)
+            }
         }
     }
 }

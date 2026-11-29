@@ -44,11 +44,20 @@ final class OnboardingModel {
     @ObservationIgnored private let accountLeagues: () async throws -> [AccountLeague]
     @ObservationIgnored private let done: () -> Void
     @ObservationIgnored private var history: [Step] = []
+    /// Opened from the league pill on an account that already has a league: the first step
+    /// offers the way back to This Week.
+    let cancellable: Bool
 
-    init(server: LeagueServer, accountLeagues: @escaping () async throws -> [AccountLeague], done: @escaping () -> Void) {
+    init(server: LeagueServer, accountLeagues: @escaping () async throws -> [AccountLeague],
+         cancellable: Bool = false, done: @escaping () -> Void) {
         self.server = server
         self.accountLeagues = accountLeagues
+        self.cancellable = cancellable
         self.done = done
+    }
+
+    func cancel() {
+        done()
     }
 
     /// The film strip's frame: 0 sign in, 1 league, 2 team, 3 alerts.
