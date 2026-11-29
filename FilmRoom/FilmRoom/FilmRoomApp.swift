@@ -19,17 +19,27 @@ struct FilmRoomApp: App {
 
     var body: some Scene {
         WindowGroup {
-            // The user's week from Supabase (WeekModel: saved copy, then a fresh read).
-            RootView(payload: model.payload, notice: model.notice)
-                .id(model.weekKey)
-                .preferredColorScheme(.dark) // dark first; light mode is designed second
-                .task(id: phase) {
-                    guard phase == .active else { return }
-                    while !Task.isCancelled {
-                        await model.refresh()
-                        try? await Task.sleep(for: .seconds(300))
-                    }
+            Group {
+                if model.showsWelcome {
+                    // No one signed in: the welcome, with Continue with Google.
+                    WelcomeView(
+                        signingIn: model.signingIn, problem: model.signInProblem,
+                        signIn: { Task { await model.signIn() } }, browseSample: model.browseSample
+                    )
+                } else {
+                    // The user's week from Supabase (WeekModel: saved copy, then a fresh read).
+                    RootView(payload: model.payload, notice: model.notice)
+                        .id(model.weekKey)
                 }
+            }
+            .preferredColorScheme(.dark) // dark first; light mode is designed second
+            .task(id: phase) {
+                guard phase == .active else { return }
+                while !Task.isCancelled {
+                    await model.refresh()
+                    try? await Task.sleep(for: .seconds(300))
+                }
+            }
         }
     }
 }

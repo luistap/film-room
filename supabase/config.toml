@@ -165,7 +165,8 @@ site_url = "http://127.0.0.1:3000"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = ["https://127.0.0.1:3000"]
+# utcs.filmroom://login-callback: where Google sign-in returns to the app (WeekSource.callback).
+additional_redirect_urls = ["https://127.0.0.1:3000", "utcs.filmroom://login-callback"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.
@@ -349,6 +350,18 @@ email_optional = false
 
 # Allow Solana wallet holders to sign in to your project via the Sign in with Solana (SIWS) standard.
 # You can configure "web3" rate limit in the [auth.rate_limit] section and set up [auth.captcha] if self-hosting.
+# Continue with Google (Nov 28): Luis's "Film Room · Supabase" web client in Google Cloud
+# (project Film Room, consent screen in Testing). The ID isn't secret; the secret belongs in
+# secrets/google-oauth.env. Hosted: on since Nov 28, with sign-ups still off.
+[auth.external.google]
+enabled = true
+client_id = "407552720367-r671bk7r6suis2csj05m5er4cqrjen8o.apps.googleusercontent.com"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+redirect_uri = ""
+url = ""
+skip_nonce_check = false
+email_optional = false
+
 [auth.web3.solana]
 enabled = false
 

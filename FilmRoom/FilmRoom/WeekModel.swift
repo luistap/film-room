@@ -17,6 +17,12 @@ final class WeekModel {
     private(set) var payload: WeekPayload = .week11Sample
     private(set) var source: Source = .sample
     private(set) var signedIn = false
+    /// Google's sheet is up.
+    private(set) var signingIn = false
+    /// Why the last sign-in didn't finish, until the next try.
+    private(set) var signInProblem: String?
+    /// The welcome's "Look at a sample week first": the tabs, on the sample, until a launch.
+    private(set) var browsingSample = false
     /// Why the last read failed, until a read succeeds.
     private(set) var problem: String?
     /// `-FRSample`: the sample only, nothing read or saved (design screenshots, previews).
@@ -28,6 +34,11 @@ final class WeekModel {
     @ObservationIgnored private let live: WeekSource?
     @ObservationIgnored private let saved = SavedWeek()
     @ObservationIgnored private var adopted = false
+    /// Debug builds: a demo session is waiting to be taken over (ops/sim/signin), so the welcome
+    /// doesn't flash first. `-FRWelcome` shows the welcome even when signed in (screenshots,
+    /// trying Google over the demo session).
+    private var awaitingDemo = false
+    private var forceWelcome = false
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         sampleOnly = arguments.contains("-FRSample")
@@ -42,6 +53,10 @@ final class WeekModel {
         #endif
         live = sampleOnly || loaded != nil ? nil : WeekSource()
         signedIn = live?.signedIn ?? false
+        #if DEBUG
+        awaitingDemo = live != nil && !(ProcessInfo.processInfo.environment["FR_REFRESH_TOKEN"] ?? "").isEmpty
+        forceWelcome = live != nil && arguments.contains("-FRWelcome")
+        #endif
         if let loaded {
             payload = loaded.payload
             file = loaded.name
@@ -55,6 +70,34 @@ final class WeekModel {
     /// update keeps your place.
     var weekKey: String { "\(payload.league.season)-\(payload.week.week)" }
 
+    /// The welcome (WelcomeView) stands in for the tabs while no one is signed in, unless the
+    /// app is showing a sample or file on purpose or the person chose the sample week.
+    var showsWelcome: Bool {
+        guard live != nil, !browsingSample else { return false }
+        return forceWelcome || (!signedIn && !awaitingDemo)
+    }
+
+    func browseSample() {
+        browsingSample = true
+    }
+
+    /// Continue with Google, then read the week.
+    func signIn() async {
+        guard let live, !signingIn else { return }
+        signingIn = true
+        signInProblem = nil
+        defer { signingIn = false }
+        do {
+            try await live.signInWithGoogle()
+            signedIn = live.signedIn
+            forceWelcome = false
+        } catch {
+            signInProblem = SignInFailure.from(error)?.message
+            return
+        }
+        await refresh()
+    }
+
     func refresh() async {
         guard let live else { return }
         do {
@@ -63,6 +106,7 @@ final class WeekModel {
             // account; take it over once per launch. Release builds ignore it.
             if !adopted, let token = ProcessInfo.processInfo.environment["FR_REFRESH_TOKEN"], !token.isEmpty {
                 adopted = true
+                defer { awaitingDemo = false }
                 try await live.adopt(refreshToken: token)
             }
             #endif

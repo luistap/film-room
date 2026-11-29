@@ -6,10 +6,11 @@ import PostgREST
 // The app's Supabase side: the signed-in user's week rows (public.week_payloads), which only
 // the server writes and row-level security lets each user read for themselves alone.
 //
-// Sign-in, for now, is the demo account (Luis, Nov 24): a hand-made user with no password,
-// whose session the Mac opens with the server key and hands to the simulator app
-// (ops/sim/signin). The session then lives in the keychain and refreshes itself. Sign in
-// with Apple and Google replace this later; the reading below stays.
+// Sign-in: Continue with Google (Nov 28), Supabase's Google sign-in in a system web sheet.
+// Until it is tied to a Google account, the demo account (Luis, Nov 24; a hand-made user with
+// no password) is signed in by the Mac, which opens its session with the server key and hands
+// it to the simulator app (ops/sim/signin). Either way the session lives in the keychain and
+// refreshes itself; the reading below is the same.
 
 public struct LiveConfig: Sendable {
     public let url: URL
@@ -68,6 +69,18 @@ public final class WeekSource: Sendable {
     /// Takes over a session the Mac opened for the demo account (ops/sim/signin).
     public func adopt(refreshToken: String) async throws {
         _ = try await auth.refreshSession(refreshToken: refreshToken)
+    }
+
+    /// Where the Google sign-in comes back to the app. Supabase only sends it here if its
+    /// Redirect URLs list has it (Authentication → URL Configuration).
+    public static let callback = URL(string: "utcs.filmroom://login-callback")!
+
+    /// Continue with Google: Google's page in a system sheet, then Supabase trades the code it
+    /// sends back for a session (PKCE), kept in the keychain. New sign-ups are off, so only a
+    /// Google account already tied to a Film Room user gets in (SignInFailure.notOnFilmRoom).
+    @MainActor
+    public func signInWithGoogle() async throws {
+        try await auth.signInWithOAuth(provider: .google, redirectTo: Self.callback)
     }
 
     /// The newest week row the user has (highest season, then week): the week in play,

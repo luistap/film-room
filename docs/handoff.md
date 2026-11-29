@@ -133,13 +133,20 @@ Server and data (Supabase project `film-room`, Railway project
    - Week 12's first lock is **Wed Nov 25, 6:00 PM CT** (GB at LA); Luis's
      first call locks Thu 11:00 AM CT.
    - FantasyPros' Sunday read: built Nov 28 (a2cbdb3; the tick reads the pages at
-     each Sunday lock, the writer computes `fp_gap`), deploy pending Luis's OK.
+     each Sunday lock, the writer computes `fp_gap`). Deployed Nov 29 00:35 UTC
+     (Luis's OK); a read from inside the container saved all four week 12 pages
+     (479 rows) to a scratch folder. First real read: Sun Nov 29, 16:45 UTC.
      Next: red-zone use for QB pairs, then the pages (matchup, Q history, injury, pace,
      League map). Decided Nov 23 (Luis): every close pair is a clip.
    Brief below, "The next session: the server writer".
 5. **Sign-in:** turn on Supabase Auth's Apple and Google providers. Apple's
    needs the Developer Program; Google's needs an OAuth client from Google
-   Cloud. No email-and-password accounts. Until then (Nov 24): new sign-ups are
+   Cloud. No email-and-password accounts. Google: on since Nov 28 (Luis made
+   the Google Cloud project and web client; `supabase/config.toml` records
+   the client ID), and the app has Continue with Google on its welcome screen
+   (round 20 B). Sign-ups are still off, so a Google account gets in only if
+   it is tied to an existing user; the demo account's email is a made-up
+   address, so Luis's Google account isn't tied to it yet (open: how). Until then (Nov 24): new sign-ups are
    off on the hosted project (`enable_signup = false`, pushed alone with a
    config file that declares only that; `supabase/config.toml` agrees), and
    the demo account's sessions come from `filmroom writer session`. Turn
@@ -339,7 +346,11 @@ Started Nov 23: the design system and This Week (below).
    - Still empty on live weeks: the injury page's practice report and Q
      history, the game page's pace and news, props (labeled sample, not
      wired). FantasyPros' Sunday read: built Nov 28 (see Backend).
-5. Onboarding as r14 is picked: sign in with Apple or Google, add a league
+5. Onboarding, round 20 B (picked Nov 28). Built Nov 28: the welcome screen
+   (`WelcomeView`, shown when no one is signed in; `-FRWelcome` forces it) with
+   Continue with Google and the sample-week link. Proposed with it, not yet
+   decided by Luis: Google only until Apple is set up; the copy says "your
+   ESPN league" (r20 says ESPN, Sleeper and Yahoo). Was (r14): sign in with Apple or Google, add a league
    (ESPN public or private, Sleeper, Yahoo), pick your team, the
    notification ask; then settings and in-app account deletion.
 6. Supabase in the app: the Swift client reads its `week_payloads` rows (done

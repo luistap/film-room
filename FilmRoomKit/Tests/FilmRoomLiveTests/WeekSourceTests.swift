@@ -2,6 +2,8 @@ import FilmRoomKit
 import Foundation
 @testable import FilmRoomLive
 import Testing
+import AuthenticationServices
+import Auth
 
 /// contract/fixtures/week11-sat.json, the same week as the bundled sample.
 private let fixture: Data = {
@@ -48,4 +50,26 @@ private func rows(_ payloads: [Data]) -> Data {
     #expect(saved.load()?.payload == .week11Sample)
     try Data("not json".utf8).write(to: saved.file)
     #expect(saved.load() == nil) // a broken copy is ignored, not fatal
+}
+
+// MARK: - Sign-in
+
+@Test func closingGooglesSheetIsNotAFailure() {
+    #expect(SignInFailure.from(ASWebAuthenticationSessionError(.canceledLogin)) == nil)
+}
+
+@Test func aGoogleAccountWithNoFilmRoomUserIsSaidSo() {
+    // What Supabase puts on the callback URL when sign-ups are off and the account is new.
+    let refused = AuthError.pkceGrantCodeExchange(
+        message: "Signups not allowed for this instance", error: "access_denied", code: "signup_disabled"
+    )
+    #expect(SignInFailure.from(refused) == .notOnFilmRoom)
+    let other = AuthError.pkceGrantCodeExchange(message: "x", error: "server_error", code: "unexpected_failure")
+    #expect(SignInFailure.from(other) == .failed)
+    #expect(SignInFailure.from(URLError(.notConnectedToInternet)) == .offline)
+    #expect(SignInFailure.from(URLError(.timedOut)) == .failed)
+}
+
+@Test func googleComesBackOnTheAppsOwnScheme() {
+    #expect(WeekSource.callback.absoluteString == "utcs.filmroom://login-callback")
 }
