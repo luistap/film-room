@@ -146,7 +146,9 @@ set local role postgres;
 
 -- 30-31: deleting Bo's account removes everything of his
 delete from auth.users where id = 'bbbbbbbb-0000-4000-8000-000000000002';
-select is((select count(*)::int from public.league_members) + (select count(*)::int from public.week_payloads),
+-- (only Bo's: the live project has real members' rows since Nov 23)
+select is((select count(*)::int from public.league_members where user_id = 'bbbbbbbb-0000-4000-8000-000000000002')
+  + (select count(*)::int from public.week_payloads where user_id = 'bbbbbbbb-0000-4000-8000-000000000002'),
   0, 'account deletion removes memberships and week rows');
 select is((select count(*)::int from public.push_tokens), 0,
   'account deletion removes push tokens');
