@@ -510,6 +510,16 @@ Facts and sources behind these choices are in `docs/research.md`.
     rows 2–3 as drawn), round 14's Sleeper (5) and Yahoo (6) rows, and its
     rows 11–13 (where Settings opens, the Sunday Live Activity handover,
     trade suitors).
+  - **Decided (Nov 29, Luis): adding an ESPN league is signing in to ESPN, only.**
+    No link or league ID to paste. The ESPN card opens ESPN's own sign-in page in
+    a sheet; ESPN's two sign-in cookies (`SWID`, `espn_s2`) go to Film Room's
+    server, which finds every ESPN league you're in, public or private, with your
+    team in each, and you add them from that list. Rejected: sign-in first with a
+    pasted link as a backup, and the link first as drawn in r20 B (signing in only
+    for a private league). Built straight into the app in the B look, not drawn
+    first (Luis, Nov 29). The sign-in is kept as one ESPN login per user in Vault
+    (a new table; Luis OK'd the live database change Nov 29). Needs checking with
+    a real sign-in: that ESPN's fan profile lists the leagues and teams.
   - Built Nov 28–29 (`WelcomeView.swift`, `OnboardingView.swift`,
     `OnboardingModel.swift`): the welcome, then, for a signed-in account with no
     league, where you play, your ESPN league (paste a link or ID; it looks itself

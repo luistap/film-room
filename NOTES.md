@@ -384,6 +384,10 @@ sheet, as the FantasyPros app does. Built that night (`DESIGN.md` Platform).
 Nov 29 (Luis): deploy the endpoint and the writer fix (done), run the deletion test
 (passed), then the onboarding screens: built that night in round 20 B and walked
 end to end on the live endpoint by a UI test.
+Nov 29 (Luis): adding an ESPN league is signing in to ESPN, only (no link to paste):
+Film Room lists every league you're in, with your team. Built straight in B; one
+ESPN login per user in Vault (he OK'd the database change). `DESIGN.md` Leagues and
+access.
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
