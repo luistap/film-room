@@ -147,11 +147,12 @@ Server and data (Supabase project `film-room`, Railway project
    the client ID), and the app has Continue with Google on its welcome screen
    (round 20 B). Sign-ups are still off, so a Google account gets in only if
    it is tied to an existing user. Nov 28 (Luis's OK): the demo account's
-   email is now his Gmail, so his first Google sign-in should attach to it
-   (Supabase links a verified Google email to the user with that email);
-   not yet tried. If Supabase refuses with sign-ups off, the fallback is
-   manual linking from the signed-in app. `ops/sim/signin` finds the account
-   by id (`writer session --user`). Until then (Nov 24): new sign-ups are
+   email is now his Gmail, and his first Google sign-in (Nov 29 01:26 UTC, in
+   the simulator) attached to it with sign-ups off: the account has email and
+   google identities, and the project still has one user. `ops/sim/signin`
+   finds the account by id (`writer session --user`). Simulator snag: Google
+   offers a passkey by QR code, which needs Bluetooth the simulator lacks;
+   "Try another way" → password or phone prompt works. Until then (Nov 24): new sign-ups are
    off on the hosted project (`enable_signup = false`, pushed alone with a
    config file that declares only that; `supabase/config.toml` agrees), and
    the demo account's sessions come from `filmroom writer session`. Turn

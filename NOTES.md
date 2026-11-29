@@ -376,7 +376,8 @@ built the same night (`DESIGN.md` Signals); it needs a deploy before Sunday's
 a small web endpoint in the Python server on Railway (`DESIGN.md` Platform).
 Nov 28 (Luis): the FantasyPros read is OK to deploy (deployed that night). He set
 up Google Cloud (project Film Room, a web client) and turned on Supabase's Google
-provider; the app's welcome (round 20 B) has Continue with Google.
+provider; the app's welcome (round 20 B) has Continue with Google. With his OK the
+demo account took his Gmail, and his first Google sign-in landed on his week (Nov 28).
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
