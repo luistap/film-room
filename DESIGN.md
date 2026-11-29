@@ -527,7 +527,11 @@ Facts and sources behind these choices are in `docs/research.md`.
     fresh in-memory web store; it hands back `SWID` and `espn_s2` once ESPN sets
     `espn_s2`) and "Your ESPN leagues" (each with your team, the new ones picked).
     The link and team-pick steps are gone from the app; the server's link routes
-    stay. Not yet tried end to end: it needs a deploy and Luis's ESPN sign-in.
+    stay. Deployed Nov 29 02:31 UTC (Luis's OK) and tried end to end by Luis in
+    the simulator at 02:32: ESPN's sign-in in the sheet worked, ESPN's fan
+    profile listed his two football leagues (LA Crib Cup already on the account),
+    he added the other and its first week was written (10 calls), then alerts
+    and This Week. His ESPN sign-in is kept in Vault.
   - Built Nov 28–29 (`WelcomeView.swift`, `OnboardingView.swift`,
     `OnboardingModel.swift`): the welcome, then, for a signed-in account with no
     league, where you play, your ESPN league (paste a link or ID; it looks itself

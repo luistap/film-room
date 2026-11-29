@@ -378,8 +378,10 @@ Started Nov 23: the design system and This Week (below).
    "Sign in to ESPN" → ESPN's page in a sheet (`ESPNSignInSheet`) → "Your ESPN
    leagues" → add; no link, no team pick. `OnboardingFlowUITests` walks it up
    to ESPN's sign-in form (`FR_UITEST_ONBOARDING=1`); the real sign-in is a
-   person's. Server: `/v1/espn/*` and `espn_logins` (Vault), built and tested,
-   not deployed. Proposed copy changes in
+   person's. Server: `/v1/espn/*` and `espn_logins` (Vault), deployed Nov 29
+   02:31 UTC; Luis signed in to ESPN in the simulator at 02:32, the fan profile
+   listed his two leagues, and he added the second (first week written). His
+   account now has two leagues, so This Week needs r20b row 1 (open). Proposed copy changes in
    `DESIGN.md` (Leagues and access). Not yet: the private-league sheet,
    Settings with account deletion, This Week with several leagues (r20b). Proposed with it, not yet
    decided by Luis: Google only until Apple is set up; the copy says "your
