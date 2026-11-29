@@ -520,6 +520,14 @@ Facts and sources behind these choices are in `docs/research.md`.
     first (Luis, Nov 29). The sign-in is kept as one ESPN login per user in Vault
     (a new table; Luis OK'd the live database change Nov 29). Needs checking with
     a real sign-in: that ESPN's fan profile lists the leagues and teams.
+    Built Nov 29: `espn_logins` (applied to the live project; 40 database checks
+    pass), the server's `/v1/espn/signin`, `/v1/espn/leagues` (list, add), the
+    writer reading a league with a member's sign-in, and in the app "Sign in to
+    ESPN" (the keeps/never board), ESPN's page in a sheet (`ESPNSignInSheet`: a
+    fresh in-memory web store; it hands back `SWID` and `espn_s2` once ESPN sets
+    `espn_s2`) and "Your ESPN leagues" (each with your team, the new ones picked).
+    The link and team-pick steps are gone from the app; the server's link routes
+    stay. Not yet tried end to end: it needs a deploy and Luis's ESPN sign-in.
   - Built Nov 28–29 (`WelcomeView.swift`, `OnboardingView.swift`,
     `OnboardingModel.swift`): the welcome, then, for a signed-in account with no
     league, where you play, your ESPN league (paste a link or ID; it looks itself

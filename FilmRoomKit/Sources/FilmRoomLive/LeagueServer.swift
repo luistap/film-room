@@ -1,31 +1,37 @@
 import FilmRoomKit
 import Foundation
 
-// The add-a-league endpoint on Railway (engine/src/filmroom/web.py, live Nov 29): preview a
-// league from a link, save it with your team (the server writes your first week at once),
-// delete the account. Every call carries the signed-in user's Supabase access token.
+// The add-a-league endpoint on Railway (engine/src/filmroom/web.py): sign in to ESPN (Nov 29,
+// Luis: the only way to add an ESPN league), list the fan's ESPN leagues, add one (the server
+// writes its first week at once), delete the account. Every call carries the signed-in user's
+// Supabase access token.
 
-/// What ESPN says about a league before you add it.
-public struct LeaguePreview: Decodable, Sendable, Equatable {
-    public struct Team: Decodable, Sendable, Equatable, Identifiable {
-        public let id: String
-        public let name: String
-        public let abbrev: String
-        public let manager: String
-        /// Nil for an uploaded logo (it needs an ESPN sign-in); draw a monogram.
-        public let logo: URL?
-        public let record: Record
-    }
-
-    public let platform: String
-    public let season: Int
+/// A fantasy team as ESPN lists it.
+public struct LeagueTeam: Decodable, Sendable, Equatable, Identifiable {
+    public let id: String
     public let name: String
-    public let teams: [Team]
-    /// The team the pasted link pointed at, when it named one the league has.
-    public let teamHint: String?
+    public let abbrev: String
+    public let manager: String
+    /// Nil for an uploaded logo (it needs an ESPN sign-in to load); draw a monogram.
+    public let logo: URL?
+    public let record: Record
+}
+
+/// A football league ESPN has the signed-in fan in this season, with their team in it.
+public struct ESPNLeague: Decodable, Sendable, Equatable, Identifiable {
+    public let leagueID: String
+    public let name: String
+    public let season: Int
+    public let size: Int
+    /// Nil when ESPN doesn't show the fan owning a team here.
+    public let team: LeagueTeam?
+    /// Already on the account.
+    public let added: Bool
+
+    public var id: String { leagueID }
 
     enum CodingKeys: String, CodingKey {
-        case platform, season, name, teams, teamHint = "team_hint"
+        case leagueID = "league_id", name, season, size, team, added
     }
 }
 
@@ -106,12 +112,22 @@ public struct LeagueServer: Sendable {
         self.fetch = fetch
     }
 
-    public func preview(link: String) async throws -> LeaguePreview {
-        try await call("POST", "v1/leagues/preview", body: ["link": link])
+    /// Hands the server ESPN's two sign-in cookies; it keeps them (encrypted) and answers
+    /// with every football league ESPN has the fan in.
+    public func signInToESPN(swid: String, espnS2: String) async throws -> [ESPNLeague] {
+        let r: LeagueList = try await call("POST", "v1/espn/signin", body: ["swid": swid, "espn_s2": espnS2])
+        return r.leagues
     }
 
-    public func save(link: String, teamID: String) async throws -> SavedLeague {
-        try await call("POST", "v1/leagues", body: ["link": link, "team_id": teamID])
+    /// The fan's ESPN leagues again, with the sign-in the server kept.
+    public func espnLeagues() async throws -> [ESPNLeague] {
+        let r: LeagueList = try await call("GET", "v1/espn/leagues", body: nil)
+        return r.leagues
+    }
+
+    /// Adds one of them, with the fan's team; the server writes its first week at once.
+    public func addESPNLeague(_ leagueID: String) async throws -> SavedLeague {
+        try await call("POST", "v1/espn/leagues", body: ["league_id": leagueID])
     }
 
     /// Deletes the account and every row of it (and leagues no one else is in).
@@ -120,6 +136,7 @@ public struct LeagueServer: Sendable {
     }
 
     private struct Deleted: Decodable { let deleted: Bool }
+    private struct LeagueList: Decodable { let leagues: [ESPNLeague] }
     private struct RefusalBody: Decodable { let error: String; let message: String }
 
     func call<T: Decodable>(_ method: String, _ path: String, body: [String: String]?) async throws -> T {

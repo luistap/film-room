@@ -374,8 +374,12 @@ Started Nov 23: the design system and This Week (below).
    after sign-in for an account with no league (`OnboardingView`;
    `-FROnboarding` forces it): where you play, your ESPN league, your team,
    your leagues, alerts, through `LeagueServer` (FilmRoomLive) to the Railway
-   endpoint. `OnboardingFlowUITests` walks it live (env in its header; the
-   link is the league ID, never committed). Proposed copy changes in
+   endpoint. Nov 29 (Luis): the ESPN steps are signing in to ESPN, only:
+   "Sign in to ESPN" → ESPN's page in a sheet (`ESPNSignInSheet`) → "Your ESPN
+   leagues" → add; no link, no team pick. `OnboardingFlowUITests` walks it up
+   to ESPN's sign-in form (`FR_UITEST_ONBOARDING=1`); the real sign-in is a
+   person's. Server: `/v1/espn/*` and `espn_logins` (Vault), built and tested,
+   not deployed. Proposed copy changes in
    `DESIGN.md` (Leagues and access). Not yet: the private-league sheet,
    Settings with account deletion, This Week with several leagues (r20b). Proposed with it, not yet
    decided by Luis: Google only until Apple is set up; the copy says "your

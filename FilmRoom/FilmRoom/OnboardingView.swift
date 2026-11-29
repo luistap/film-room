@@ -5,8 +5,8 @@ import SwiftUI
 /// Round 20 B, Title cards (picked Nov 28): each step is a title card on film. A film strip
 /// counts the four steps, the title is in film type, the white marker circles the one thing
 /// to tap, and the primary button is film white. Layout and copy from design/gen/sysgen/
-/// r20.js; where the drawn copy promises what isn't built (Sleeper, Yahoo, private leagues),
-/// the screen says so instead.
+/// r20.js; where the drawn copy promises what isn't built (Sleeper, Yahoo), the screen says
+/// so instead. ESPN leagues come from signing in to ESPN (Nov 29), not a pasted link.
 struct OnboardingView: View {
     @Bindable var model: OnboardingModel
 
@@ -16,8 +16,8 @@ struct OnboardingView: View {
             Group {
                 switch model.step {
                 case .platform: PlatformStep(model: model)
-                case .espn: ESPNStep(model: model)
-                case .team: TeamStep(model: model)
+                case .espnSignIn: ESPNSignInStep(model: model)
+                case .espnLeagues: ESPNLeaguesStep(model: model)
                 case .leagues: LeaguesStep(model: model)
                 case .alerts: AlertsStep(model: model)
                 }
@@ -25,6 +25,12 @@ struct OnboardingView: View {
             .transition(.opacity)
         }
         .animation(.easeOut(duration: 0.2), value: model.step)
+        .sheet(isPresented: $model.showingESPN) {
+            ESPNSignInSheet(
+                done: { swid, s2 in Task { await model.espnSignedIn(swid: swid, espnS2: s2) } },
+                cancel: model.closeESPN
+            )
+        }
     }
 }
 
@@ -40,7 +46,7 @@ private struct PlatformStep: View {
         ) {
             VStack(spacing: 10) {
                 Button(action: model.chooseESPN) {
-                    PlatformCard(name: "ESPN", how: "A link or ID. Public leagues for now.", ready: true)
+                    PlatformCard(name: "ESPN", how: "Sign in to ESPN. Every league you’re in comes with it.", ready: true)
                 }
                 .buttonStyle(.plain)
                 .overlay(alignment: .topLeading) {
@@ -56,151 +62,144 @@ private struct PlatformStep: View {
     }
 }
 
-private struct ESPNStep: View {
-    @Bindable var model: OnboardingModel
+private struct ESPNSignInStep: View {
+    let model: OnboardingModel
 
     var body: some View {
         StepPage(
-            strip: model.stripStep, eyebrow: "ESPN", title: "Your ESPN league",
-            sub: "Paste the link to any page of your league, or its ID."
+            strip: model.stripStep, eyebrow: "ESPN", title: "Sign in to ESPN",
+            sub: "Sign in once and Film Room finds every ESPN league you’re in, with your team in each. Private leagues too."
         ) {
             VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("League link or ID").monoLabel(10.5, bold: true, color: FR.sub)
-                    HStack(spacing: 8) {
-                        TextField("", text: $model.link, prompt: Text("fantasy.espn.com/football/league?leagueId=…").foregroundStyle(FR.faint))
-                            .font(.system(size: 14)).foregroundStyle(FR.ink)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
-                            .keyboardType(.URL).submitLabel(.done)
-                        if model.link.isEmpty {
-                            PasteButton(payloadType: String.self) { strings in
-                                if let s = strings.first { Task { @MainActor in model.link = s } }
-                            }
-                            .labelStyle(.titleOnly).buttonBorderShape(.capsule).controlSize(.small).tint(FR.sub)
-                        }
-                    }
-                    .padding(.horizontal, 14).frame(height: 50)
-                    .background(GlassCard(radius: 12))
-                }
-                if model.looking {
+                ConsentBoard()
+                if model.finding {
                     HStack(spacing: 10) {
                         ProgressView().tint(FR.sub)
-                        Text("Looking it up on ESPN…").font(.system(size: 14)).foregroundStyle(FR.sub)
+                        Text("Finding your leagues on ESPN…").font(.system(size: 14)).foregroundStyle(FR.sub)
                     }
                     .padding(.vertical, 6)
-                } else if let preview = model.preview {
-                    FoundCard(preview: preview)
                 } else if let problem = model.problem {
                     ProblemText(problem)
                 }
-                Text("Film Room reads public ESPN leagues for now. Private leagues will sign in to ESPN.")
-                    .font(.system(size: 13.5)).foregroundStyle(FR.muted)
             }
         } footer: {
-            if let preview = model.preview {
-                PrimaryButton("Add \(preview.name)", action: model.addLeague)
-                SecondaryLink("Paste a different link", action: model.clearLink)
-            } else if model.canGoBack {
-                SecondaryLink("Back", action: model.back)
-            }
-        }
-    }
-}
-
-private struct FoundCard: View {
-    let preview: LeaguePreview
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Found on ESPN").monoLabel(10.5, bold: true, color: FR.sub)
-                Spacer()
-                PlatformTag("ESPN")
-            }
-            HStack(spacing: -9) {
-                ForEach(preview.teams.prefix(12)) { t in
-                    TeamMark(logo: t.logo, abbrev: t.abbrev, size: 30)
-                        .overlay(Circle().stroke(Color(hex: 0x121214), lineWidth: 2))
-                }
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .center, spacing: 12) {
-                    Text(preview.name).font(FR.cond(30, .heavy)).textCase(.uppercase).foregroundStyle(FR.ink)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                        .markerRing(seed: 4)
-                    Spacer(minLength: 0)
-                    MarkerNote("that’s it").rotationEffect(.degrees(-5))
-                }
-                Text("\(preview.teams.count) teams · \(String(preview.season)) season · public, so no sign-in")
-                    .font(.system(size: 14)).foregroundStyle(FR.sub)
-            }
-        }
-        .padding(16)
-        .background(GlassCard(radius: 18))
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private struct TeamStep: View {
-    @Bindable var model: OnboardingModel
-
-    var body: some View {
-        let preview = model.preview
-        StepPage(
-            strip: model.stripStep, eyebrow: preview?.name ?? "ESPN", title: "Which team is yours?",
-            sub: "\(preview?.name ?? "Your league") is public, so ESPN doesn’t say. Pick it once.", size: 40
-        ) {
-            VStack(alignment: .leading, spacing: 12) {
-                VStack(spacing: 0) {
-                    ForEach(Array((preview?.teams ?? []).enumerated()), id: \.element.id) { i, t in
-                        TeamRow(team: t, mine: t.id == model.teamID, first: i == 0) { model.teamID = t.id }
-                    }
-                }
-                .background(GlassCard(radius: 16))
-                .clipShape(.rect(cornerRadius: 16))
-                if let problem = model.problem { ProblemText(problem) }
-            }
-        } footer: {
-            PrimaryButton("That’s my team", busy: model.saving, enabled: model.teamID != nil) {
-                Task { await model.saveTeam() }
-            }
+            MarkerNote("↓ ESPN’s own page, not ours").rotationEffect(.degrees(-2))
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 12).padding(.bottom, 6)
+            PrimaryButton("Sign in to ESPN", busy: model.finding, action: model.openESPN)
             if model.canGoBack { SecondaryLink("Back", action: model.back) }
         }
     }
 }
 
-private struct TeamRow: View {
-    let team: LeaguePreview.Team
-    let mine: Bool
-    let first: Bool
-    let pick: () -> Void
+/// What Film Room keeps of an ESPN sign-in and what it never does (round 20 B's board).
+private struct ConsentBoard: View {
+    private static let keeps = ["ESPN’s two sign-in cookies", "Encrypted, on Film Room’s server", "To read your leagues and live scores"]
+    private static let never = ["Sees your password", "Sets a lineup", "Posts to the league"]
 
     var body: some View {
-        Button(action: pick) {
-            HStack(spacing: 12) {
-                TeamMark(logo: team.logo, abbrev: team.abbrev, size: 30)
+        HStack(alignment: .top, spacing: 14) {
+            column("It keeps", Self.keeps, glyph: "✓", color: FR.ink)
+            column("It never", Self.never, glyph: "✗", color: FR.muted)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 14)
+        .background(FR.panel, in: .rect(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.08)))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func column(_ title: String, _ rows: [String], glyph: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text(title).monoLabel(10.5, bold: true, color: FR.sub)
+            ForEach(rows, id: \.self) { row in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(team.name).font(FR.cond(17.5, .bold)).textCase(.uppercase).foregroundStyle(FR.ink)
-                        .lineLimit(1).layoutPriority(1)
-                    Text("\(team.manager.isEmpty ? team.abbrev : team.manager) · \(team.record.label)")
-                        .monoLabel(9).lineLimit(1)
-                }
-                Spacer(minLength: 4)
-                Text(mine ? "✓" : "").font(.system(size: 17)).foregroundStyle(FR.you).frame(width: 24, alignment: .trailing)
-            }
-            .padding(.horizontal, 12).frame(height: 45)
-            .contentShape(.rect)
-            .overlay(alignment: .top) { if !first { FR.line.frame(height: 1) } }
-            .overlay(alignment: .leading) {
-                if mine {
-                    Color.clear.frame(width: 150, height: 42).markerRing(seed: 6).offset(x: 4)
-                        .overlay(alignment: .trailing) { MarkerNote("you").rotationEffect(.degrees(-6)).offset(x: 46, y: -12) }
+                    Text(glyph).font(FR.cond(16, .heavy)).foregroundStyle(color).frame(width: 12)
+                    Text(row).font(.system(size: 13.5)).foregroundStyle(FR.ink).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct ESPNLeaguesStep: View {
+    let model: OnboardingModel
+
+    var body: some View {
+        let leagues = model.espn ?? []
+        StepPage(
+            strip: model.stripStep, eyebrow: "ESPN", title: "Your ESPN leagues",
+            sub: "Every football league ESPN has you in this season, with your team. Pick the ones Film Room should read.", size: 40
+        ) {
+            VStack(alignment: .leading, spacing: 12) {
+                if model.finding && model.espn == nil {
+                    ProgressView().tint(FR.sub).padding(.vertical, 6)
+                } else if leagues.isEmpty {
+                    Text("ESPN didn’t list a football league for this account this season.")
+                        .font(.system(size: 15)).foregroundStyle(FR.sub)
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(Array(leagues.enumerated()), id: \.element.id) { i, lg in
+                            ESPNLeagueRow(
+                                league: lg, picked: model.picked.contains(lg.id), first: i == 0,
+                                ringed: lg.id == leagues.first(where: { model.picked.contains($0.id) })?.id
+                            ) { model.toggle(lg) }
+                        }
+                    }
+                    .background(GlassCard(radius: 16))
+                }
+                if let problem = model.problem { ProblemText(problem) }
+            }
+        } footer: {
+            let n = model.picked.count
+            if n > 0 {
+                PrimaryButton(n == 1 ? "Add 1 league" : "Add \(n) leagues", busy: model.adding) {
+                    Task { await model.addPicked() }
+                }
+            } else {
+                PrimaryButton("Continue", busy: model.adding, enabled: !leagues.isEmpty) {
+                    Task { await model.addPicked() }
+                }
+            }
+            SecondaryLink("Sign in to a different ESPN account", action: model.signInAgain)
+        }
+    }
+}
+
+private struct ESPNLeagueRow: View {
+    let league: ESPNLeague
+    let picked: Bool
+    let first: Bool
+    let ringed: Bool
+    let toggle: () -> Void
+
+    private var line: String {
+        if league.added { return "Already on your account" }
+        guard let t = league.team else { return "\(league.size) teams · no team of yours here" }
+        return "\(league.size) teams · You: \(t.abbrev) (\(t.record.label))"
+    }
+
+    var body: some View {
+        Button(action: toggle) {
+            HStack(spacing: 12) {
+                TeamMark(logo: league.team?.logo, abbrev: league.team?.abbrev ?? String(league.name.prefix(2)), size: 38)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(league.name).font(FR.cond(20, .bold)).textCase(.uppercase).foregroundStyle(FR.ink).lineLimit(1)
+                    Text(line).font(.system(size: 12.5)).foregroundStyle(FR.muted).lineLimit(1)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: picked || league.added ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 22)).foregroundStyle(picked ? FR.you : FR.faint)
+                    .overlay { if ringed { Color.clear.frame(width: 40, height: 40).markerRing(seed: 6, pad: 6) } }
+            }
+            .padding(.horizontal, 14).frame(minHeight: 72)
+            .contentShape(.rect)
+            .overlay(alignment: .top) { if !first { FR.line.frame(height: 1) } }
+            .opacity(league.team == nil || league.added ? 0.55 : 1)
+        }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(team.name), \(team.manager), \(team.record.label)")
-        .accessibilityAddTraits(mine ? .isSelected : [])
+        .disabled(league.team == nil || league.added)
+        .accessibilityLabel("\(league.name), \(line)")
+        .accessibilityAddTraits(picked ? .isSelected : [])
     }
 }
 
@@ -217,7 +216,7 @@ private struct LeaguesStep: View {
                     ForEach(Array(model.added.enumerated()), id: \.element.id) { i, lg in
                         LeagueRow(
                             mark: TeamMark(logo: lg.team?.logo, abbrev: lg.team?.abbrev, size: 38),
-                            name: lg.name, sub: "\(lg.teams) teams · public",
+                            name: lg.name, sub: "\(lg.size) teams",
                             you: lg.team.map { "You: \($0.abbrev) (\($0.record.label))" }, first: i == 0
                         )
                     }
@@ -373,7 +372,7 @@ private struct StepPage<Content: View, Footer: View>: View {
                     Text(title).font(FR.cond(size, .heavy)).textCase(.uppercase).foregroundStyle(FR.ink)
                         .lineHeight(.exact(points: size * 0.92)) // the card's film type sets solid (r20: 0.92)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.bottom, 2)
+                        .padding(.bottom, 6)
                         .accessibilityAddTraits(.isHeader)
                     Text(sub).font(.system(size: 15.5)).lineSpacing(3).foregroundStyle(FR.sub)
                         .fixedSize(horizontal: false, vertical: true)
