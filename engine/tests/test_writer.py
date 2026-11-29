@@ -440,6 +440,9 @@ def test_one_bad_league_doesnt_stop_the_others(tmp_path, monkeypatch):
         def members(self, season):
             return ms
 
+        def espn_login(self, user_id):
+            return None
+
     class Sh:
         week, season, warnings = 13, 2026, []
 

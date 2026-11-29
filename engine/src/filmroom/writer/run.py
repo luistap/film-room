@@ -17,7 +17,7 @@ import contextlib
 import fcntl
 import json
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -27,7 +27,7 @@ import polars as pl
 
 from filmroom import fp_sunday, nflverse, payload, sleeper
 from filmroom.config import data_dir
-from filmroom.espn.client import EspnError, EspnLeague
+from filmroom.espn.client import EspnError, EspnLeague, logins
 from filmroom.espn.defaults import KIND as DEFAULTS_KIND
 from filmroom.espn.defaults import SCHEMA as DEFAULTS_SCHEMA
 from filmroom.espn.defaults import (
@@ -46,7 +46,7 @@ from filmroom.writer import forecast, league, league_map, lines, matchup, receip
 from filmroom.writer.build import Inputs, build
 from filmroom.writer.calls import CENTRAL, GAME_LENGTH
 from filmroom.writer.logos import Logos
-from filmroom.writer.supabase import Member, Supabase
+from filmroom.writer.supabase import Member, Supabase, SupabaseError
 
 KIND = "week_payload"
 IDS_KIND = "dynastyprocess_playerids"
@@ -516,17 +516,18 @@ def _run(sb: Supabase, *, now: datetime | None, week: int | None,
     # One league or member that fails (a league turned private, settings the parser
     # doesn't know) is a NOT written line, never the end of everyone's run (Nov 28: users
     # add their own leagues now). Messages are ESPN's redacted ones or the error's type.
-    for ms in by_league.values():
-        try:
-            body = read_league(st["espn"], ms[0].external_id, sh.season, sh.week)
-        except (EspnError, ValueError) as e:
-            out.extend(f"{_tag(m)}: NOT written, ESPN read failed ({e})" for m in ms)
-            continue
-        for m in ms:
+    with logins(league_logins(sb, by_league.values())):
+        for ms in by_league.values():
             try:
-                out.append(write_member(sb, st, sh, m, body, logos, dry_run=dry_run)[0])
-            except Exception as e:  # noqa: BLE001 (isolate one member; logged, exit 1)
-                out.append(f"{_tag(m)}: NOT written, {type(e).__name__}")
+                body = read_league(st["espn"], ms[0].external_id, sh.season, sh.week)
+            except (EspnError, ValueError) as e:
+                out.extend(f"{_tag(m)}: NOT written, ESPN read failed ({e})" for m in ms)
+                continue
+            for m in ms:
+                try:
+                    out.append(write_member(sb, st, sh, m, body, logos, dry_run=dry_run)[0])
+                except Exception as e:  # noqa: BLE001 (isolate one member; logged, exit 1)
+                    out.append(f"{_tag(m)}: NOT written, {type(e).__name__}")
     out.extend(f"warning: {w}" for w in (logos.warnings if logos else []))
     return out
 
@@ -556,6 +557,24 @@ def write_member(sb: Supabase, st: dict[str, RawStore], sh: Shared, m: Member,
     return f"{tag}: written, {len(p['calls'])} calls ({calls or 'no pairs'})", p
 
 
+def league_logins(sb: Supabase, leagues: Iterable[list[Member]]) -> dict[str, dict[str, str]]:
+    """Each league's ESPN sign-in: the first member's who has one (Nov 29: a private league
+    reads with it; a public one reads the same either way). Leagues with none read without."""
+    out: dict[str, dict[str, str]] = {}
+    seen: dict[str, dict[str, str] | None] = {}
+    for ms in leagues:
+        for m in ms:
+            if m.user_id not in seen:
+                try:
+                    seen[m.user_id] = sb.espn_login(m.user_id)
+                except SupabaseError:
+                    seen[m.user_id] = None
+            if seen[m.user_id]:
+                out[m.external_id] = seen[m.user_id]
+                break
+    return out
+
+
 def _tag(m: Member) -> str:
     return f"league {m.league_id[:8]} team {m.team_id}"
 
@@ -574,7 +593,7 @@ def first_week(sb: Supabase, m: Member, *, now: datetime | None = None) -> First
     Week fills in seconds instead of at the next hourly run. The same build as ``run``."""
     st = stores()
     now = now or datetime.now(UTC).replace(microsecond=0)
-    with writer_lock():
+    with writer_lock(), logins(league_logins(sb, [[m]])):
         sh = shared(st, now)
         logos = Logos(st["logos"], sb, now)
         body = read_league(st["espn"], m.external_id, sh.season, sh.week)

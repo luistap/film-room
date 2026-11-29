@@ -11,8 +11,16 @@ token>``, which Supabase Auth checks (``Supabase.user_of``). JSON in and out:
 - ``DELETE /v1/account``: deletes the account and every row of it, and any of its leagues
   no one else is in.
 
-Public ESPN leagues only, for now (Luis, Nov 28); a private one answers ``private``, and its
-ESPN sign-in sheet comes next. ESPN league IDs never reach a log line or an error message.
+Signing in to ESPN (Nov 29, Luis: the app adds ESPN leagues this way only, no link):
+- ``POST /v1/espn/signin`` ``{"swid": "{…}", "espn_s2": "…"}``: ESPN's two cookies from the
+  app's sign-in sheet. Checked with ESPN's fan profile, kept in Vault (one per user), and
+  answered with every football league the fan is in (``espn_league_list``).
+- ``GET /v1/espn/leagues``: that list again, with the kept sign-in.
+- ``POST /v1/espn/leagues`` ``{"league_id": "…"}``: adds one of them with the team the fan
+  owns there, then writes the first week, as ``POST /v1/leagues`` does.
+
+The link routes above read public leagues only. ESPN league IDs and cookies never reach a log
+line or an error message.
 """
 
 from __future__ import annotations
@@ -33,7 +41,8 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
 
-from filmroom.espn.client import EspnError, EspnLeague
+from filmroom.espn import fans
+from filmroom.espn.client import EspnError, EspnLeague, logins
 from filmroom.store import iso_z, utc_now
 from filmroom.writer import league as wl
 from filmroom.writer import run as wr
@@ -53,6 +62,10 @@ MESSAGES = {
     "slow_down": "Too many tries. Wait a few minutes.",
     "espn_down": "ESPN didn't answer. Try again in a minute.",
     "server": "Film Room's server had a problem. Try again in a minute.",
+    "bad_login": "ESPN's sign-in didn't come through. Try again.",
+    "espn_signed_out": "ESPN signed you out. Sign in to ESPN again.",
+    "no_espn": "Sign in to ESPN first.",
+    "not_your_league": "You don't have a team in that league on ESPN.",
 }
 
 
@@ -107,16 +120,22 @@ class Deps:
     """What the routes call, swappable in tests."""
 
     supabase: Supabase
-    espn_preview: Callable[[str, int], dict[str, Any]]  # (league ID, season) -> ESPN's body
+    # (league ID, season, the fan's cookies or None) -> ESPN's name-and-teams body
+    espn_preview: Callable[[str, int, dict[str, str] | None], dict[str, Any]]
     first_week: Callable[[Supabase, Member], wr.FirstWeek]
     season: Callable[[], int]
+    fan_profile: Callable[[str, str], dict[str, Any]] = field(default=fans.profile)
     log: Callable[[str], None] = field(default=lambda line: print(line, flush=True))
     previews: Limiter = field(default_factory=lambda: Limiter(30, 600))
     saves: Limiter = field(default_factory=lambda: Limiter(10, 600))
+    signins: Limiter = field(default_factory=lambda: Limiter(10, 600))
 
 
-def espn_preview(league_id: str, season: int) -> dict[str, Any]:
-    client = EspnLeague(league_id, None)  # keeps nothing: the league may never be saved
+def espn_preview(
+    league_id: str, season: int, cookies: dict[str, str] | None = None
+) -> dict[str, Any]:
+    with logins({league_id: cookies} if cookies else {}):
+        client = EspnLeague(league_id, None)  # keeps nothing: the league may never be saved
     try:
         return wl.read_preview(client, season)
     finally:
@@ -170,7 +189,7 @@ def create_app(deps: Deps | None = None) -> Starlette:
         lid, hint = parsed
         season = deps.season()
         try:
-            body = await run_in_threadpool(deps.espn_preview, lid, season)
+            body = await run_in_threadpool(deps.espn_preview, lid, season, None)
             shown = wl.preview(body)
         except EspnError as e:
             if e.status == 401:
@@ -213,15 +232,17 @@ def create_app(deps: Deps | None = None) -> Starlette:
             team = str(body.get("team_id") or "")
             if team not in {t["id"] for t in shown["teams"]}:
                 raise Refusal(400, "bad_team")
-            try:
-                key = await run_in_threadpool(
-                    deps.supabase.ensure_league, "espn", lid, season, shown["name"]
-                )
-                await run_in_threadpool(deps.supabase.ensure_member, key, user, team)
-            except SupabaseError:
-                raise Refusal(503, "server") from None
+            return await add(user, lid, team, season, shown["name"])
         except Refusal as r:
             return fail(r)
+
+    async def add(user: str, lid: str, team: str, season: int, name: str) -> Response:
+        """Saves the league and the member's team, then writes the first week at once."""
+        try:
+            key = await run_in_threadpool(deps.supabase.ensure_league, "espn", lid, season, name)
+            await run_in_threadpool(deps.supabase.ensure_member, key, user, team)
+        except SupabaseError:
+            raise Refusal(503, "server") from None
         member = Member(key, user, team, "espn", lid, season)
         week: dict[str, Any] = {"written": False, "week": None, "calls": 0}
         try:
@@ -234,11 +255,117 @@ def create_app(deps: Deps | None = None) -> Starlette:
                 f"first week not written ({type(e).__name__})"
             )
         return JSONResponse({
-            "league": {"id": key, "name": shown["name"]},
+            "league": {"id": key, "name": name},
             "team_id": team,
             "season": season,
             "week": week,
         })  # fmt: skip
+
+    # ---------- ESPN sign-in (Nov 29) ----------
+
+    async def fan(swid: str, espn_s2: str) -> dict[str, Any]:
+        try:
+            prof = await run_in_threadpool(deps.fan_profile, swid, espn_s2)
+        except fans.FanError:
+            raise Refusal(502, "espn_down") from None
+        if not fans.signed_in(prof, swid):
+            raise Refusal(401, "espn_signed_out")
+        return prof
+
+    async def kept_login(user: str) -> dict[str, str]:
+        try:
+            login = await run_in_threadpool(deps.supabase.espn_login, user)
+        except SupabaseError:
+            raise Refusal(503, "server") from None
+        if not login:
+            raise Refusal(404, "no_espn")
+        return login
+
+    async def espn_league_list(
+        user: str, login: dict[str, str], prof: dict[str, Any]
+    ) -> list[dict]:
+        """Every football league the fan is in this season, each read with the sign-in: its
+        name, size and the fan's team; ``added`` when it's already on the account."""
+        season = deps.season()
+        try:
+            have = await run_in_threadpool(deps.supabase.external_ids_of, user)
+        except SupabaseError:
+            raise Refusal(503, "server") from None
+        out = []
+        for lid in fans.football_leagues(prof, season):
+            try:
+                body = await run_in_threadpool(deps.espn_preview, lid, season, login)
+                shown = wl.preview(body)
+            except (EspnError, KeyError, TypeError, ValueError):
+                continue  # one league ESPN won't read doesn't hide the rest
+            mine = wl.team_of(body, login["SWID"])
+            team = next((t for t in shown["teams"] if t["id"] == mine), None)
+            out.append({
+                "league_id": lid, "name": shown["name"], "season": season,
+                "size": len(shown["teams"]), "team": team, "added": lid in have,
+            })  # fmt: skip
+        return out
+
+    async def espn_signin(request: Request) -> Response:
+        try:
+            user = await user_of(request)
+            if not deps.signins.allow(user):
+                raise Refusal(429, "slow_down")
+            body = await body_of(request)
+            swid, s2 = body.get("swid"), body.get("espn_s2")
+            if not fans.valid(swid, s2):
+                raise Refusal(400, "bad_login")
+            prof = await fan(swid, s2)
+            try:
+                await run_in_threadpool(deps.supabase.set_espn_login, user, swid, s2)
+            except SupabaseError:
+                raise Refusal(503, "server") from None
+            leagues = await espn_league_list(user, fans.cookies(swid, s2), prof)
+        except Refusal as r:
+            return fail(r)
+        deps.log(f"{iso_z(utc_now())} web: ESPN sign-in kept; {len(leagues)} football leagues")
+        return JSONResponse({"leagues": leagues})
+
+    async def espn_leagues(request: Request) -> Response:
+        try:
+            user = await user_of(request)
+            if not deps.previews.allow(user):
+                raise Refusal(429, "slow_down")
+            login = await kept_login(user)
+            prof = await fan(login["SWID"], login["espn_s2"])
+            leagues = await espn_league_list(user, login, prof)
+        except Refusal as r:
+            return fail(r)
+        return JSONResponse({"leagues": leagues})
+
+    async def espn_add(request: Request) -> Response:
+        try:
+            user = await user_of(request)
+            if not deps.saves.allow(user):
+                raise Refusal(429, "slow_down")
+            body = await body_of(request)
+            lid = body.get("league_id")
+            if not isinstance(lid, str) or not ESPN_ID.match(lid):
+                raise Refusal(400, "bad_link")
+            login = await kept_login(user)
+            season = deps.season()
+            try:
+                espn = await run_in_threadpool(deps.espn_preview, lid, season, login)
+                shown = wl.preview(espn)
+            except EspnError as e:
+                if e.status == 401:
+                    raise Refusal(401, "espn_signed_out") from None
+                if e.status in (400, 404):
+                    raise Refusal(404, "not_found") from None
+                raise Refusal(502, "espn_down") from None
+            except (KeyError, TypeError, ValueError):
+                raise Refusal(502, "espn_down") from None
+            team = wl.team_of(espn, login["SWID"])
+            if team is None:
+                raise Refusal(403, "not_your_league")
+            return await add(user, lid, team, season, shown["name"])
+        except Refusal as r:
+            return fail(r)
 
     async def delete_account(request: Request) -> Response:
         try:
@@ -258,6 +385,9 @@ def create_app(deps: Deps | None = None) -> Starlette:
             Route("/v1/leagues/preview", preview, methods=["POST"]),
             Route("/v1/leagues", save, methods=["POST"]),
             Route("/v1/account", delete_account, methods=["DELETE"]),
+            Route("/v1/espn/signin", espn_signin, methods=["POST"]),
+            Route("/v1/espn/leagues", espn_leagues, methods=["GET"]),
+            Route("/v1/espn/leagues", espn_add, methods=["POST"]),
         ]
     )
 

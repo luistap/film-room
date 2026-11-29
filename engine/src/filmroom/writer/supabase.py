@@ -9,6 +9,7 @@ goes in the ``apikey`` header only; a legacy service_role JWT also goes in
 
 from __future__ import annotations
 
+import json
 import os
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -219,6 +220,34 @@ class Supabase:
                 self._call("DELETE", "/rest/v1/leagues", params={"id": f"eq.{lid}"})
                 gone += 1
         return gone
+
+    def external_ids_of(self, user_id: str) -> set[str]:
+        """The platform league IDs of the user's leagues (to mark what's already added)."""
+        rows = self._call(
+            "GET",
+            "/rest/v1/league_members",
+            params={"select": "leagues(external_id)", "user_id": f"eq.{user_id}"},
+        )
+        return {r["leagues"]["external_id"] for r in rows if r.get("leagues")}
+
+    # ---------- ESPN sign-ins, one per user, in Vault (Nov 29) ----------
+
+    def set_espn_login(self, user_id: str, swid: str, espn_s2: str) -> None:
+        login = json.dumps({"SWID": swid, "espn_s2": espn_s2})
+        self._call(
+            "POST",
+            "/rest/v1/rpc/set_espn_login",
+            redact=(swid, espn_s2),
+            json={"p_user_id": user_id, "p_login": login},
+        )
+
+    def espn_login(self, user_id: str) -> dict[str, str] | None:
+        """The user's ESPN cookies ({"SWID", "espn_s2"}), or None. A credential: never print."""
+        raw = self._call("POST", "/rest/v1/rpc/get_espn_login", json={"p_user_id": user_id})
+        if not raw:
+            return None
+        login = json.loads(raw)
+        return {"SWID": login["SWID"], "espn_s2": login["espn_s2"]}
 
     # ---------- the demo account's sign-in (Luis, Nov 24) ----------
 

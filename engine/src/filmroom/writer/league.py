@@ -86,6 +86,17 @@ def preview(body: dict[str, Any]) -> dict[str, Any]:
     return {"name": body["settings"]["name"], "teams": teams}
 
 
+def team_of(body: dict[str, Any], swid: str) -> str | None:
+    """The team a signed-in fan owns in this league (ESPN lists each team's owners by
+    SWID), or None when the fan has no team here."""
+    me = swid.upper()
+    for t in body.get("teams", []):
+        owners = [str(o).upper() for o in (t.get("owners") or [])]
+        if me in owners or str(t.get("primaryOwner") or "").upper() == me:
+            return str(t["id"])
+    return None
+
+
 @dataclass
 class League:
     name: str

@@ -8,7 +8,10 @@ contain it (ESPN echoes the ``id``); they stay in the gitignored data folder.
 
 from __future__ import annotations
 
+import contextlib
 import time
+from collections.abc import Iterator
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any
 
@@ -18,6 +21,27 @@ from filmroom.store import RawStore
 
 BASE = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{season}/segments/0/leagues/{league}"
 USER_AGENT = "Mozilla/5.0 (Film Room engine)"
+
+
+# A private league reads with a member's ESPN sign-in (Nov 29): its two cookies, SWID and
+# espn_s2. ``logins`` sets them per league ID for the reads inside it, so the writer's
+# functions that make their own clients needn't pass them along. Cookies are never logged.
+_LOGINS: ContextVar[dict[str, dict[str, str]] | None] = ContextVar("espn_logins", default=None)
+
+
+@contextlib.contextmanager
+def logins(cookies: dict[str, dict[str, str]]) -> Iterator[None]:
+    """Inside this, an ``EspnLeague`` for a league ID in ``cookies`` sends those cookies."""
+    token = _LOGINS.set({**(_LOGINS.get() or {}), **cookies})
+    try:
+        yield
+    finally:
+        _LOGINS.reset(token)
+
+
+def cookie_header(cookies: dict[str, str] | None) -> dict[str, str] | None:
+    """The Cookie header for a sign-in (httpx is retiring per-request ``cookies=``)."""
+    return {"Cookie": "; ".join(f"{k}={v}" for k, v in cookies.items())} if cookies else None
 
 
 class EspnError(RuntimeError):
@@ -40,6 +64,7 @@ class EspnLeague:
         if not self.league_id:
             raise EspnError("no league ID; run under with-secrets ../secrets/espn.env")
         self._owned = self.client is None
+        self.cookies = (_LOGINS.get() or {}).get(self.league_id)
         self.client = self.client or httpx.Client(
             headers={"User-Agent": USER_AGENT}, timeout=30, follow_redirects=True
         )
@@ -58,7 +83,7 @@ class EspnLeague:
             time.sleep(wait)
         url = BASE.format(season=season, league=self.league_id)
         try:
-            resp = self.client.get(url, params=params)
+            resp = self.client.get(url, params=params, headers=cookie_header(self.cookies))
         except httpx.HTTPError as e:  # messages can carry the URL
             raise EspnError(self.redact(f"{kind} {season}: {type(e).__name__}: {e}")) from None
         finally:

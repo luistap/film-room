@@ -64,7 +64,7 @@ def app() -> tuple[TestClient, web.Deps, list[Any]]:
     seen: list[Any] = []
     logged: list[str] = []
 
-    def espn(lid: str, season: int) -> dict[str, Any]:
+    def espn(lid: str, season: int, cookies: dict[str, str] | None = None) -> dict[str, Any]:
         seen.append((lid, season))
         if lid == "401":
             raise EspnError("espn_preview 2026 {}: HTTP 401", 401)
