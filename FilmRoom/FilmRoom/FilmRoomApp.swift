@@ -26,6 +26,9 @@ struct FilmRoomApp: App {
                         signingIn: model.signingIn, problem: model.signInProblem,
                         signIn: { Task { await model.signIn() } }, browseSample: model.browseSample
                     )
+                } else if model.showsOnboarding, let onboarding = model.onboarding {
+                    // Signed in with no league yet: the first run (round 20 B).
+                    OnboardingView(model: onboarding)
                 } else {
                     // The user's week from Supabase (WeekModel: saved copy, then a fresh read).
                     RootView(payload: model.payload, notice: model.notice)

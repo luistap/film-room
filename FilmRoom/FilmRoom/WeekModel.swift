@@ -23,6 +23,8 @@ final class WeekModel {
     private(set) var signInProblem: String?
     /// The welcome's "Look at a sample week first": the tabs, on the sample, until a launch.
     private(set) var browsingSample = false
+    /// The first run (OnboardingView), while a signed-in account has no league yet.
+    private(set) var onboarding: OnboardingModel?
     /// Why the last read failed, until a read succeeds.
     private(set) var problem: String?
     /// `-FRSample`: the sample only, nothing read or saved (design screenshots, previews).
@@ -39,6 +41,8 @@ final class WeekModel {
     /// trying Google over the demo session).
     private var awaitingDemo = false
     private var forceWelcome = false
+    /// Debug builds, `-FROnboarding`: the first run even with a league (screenshots, trying it).
+    @ObservationIgnored private var forceOnboarding = false
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         sampleOnly = arguments.contains("-FRSample")
@@ -56,6 +60,7 @@ final class WeekModel {
         #if DEBUG
         awaitingDemo = live != nil && !(ProcessInfo.processInfo.environment["FR_REFRESH_TOKEN"] ?? "").isEmpty
         forceWelcome = live != nil && arguments.contains("-FRWelcome")
+        forceOnboarding = live != nil && arguments.contains("-FROnboarding")
         #endif
         if let loaded {
             payload = loaded.payload
@@ -74,7 +79,24 @@ final class WeekModel {
     /// app is showing a sample or file on purpose or the person chose the sample week.
     var showsWelcome: Bool {
         guard live != nil, !browsingSample else { return false }
-        return forceWelcome || (!signedIn && !awaitingDemo)
+        // while Google's sheet is up and the week is first read, the welcome stays
+        return signingIn || forceWelcome || (!signedIn && !awaitingDemo)
+    }
+
+    var showsOnboarding: Bool { !showsWelcome && onboarding != nil }
+
+    private func startOnboarding() {
+        guard onboarding == nil, let live else { return }
+        onboarding = OnboardingModel(
+            server: live.leagues, accountLeagues: { try await live.accountLeagues() },
+            done: { [weak self] in Task { await self?.finishOnboarding() } }
+        )
+    }
+
+    private func finishOnboarding() async {
+        forceOnboarding = false
+        onboarding = nil
+        await refresh()
     }
 
     func browseSample() {
@@ -95,7 +117,7 @@ final class WeekModel {
             signInProblem = SignInFailure.from(error)?.message
             return
         }
-        await refresh()
+        await refresh() // before the welcome goes: a new account goes to the first run
     }
 
     func refresh() async {
@@ -112,8 +134,13 @@ final class WeekModel {
             #endif
             signedIn = live.signedIn
             guard signedIn else { return }
+            if forceOnboarding { startOnboarding() }
             guard let week = try await live.newest() else {
-                problem = "no week written for this account yet"
+                if try await live.accountLeagues().isEmpty {
+                    startOnboarding() // a new account: add a league first
+                } else {
+                    problem = "no week written for this account yet"
+                }
                 return
             }
             payload = week.payload

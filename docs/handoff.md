@@ -171,8 +171,9 @@ Server and data (Supabase project `film-room`, Railway project
    its account: the user, its membership, week row and a league only it was in
    went, his rows stayed, its session was refused after. (Its team 2 payload
    copies stay in the volume's append-only store; nothing reads them.)
-   Built, not deployed (needs Luis's OK): the writer run no longer stops at one
-   league ESPN won't read or one member whose build fails (32fb7f0). Next: the app's onboarding screens (round 20 B) calling
+   Deployed Nov 29 01:48 UTC (Luis's OK): the writer run no longer stops at
+   one league ESPN won't read or one member whose build fails (32fb7f0).
+   The app's first run calls it (UI app item 5, built Nov 29). Next: the app's onboarding screens (round 20 B) calling
    it, then private leagues (the ESPN sign-in sheet, Vault, the writer
    reading with cookies).
 7. **Live polling on game days:** one poll per league every 30–60 s while
@@ -369,7 +370,14 @@ Started Nov 23: the design system and This Week (below).
      wired). FantasyPros' Sunday read: built Nov 28 (see Backend).
 5. Onboarding, round 20 B (picked Nov 28). Built Nov 28: the welcome screen
    (`WelcomeView`, shown when no one is signed in; `-FRWelcome` forces it) with
-   Continue with Google and the sample-week link. Proposed with it, not yet
+   Continue with Google and the sample-week link. Built Nov 29: the first run
+   after sign-in for an account with no league (`OnboardingView`;
+   `-FROnboarding` forces it): where you play, your ESPN league, your team,
+   your leagues, alerts, through `LeagueServer` (FilmRoomLive) to the Railway
+   endpoint. `OnboardingFlowUITests` walks it live (env in its header; the
+   link is the league ID, never committed). Proposed copy changes in
+   `DESIGN.md` (Leagues and access). Not yet: the private-league sheet,
+   Settings with account deletion, This Week with several leagues (r20b). Proposed with it, not yet
    decided by Luis: Google only until Apple is set up; the copy says "your
    ESPN league" (r20 says ESPN, Sleeper and Yahoo). Was (r14): sign in with Apple or Google, add a league
    (ESPN public or private, Sleeper, Yahoo), pick your team, the

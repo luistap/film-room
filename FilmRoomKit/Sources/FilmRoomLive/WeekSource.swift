@@ -15,13 +15,16 @@ import PostgREST
 public struct LiveConfig: Sendable {
     public let url: URL
     public let publishableKey: String
+    /// The add-a-league endpoint (LeagueServer), on Railway beside the writer.
+    public let server: URL
 
     /// Film Room's project. A publishable key is meant to ship inside apps: on its own it
     /// reads nothing (the app roles have no grants without a signed-in user's rows), and
     /// new sign-ups are off.
     public static let filmRoom = LiveConfig(
         url: URL(string: "https://uhogtmazyxygnfccgrsv.supabase.co")!,
-        publishableKey: "sb_publishable_Lo-AOaX5Z66Ou48tNod3Qg_RrBAWxdv"
+        publishableKey: "sb_publishable_Lo-AOaX5Z66Ou48tNod3Qg_RrBAWxdv",
+        server: URL(string: "https://tick-production-c1ab6d00.up.railway.app")!
     )
 }
 
@@ -44,6 +47,8 @@ public enum LiveError: Error, Equatable {
 public final class WeekSource: Sendable {
     let auth: AuthClient
     let rest: PostgrestClient
+    /// Preview and save a league, delete the account, as the signed-in user.
+    public let leagues: LeagueServer
 
     public init(_ config: LiveConfig = .filmRoom, storage: any AuthLocalStorage = KeychainLocalStorage()) {
         let headers = ["apikey": config.publishableKey]
@@ -51,6 +56,7 @@ public final class WeekSource: Sendable {
             url: config.url.appending(path: "auth/v1"), headers: headers, localStorage: storage
         )
         self.auth = auth
+        self.leagues = LeagueServer(base: config.server, token: { try await auth.session.accessToken })
         // Each read carries the user's access token, refreshed by Auth when it has expired.
         self.rest = PostgrestClient(
             url: config.url.appending(path: "rest/v1"), headers: headers,
@@ -81,6 +87,15 @@ public final class WeekSource: Sendable {
     @MainActor
     public func signInWithGoogle() async throws {
         try await auth.signInWithOAuth(provider: .google, redirectTo: Self.callback)
+    }
+
+    /// The user's leagues, with each one's name and platform.
+    public func accountLeagues() async throws -> [AccountLeague] {
+        let response = try await rest.from("league_members")
+            .select("league_id,team_id,leagues(name,platform)")
+            .order("created_at")
+            .execute()
+        return try JSONDecoder().decode([AccountLeague].self, from: response.data)
     }
 
     /// The newest week row the user has (highest season, then week): the week in play,

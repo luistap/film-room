@@ -510,6 +510,22 @@ Facts and sources behind these choices are in `docs/research.md`.
     rows 2–3 as drawn), round 14's Sleeper (5) and Yahoo (6) rows, and its
     rows 11–13 (where Settings opens, the Sunday Live Activity handover,
     trade suitors).
+  - Built Nov 28–29 (`WelcomeView.swift`, `OnboardingView.swift`,
+    `OnboardingModel.swift`): the welcome, then, for a signed-in account with no
+    league, where you play, your ESPN league (paste a link or ID; it looks itself
+    up), your team, your leagues and alerts, then This Week, which the save has
+    already written. A UI test walks it on the live endpoint
+    (`OnboardingFlowUITests`, given a league link). **Proposed with it** (Claude,
+    where the drawn copy promises what isn't built): Google only on the welcome;
+    "your ESPN league" in its copy; Sleeper and Yahoo cards dimmed with a SOON
+    tag; "Public leagues for now" on the ESPN card and under the link field; a
+    private league's answer says signing in to ESPN comes next; the team step's
+    line drops "after an ESPN sign-in Film Room finds it itself"; the leagues
+    step drops the This Week pill line (not built) and says when the week is
+    ready; "Add another league" says "ESPN now; Sleeper and Yahoo soon". Not
+    yet: the private-league sheet, push alerts themselves (the alerts step only
+    asks iOS), Settings with account deletion (the endpoint has it), and This
+    Week with several leagues (r20b row 1, open).
   - **Decided (Nov 24, Luis).** Until Apple and Google sign-in exist, the demo
     uses a demo-only account made by hand: the writer's test user, which owns
     his league's week rows and has no password. The Mac signs the simulator in

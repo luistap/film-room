@@ -381,6 +381,9 @@ demo account took his Gmail, and his first Google sign-in landed on his week (No
 Nov 28 (Luis): the add-a-league endpoint runs inside the tick's service (a volume mounts
 on one service); public ESPN leagues first, private ones next through ESPN's sign-in in a
 sheet, as the FantasyPros app does. Built that night (`DESIGN.md` Platform).
+Nov 29 (Luis): deploy the endpoint and the writer fix (done), run the deletion test
+(passed), then the onboarding screens: built that night in round 20 B and walked
+end to end on the live endpoint by a UI test.
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):

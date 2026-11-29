@@ -252,15 +252,22 @@ public struct Still: View {
 /// A fantasy team's logo, or its monogram when the logo can't be drawn (none, or an SVG,
 /// which iOS can't decode from the network).
 public struct TeamMark: View {
-    let team: Team?
+    let logo: URL?
+    let abbrev: String?
     var size: CGFloat
     public init(_ team: Team?, size: CGFloat) {
-        self.team = team
+        self.init(logo: team?.logo, abbrev: team?.abbrev, size: size)
+    }
+
+    /// A team not in a week payload yet (the add-a-league preview).
+    public init(logo: URL?, abbrev: String?, size: CGFloat) {
+        self.logo = logo
+        self.abbrev = abbrev
         self.size = size
     }
 
     public var body: some View {
-        let url = team?.logo.flatMap { $0.pathExtension.lowercased() == "svg" ? nil : $0 }
+        let url = logo.flatMap { $0.pathExtension.lowercased() == "svg" ? nil : $0 }
         Group {
             if let url {
                 AsyncImage(url: url) { phase in
@@ -278,7 +285,7 @@ public struct TeamMark: View {
     var monogram: some View {
         ZStack {
             Circle().fill(Color(hex: 0x3A3550))
-            Text(team?.abbrev ?? "?")
+            Text(abbrev ?? "?")
                 .font(.system(size: size * 0.34, weight: .heavy))
                 .foregroundStyle(Color(hex: 0xD9D3FF))
                 .lineLimit(1)
