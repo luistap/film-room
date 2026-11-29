@@ -419,3 +419,49 @@ def test_one_writer_at_a_time(tmp_path, monkeypatch):
         assert t[0] > 2
     with writer_lock(wait=0):  # free again once the first is done
         pass
+
+
+def test_one_bad_league_doesnt_stop_the_others(tmp_path, monkeypatch):
+    """A league ESPN won't read, or a member whose build fails, is a NOT written line; the
+    other leagues and members are still written."""
+    from filmroom.espn.client import EspnError
+    from filmroom.writer import run as run_
+    from filmroom.writer.supabase import Member
+
+    monkeypatch.setenv("FILMROOM_DATA", str(tmp_path))
+    ms = [
+        Member("aaaaaaaa-1", "u1", "1", "espn", "111", 2026),  # private now
+        Member("bbbbbbbb-2", "u2", "1", "espn", "222", 2026),
+        Member("bbbbbbbb-2", "u3", "2", "espn", "222", 2026),  # its build fails
+        Member("cccccccc-3", "u4", "4", "espn", "333", 2026),
+    ]
+
+    class FakeSb:
+        def members(self, season):
+            return ms
+
+    class Sh:
+        week, season, warnings = 13, 2026, []
+
+    def read(store, external_id, season, week):
+        if external_id == "111":
+            raise EspnError("espn_league_week 2026 {'week': 13}: HTTP 401", 401)
+        return {"league": external_id}
+
+    def write(sb, st, sh, m, body, logos, *, dry_run=False):
+        if m.user_id == "u3":
+            raise KeyError("slotCategoryId")
+        return f"{run_._tag(m)}: written", {}
+
+    monkeypatch.setattr(run_, "shared", lambda st, now, week: Sh())
+    monkeypatch.setattr(run_, "read_league", read)
+    monkeypatch.setattr(run_, "write_member", write)
+    out = run_.run(FakeSb(), now=datetime(2026, 11, 29, tzinfo=UTC), dry_run=True)
+    assert out[1:] == [
+        "league aaaaaaaa team 1: NOT written, ESPN read failed "
+        "(espn_league_week 2026 {'week': 13}: HTTP 401)",
+        "league bbbbbbbb team 1: written",
+        "league bbbbbbbb team 2: NOT written, KeyError",
+        "league cccccccc team 4: written",
+    ]
+    assert not any(m.external_id in line for line in out for m in ms)

@@ -513,9 +513,20 @@ def _run(sb: Supabase, *, now: datetime | None, week: int | None,
     by_league: dict[str, list[Member]] = {}
     for m in sb.members(sh.season):
         by_league.setdefault(m.league_id, []).append(m)
+    # One league or member that fails (a league turned private, settings the parser
+    # doesn't know) is a NOT written line, never the end of everyone's run (Nov 28: users
+    # add their own leagues now). Messages are ESPN's redacted ones or the error's type.
     for ms in by_league.values():
-        body = read_league(st["espn"], ms[0].external_id, sh.season, sh.week)
-        out.extend(write_member(sb, st, sh, m, body, logos, dry_run=dry_run)[0] for m in ms)
+        try:
+            body = read_league(st["espn"], ms[0].external_id, sh.season, sh.week)
+        except (EspnError, ValueError) as e:
+            out.extend(f"{_tag(m)}: NOT written, ESPN read failed ({e})" for m in ms)
+            continue
+        for m in ms:
+            try:
+                out.append(write_member(sb, st, sh, m, body, logos, dry_run=dry_run)[0])
+            except Exception as e:  # noqa: BLE001 (isolate one member; logged, exit 1)
+                out.append(f"{_tag(m)}: NOT written, {type(e).__name__}")
     out.extend(f"warning: {w}" for w in (logos.warnings if logos else []))
     return out
 
@@ -532,7 +543,7 @@ def write_member(sb: Supabase, st: dict[str, RawStore], sh: Shared, m: Member,
     rc = receipts_or_none(st, m.external_id, m.league_id, m.team_id, sh)
     p = build_for(sh, body, m.team_id, prior, logos, md, rc)
     bad = payload.problems(p)
-    tag = f"league {m.league_id[:8]} team {m.team_id}"
+    tag = _tag(m)
     if bad:
         return f"{tag}: NOT written, {len(bad)} problems: {'; '.join(bad[:3])}", None
     if dry_run:
@@ -543,6 +554,10 @@ def write_member(sb: Supabase, st: dict[str, RawStore], sh: Shared, m: Member,
         f"{c['state']} {c['position']}" for c in p["calls"] if c["kind"] == "start_sit"
     )
     return f"{tag}: written, {len(p['calls'])} calls ({calls or 'no pairs'})", p
+
+
+def _tag(m: Member) -> str:
+    return f"league {m.league_id[:8]} team {m.team_id}"
 
 
 @dataclass
