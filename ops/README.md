@@ -72,7 +72,7 @@ Railway project `film-room`, service `tick`. Luis's other Railway project,
   read (about 300 MB by the end of the season, on a 4.6 GB volume). The tables it builds are
   cached there too (`matchup_tables`). A failed fetch keeps the stored files.
 - **Settings outside the repo:** the restart policy, start command
-  (`sh /app/railway-worker`; `sh /app/railway-start` once the endpoint is deployed), region and volume were set through Railway's API
+  (`sh /app/railway-start` since Nov 29; was `sh /app/railway-worker`), region and volume were set through Railway's API
   (`railway api`, `serviceInstanceUpdate` and `volumeCreate`); the cron schedule was
   cleared there too. Notes:
   - `railway.json` files stop working on Dec 1, 2026, so none is used.
@@ -90,12 +90,13 @@ Railway project `film-room`, service `tick`. Luis's other Railway project,
   exit 0). It runs beside the loop. It repeats the current quarter hour's lock
   snapshots if there are any (2 credits each), and it shouldn't overlap a run at a
   mark.
-- **The add-a-league endpoint (built Nov 28; not deployed yet):** `filmroom serve`
-  (`engine/src/filmroom/web.py`) beside the worker, in the same container so it shares
-  `/data` (a volume mounts on one service). `engine/railway-start` starts it in a loop
-  that restarts it 5 s after any exit, then becomes the worker; the service's start
-  command has to become `sh /app/railway-start` (set through `railway api`, like the
-  others), with `PORT=8080` and a public Railway domain on that port. Routes:
+- **The add-a-league endpoint (live since Nov 29 01:44 UTC, Luis's OK):** `filmroom
+  serve` (`engine/src/filmroom/web.py`) at https://tick-production-c1ab6d00.up.railway.app,
+  beside the worker in the same container so it shares `/data` (a volume mounts on one
+  service). `engine/railway-start` starts it in a loop that restarts it 5 s after any
+  exit, then becomes the worker. Service settings: start command `sh /app/railway-start`
+  (through `railway api`, like the others), variable `PORT=8080`, a Railway domain on
+  port 8080. Routes:
   `GET /healthz`; `POST /v1/leagues/preview`, `POST /v1/leagues`, `DELETE /v1/account`
   (each needs the user's Supabase access token). It logs one line per save or deletion
   (our league row's id, never ESPN's league ID). The first week's write and the

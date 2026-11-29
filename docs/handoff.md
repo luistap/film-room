@@ -164,9 +164,15 @@ Server and data (Supabase project `film-room`, Railway project
    first): preview, save plus the first week written at once, account
    deletion. Checked from the Mac against the hosted project and ESPN (no
    saves): sessions checked, his league previews (10 teams, the linked team),
-   a private league answers `private`, made-up IDs `not_found`. Not deployed:
-   needs Luis's OK for the start command, `PORT` and a public domain
-   (`ops/README.md`). Next: the app's onboarding screens (round 20 B) calling
+   a private league answers `private`, made-up IDs `not_found`. Deployed Nov 29
+   01:44 UTC (Luis's OK; start command, `PORT`, domain in `ops/README.md`).
+   Live checks through the public URL: his league saved as his account (week 12
+   written, 7 calls); a throwaway user saved his league as team 2, then deleted
+   its account: the user, its membership, week row and a league only it was in
+   went, his rows stayed, its session was refused after. (Its team 2 payload
+   copies stay in the volume's append-only store; nothing reads them.)
+   Built, not deployed (needs Luis's OK): the writer run no longer stops at one
+   league ESPN won't read or one member whose build fails (32fb7f0). Next: the app's onboarding screens (round 20 B) calling
    it, then private leagues (the ESPN sign-in sheet, Vault, the writer
    reading with cookies).
 7. **Live polling on game days:** one poll per league every 30–60 s while
