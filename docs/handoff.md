@@ -120,7 +120,8 @@ Server and data (Supabase project `film-room`, Railway project
 4. **The payload writer: built and running on Railway (Nov 23).** Commits
    1c7d294, 29af168; deployed Nov 23 ~20:34 UTC with `ops/railway/deploy`.
    - Supabase (Luis OK'd the hosted changes): test user
-     `writer-test@film-room.invalid` (716fc682…, no password, no sign-in yet),
+     716fc682… (no password; its email was a made-up address until Nov 28, now
+     Luis's Gmail, so his Google sign-in lands on it),
      league row 92211cd1… (his public league, 2026), membership team 1 (LT).
      First row: week 12, written from the Mac 20:33 UTC and read back.
    - Secrets: `secrets/supabase.env` (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`,
@@ -145,8 +146,12 @@ Server and data (Supabase project `film-room`, Railway project
    the Google Cloud project and web client; `supabase/config.toml` records
    the client ID), and the app has Continue with Google on its welcome screen
    (round 20 B). Sign-ups are still off, so a Google account gets in only if
-   it is tied to an existing user; the demo account's email is a made-up
-   address, so Luis's Google account isn't tied to it yet (open: how). Until then (Nov 24): new sign-ups are
+   it is tied to an existing user. Nov 28 (Luis's OK): the demo account's
+   email is now his Gmail, so his first Google sign-in should attach to it
+   (Supabase links a verified Google email to the user with that email);
+   not yet tried. If Supabase refuses with sign-ups off, the fallback is
+   manual linking from the signed-in app. `ops/sim/signin` finds the account
+   by id (`writer session --user`). Until then (Nov 24): new sign-ups are
    off on the hosted project (`enable_signup = false`, pushed alone with a
    config file that declares only that; `supabase/config.toml` agrees), and
    the demo account's sessions come from `filmroom writer session`. Turn

@@ -120,8 +120,8 @@ Railway project `film-room`, service `tick`. Luis's other Railway project,
 ## The app in the simulator (since Nov 24)
 
 - **Sign in:** `ops/sim/signin` (after `ops/sim/shoot` or Xcode has installed a debug
-  build). It opens a session for the demo account (`writer-test@film-room.invalid`, no
-  password) with the server key from `secrets/supabase.env`, then launches the app with
+  build). It opens a session for the demo account (user 716fc682…, no
+  password; found by id, its email is Luis's Gmail since Nov 28) with the server key from `secrets/supabase.env`, then launches the app with
   the refresh token in `FR_REFRESH_TOKEN`; the app trades it for its own session and keeps
   that in the keychain. Rerun after erasing the simulator. The token is never printed, and
   `filmroom writer session` refuses to write it to a terminal.

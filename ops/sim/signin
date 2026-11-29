@@ -9,10 +9,12 @@ set -eu
 cd "$(dirname "$0")/../.."
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 SIM=${SIM:-E0277DD5-14B4-4CFD-A50E-1BC5EBC0F460}
-EMAIL=writer-test@film-room.invalid # the hand-made user that owns Luis's week rows
+# The hand-made user that owns Luis's week rows. Nov 28: its email is Luis's Gmail (so his
+# Google sign-in lands on it), looked up by id so the address stays out of git.
+DEMO_USER=716fc682-78b5-4132-b9cc-548b601084f1
 xcrun simctl boot $SIM 2>/dev/null || true
 xcrun simctl bootstatus $SIM -b >/dev/null
-TOKEN=$(cd engine && with-secrets ../secrets/supabase.env -- uv run --quiet filmroom writer session --email "$EMAIL")
+TOKEN=$(cd engine && with-secrets ../secrets/supabase.env -- uv run --quiet filmroom writer session --user "$DEMO_USER")
 [ -n "$TOKEN" ] || { echo "no session came back" >&2; exit 1; }
 xcrun simctl terminate $SIM utcs.FilmRoom 2>/dev/null || true
 SIMCTL_CHILD_FR_REFRESH_TOKEN="$TOKEN" xcrun simctl launch $SIM utcs.FilmRoom "$@" >/dev/null

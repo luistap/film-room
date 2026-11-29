@@ -179,6 +179,13 @@ class Supabase:
 
     # ---------- the demo account's sign-in (Luis, Nov 24) ----------
 
+    def email_of(self, user_id: str) -> str:
+        """A user's email, from the admin API (never printed)."""
+        email = (self._call("GET", f"/auth/v1/admin/users/{user_id}") or {}).get("email")
+        if not email:
+            raise SupabaseError("that user has no email")
+        return email
+
     def session_for(self, email: str) -> dict[str, Any]:
         """A new session for an existing user, without a password: the admin API makes a
         one-time magic-link token (nothing is emailed) and ``/verify`` spends it at once.

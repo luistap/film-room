@@ -1205,7 +1205,7 @@ def cmd_writer_session(args: argparse.Namespace) -> int:
         sys.exit("this prints a credential: pipe it into the app (ops/sim/signin), not a terminal")
     sb = Supabase()
     try:
-        session = sb.session_for(args.email)
+        session = sb.session_for(args.email or sb.email_of(args.user))
     finally:
         sb.close()
     sys.stdout.write(session["refresh_token"])
@@ -1354,7 +1354,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp = wsub.add_parser("reliability", help="freeze the Matchup page's shrinkage (2018-2024)")
     sp.set_defaults(func=cmd_writer_reliability)
     sp = wsub.add_parser("session", help="the demo account's refresh token, to a pipe only")
-    sp.add_argument("--email", required=True)
+    who = sp.add_mutually_exclusive_group(required=True)
+    who.add_argument("--email")
+    who.add_argument("--user", help="the user's id; its email is looked up (Nov 28: Luis's Gmail)")
     sp.set_defaults(func=cmd_writer_session)
 
     wp = sub.add_parser("weather", help="Open-Meteo forecasts as known before kickoff")
