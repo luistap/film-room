@@ -50,7 +50,9 @@ it started as Regression Radar (see `SCOPE.md`). The folder was renamed from
 
 ## Open questions
 
-1. Exact final demo date.
+1. ~~Exact final demo date.~~ Nov 30 (Luis): the demo and code and the slide PDF are due
+   **Tue Dec 1, 3 pm**. Changes are allowed until **Dec 6** (Canvas's edit close: commits and
+   a resubmitted PDF count until then).
 2. How many seasons each league has on ESPN and how active trading is. The
    engine can count this once it has league access.
 3. Slot vs. outside data source. Luis is researching this on his own.
@@ -62,7 +64,9 @@ it started as Regression Radar (see `SCOPE.md`). The folder was renamed from
    fantasy app (a football-IQ quiz, video and replay tools for teams). Left:
    App Store names must be unique, so check "Film Room" when reserving it
    in App Store Connect (a suffix if taken).
-6. Course repo name, and whether it lives in the `utac-f26` org.
+6. ~~Course repo name, and whether it lives in the `utac-f26` org.~~ Nov 30 (Luis): the
+   repo stays `luistap/film-room` on his own account (the guide asks for that), **private**.
+   Luis gives the professor and the TA access himself.
 7. Accounts, storage and the server. Decided Nov 17–20 (`DESIGN.md`,
    "Leagues and access" and "Platform"):
    - sign up with Apple or Google; TestFlight first, then the App Store;

@@ -126,7 +126,8 @@ demo account.
   - the Receipts Proposed choices: stand-in positions, the Tue 4p CT grading time, the UI;
   - the app icon's form, light mode's marker color, the Slate Crest's details.
 - **Unanswered:**
-  - the exact demo date, and the course repo's name and org;
+  - (answered Nov 30: due Tue Dec 1, 3 pm, with edits until Dec 6; the repo stays private,
+    `luistap/film-room`, and Luis adds the professor and TA; `NOTES.md` Open questions 1 and 6);
   - the Apple Developer Program (renewed last: Sign in with Apple, APNs and TestFlight
     wait on it);
   - Sleeper and Yahoo (deprioritized for the demo; Yahoo needs API access).
