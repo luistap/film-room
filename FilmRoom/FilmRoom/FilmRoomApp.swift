@@ -34,8 +34,20 @@ struct FilmRoomApp: App {
                     RootView(payload: model.payload, notice: model.notice)
                         .id(model.weekKey)
                         .environment(\.leagueChoice, model.leagueChoice)
+                        .environment(\.espnNotice, model.espnNotice)
+                        // ESPN's page again, from This Week's signed-out notice
+                        .sheet(isPresented: Binding(get: { model.showingESPN && !model.showingSettings },
+                                                    set: { model.showingESPN = $0 })) {
+                            ESPNSignInSheet(
+                                done: { swid, s2 in Task { await model.espnSignedIn(swid: swid, espnS2: s2) } },
+                                cancel: { model.showingESPN = false }
+                            )
+                        }
                 }
             }
+            // Settings › Account (Nov 30): from the league pill's menu, or the first run's
+            // first step on an account with no league yet
+            .fullScreenCover(isPresented: $model.showingSettings) { SettingsView(model: model) }
             .preferredColorScheme(.dark) // dark first; light mode is designed second
             .task(id: phase) {
                 guard phase == .active else { return }

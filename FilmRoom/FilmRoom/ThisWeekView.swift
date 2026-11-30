@@ -12,6 +12,7 @@ struct ThisWeekView: View {
         ProcessInfo.processInfo.arguments.contains("-FRMode") ? .matchup : .calls
     @State private var path = NavigationPath()
     @Environment(\.dataNotice) private var notice
+    @Environment(\.espnNotice) private var espnNotice
 
     enum Mode: String, CaseIterable { case calls = "Calls", matchup = "Matchup" }
 
@@ -21,6 +22,8 @@ struct ThisWeekView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         header.padding(.bottom, 14)
+                        // r20b 3B: ESPN ended the sign-in and this league's week stopped updating
+                        if let espnNotice { ESPNNoticeView(notice: espnNotice).padding(.bottom, 14) }
                         Picker("View", selection: $mode) {
                             ForEach(Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                         }

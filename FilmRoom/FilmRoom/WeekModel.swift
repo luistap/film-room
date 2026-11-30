@@ -14,6 +14,11 @@ import SwiftUI
 /// Several leagues (Luis, Nov 29, r20b row 1 A): the tabs show one league at a time, the
 /// league pill switches (LeaguePill), and the pick is remembered on this phone. Each read
 /// fetches every league's newest week, so switching is instant, and keeps a copy of each.
+///
+/// Settings › Account and ESPN signed you out (Luis, Nov 30: r20b rows 2 and 3B): Settings
+/// opens from the league pill's menu. When the shown league's week has stopped updating and
+/// Film Room has no ESPN sign-in ESPN still takes, This Week says so and offers ESPN's page
+/// again (a public league keeps updating without one, so it never gets the notice).
 @MainActor @Observable
 final class WeekModel {
     enum Source: Equatable { case sample, saved, live }
@@ -36,6 +41,17 @@ final class WeekModel {
     private(set) var leagueID: String? = UserDefaults.standard.string(forKey: WeekModel.pickKey)
     /// Why the last read failed, until a read succeeds.
     private(set) var problem: String?
+    /// Film Room's ESPN sign-in for this account; nil until asked, or when the server can't say.
+    private(set) var espn: ESPNStatus?
+    /// Settings (a full-screen cover over the tabs).
+    var showingSettings = false
+    /// ESPN's page in a sheet, to sign in again (the notice, Settings).
+    var showingESPN = false
+    /// Signing in to ESPN again (the server rewrites the weeks that stopped, ~7 s each) or out.
+    private(set) var espnBusy = false
+    private(set) var deleting = false
+    /// Why the last Settings action didn't finish, until the next one.
+    private(set) var accountProblem: String?
     /// `-FRSample`: the sample only, nothing read or saved (design screenshots, previews).
     let sampleOnly: Bool
     /// Debug builds, `-FRPayloadFile <path>`: that payload only, nothing read or saved (a
@@ -53,6 +69,11 @@ final class WeekModel {
     private var forceWelcome = false
     /// Debug builds, `-FROnboarding`: the first run even with a league (screenshots, trying it).
     @ObservationIgnored private var forceOnboarding = false
+    /// Debug builds, `-FRESPNSignedOut`: as if ESPN had ended the sign-in and the week had
+    /// stopped updating (screenshots of the notice; nothing is sent).
+    @ObservationIgnored private var forceSignedOut = false
+    /// The writer writes every hour; a week older than this has stopped updating (web.py STALE).
+    static let stale: TimeInterval = 75 * 60
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
         sampleOnly = arguments.contains("-FRSample")
@@ -71,6 +92,8 @@ final class WeekModel {
         awaitingDemo = live != nil && !(ProcessInfo.processInfo.environment["FR_REFRESH_TOKEN"] ?? "").isEmpty
         forceWelcome = live != nil && arguments.contains("-FRWelcome")
         forceOnboarding = live != nil && arguments.contains("-FROnboarding")
+        forceSignedOut = live != nil && arguments.contains("-FRESPNSignedOut")
+        showingSettings = live != nil && (arguments.contains("-FRSettings") || arguments.contains("-FRAccount"))
         #endif
         if let loaded {
             payload = loaded.payload
@@ -93,9 +116,18 @@ final class WeekModel {
         return LeagueChoice(
             leagues: leagues, selected: leagueID,
             select: { [weak self] id in self?.select(id) },
-            add: { [weak self] in self?.addLeague() }
+            add: { [weak self] in self?.addLeague() },
+            settings: { [weak self] in self?.showingSettings = true }
         )
     }
+
+    /// A league's newest week as last read (Settings' list draws your team from it).
+    func week(of league: String) -> WeekPayload? {
+        (weeks[league] ?? Self.saved(league).load())?.payload
+    }
+
+    /// Who is signed in (Settings › Account).
+    var account: (email: String?, google: Bool)? { live?.account }
 
     /// Show another of the account's leagues: its last read at once, then a fresh one.
     func select(_ id: String) {
@@ -133,6 +165,7 @@ final class WeekModel {
         onboarding = OnboardingModel(
             server: live.leagues, accountLeagues: { try await live.accountLeagues() },
             cancellable: !leagues.isEmpty,
+            openSettings: { [weak self] in self?.showingSettings = true },
             done: { [weak self] in Task { await self?.finishOnboarding() } }
         )
     }
@@ -205,10 +238,103 @@ final class WeekModel {
             payload = week.payload
             source = .live
             problem = nil
+            if weekStopped { await checkESPN() }
         } catch {
             signedIn = live.signedIn
             problem = Self.describe(error)
         }
+    }
+
+    // MARK: - ESPN and the account (Settings › Account, Nov 30)
+
+    /// The shown league's week is a real read that stopped updating.
+    var weekStopped: Bool {
+        guard live != nil, file == nil, source != .sample else { return false }
+        return forceSignedOut || Date().timeIntervalSince(payload.generatedAt) > Self.stale
+    }
+
+    /// This Week's "ESPN signed you out" (r20b 3B), or nil.
+    var espnNotice: ESPNNotice? {
+        guard signedIn, weekStopped else { return nil }
+        let status = forceSignedOut ? ESPNStatus(kept: true, signedIn: false) : espn
+        guard let status, !status.signedIn else { return nil }
+        return ESPNNotice(
+            endedByESPN: status.kept, asOf: payload.generatedAt, league: payload.league.name,
+            busy: espnBusy, signIn: { [weak self] in self?.showingESPN = true }
+        )
+    }
+
+    /// Asks the server about the ESPN sign-in (Settings, or a week that stopped updating).
+    func checkESPN() async {
+        guard let live else { return }
+        espn = try? await live.leagues.espnStatus()
+    }
+
+    /// ESPN's page handed back its cookies: the server keeps them and writes the weeks that
+    /// stopped, then the tabs read again.
+    func espnSignedIn(swid: String, espnS2: String) async {
+        showingESPN = false
+        guard let live else { return }
+        espnBusy = true
+        accountProblem = nil
+        defer { espnBusy = false }
+        do {
+            _ = try await live.leagues.signInToESPN(swid: swid, espnS2: espnS2)
+            espn = ESPNStatus(kept: true, signedIn: true)
+            forceSignedOut = false
+        } catch {
+            accountProblem = Self.say(error)
+        }
+        await refresh()
+    }
+
+    func signOutOfESPN() async {
+        guard let live else { return }
+        espnBusy = true
+        accountProblem = nil
+        defer { espnBusy = false }
+        do {
+            try await live.leagues.signOutOfESPN()
+            espn = ESPNStatus(kept: false, signedIn: false)
+        } catch {
+            accountProblem = Self.say(error)
+        }
+    }
+
+    /// Deletes the account on the server (its rows, leagues no one else is in, the kept ESPN
+    /// sign-in), then forgets it on this phone and goes back to the welcome.
+    func deleteAccount() async {
+        guard let live, !deleting else { return }
+        deleting = true
+        accountProblem = nil
+        defer { deleting = false }
+        do {
+            try await live.leagues.deleteAccount()
+        } catch {
+            accountProblem = Self.say(error)
+            return
+        }
+        await live.forgetSession()
+        try? FileManager.default.removeItem(at: URL.applicationSupportDirectory.appending(path: "FilmRoom"))
+        UserDefaults.standard.removeObject(forKey: Self.pickKey)
+        weeks = [:]
+        leagues = []
+        leagueID = nil
+        espn = nil
+        problem = nil
+        payload = .week11Sample
+        source = .sample
+        browsingSample = false
+        forceWelcome = false
+        forceSignedOut = false
+        onboarding = nil
+        showingSettings = false
+        signedIn = live.signedIn
+    }
+
+    private static func say(_ error: Error) -> String {
+        if let refusal = error as? ServerRefusal { return refusal.message }
+        return "Couldn’t reach Film Room’s server. Try again in a minute."
     }
 
     /// What the notice says, or nil when the screen shows a fresh read.

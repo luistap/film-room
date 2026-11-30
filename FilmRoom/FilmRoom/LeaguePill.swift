@@ -8,6 +8,8 @@ struct LeagueChoice {
     let selected: String?
     let select: (String) -> Void
     let add: () -> Void
+    /// Settings › Account (Nov 30: Settings opens from this menu, round 14 row 11 A).
+    let settings: () -> Void
 }
 
 extension EnvironmentValues {
@@ -17,7 +19,8 @@ extension EnvironmentValues {
 
 /// The league pill at the top of This Week, Receipts and the League map (round 12 row 1 A):
 /// your team's mark and the league's name. It opens a menu of your leagues, a check on the
-/// one shown, and "Add a league" (Luis, Nov 29: r20b row 1 A, one league at a time).
+/// one shown, and "Add a league" (Luis, Nov 29: r20b row 1 A, one league at a time), then
+/// Settings (Nov 30).
 struct LeaguePill: View {
     let payload: WeekPayload
     var font: Font = .system(size: 17, weight: .semibold)
@@ -38,6 +41,8 @@ struct LeaguePill: View {
                 }
                 Divider()
                 Button(action: choice.add) { Label("Add a league", systemImage: "plus") }
+                Divider()
+                Button(action: choice.settings) { Label("Settings", systemImage: "gearshape") }
             }
         } label: {
             HStack(spacing: 8) {
@@ -50,6 +55,6 @@ struct LeaguePill: View {
         }
         .disabled(choice == nil)
         .accessibilityLabel("League: \(payload.league.name)")
-        .accessibilityHint(choice.map { $0.leagues.count > 1 ? "Switches leagues" : "Adds a league" } ?? "")
+        .accessibilityHint(choice.map { $0.leagues.count > 1 ? "Switches leagues, adds one, or opens Settings" : "Adds a league or opens Settings" } ?? "")
     }
 }

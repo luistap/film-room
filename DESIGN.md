@@ -565,6 +565,28 @@ Facts and sources behind these choices are in `docs/research.md`.
     Data rules (Nov 30), then the two Supabase settings and the database checks.
     Supersedes "New sign-ups are off" (Nov 24, below). Rejected: the demo on his
     account only; named attendees as Google test users.
+  - Built Nov 30 (not deployed yet; the server part waits for Luis's "deploy"):
+    - **Settings** opens from the league pill's menu (below "Add a league") as a full page
+      over the tabs: one grouped list whose one row is Account (`SettingsView.swift`).
+    - **Account**, as r20b row 2 with the changes above: Google and the email
+      (read-only); your leagues with your team, and "+ Add a league"; the ESPN sign-in
+      ("Encrypted on our server · read-only", "Sign out of ESPN" behind a confirm; "ESPN
+      signed you out" and "Sign in" when ESPN ended it; "None kept" and "Sign in to
+      ESPN" after signing out); "Delete account…" behind a confirm, which calls the
+      server, forgets the session and this phone's saved weeks, and lands on the welcome.
+    - **ESPN signed you out** on This Week, under the league pill, as r20b 3B: shown
+      when the league's week hasn't been written for 75 minutes (the writer writes
+      hourly) and the server says ESPN no longer takes the kept sign-in, or none is kept
+      ("Not signed in to ESPN"). A public league keeps updating without one, so it never
+      shows the notice. "Sign in" opens ESPN's page; the server keeps the new sign-in
+      and writes at once each of your weeks that stopped. The drawn note "only the live
+      scores wait for the sign-in" isn't true here (the whole week stops updating), so
+      the note says the week is as of a time and updates again after you sign in.
+    - Server: `GET /v1/espn/status`, `DELETE /v1/espn/signin` (the row's trigger deletes
+      the Vault secret), and the stale-week write on `POST /v1/espn/signin`.
+    - **Proposed (Claude, Nov 30), not drawn:** an "Account and settings" link at the
+      foot of the first run's first step, for an account with no league yet. Without it
+      that account has no league pill and no way to reach deletion.
   - Built Nov 28–29 (`WelcomeView.swift`, `OnboardingView.swift`,
     `OnboardingModel.swift`): the welcome, then, for a signed-in account with no
     league, where you play, your ESPN league (paste a link or ID; it looks itself

@@ -63,6 +63,24 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ### Next, in order
 
+**Nov 30 update:** items 2–4 below are done. Luis's picks are in `DESIGN.md` (Leagues and
+access, Data rules) and `NOTES.md`. Built and committed but **not deployed**: Settings ›
+Account, the ESPN signed-out notice, `/v1/espn/status`, `DELETE /v1/espn/signin`, and the
+writer's no-fallback rule for other accounts. Still to do:
+- the deploy (on Luis's "deploy", no lock in the next 15 minutes);
+- then sign-ups on and the email provider off on Supabase (hosted settings: ask Luis
+  first), and Luis publishes Google's consent screen;
+- then item 1, item 5 and item 6.
+
+New opt-in UI tests:
+- `FR_UITEST_SETTINGS` (`SettingsUITests`, on the real account; it never opens the
+  delete alert);
+- `FR_UITEST_DELETE` with `FR_DELETE_TOKEN` (`AccountDeletionUITests`: a throwaway
+  `@film-room.invalid` user only; it checks the email before deleting).
+
+After any run that signs the simulator in as another user, `ops/sim/signin` restores the
+demo account.
+
 1. **Tue Dec 1, after 22:00 UTC:** check the writer run that grades week 12
    (`railway logs --service tick --lines 300`). Then check the Receipts tab on both
    leagues (switch with the league pill).

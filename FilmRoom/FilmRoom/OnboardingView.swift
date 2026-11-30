@@ -61,6 +61,9 @@ private struct PlatformStep: View {
                 SecondaryLink("Back", action: model.back)
             } else if model.cancellable {
                 SecondaryLink("Back to This Week", action: model.cancel)
+            } else {
+                // no league yet, so no league pill: Settings › Account from here (Proposed, Nov 30)
+                SecondaryLink("Account and settings", action: model.openSettings)
             }
         }
     }
@@ -213,7 +216,7 @@ private struct LeaguesStep: View {
     var body: some View {
         StepPage(
             strip: model.stripStep, eyebrow: "Team picked", title: "Your leagues",
-            sub: "Every league on one Film Room account, from any platform.", size: 40
+            sub: "Every league on one Film Room account, from any platform. Switch between them with the pill at the top of This Week.", size: 40
         ) {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(spacing: 0) {
@@ -297,7 +300,7 @@ private struct AlertsStep: View {
     var body: some View {
         StepPage(
             strip: model.stripStep, eyebrow: "Alerts", title: "Before it locks",
-            sub: "Film Room tells you when a call comes in and an hour before it locks. iOS asks next; change each kind in Settings."
+            sub: "Coming soon: an alert when a call comes in and an hour before it locks. Turn them on now and Film Room sends them once they’re live."
         ) {
             VStack(alignment: .leading, spacing: 0) {
                 SampleNotification()

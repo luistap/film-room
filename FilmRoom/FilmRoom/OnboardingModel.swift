@@ -47,12 +47,16 @@ final class OnboardingModel {
     /// Opened from the league pill on an account that already has a league: the first step
     /// offers the way back to This Week.
     let cancellable: Bool
+    /// Settings › Account, for an account with no league yet: the league pill isn't there,
+    /// and deleting the account has to be reachable (Proposed, Nov 30).
+    let openSettings: () -> Void
 
     init(server: LeagueServer, accountLeagues: @escaping () async throws -> [AccountLeague],
-         cancellable: Bool = false, done: @escaping () -> Void) {
+         cancellable: Bool = false, openSettings: @escaping () -> Void = {}, done: @escaping () -> Void) {
         self.server = server
         self.accountLeagues = accountLeagues
         self.cancellable = cancellable
+        self.openSettings = openSettings
         self.done = done
     }
 

@@ -19,8 +19,8 @@ public struct LiveConfig: Sendable {
     public let server: URL
 
     /// Film Room's project. A publishable key is meant to ship inside apps: on its own it
-    /// reads nothing (the app roles have no grants without a signed-in user's rows), and
-    /// new sign-ups are off.
+    /// reads nothing (the app roles have no grants without a signed-in user's rows). New
+    /// sign-ups are off until in-app deletion ships (then on, Google only: Nov 30, Luis).
     public static let filmRoom = LiveConfig(
         url: URL(string: "https://uhogtmazyxygnfccgrsv.supabase.co")!,
         publishableKey: "sb_publishable_Lo-AOaX5Z66Ou48tNod3Qg_RrBAWxdv",
@@ -71,6 +71,18 @@ public final class WeekSource: Sendable {
 
     /// Whether a session is stored (it may need a refresh, which the next read does).
     public var signedIn: Bool { auth.currentSession != nil }
+
+    /// Who is signed in, for Settings › Account: the email Google shared (read-only, Nov 25)
+    /// and whether the account signs in with Google.
+    public var account: (email: String?, google: Bool)? {
+        guard let user = auth.currentSession?.user else { return nil }
+        return (user.email, user.identities?.contains { $0.provider == "google" } ?? false)
+    }
+
+    /// Forgets the session on this phone only (after the server deleted the account).
+    public func forgetSession() async {
+        try? await auth.signOut(scope: .local)
+    }
 
     /// Takes over a session the Mac opened for the demo account (ops/sim/signin).
     public func adopt(refreshToken: String) async throws {

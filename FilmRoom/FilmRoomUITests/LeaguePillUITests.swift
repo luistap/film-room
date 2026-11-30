@@ -25,7 +25,7 @@ final class LeaguePillUITests: XCTestCase {
         shot("2-menu")
         let other = app.buttons.matching(NSPredicate(format: "NOT (label CONTAINS %@) AND label != %@", String(before.dropFirst("League: ".count)), "Add a league"))
             .matching(NSPredicate(format: "label != ''")).allElementsBoundByIndex
-            .first { $0.isHittable && !$0.label.hasPrefix("League:") && !["This Week", "Roster", "League", "Receipts", "Notifications"].contains($0.label) }
+            .first { $0.isHittable && !$0.label.hasPrefix("League:") && !["This Week", "Roster", "League", "Receipts", "Notifications", "Settings"].contains($0.label) }
         try XCTUnwrap(other, "no other league in the menu").tap()
         let switched = NSPredicate(format: "label != %@", before)
         expectation(for: switched, evaluatedWith: pill)

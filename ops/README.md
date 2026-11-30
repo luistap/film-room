@@ -97,8 +97,11 @@ Railway project `film-room`, service `tick`. Luis's other Railway project,
   exit, then becomes the worker. Service settings: start command `sh /app/railway-start`
   (through `railway api`, like the others), variable `PORT=8080`, a Railway domain on
   port 8080. Routes:
-  `GET /healthz`; `POST /v1/leagues/preview`, `POST /v1/leagues`, `DELETE /v1/account`
-  (each needs the user's Supabase access token). It logs one line per save or deletion
+  `GET /healthz`; `POST /v1/leagues/preview`, `POST /v1/leagues`, `DELETE /v1/account`;
+  ESPN sign-in (Nov 29) `POST /v1/espn/signin`, `GET` and `POST /v1/espn/leagues`; and
+  since Nov 30 (committed, not yet deployed) `GET /v1/espn/status` and `DELETE
+  /v1/espn/signin` (Sign out of ESPN). A sign-in also writes at once the user's weeks not
+  written in 75 minutes. Every route but `/healthz` needs the user's Supabase access token. It logs one line per save or deletion
   (our league row's id, never ESPN's league ID). The first week's write and the
   worker's writer runs take turns on `/data/writer.lock`.
 - **Cost:** the idle loop is one `sh` and one `sleep`. Check the usage page after
