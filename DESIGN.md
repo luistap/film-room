@@ -542,6 +542,29 @@ Facts and sources behind these choices are in `docs/research.md`.
     the first run's steps with a way back to This Week, and shows the league
     added. `LeaguePillUITests` switches his two leagues. r20b rows 2–3 (Settings ›
     Account, the trouble states) stay open.
+  - **Decided (Nov 30, Luis): r20b row 2 and row 3B as drawn**, adapted to what is
+    built: the Google account in place of Apple's, the kept sign-in's "Remove" reads
+    "Sign out of ESPN", and 3A (a pasted link is private) and 3C (a Sleeper username
+    with no league) are dropped, since there is no link step and no Sleeper. Settings
+    opens from the league pill's menu, under your leagues (round 14 row 11 A). Rejected:
+    a button with your team's logo at the top right (row 11 B); redrawing first.
+  - **Decided (Nov 30, Luis): the onboarding copy as built** (the "Proposed with it"
+    list below, as it stands after the Nov 29 sign-in change): Google only on the
+    welcome and "your ESPN league"; Sleeper and Yahoo dimmed with a SOON tag; "ESPN
+    now; Sleeper and Yahoo soon"; Your leagues says when the week is ready. Plus r20's
+    pill line comes back on Your leagues ("Switch between them with the pill at the top
+    of This Week"), true since the pill was built Nov 29. The link-era items are moot.
+  - **Decided (Nov 30, Luis): the alerts step says alerts are coming**, until APNs
+    works (it needs the Apple Developer Program). The step and the four-frame strip
+    stay; the line no longer promises an alert that won't come, and the button still
+    asks iOS. Rejected: skipping the step; keeping the copy.
+  - **Decided (Nov 30, Luis): demo attendees can sign up, anyone with Google.**
+    Supabase sign-ups on and its email provider off (hosted settings), and Luis
+    publishes Google's consent screen (openid, email and profile). Order: Settings ›
+    Account with in-app deletion is built and deployed first, with the writer change in
+    Data rules (Nov 30), then the two Supabase settings and the database checks.
+    Supersedes "New sign-ups are off" (Nov 24, below). Rejected: the demo on his
+    account only; named attendees as Google test users.
   - Built Nov 28–29 (`WelcomeView.swift`, `OnboardingView.swift`,
     `OnboardingModel.swift`): the welcome, then, for a signed-in account with no
     league, where you play, your ESPN league (paste a link or ID; it looks itself
@@ -564,6 +587,8 @@ Facts and sources behind these choices are in `docs/research.md`.
     (`ops/sim/signin`): it opens a session with the server key and hands the
     refresh token to a debug build, which keeps its own session in the keychain.
     New sign-ups are off on the hosted project until Apple and Google sign-in.
+    (Superseded Nov 30: sign-ups open to anyone with Google once in-app deletion
+    ships; above.)
   - Built Nov 24 (`FilmRoomLive`, `WeekModel.swift`): the app opens on its saved
     copy of the last read, then reads its newest `week_payloads` row on launch,
     on returning to the foreground and every five minutes. When the screen
@@ -950,6 +975,17 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     lines come from The Odds API's snapshots (its terms allow storage and
     in-app display). **Proposed:** refit the open-to-close map for the Odds
     API's first daily snapshot, since that "open" isn't bet365's.
+  - **Decided (Nov 30, Luis): other accounts get no opening-line fallback.** Two
+    things in the live writer were fit on this file: the open-to-close map
+    (`writer/rule.py`, `OPEN_IMPLIED` and `OPEN_SPREAD`) and the frozen rule's
+    opening-line fallback weights. The fallback nudges a player whose own game line
+    isn't public when his pair locks; in week 12 it touched 1 of Luis's 17 calls
+    across both leagues. Only Luis's account uses it. For every other account the
+    fallback adds 0, as the rule does when no line is known, and that account's
+    provenance says so, so no call served to another person is computed from the file.
+    Rejected: reading coefficients fit on the file as outside its terms; keeping
+    sign-ups off until a refit on The Odds API's snapshots (they start mid-November,
+    too little before Dec 5).
 - **Noted (Nov 20).** Sleeper's API is for non-commercial use: fine for a
   free TestFlight; revisit before charging or showing ads.
 

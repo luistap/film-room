@@ -390,6 +390,17 @@ ESPN login per user in Vault (he OK'd the database change). `DESIGN.md` Leagues 
 access. Deployed with his OK; he signed in to ESPN and added his second league (it works).
 Nov 29 (Luis): several leagues are one at a time, the league pill switches (r20b row 1 A);
 built that night.
+Nov 30 (Luis), the demo-readiness picks (`DESIGN.md` Leagues and access, Data rules):
+- the alerts step stays and says alerts are coming (no alert is sent before APNs);
+- the onboarding copy as built is approved, with r20's pill line back on Your leagues;
+- r20b row 2 (Settings › Account) and 3B (ESPN signed you out) as drawn, with Google
+  for Apple and "Sign out of ESPN"; 3A and 3C dropped; Settings opens from the league
+  pill's menu (round 14 row 11 A);
+- demo attendees can sign up, anyone with Google. First in-app deletion ships, then
+  sign-ups go on with the email provider off (hosted Supabase settings), and Luis
+  publishes Google's consent screen;
+- other accounts get no opening-line fallback, the one part of the live rule fit on
+  AusSportsBetting's personal-use file (Nov 20 rule; 1 of his 17 week 12 calls used it).
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
