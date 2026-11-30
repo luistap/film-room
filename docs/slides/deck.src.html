@@ -163,7 +163,7 @@ code, .code { font-family: var(--mono); font-size: 0.82em; color: var(--ink); ba
     </div>
   </div>
   <div class="who"><b>Luis Tapia</b> · UT EID lmt2897 · github.com/luistap/film-room (private) · commit <b>__COMMIT__</b><br>
-    <span class="muted">Setup and the check: README.md (ops/check) · scope change: SCOPE.md · the 56–57%: docs/research.md</span></div>
+    <span class="muted">README.md: ops/check (the tests) · ops/demo (the core workflow, offline, on a scrubbed week 11 replay) · scope change: SCOPE.md · the 56–57%: docs/research.md</span></div>
 </section>
 
 <!-- ============================ 2 · What I contributed ============================ -->
@@ -311,7 +311,7 @@ code, .code { font-family: var(--mono); font-size: 0.82em; color: var(--ink); ba
       <h2>What our checks don't establish</h2>
       <ul>
         <li><b>Live accuracy.</b> The PASS is a backtest on archived data; by Dec 6 only week 12 will be graded live.</li>
-        <li><b>A rerun from the repo.</b> The backtest reads gitignored <code>data/</code>, including AusSportsBetting's opening lines, which are personal use only. The repo holds the code, the frozen rule and the logged result.</li>
+        <li><b>A rerun of the backtest from the repo.</b> It reads gitignored <code>data/</code>, including AusSportsBetting's personal-use opening lines; the repo holds the code, the frozen rule and the logged result. (The week's calls do rerun offline: <code>ops/demo</code>.)</li>
         <li><b>Trade counts.</b> The map rebuilds trades from rosters: <b>44</b> vs ESPN's counter of <b>50</b>. Two trades between the same teams in one week merge.</li>
       </ul>
     </div>
