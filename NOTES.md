@@ -184,7 +184,8 @@ Built Nov 30 (v1): `docs/slides/film-room-slides.pdf` (6 slides), from `deck.src
 `python3 docs/slides/build.py`. It describes `4649486`; the local tag `start` = `59ce1b0` (not
 pushed). Before the 3 pm PDF:
 - Luis reads every claim;
-- the README (slide 1 leaves it out until it exists);
+- ~~the README~~ done Nov 30: `README.md` and `ops/check`, which passes from a fresh clone (225 + 1 skipped,
+  Swift 16 + 28, Decision 1's numbers);
 - a regression test for the bug (slide 5's check is the reproduction script for now);
 - the push (commits and the `start` tag, when Luis asks).
 After Tue 4 pm CT: rebuild with week 12's grades and resubmit (by Dec 6).
