@@ -166,6 +166,14 @@ From the guide, for the repository:
 - Recorded responses for paid APIs; no credentials in the repository.
 - A local fixture or replay for external services, run live.
 
+Luis's picks (Nov 30):
+- **Decision 1:** proving the calls beat ESPN. The rule and its bar were frozen before
+  the held-out run, judged on points gained per disagreement (`edf2957`, `13de11c`).
+- **Deck:** our own, built in the repo (`docs/slides/`) in Film Room's look, exported to
+  PDF with Chrome. Not a fill-in of the Google Slides template.
+- Still open: Decision 2 (he leans toward calls freezing at their lock) and the debugging
+  story (he leans toward "same seed, different answers", `75aab11` → `c3433cb`).
+
 Found Nov 30, against these rules (not fixed yet):
 - There is no top-level README.
 - `contract/fixtures/week11-sat.json` and the app's bundled sample carry league members'
