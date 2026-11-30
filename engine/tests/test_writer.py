@@ -94,6 +94,29 @@ def test_line_readings_own_lock_and_open() -> None:
     assert r["implied_open"].at == datetime(2026, 11, 24, 15, tzinfo=UTC)
     later = lines.readings(g, "DAL", lock, now=T0)
     assert later["implied"].value == 20.25 and later["spread"].value == -4.5
+    # Nov 30: accounts other than Luis's get no opening line (AusSportsBetting's map)
+    theirs = lines.readings(g, "PHI", lock, now=datetime(2026, 11, 26, tzinfo=UTC), opening=False)
+    assert theirs["implied"] == r["implied"]
+    assert not {"implied_open", "spread_open", "opp_implied_open"} & theirs.keys()
+
+
+def test_opening_line_only_for_the_demo_account() -> None:
+    signin = (REPO_ROOT / "ops" / "sim" / "signin").read_text()
+    demo = next(ln.split("=", 1)[1] for ln in signin.splitlines() if ln.startswith("DEMO_USER="))
+    assert {demo} == rule.OPENING_LINE_USERS and rule.opening_line_for(demo)
+    assert not rule.opening_line_for("00000000-0000-0000-0000-000000000000")
+
+
+def test_no_opening_line_says_his_line_counts_later() -> None:
+    """Without the opening line, a QB whose game locks after the pair's lock counts no line
+    yet, and the call says so instead of showing a number."""
+    late = game("g2", T0 + timedelta(hours=3))
+    a = Side("1", player("1", "QB", 18.0, slot="QB"), game(),
+             {"implied": Reading(24.0, T0 - timedelta(hours=1))})  # fmt: skip
+    b = Side("2", player("2", "QB", 17.5, game="g2"), late, {})
+    c = calls.start_sit(12, "QB", a, b)
+    reason = next(s["reason"] for s in c["signals"] if "expected to score" in s["reason"])
+    assert "P2: no line counted yet (his game locks later)" in reason
 
 
 def test_week_starts_tuesday_midnight_central() -> None:

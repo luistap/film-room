@@ -133,7 +133,10 @@ def _signal_reason(f: str, a: Side, b: Side, na: tuple, nb: tuple, lock: datetim
             key = "implied" if f == "implied" else "opp_implied"
             v = _team_line(s, key) if n[1] == "own" else _team_line(s, f"{key}_open")
             if v is None:
-                parts.append(f"{s.player['short_name']}: no line yet")
+                # no opening snapshot yet, or none for this account (Nov 30): his own line
+                # counts at his own lock
+                later = " (his game locks later)" if n[1] == "none" and s.lock > lock else ""
+                parts.append(f"{s.player['short_name']}: no line counted yet{later}")
                 continue
             whose = s.player["nfl_team"] if f == "implied" else "their opponent"
             note = " (opening line; his game locks later)" if n[1] == "fallback" else ""

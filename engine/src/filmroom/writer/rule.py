@@ -50,6 +50,16 @@ FP_ALLOWANCE = timedelta(hours=1)  # fp_sunday.ALLOWANCE
 OPEN_IMPLIED = (0.2788057223157594, 0.9806269188306102)
 OPEN_SPREAD = (0.0, 1.00661980146062)
 
+# Who gets the opening-line fallback (Nov 30, Luis; DESIGN.md Data rules). The map above and
+# the frozen rule's fallback weights were fit on AusSportsBetting's personal-use file, so
+# only Luis's own account (the demo account, ops/sim/signin) is served calls made with
+# them. For every other account the fallback adds 0, as it does when no line is known.
+OPENING_LINE_USERS = frozenset({"716fc682-78b5-4132-b9cc-548b601084f1"})
+
+
+def opening_line_for(user_id: str) -> bool:
+    return user_id in OPENING_LINE_USERS
+
 
 class RuleError(RuntimeError):
     """The frozen rule file is missing or was edited."""
@@ -123,5 +133,6 @@ __all__ = [
     "frozen",
     "inputs",
     "nudge",
+    "opening_line_for",
     "weight",
 ]

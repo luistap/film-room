@@ -82,12 +82,13 @@ def team_side(line: dict[str, Any], game: dict[str, Any], team: str) -> dict[str
 
 
 def readings(
-    game: dict[str, Any], team: str, own_lock: datetime, now: datetime
+    game: dict[str, Any], team: str, own_lock: datetime, now: datetime, *, opening: bool = True
 ) -> dict[str, Reading]:
     """The rule's line inputs for a player of ``team``: the line as of his own lock (the
     newest snapshot at or before it, or before now if earlier), public at that lock; and
     the opening line (the week's first snapshot) as the close it predicts, public when it
-    was taken."""
+    was taken. ``opening=False`` leaves the opening line out (accounts other than Luis's,
+    Nov 30: its map was fit on AusSportsBetting's personal-use file)."""
     hist = game["line_history"]
     cut = min(now, own_lock)
     before = [ln for ln in hist if _at(ln) <= cut]
@@ -95,7 +96,7 @@ def readings(
     if before:
         side = team_side(before[-1], game, team)
         out.update({k: Reading(v, own_lock) for k, v in side.items()})
-    if hist:
+    if hist and opening:
         first = hist[0]
         side = team_side(first, game, team)
         t = _at(first)

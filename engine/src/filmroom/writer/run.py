@@ -272,6 +272,7 @@ def build_for(
     logos: Logos | None = None,
     map_data: dict[str, Any] | None = None,
     receipts_past: dict[str, Any] | None = None,
+    opening_line: bool = True,
 ) -> dict[str, Any]:
     lg = league.parse(body, sh.season, sh.week)
     sh.warnings.extend(lg.warnings)
@@ -293,6 +294,7 @@ def build_for(
             matchup=sh.matchup,
             receipts=receipts_past,
             fp=sh.fp,
+            opening_line=opening_line,
         )
     )
 
@@ -542,7 +544,7 @@ def write_member(sb: Supabase, st: dict[str, RawStore], sh: Shared, m: Member,
         st["espn"], st["espn_defaults"], m.external_id, body, sh, m.league_id, m.team_id
     )
     rc = receipts_or_none(st, m.external_id, m.league_id, m.team_id, sh)
-    p = build_for(sh, body, m.team_id, prior, logos, md, rc)
+    p = build_for(sh, body, m.team_id, prior, logos, md, rc, rule.opening_line_for(m.user_id))
     bad = payload.problems(p)
     tag = _tag(m)
     if bad:

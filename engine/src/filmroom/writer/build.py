@@ -72,6 +72,8 @@ class Inputs:
     league_map: dict[str, Any] | None = None  # run.map_inputs (with its "_counts")
     matchup: dict[str, Any] | None = None  # run.matchup_inputs: tables, out, reliability, gsis
     receipts: dict[str, Any] | None = None  # run.receipt_inputs: first_live, items, left_out
+    # the opening-line fallback: Luis's account only (rule.opening_line_for, Nov 30)
+    opening_line: bool = True
 
 
 def _week_games(inp: Inputs) -> list[dict[str, Any]]:
@@ -187,7 +189,9 @@ def build(inp: Inputs) -> dict[str, Any]:
         g = games[p["game"]]
         kick = calls_.parse_z(g["kickoff"])
         own_lock = kick - timedelta(hours=1)
-        r: dict[str, Reading] = dict(lines.readings(g, p["nfl_team"], own_lock, inp.now))
+        r: dict[str, Reading] = dict(
+            lines.readings(g, p["nfl_team"], own_lock, inp.now, opening=inp.opening_line)
+        )
         r["q_tag"] = Reading(1.0 if p["status"] == "questionable" else 0.0, kick - Q_TAG_LEAD)
         # indoors the backtest read 0; a retractable roof not yet announced stays unknown
         if g["roof"] in ("dome", "closed"):
@@ -347,8 +351,13 @@ def provenance(inp: Inputs, late: list[str]) -> list[dict[str, str]]:
             "kind": "real",
             "text": "The frozen rule (candidate-fp-open, Nov 23), read at each call's lock with "
             "what is known now. Health uses ESPN's current tag until the final report; "
-            "the opening line is our first snapshot of the week, mapped with the "
-            "2018-2021 open-to-close fit.",
+            + (
+                "the opening line is our first snapshot of the week, mapped with the "
+                "2018-2021 open-to-close fit."
+                if inp.opening_line
+                else "the opening line isn't used for this account, so a player whose game "
+                "locks after the call's lock counts no line until his own lock."
+            ),
         },
     ]
     if inp.weather.get("pulled_at"):
