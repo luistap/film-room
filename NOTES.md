@@ -171,8 +171,14 @@ Luis's picks (Nov 30):
   the held-out run, judged on points gained per disagreement (`edf2957`, `13de11c`).
 - **Deck:** our own, built in the repo (`docs/slides/`) in Film Room's look, exported to
   PDF with Chrome. Not a fill-in of the Google Slides template.
-- Still open: Decision 2 (he leans toward calls freezing at their lock) and the debugging
-  story (he leans toward "same seed, different answers", `75aab11` → `c3433cb`).
+- **Decision 2:** a call freezes at its lock and is graded on ESPN's Tuesday box score
+  (Receipts; `8b40f9b`). Week 12's first grades land Tue 4 pm CT, after the 3 pm
+  deadline, so the first PDF shows them pending and a resubmission adds them.
+- **Debugging story:** "same seed, different answers". The old points bootstrap
+  (`75aab11`) didn't sort its weeks; the fix sorts them (`c3433cb`, Nov 17, before the
+  Nov 23 freeze and confirm). Reproduced Nov 30 on made-up data: with the same seed, the
+  old code's lower bound changed every run (+0.632 to +0.640) and the fixed one didn't
+  (+0.6362). A regression test will pin it. Luis wants it explained plainly on the slide.
 
 Found Nov 30, against these rules (not fixed yet):
 - There is no top-level README.
