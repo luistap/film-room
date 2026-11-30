@@ -4,7 +4,7 @@ import Foundation
 // The add-a-league endpoint on Railway (engine/src/filmroom/web.py): sign in to ESPN (Nov 29,
 // Luis: the only way to add an ESPN league), list the fan's ESPN leagues, add one (the server
 // writes its first week at once), delete the account. Every call carries the signed-in user's
-// Supabase access token.
+// Supabase access token. Settings › Account (Nov 30): the ESPN status and signing out of ESPN.
 
 /// A fantasy team as ESPN lists it.
 public struct LeagueTeam: Decodable, Sendable, Equatable, Identifiable {
@@ -55,6 +55,22 @@ public struct SavedLeague: Decodable, Sendable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case league, teamID = "team_id", season, week
+    }
+}
+
+/// Whether Film Room keeps an ESPN sign-in for you, and whether ESPN still takes it
+/// (Settings › Account and the signed-out notice, Nov 30).
+public struct ESPNStatus: Decodable, Sendable, Equatable {
+    public let kept: Bool
+    public let signedIn: Bool
+
+    public init(kept: Bool, signedIn: Bool) {
+        self.kept = kept
+        self.signedIn = signedIn
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case kept, signedIn = "signed_in"
     }
 }
 
@@ -135,7 +151,21 @@ public struct LeagueServer: Sendable {
         let _: Deleted = try await call("DELETE", "v1/account", body: nil)
     }
 
+    /// Whether an ESPN sign-in is kept and ESPN still takes it.
+    public func espnStatus() async throws -> ESPNStatus {
+        try await call("GET", "v1/espn/status", body: nil)
+    }
+
+    /// Sign out of ESPN: the server deletes the kept sign-in. Leagues ESPN keeps private stop
+    /// updating until the next sign-in.
+    public func signOutOfESPN() async throws {
+        let _: SignedOut = try await call("DELETE", "v1/espn/signin", body: nil)
+    }
+
     private struct Deleted: Decodable { let deleted: Bool }
+    private struct SignedOut: Decodable { let signedOut: Bool
+        enum CodingKeys: String, CodingKey { case signedOut = "signed_out" }
+    }
     private struct LeagueList: Decodable { let leagues: [ESPNLeague] }
     private struct RefusalBody: Decodable { let error: String; let message: String }
 

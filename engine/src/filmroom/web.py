@@ -19,6 +19,15 @@ Signing in to ESPN (Nov 29, Luis: the app adds ESPN leagues this way only, no li
 - ``POST /v1/espn/leagues`` ``{"league_id": "…"}``: adds one of them with the team the fan
   owns there, then writes the first week, as ``POST /v1/leagues`` does.
 
+Settings › Account and the signed-out state (Nov 30, Luis: r20b rows 2 and 3B):
+- ``GET /v1/espn/status``: whether an ESPN sign-in is kept and whether ESPN still takes it
+  (``{"kept": bool, "signed_in": bool}``).
+- ``DELETE /v1/espn/signin``: Sign out of ESPN. The kept sign-in and its Vault secret go;
+  leagues ESPN keeps private stop updating until the next sign-in.
+- A sign-in (``POST /v1/espn/signin``) also writes at once each of the user's weeks that
+  stopped updating (no row newer than ``STALE``), so the signed-out notice clears now rather
+  than at the next hourly run.
+
 The link routes above read public leagues only. ESPN league IDs and cookies never reach a log
 line or an error message.
 """
@@ -32,6 +41,7 @@ import time
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
@@ -51,6 +61,7 @@ from filmroom.writer.supabase import Member, Supabase, SupabaseError
 BODY_MAX = 4096  # bytes
 LINK_MAX = 500
 ESPN_ID = re.compile(r"^\d{1,12}$")
+STALE = timedelta(minutes=75)  # the writer writes every hour; a row older stopped updating
 
 MESSAGES = {
     "signed_out": "Sign in again.",
@@ -129,6 +140,8 @@ class Deps:
     previews: Limiter = field(default_factory=lambda: Limiter(30, 600))
     saves: Limiter = field(default_factory=lambda: Limiter(10, 600))
     signins: Limiter = field(default_factory=lambda: Limiter(10, 600))
+    statuses: Limiter = field(default_factory=lambda: Limiter(60, 600))
+    now: Callable[[], datetime] = field(default=utc_now)
 
 
 def espn_preview(
@@ -324,7 +337,64 @@ def create_app(deps: Deps | None = None) -> Starlette:
         except Refusal as r:
             return fail(r)
         deps.log(f"{iso_z(utc_now())} web: ESPN sign-in kept; {len(leagues)} football leagues")
-        return JSONResponse({"leagues": leagues})
+        rewritten = await rewrite_stale(user)
+        return JSONResponse({"leagues": leagues, "rewritten": rewritten})
+
+    async def rewrite_stale(user: str) -> int:
+        """Writes each of the user's weeks that stopped updating (a private league read
+        while ESPN had them signed out). Returns how many were written."""
+        try:
+            ms = await run_in_threadpool(deps.supabase.members_of, user, deps.season())
+            last = await run_in_threadpool(deps.supabase.last_written, user)
+        except SupabaseError:
+            return 0  # the hourly writer catches up
+        cut = deps.now() - STALE
+        n = 0
+        for m in ms:
+            if m.league_id in last and last[m.league_id] > cut:
+                continue
+            try:
+                fw = await run_in_threadpool(deps.first_week, deps.supabase, m)
+            except Exception as e:  # noqa: BLE001 (the sign-in is kept; the hourly writer retries)
+                deps.log(
+                    f"{iso_z(utc_now())} web: league {m.league_id[:8]} not rewritten after "
+                    f"an ESPN sign-in ({type(e).__name__})"
+                )
+                continue
+            n += fw.written
+            deps.log(f"{iso_z(utc_now())} web: rewritten after an ESPN sign-in; {fw.line}")
+        return n
+
+    async def espn_status(request: Request) -> Response:
+        try:
+            user = await user_of(request)
+            if not deps.statuses.allow(user):
+                raise Refusal(429, "slow_down")
+            try:
+                login = await run_in_threadpool(deps.supabase.espn_login, user)
+            except SupabaseError:
+                raise Refusal(503, "server") from None
+            if not login:
+                return JSONResponse({"kept": False, "signed_in": False})
+            try:
+                prof = await run_in_threadpool(deps.fan_profile, login["SWID"], login["espn_s2"])
+            except fans.FanError:
+                raise Refusal(502, "espn_down") from None
+        except Refusal as r:
+            return fail(r)
+        return JSONResponse({"kept": True, "signed_in": fans.signed_in(prof, login["SWID"])})
+
+    async def espn_signout(request: Request) -> Response:
+        try:
+            user = await user_of(request)
+            try:
+                await run_in_threadpool(deps.supabase.delete_espn_login, user)
+            except SupabaseError:
+                raise Refusal(503, "server") from None
+        except Refusal as r:
+            return fail(r)
+        deps.log(f"{iso_z(utc_now())} web: ESPN sign-in deleted")
+        return JSONResponse({"signed_out": True})
 
     async def espn_leagues(request: Request) -> Response:
         try:
@@ -386,6 +456,8 @@ def create_app(deps: Deps | None = None) -> Starlette:
             Route("/v1/leagues", save, methods=["POST"]),
             Route("/v1/account", delete_account, methods=["DELETE"]),
             Route("/v1/espn/signin", espn_signin, methods=["POST"]),
+            Route("/v1/espn/signin", espn_signout, methods=["DELETE"]),
+            Route("/v1/espn/status", espn_status, methods=["GET"]),
             Route("/v1/espn/leagues", espn_leagues, methods=["GET"]),
             Route("/v1/espn/leagues", espn_add, methods=["POST"]),
         ]

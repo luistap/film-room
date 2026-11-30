@@ -84,3 +84,24 @@ private let leaguesJSON = Data("""
     let got = try JSONDecoder().decode([AccountLeague].self, from: rows)
     #expect(got.first?.name == "LA Crib Cup v4" && got.first?.platform == "espn" && got.first?.teamID == "1")
 }
+
+@Test func theESPNStatusIsAGetAndSigningOutADelete() async throws {
+    let wire = Wire()
+    wire.body = Data(#"{"kept":true,"signed_in":false}"#.utf8)
+    let status = try await wire.server().espnStatus()
+    #expect(status == ESPNStatus(kept: true, signedIn: false))
+    #expect(wire.sent.last?.httpMethod == "GET" && wire.sent.last?.url?.path() == "/v1/espn/status")
+    wire.body = Data(#"{"signed_out":true}"#.utf8)
+    try await wire.server().signOutOfESPN()
+    #expect(wire.sent.last?.httpMethod == "DELETE" && wire.sent.last?.url?.path() == "/v1/espn/signin")
+    #expect(wire.sent.last?.httpBody == nil)
+}
+
+@Test func aSignInThatRewroteWeeksStillReadsTheLeagues() async throws {
+    let wire = Wire()
+    var body = String(decoding: leaguesJSON, as: UTF8.self)
+    body.removeLast() // the closing "}": add the count the server sends since Nov 30
+    wire.body = Data((body + #","rewritten":1}"#).utf8)
+    let got = try await wire.server().signInToESPN(swid: "{AAAA}", espnS2: "s2value")
+    #expect(got.count == 2)
+}

@@ -65,16 +65,18 @@ class Supabase:
 
     # ---------- what the writer reads and writes ----------
 
-    def members(self, season: int, platform: str = "espn") -> list[Member]:
-        rows = self._call(
-            "GET",
-            "/rest/v1/league_members",
-            params={
-                "select": "league_id,user_id,team_id,leagues!inner(platform,external_id,season)",
-                "leagues.season": f"eq.{season}",
-                "leagues.platform": f"eq.{platform}",
-            },
-        )
+    def members(
+        self, season: int, platform: str = "espn", user_id: str | None = None
+    ) -> list[Member]:
+        """Every member with a team in this season's leagues (or one user's memberships)."""
+        params = {
+            "select": "league_id,user_id,team_id,leagues!inner(platform,external_id,season)",
+            "leagues.season": f"eq.{season}",
+            "leagues.platform": f"eq.{platform}",
+        }
+        if user_id is not None:
+            params["user_id"] = f"eq.{user_id}"
+        rows = self._call("GET", "/rest/v1/league_members", params=params)
         return [
             Member(
                 r["league_id"],
@@ -87,6 +89,9 @@ class Supabase:
             for r in rows
             if r["team_id"] is not None
         ]
+
+    def members_of(self, user_id: str, season: int, platform: str = "espn") -> list[Member]:
+        return self.members(season, platform, user_id)
 
     def upsert_week(self, m: Member, season: int, week: int, payload: dict[str, Any]) -> None:
         row = {
@@ -114,6 +119,20 @@ class Supabase:
             },  # fmt: skip
         )
         return rows[0] if rows else None
+
+    def last_written(self, user_id: str) -> dict[str, datetime]:
+        """When each of the user's leagues last had a week row written (leagues.id -> time)."""
+        rows = self._call(
+            "GET",
+            "/rest/v1/week_payloads",
+            params={"select": "league_id,updated_at", "user_id": f"eq.{user_id}"},
+        )
+        out: dict[str, datetime] = {}
+        for r in rows:
+            t = datetime.fromisoformat(r["updated_at"].replace("Z", "+00:00"))
+            if r["league_id"] not in out or t > out[r["league_id"]]:
+                out[r["league_id"]] = t
+        return out
 
     # ---------- storage (the logos bucket) ----------
 
@@ -248,6 +267,10 @@ class Supabase:
             return None
         login = json.loads(raw)
         return {"SWID": login["SWID"], "espn_s2": login["espn_s2"]}
+
+    def delete_espn_login(self, user_id: str) -> None:
+        """Sign out of ESPN (Nov 30): the row goes, and its trigger deletes the Vault secret."""
+        self._call("DELETE", "/rest/v1/espn_logins", params={"user_id": f"eq.{user_id}"})
 
     # ---------- the demo account's sign-in (Luis, Nov 24) ----------
 
