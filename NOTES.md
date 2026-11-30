@@ -101,6 +101,74 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
   inputs, choose the bar before running, report per class (here: per position
   and per signal).
 
+### The final writeup: a slide deck (Luis, Nov 30)
+
+Sources:
+- the Canvas instructions Luis pasted Nov 30;
+- the template: Luis's copy is a Google Slides deck, downloaded as
+  `~/Downloads/Copy of Final project writeup template.pdf`; it already has the title
+  Film Room;
+- the updated guide, `~/Downloads/948_final_project_guide-slides (2).pdf` (18 pages,
+  Nov 30; it replaces the 19-page copy cited above).
+
+What the deck is:
+- The writeup is the slide deck, submitted as one PDF. There is no other report.
+- It is due with the demo and code (no late window). The PDF can be resubmitted until
+  Canvas's edit close; the last PDF and the default branch at that date are graded.
+- It also supports the live demo (about 20 minutes; slides in any order). Visual
+  polish, line counts and token counts aren't scored.
+
+The template's six slides (combine or add when clearer; our own layout is allowed):
+1. **What you built:** who it is for, why Luis wanted it, and what the demo shows. Title,
+   names and UT EIDs, repository URL, and the commit the slides describe.
+2. **What you contributed:**
+   - starting code and libraries, with versions or commits, and the tagged start commit
+     (code written before the project counts as starting code);
+   - what was reused vs. added or changed, with the diff from that tag;
+   - the major components;
+   - roles, including agent help and what was checked;
+   - why it matters: a case the starting point gets wrong or can't do, and a check that
+     fails there and passes on this version.
+3. **Decision 1** and 4. **Decision 2**, each a design or evaluation choice (a list of
+   tests that ran isn't a decision):
+   - the choice and the alternative;
+   - what changed and what the agent was asked, linked to the commit;
+   - the check (input, command, actual result);
+   - the response (kept, revised, cut).
+5. **Debugging story:** a real symptom, how the cause was narrowed down (and what was
+   ruled out), the fix commit, and the check. An unresolved bug counts if it says what
+   is known, what is suspected and the next check. It may share a slide with a decision.
+6. **What remains:** a specific case it can't handle, what the checks don't establish,
+   and the next test or change.
+
+Evidence rules:
+- Important claims and results go on the slides, not only in speaker notes. Use short
+  text, figures or real output, linked to the repository.
+- Every file a slide links to or cites must be committed at the commit the slides
+  describe, including the script behind each number and the log shown. For a large
+  generated file, commit its generator plus the exact command and seed. Before
+  submitting, run `git ls-files --error-unmatch PATH` on each cited path (a gitignored
+  `data/` file fails it).
+- Setup and demo or check commands live in the README, not the slides.
+
+From the guide, for the repository:
+- Use our own GitHub repository; a private one needs the instructor and TA given access.
+- Tag the start commit, and link the diff from it.
+- Commit often.
+- Fixtures must be synthetic or scrubbed, never real personal data.
+- The README has setup and one demo or check command that work from a fresh clone, plus
+  the scope change.
+- Tests have expected values from an outside source; a planted bug must make one fail.
+- Recorded responses for paid APIs; no credentials in the repository.
+- A local fixture or replay for external services, run live.
+
+Found Nov 30, against these rules (not fixed yet):
+- There is no top-level README.
+- `contract/fixtures/week11-sat.json` and the app's bundled sample carry league members'
+  real names (`manager`).
+- The backtest numbers are computed from gitignored `data/`, including AusSportsBetting's
+  personal-use file, which can't be committed.
+
 ## Data history
 
 Checked Nov 9; details in `docs/research.md`. Game lines
