@@ -105,6 +105,27 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
   inputs, choose the bar before running, report per class (here: per position
   and per signal).
 
+### The demo and code item (Luis pasted the Canvas text, Nov 30)
+
+- **Submit:** only the repository URL, due with the slide PDF. No commit ID and no freeze.
+  **Graded:** the default branch on GitHub at the edit close (Dec 6), the last slide PDF and
+  the live demo. Work pushed to `main` until then counts; so does anything left broken there.
+- The private repo needs the instructor and TA added before the URL goes in.
+- **The demo:** one slot of about 20 minutes, booked on the sign-up sheet with Luis's full name;
+  the instructor and TA both attend. Be ready to:
+  - run the core workflow from known data and show its result;
+  - show a test that could catch a wrong result, and where its expected value comes from;
+  - explain the two decisions, the debugging story, the contributions, the components, and
+    one case Film Room can't handle.
+  Rehearse from a clean start. Staff may ask for an extra result, to be added before the edit
+  close.
+- **External services:** provide local fixture data, a mock or a replay, so staff can run the
+  core workflow without private credentials, paid services or production data.
+- The README keeps the setup and demo/check commands, required versions and configuration.
+  The tests, inputs and results cited stay with the code.
+- Checked Nov 30: no course homework material anywhere in the history (the only mention is the
+  rule above, in this file).
+
 ### The final writeup: a slide deck (Luis, Nov 30)
 
 Sources:
