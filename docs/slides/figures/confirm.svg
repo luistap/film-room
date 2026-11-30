@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" role="img" aria-label="Points gained per disagreement with ESPN, with 95% intervals: tuning seasons +0.88, held-out run +0.74; both above 0.">
+<line x1="325.0" y1="40" x2="325.0" y2="250" stroke="#2a2a2e" stroke-width="1"/>
+<text x="325.0" y="278" text-anchor="middle" class="tick">+0.0</text>
+<line x1="475.0" y1="40" x2="475.0" y2="250" stroke="#2a2a2e" stroke-width="1"/>
+<text x="475.0" y="278" text-anchor="middle" class="tick">+0.4</text>
+<line x1="625.0" y1="40" x2="625.0" y2="250" stroke="#2a2a2e" stroke-width="1"/>
+<text x="625.0" y="278" text-anchor="middle" class="tick">+0.8</text>
+<line x1="775.0" y1="40" x2="775.0" y2="250" stroke="#2a2a2e" stroke-width="1"/>
+<text x="775.0" y="278" text-anchor="middle" class="tick">+1.2</text>
+<line x1="325.0" y1="30" x2="325.0" y2="255" stroke="#F2F2F0" stroke-width="2"/>
+<text x="335.0" y="34" class="bar">PASS BAR: LOWER BOUND ABOVE 0</text>
+<text x="550" y="318" text-anchor="middle" class="axis">POINTS GAINED PER DISAGREEMENT WITH ESPN · 95% WEEK BOOTSTRAP</text>
+<text x="0" y="99" class="row">Tuning seasons</text>
+<text x="0" y="125" class="commit">2022–2024 · Nov 17</text>
+<line x1="565.0" y1="105" x2="748.8" y2="105" stroke="#30D158" stroke-width="4" stroke-linecap="round"/>
+<circle cx="655.0" cy="105" r="11" fill="#30D158" stroke="#131315" stroke-width="3"/>
+<text x="655.0" y="83" text-anchor="middle" class="val">+0.88</text>
+<text x="565.0" y="137" text-anchor="middle" class="end">+0.64</text>
+<text x="748.8" y="137" text-anchor="middle" class="end">+1.13</text>
+<text x="0" y="194" class="row">Held out, run once</text>
+<text x="0" y="220" class="commit">2025 + 2026 wk 1–9 · Nov 23</text>
+<line x1="463.8" y1="200" x2="745.0" y2="200" stroke="#30D158" stroke-width="4" stroke-linecap="round"/>
+<circle cx="602.5" cy="200" r="11" fill="#30D158" stroke="#131315" stroke-width="3"/>
+<text x="602.5" y="178" text-anchor="middle" class="val">+0.74</text>
+<text x="463.8" y="232" text-anchor="middle" class="end">+0.37</text>
+<text x="745.0" y="232" text-anchor="middle" class="end">+1.12</text>
+</svg>

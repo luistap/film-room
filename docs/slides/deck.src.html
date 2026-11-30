@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>Film Room · final project</title>
+<!--
+  The final writeup (Luis, Nov 30): six slides in Film Room's look. Build with
+  `python3 docs/slides/build.py`, which inlines figures/*.svg, stamps the commit and prints
+  film-room-slides.pdf with Chrome. Every number here comes from a committed file named in
+  the slide's evidence line.
+-->
+<style>
+@font-face { font-family: "Barlow Condensed"; font-weight: 500; src: url("../../FilmRoomKit/Sources/FilmRoomKit/Resources/Fonts/BarlowCondensed-Medium.ttf"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; src: url("../../FilmRoomKit/Sources/FilmRoomKit/Resources/Fonts/BarlowCondensed-SemiBold.ttf"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("../../FilmRoomKit/Sources/FilmRoomKit/Resources/Fonts/BarlowCondensed-Bold.ttf"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 800; src: url("../../FilmRoomKit/Sources/FilmRoomKit/Resources/Fonts/BarlowCondensed-ExtraBold.ttf"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; src: url("../../FilmRoomKit/Sources/FilmRoomKit/Resources/Fonts/JetBrainsMono-Variable.ttf"); }
+@font-face { font-family: "Permanent Marker"; src: url("../../FilmRoomKit/Sources/FilmRoomKit/Resources/Fonts/PermanentMarker-Regular.ttf"); }
+@font-face { font-family: "Caveat"; font-weight: 400 700; src: url("../../FilmRoomKit/Sources/FilmRoomKit/Resources/Fonts/Caveat-Variable.ttf"); }
+
+:root {
+  --bg: #0A0A0B; --panel: #131315; --edge: rgba(255,255,255,0.09); --line: rgba(255,255,255,0.10);
+  --ink: #F2F2F0; --sub: #C9C9CC; --muted: #8A8A90; --faint: #5A5A60;
+  --you: #8B7CFF; --green: #30D158; --red: #FF5468; --orange: #FF9F0A; --chain: #FF5B1F;
+  --cond: "Barlow Condensed", sans-serif; --mono: "JetBrains Mono", monospace;
+  --text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+}
+@page { size: 1920px 1080px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: var(--text); color: var(--ink); }
+
+.slide {
+  position: relative; width: 1920px; height: 1080px; overflow: hidden; page-break-after: always;
+  padding: 64px 96px 0;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 40%, rgba(255,255,255,0.035), transparent 70%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>"),
+    var(--bg);
+}
+.slide:last-child { page-break-after: auto; }
+
+/* the film strip that counts the six slides (onboarding's title cards, round 20 B) */
+.strip { display: flex; gap: 8px; height: 46px; padding: 10px 4px; background: #19191C; border-radius: 5px; width: 1100px; position: relative; }
+.strip::before, .strip::after { content: ""; position: absolute; left: 8px; right: 8px; height: 5px;
+  background: repeating-linear-gradient(90deg, #050506 0 10px, transparent 10px 20px); }
+.strip::before { top: 2px; } .strip::after { bottom: 2px; }
+.strip span { flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 2px;
+  font: 700 13px/1 var(--mono); letter-spacing: 1.6px; text-transform: uppercase;
+  background: rgba(242,242,240,0.05); color: var(--faint); }
+.strip span.done { background: rgba(242,242,240,0.14); color: var(--sub); }
+.strip span.on { background: var(--ink); color: var(--bg); }
+.num { position: absolute; top: 72px; right: 96px; font: 700 22px var(--mono); color: var(--muted); letter-spacing: 2px; }
+
+.eyebrow { font: 700 18px var(--mono); letter-spacing: 2.4px; text-transform: uppercase; color: var(--sub); margin-top: 40px; }
+h1 { font: 800 88px/0.92 var(--cond); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 10px; }
+h2 { font: 700 16px var(--mono); letter-spacing: 2.2px; text-transform: uppercase; color: var(--sub); margin-bottom: 10px; }
+p, li { font-size: 25px; line-height: 1.38; color: var(--sub); }
+p b, li b { color: var(--ink); font-weight: 600; }
+code, .code { font-family: var(--mono); font-size: 0.82em; color: var(--ink); background: rgba(255,255,255,0.07); padding: 1px 7px; border-radius: 6px; }
+.muted { color: var(--muted); }
+.block { margin-top: 26px; }
+.panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 22px; padding: 26px 30px; }
+
+.evidence { position: absolute; left: 96px; right: 96px; bottom: 34px; display: flex; gap: 14px; align-items: baseline;
+  font: 600 15.5px var(--mono); color: var(--muted); letter-spacing: 0.3px; border-top: 1px solid var(--line); padding-top: 14px; }
+.evidence .tag { color: var(--sub); letter-spacing: 2px; text-transform: uppercase; font-weight: 700; flex-shrink: 0; }
+
+/* the white marker: the one thing to look at */
+.marker { font-family: "Permanent Marker"; color: #fff; text-transform: uppercase; }
+.ring { position: relative; display: inline-block; }
+.ring svg { position: absolute; left: -7%; top: -26%; width: 114%; height: 152%; overflow: visible; pointer-events: none; }
+
+/* phones */
+.phone { border-radius: 46px; overflow: hidden; border: 2px solid rgba(255,255,255,0.14);
+  box-shadow: 0 30px 70px rgba(0,0,0,0.6); background: #000; }
+.phone img { display: block; width: 100%; }
+.cap { font: 700 14px var(--mono); letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 14px; text-align: center; }
+
+/* charts (inline SVG from figures/) */
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .tick, .chart .end { font: 600 17px var(--mono); fill: var(--muted); }
+.chart .axis { font: 700 14px var(--mono); fill: var(--muted); letter-spacing: 1.6px; }
+.chart .bar { font: 700 15px var(--mono); fill: var(--ink); letter-spacing: 1.6px; }
+.chart .row { font: 700 30px var(--cond); fill: var(--ink); text-transform: uppercase; }
+.chart .commit { font: 600 16px var(--mono); fill: var(--muted); }
+.chart .val { font: 800 30px var(--cond); fill: var(--ink); }
+
+/* slide 1 */
+.title-card { display: grid; grid-template-columns: 720px 1fr; gap: 50px; margin-top: 26px; }
+.title-card p { font-size: 23px; }
+.crest { width: 190px; margin: 0 0 2px -10px; display: block; }
+.big { font: 800 124px/0.86 var(--cond); text-transform: uppercase; letter-spacing: 1px; }
+.tagline { font: 700 19px var(--mono); letter-spacing: 2.2px; text-transform: uppercase; color: var(--ink); margin-top: 16px; }
+.steps { display: flex; flex-wrap: wrap; gap: 8px 6px; margin-top: 12px; align-items: center; }
+.steps span { font: 700 15px var(--mono); letter-spacing: 1px; text-transform: uppercase; color: var(--ink);
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 7px 13px; }
+.steps i { color: var(--faint); font-style: normal; font: 700 16px var(--mono); }
+.phones { display: flex; gap: 30px; align-items: flex-start; justify-content: flex-end; }
+.phones > div { width: 288px; }
+.who { position: absolute; left: 96px; right: 96px; bottom: 30px; border-top: 1px solid var(--line); padding-top: 12px;
+  font: 600 18px var(--mono); color: var(--sub); letter-spacing: 0.4px; line-height: 1.55; }
+.who b { color: var(--ink); }
+
+/* slide 2 */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 56px; margin-top: 26px; }
+.libs li { list-style: none; font-size: 21px; margin-top: 6px; display: grid; grid-template-columns: 104px 1fr; }
+.libs li span { font: 700 14px/2.1 var(--mono); letter-spacing: 1.8px; color: var(--muted); text-transform: uppercase; }
+.diagram svg { width: 100%; height: auto; display: block; }
+.diagram text { font-family: var(--mono); }
+.diagram text.t { font-family: var(--cond); }
+
+/* decision and bug slides */
+.split { display: grid; grid-template-columns: 860px 1fr; gap: 60px; margin-top: 24px; }
+.split .block:first-child { margin-top: 0; }
+.diff { font: 600 19px/1.6 var(--mono); border-radius: 14px; overflow: hidden; border: 1px solid var(--edge); }
+.diff div { padding: 4px 16px; white-space: pre; }
+.diff .del { background: rgba(255,84,104,0.12); color: #ffb3bd; }
+.diff .add { background: rgba(48,209,88,0.12); color: #aef0c0; }
+.diff .ctx { background: var(--panel); color: var(--muted); }
+.result { font: 800 44px/1 var(--cond); text-transform: uppercase; }
+.result .pass { color: var(--green); }
+
+/* slide 6 */
+.cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr 360px; gap: 34px; margin-top: 30px; align-items: start; }
+.cols3 .panel { min-height: 620px; }
+.cols3 ul { padding-left: 0; }
+.cols3 li { list-style: none; font-size: 22.5px; margin-top: 14px; }
+.cols3 li::before { content: "▸ "; color: var(--faint); }
+</style>
+</head>
+<body>
+
+<!-- ============================ 1 · What I built ============================ -->
+<section class="slide" id="s1">
+  <div class="strip"><span class="on">1 · Built</span><span>2 · Contributed</span><span>3 · Decision 1</span><span>4 · Decision 2</span><span>5 · Bug</span><span>6 · Remains</span></div>
+  <div class="num">1 / 6</div>
+  <div class="title-card">
+    <div>
+      <img class="crest" src="../../FilmRoom/FilmRoom/Assets.xcassets/Crest.imageset/crest@3x.png" alt="The Slate Crest">
+      <div class="big">Film Room</div>
+      <div class="tagline">Start/sit calls, made on film, graded every week</div>
+      <div class="block">
+        <h2>What was built</h2>
+        <p>An iPhone app for ESPN fantasy football. It finds the <b>close start/sit calls</b> in your lineup, makes each one with a <b>rule tested against ESPN's own projection</b>, shows every reason with its evidence, and <b>grades every call</b> on the league's real box score each Tuesday.</p>
+      </div>
+      <div class="block">
+        <h2>Who it's for, and why I built it</h2>
+        <p>ESPN players, starting with me: I set lineups in ESPN's app, which shows one projected number and no reasons. On close calls that number picks the right player <b>56–57%</b> of the time, every season 2018–2026, and the app never says so.</p>
+      </div>
+    </div>
+    <div>
+      <div class="phones">
+        <div><div class="phone"><img src="shots/week.png" alt="This Week"></div><div class="cap">This Week</div></div>
+        <div><div class="phone"><img src="shots/case.png" alt="A Player case"></div><div class="cap">The Player case</div></div>
+        <div><div class="phone"><img src="shots/receipts.png" alt="Receipts"></div><div class="cap">Receipts</div></div>
+      </div>
+      <div class="block" style="margin-top: 18px">
+        <h2>The demo, live on my two real leagues</h2>
+        <div class="steps"><span>Continue with Google</span><i>→</i><span>Sign in to ESPN</span><i>→</i><span>Your leagues</span><i>→</i><span>This Week</span><i>→</i><span>Player case</span><i>→</i><span>League map</span><i>→</i><span>Receipts</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="who"><b>Luis Tapia</b> · UT EID lmt2897 · github.com/luistap/film-room (private) · commit <b>__COMMIT__</b><br>
+    <span class="muted">Started as Regression Radar; what changed and why: SCOPE.md · the 56–57%: docs/research.md (ESPN's past projections, 2018–2026)</span></div>
+</section>
+
+<!-- ============================ 2 · What I contributed ============================ -->
+<section class="slide" id="s2">
+  <div class="strip"><span class="done">✓ Built</span><span class="on">2 · Contributed</span><span>3 · Decision 1</span><span>4 · Decision 2</span><span>5 · Bug</span><span>6 · Remains</span></div>
+  <div class="num">2 / 6</div>
+  <div class="eyebrow">What I contributed</div>
+  <h1>Everything after an empty repo</h1>
+  <div class="grid2">
+    <div>
+      <h2>Starting point</h2>
+      <p>No starting code. The repository begins at <code>59ce1b0</code> (Nov 10: planning docs only), tagged <code>start</code>; my work is <code>git diff start..__COMMIT__</code>.</p>
+      <ul class="libs block" style="margin-top: 14px">
+        <li><span>Python</span>polars 2.1.0 · httpx 0.28.1 · starlette 1.10.0 · uvicorn 0.55.0 · resvg-py 0.5.0</li>
+        <li><span>Swift</span>supabase-swift 2.55.8</li>
+        <li><span>Hosted</span>Supabase (Postgres, Auth, Vault) · Railway</li>
+        <li><span>Data</span>ESPN's fantasy API (unofficial) · nflverse · The Odds API · FantasyPros · DynastyProcess · Open-Meteo · Sleeper</li>
+      </ul>
+    </div>
+    <div class="diagram"><!--FIG:components--></div>
+    <div>
+      <h2>Who did what</h2>
+      <p>Solo. I chose what to build and made every rule and design call (<code>DESIGN.md</code> marks each Decided or Proposed), picked the look over 20 rounds of mockups, signed in with my real Google and ESPN accounts, and approved every deploy. <b>Claude Code</b> wrote the code and tests, ran the backtests and the simulator, and proposed options with numbers; I checked the results in the simulator and against ESPN.</p>
+    </div>
+    <div class="panel">
+      <h2>Why it matters</h2>
+      <p>A player's starting point is ESPN's projection. On <b>9,619</b> held-out close calls where the two disagreed, Film Room's pick scored more <b>53.5%</b> of the time and gained <b>+0.74 points per disagreement</b>. The check, <code>filmroom backtest endpoint confirm</code>, fails unless that gain's 95% lower bound is above 0. It passed (Decision 1).</p>
+    </div>
+  </div>
+  <div class="evidence"><span class="tag">Evidence</span>engine/ · FilmRoom/ · FilmRoomKit/ · contract/week_payload.schema.json · supabase/ · engine/uv.lock · DESIGN.md · docs/experiment-log.csv</div>
+</section>
+
+<!-- ============================ 3 · Decision 1 ============================ -->
+<section class="slide" id="s3">
+  <div class="strip"><span class="done">✓ Built</span><span class="done">✓ Contributed</span><span class="on">3 · Decision 1</span><span>4 · Decision 2</span><span>5 · Bug</span><span>6 · Remains</span></div>
+  <div class="num">3 / 6</div>
+  <div class="eyebrow">Decision 1 · evaluation</div>
+  <h1>Freeze the rule, then test it once</h1>
+  <div class="split">
+    <div>
+      <div class="block">
+        <h2>Choice and alternative</h2>
+        <p>Freeze the rule and its pass bar <b>before</b> looking, then run it once on weeks it never saw: 2025 and 2026 weeks 1–9. Score it by <b>points gained</b> when Film Room and ESPN disagree; pass if the 95% lower bound is above 0. <span class="muted">Rejected: the share of disagreements won (59% power vs 67% for points), 2025 alone (43%), and tuning on every season with nothing held out.</span></p>
+      </div>
+      <div class="block">
+        <h2>Change</h2>
+        <p>I asked the agent for a dev → freeze → confirm harness. Freeze writes the rule and its hash (<code>edf2957</code>); confirm refuses a rule that was edited, isn't committed, or already ran (<code>13de11c</code>). I chose “more points” as the goal (<code>c3433cb</code>).</p>
+      </div>
+      <div class="block">
+        <h2>Our response</h2>
+        <p>Kept the rule exactly as frozen. The server loads the same file and refuses one that doesn't match its hash, so week 12's live calls are the rule that passed. The edge shrank on new data (+0.88 → +0.74) and stayed above 0.</p>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence and result</h2>
+      <div class="panel chart" style="padding: 26px 30px 18px"><!--FIG:confirm--></div>
+      <div class="block result"><span class="pass">PASS</span> · +0.74 per disagreement</div>
+      <p style="margin-top: 10px">95% interval +0.37 to +1.12 · Film Room right on 53.5% of 9,619 disagreements · 27 weeks</p>
+    </div>
+  </div>
+  <div class="evidence"><span class="tag">Evidence</span>docs/preregistration/endpoint-2025.json · docs/experiment-log.csv · engine/src/filmroom/backtest/endpoint.py · docs/research.md · docs/slides/figures/confirm.py</div>
+</section>
+
+<!-- ============================ 4 · Decision 2 ============================ -->
+<section class="slide" id="s4">
+  <div class="strip"><span class="done">✓ Built</span><span class="done">✓ Contributed</span><span class="done">✓ Decision 1</span><span class="on">4 · Decision 2</span><span>5 · Bug</span><span>6 · Remains</span></div>
+  <div class="num">4 / 6</div>
+  <div class="eyebrow">Decision 2 · design</div>
+  <h1>A call freezes at its lock</h1>
+  <div class="split" style="grid-template-columns: 860px 1fr">
+    <div>
+      <div class="block">
+        <h2>Choice and alternative</h2>
+        <p>An hour before a pair's first kickoff, the call <b>freezes</b>: later news never changes it. After Tuesday's stat corrections it is <b>graded on the league's real points</b> from ESPN's box score. <span class="muted">Rejected: updating calls until kickoff. It looks smarter, but a call changed after you set your lineup isn't the call you acted on, and its grade would carry hindsight.</span></p>
+      </div>
+      <div class="block">
+        <h2>Change</h2>
+        <p>The writer keeps its own copy of every call and, after the lock, serves the last one made before it (<code>writer/calls.py</code>, <code>1c7d294</code>). It grades each frozen call on the box score read Tuesday 4 pm CT (<code>writer/receipts.py</code>, <code>8b40f9b</code>). Until a Film Room call is graded, ESPN's projection stands in.</p>
+      </div>
+      <div class="block">
+        <h2>Our response</h2>
+        <p>Receipts went back into the demo (Nov 24) as its independent check: the expected answer is ESPN's own box score, not a number we compute. Week 12's grades land after this PDF's deadline; a resubmission by Dec 6 adds them.</p>
+      </div>
+    </div>
+    <div>
+      <h2>Evidence and result</h2>
+      <div class="diff" style="font-size: 15px"><div class="ctx">def test_calls_freeze_at_the_lock() -> None:   # engine/tests/test_writer.py</div><div class="ctx">    before = _pair_call(12.0)</div><div class="add">    after = _pair_call(10.0)  # ESPN moved after the lock: the call must not</div><div class="ctx">    out, late = calls.freeze([after], prior, lock + timedelta(minutes=5))</div><div class="add">    assert out == [before] and late == []</div></div>
+      <div style="display: flex; gap: 30px; margin-top: 22px; align-items: flex-start">
+        <div style="width: 290px; flex-shrink: 0"><div class="phone" style="height: 470px"><img src="shots/receipts.png" alt="Receipts: 14 of 29, week 12 pending"></div><div class="cap">Receipts · live, Nov 30</div></div>
+        <p>Live, my league: ESPN's stand-in was right on <b>14 of 29</b> of my calls, weeks 1–11.<br><br>Week 12's <b>7 frozen calls</b> are graded <b>Tue Dec 1, 4 pm CT</b>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="evidence"><span class="tag">Evidence</span>engine/src/filmroom/writer/calls.py · engine/src/filmroom/writer/receipts.py · engine/tests/test_writer.py · docs/slides/shots/receipts.png</div>
+</section>
+
+<!-- ============================ 5 · Debugging story ============================ -->
+<section class="slide" id="s5">
+  <div class="strip"><span class="done">✓ Built</span><span class="done">✓ Contributed</span><span class="done">✓ Decision 1</span><span class="done">✓ Decision 2</span><span class="on">5 · Bug</span><span>6 · Remains</span></div>
+  <div class="num">5 / 6</div>
+  <div class="eyebrow">Debugging story · the backtest</div>
+  <h1>Same seed, different answers</h1>
+  <div class="split">
+    <div>
+      <div class="block">
+        <h2>Symptom</h2>
+        <p>The points check printed a slightly different lower bound <b>every run</b>, with the same random seed. A pre-registered pass/fail has to give anyone who reruns it the same verdict.</p>
+      </div>
+      <div class="block">
+        <h2>Finding the cause</h2>
+        <p>Not the seed: <code>random.Random(7)</code> draws the same row numbers every run. <b>The rows moved.</b> The check builds a table with one row per week, then resamples row numbers, and polars' <code>group_by</code> doesn't keep group order, so row 3 was a different week each run. <span class="muted">Same ticket numbers, drawn from a reshuffled hat.</span></p>
+      </div>
+      <div class="block">
+        <h2>Fix</h2>
+        <div class="diff" style="font-size: 16.5px"><div class="del">-    agg = df.group_by(WEEK).agg(s=pl.col(col).sum(), k=pl.len())</div><div class="add">+    agg = df.group_by(WEEK).agg(s=pl.col(col).sum(), k=pl.len()).sort(WEEK)</div></div>
+        <p style="margin-top: 10px"><code>75aab11</code> → <code>c3433cb</code>, Nov 17: six days before the freeze and the confirm run, so the official PASS used the fixed code. The agent wrote both the bug and the fix.</p>
+      </div>
+    </div>
+    <div>
+      <h2>Check and result</h2>
+      <div class="panel chart" style="padding: 26px 30px 16px"><!--FIG:seed_bug--></div>
+      <p class="block">Five separate runs, seed 7, the same made-up data (no real data). <b>Before:</b> a new answer every run, __SEED_OLD__. <b>After:</b> __SEED_FIXED__ every time.</p>
+      <p class="block muted">The run that first exposed it wasn't logged, so this reproduction is new (Nov 30).</p>
+    </div>
+  </div>
+  <div class="evidence"><span class="tag">Evidence</span>git show c3433cb -- engine/src/filmroom/backtest/endpoint.py · docs/slides/figures/seed_bug.py · docs/slides/figures/seed_bug.json</div>
+</section>
+
+<!-- ============================ 6 · What remains ============================ -->
+<section class="slide" id="s6">
+  <div class="strip"><span class="done">✓ Built</span><span class="done">✓ Contributed</span><span class="done">✓ Decision 1</span><span class="done">✓ Decision 2</span><span class="done">✓ Bug</span><span class="on">6 · Remains</span></div>
+  <div class="num">6 / 6</div>
+  <div class="eyebrow">What remains</div>
+  <h1>What it can't do yet</h1>
+  <div class="cols3">
+    <div class="panel">
+      <h2>A case we can't handle</h2>
+      <p>Your <b>RB in the FLEX vs a bench WR</b> gets no call. Film Room only compares two players at the same position, the pairs the frozen rule was tested on.</p>
+      <ul>
+        <li>Sleeper and Yahoo leagues: their cards say SOON.</li>
+        <li>Push alerts: they need the Apple Developer Program.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>What our checks don't establish</h2>
+      <ul>
+        <li><b>Live accuracy.</b> The PASS is a backtest on archived data; by Dec 6 only week 12 will be graded live.</li>
+        <li><b>A rerun from the repo.</b> The backtest reads gitignored <code>data/</code>, including AusSportsBetting's opening lines, which are personal use only. The repo holds the code, the frozen rule and the logged result.</li>
+        <li><b>Trade counts.</b> The map rebuilds trades from rosters: <b>44</b> vs ESPN's counter of <b>50</b>. Two trades between the same teams in one week merge.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>Next test or change</h2>
+      <ul>
+        <li>Grade weeks 12–14 live: Film Room vs ESPN on the same pairs.</li>
+        <li>Test cross-position FLEX pairs: screen on 2018–2021, judge on 2022–2024, logged like every test.</li>
+        <li>Refit the opening-line map on The Odds API's own snapshots, so other accounts get the full rule.</li>
+        <li>Match rebuilt trades to ESPN's transaction log, week by week.</li>
+      </ul>
+    </div>
+    <div style="width: 300px; justify-self: end"><div class="phone"><img src="shots/map.png" alt="League map: 44 trades"></div><div class="cap">League map · 44 trades rebuilt</div></div>
+  </div>
+  <div class="evidence"><span class="tag">Evidence</span>DESIGN.md (Evaluation, Nov 23 pins) · docs/handoff.md (trade counts) · .gitignore · docs/slides/shots/map.png</div>
+</section>
+
+<script>
+  // ?s=N shows one slide alone (build.py's preview screenshots)
+  const n = new URLSearchParams(location.search).get("s");
+  if (n) document.querySelectorAll(".slide").forEach((el, i) => { if (String(i + 1) !== n) el.remove(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-label="Components: 1 the backtest and frozen rule feed 2 the server on Railway, which writes each user's week to Supabase; 3 the iPhone app reads it.">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#F2F2F0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <!-- data sources -->
+  <text x="450" y="18" text-anchor="middle" font-size="14.5" font-weight="700" letter-spacing="1.5" fill="#8A8A90">DATA · ESPN · NFLVERSE · THE ODDS API · FANTASYPROS · OPEN-METEO · SLEEPER</text>
+  <line x1="190" y1="32" x2="190" y2="64" stroke="#5A5A60" stroke-width="2" marker-end="url(#ah)"/>
+  <line x1="710" y1="32" x2="710" y2="64" stroke="#5A5A60" stroke-width="2" marker-end="url(#ah)"/>
+
+  <!-- 1 backtest -->
+  <rect x="1" y="70" width="378" height="150" rx="18" fill="#131315" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+  <text x="24" y="108" class="t" font-family="Barlow Condensed" font-weight="800" font-size="30" fill="#F2F2F0">1 · BACKTEST + FROZEN RULE</text>
+  <text x="24" y="136" font-size="14.5" fill="#8A8A90">engine/…/backtest · pit.py</text>
+  <text x="24" y="168" font-size="16" fill="#C9C9CC">Which player to start, read</text>
+  <text x="24" y="192" font-size="16" fill="#C9C9CC">only from what was known then.</text>
+
+  <!-- frozen rule arrow -->
+  <line x1="384" y1="145" x2="514" y2="145" stroke="#F2F2F0" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="449" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#F2F2F0">FROZEN RULE</text>
+  <text x="449" y="168" text-anchor="middle" font-size="13" fill="#8A8A90">hash-checked</text>
+
+  <!-- 2 server -->
+  <rect x="521" y="70" width="378" height="150" rx="18" fill="#131315" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+  <text x="544" y="108" class="t" font-family="Barlow Condensed" font-weight="800" font-size="30" fill="#F2F2F0">2 · SERVER · RAILWAY</text>
+  <text x="544" y="136" font-size="14.5" fill="#8A8A90">engine/…/writer · web.py · tick.py</text>
+  <text x="544" y="168" font-size="16" fill="#C9C9CC">Hourly: each user's week, calls</text>
+  <text x="544" y="192" font-size="16" fill="#C9C9CC">frozen at the lock, Receipts graded.</text>
+
+  <!-- payload arrow down -->
+  <line x1="710" y1="224" x2="710" y2="282" stroke="#F2F2F0" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="698" y="250" text-anchor="end" font-size="14" font-weight="700" fill="#F2F2F0">WEEKPAYLOAD</text>
+  <text x="698" y="270" text-anchor="end" font-size="13" fill="#8A8A90">contract, checked on both sides</text>
+
+  <!-- supabase (hosted, reused) -->
+  <rect x="521" y="290" width="378" height="130" rx="18" fill="#0E0E10" stroke="rgba(255,255,255,0.10)" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <text x="544" y="326" class="t" font-family="Barlow Condensed" font-weight="700" font-size="26" fill="#C9C9CC">SUPABASE · HOSTED</text>
+  <text x="544" y="358" font-size="16" fill="#8A8A90">Week rows only you can read;</text>
+  <text x="544" y="382" font-size="16" fill="#8A8A90">Google sign-in; ESPN logins in Vault.</text>
+
+  <!-- your week arrow -->
+  <line x1="516" y1="355" x2="386" y2="355" stroke="#F2F2F0" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="451" y="342" text-anchor="middle" font-size="14" font-weight="700" fill="#F2F2F0">YOUR WEEK</text>
+
+  <!-- 3 app -->
+  <rect x="1" y="290" width="378" height="130" rx="18" fill="#131315" stroke="#8B7CFF" stroke-width="2"/>
+  <text x="24" y="326" class="t" font-family="Barlow Condensed" font-weight="800" font-size="30" fill="#F2F2F0">3 · IPHONE APP · SWIFTUI</text>
+  <text x="24" y="352" font-size="14.5" fill="#8A8A90">FilmRoom/ · FilmRoomKit/</text>
+  <text x="24" y="384" font-size="16" fill="#C9C9CC">This Week · Player case · Map ·</text>
+  <text x="24" y="406" font-size="16" fill="#C9C9CC">Receipts · onboarding · Settings</text>
+</svg>
