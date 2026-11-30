@@ -1,0 +1,1118 @@
+{
+ "_counts": {
+  "espn": 48,
+  "rebuilt": 44,
+  "ros_weeks": [
+   11,
+   12,
+   13,
+   14
+  ]
+ },
+ "managers": {
+  "10": {
+   "games_vs_me": [
+    {
+     "mine": 143.62,
+     "result": "W",
+     "season": 2025,
+     "theirs": 103.82,
+     "week": 3
+    },
+    {
+     "mine": 185.14,
+     "result": "W",
+     "season": 2025,
+     "theirs": 132.8,
+     "week": 10
+    },
+    {
+     "mine": 168.72,
+     "result": "W",
+     "season": 2026,
+     "theirs": 164.56,
+     "week": 4
+    },
+    {
+     "mine": 134.36,
+     "result": "W",
+     "season": 2026,
+     "theirs": 83.6,
+     "week": 8
+    }
+   ],
+   "positions_in": {
+    "RB": 1,
+    "WR": 1
+   },
+   "positions_out": {
+    "RB": 2,
+    "WR": 1
+   },
+   "trades": 3,
+   "vs_me": {
+    "losses": 0,
+    "ties": 0,
+    "wins": 4
+   },
+   "weak_positions": []
+  },
+  "2": {
+   "games_vs_me": [
+    {
+     "mine": 121.16,
+     "result": "W",
+     "season": 2025,
+     "theirs": 102.44,
+     "week": 14
+    },
+    {
+     "mine": 146.66,
+     "result": "W",
+     "season": 2026,
+     "theirs": 108.22,
+     "week": 3
+    }
+   ],
+   "positions_in": {
+    "RB": 1,
+    "WR": 1
+   },
+   "positions_out": {
+    "TE": 1,
+    "WR": 1
+   },
+   "trades": 4,
+   "vs_me": {
+    "losses": 0,
+    "ties": 0,
+    "wins": 2
+   },
+   "weak_positions": [
+    {
+     "gap": -11.5,
+     "position": "RB"
+    },
+    {
+     "gap": -0.5,
+     "position": "TE"
+    }
+   ]
+  },
+  "3": {
+   "games_vs_me": [
+    {
+     "mine": 108.88,
+     "result": "L",
+     "season": 2025,
+     "theirs": 208.46,
+     "week": 4
+    },
+    {
+     "mine": 111.44,
+     "result": "L",
+     "season": 2025,
+     "theirs": 118.92,
+     "week": 13
+    },
+    {
+     "mine": 149.0,
+     "result": "W",
+     "season": 2026,
+     "theirs": 93.12,
+     "week": 6
+    }
+   ],
+   "positions_in": {
+    "D/ST": 1,
+    "QB": 1,
+    "RB": 3,
+    "TE": 2,
+    "WR": 7
+   },
+   "positions_out": {
+    "K": 1,
+    "QB": 1,
+    "RB": 2,
+    "TE": 1,
+    "WR": 7
+   },
+   "trades": 12,
+   "vs_me": {
+    "losses": 2,
+    "ties": 0,
+    "wins": 1
+   },
+   "weak_positions": [
+    {
+     "gap": -5.9,
+     "position": "RB"
+    },
+    {
+     "gap": -5.0,
+     "position": "WR"
+    },
+    {
+     "gap": -2.6,
+     "position": "TE"
+    },
+    {
+     "gap": -1.7,
+     "position": "QB"
+    }
+   ]
+  },
+  "4": {
+   "games_vs_me": [
+    {
+     "mine": 143.36,
+     "result": "L",
+     "season": 2025,
+     "theirs": 158.8,
+     "week": 9
+    },
+    {
+     "mine": 147.02,
+     "result": "W",
+     "season": 2026,
+     "theirs": 104.52,
+     "week": 2
+    }
+   ],
+   "positions_in": {
+    "RB": 2,
+    "WR": 3
+   },
+   "positions_out": {
+    "QB": 1,
+    "RB": 2,
+    "WR": 2
+   },
+   "trades": 4,
+   "vs_me": {
+    "losses": 1,
+    "ties": 0,
+    "wins": 1
+   },
+   "weak_positions": [
+    {
+     "gap": -0.9,
+     "position": "QB"
+    }
+   ]
+  },
+  "5": {
+   "games_vs_me": [
+    {
+     "mine": 102.16,
+     "result": "L",
+     "season": 2025,
+     "theirs": 113.72,
+     "week": 1
+    },
+    {
+     "mine": 132.76,
+     "result": "W",
+     "season": 2026,
+     "theirs": 109.98,
+     "week": 9
+    }
+   ],
+   "positions_in": {
+    "QB": 4,
+    "RB": 12,
+    "TE": 3,
+    "WR": 18
+   },
+   "positions_out": {
+    "QB": 2,
+    "RB": 10,
+    "TE": 3,
+    "WR": 17
+   },
+   "trades": 25,
+   "vs_me": {
+    "losses": 1,
+    "ties": 0,
+    "wins": 1
+   },
+   "weak_positions": [
+    {
+     "gap": -4.6,
+     "position": "WR"
+    },
+    {
+     "gap": -3.9,
+     "position": "RB"
+    }
+   ]
+  },
+  "6": {
+   "games_vs_me": [
+    {
+     "mine": 172.28,
+     "result": "W",
+     "season": 2025,
+     "theirs": 87.14,
+     "week": 6
+    },
+    {
+     "mine": 114.2,
+     "result": "L",
+     "season": 2025,
+     "theirs": 130.58,
+     "week": 8
+    },
+    {
+     "mine": 143.02,
+     "result": "W",
+     "season": 2026,
+     "theirs": 137.0,
+     "week": 7
+    }
+   ],
+   "positions_in": {
+    "RB": 3,
+    "WR": 7
+   },
+   "positions_out": {
+    "RB": 5,
+    "WR": 6
+   },
+   "trades": 9,
+   "vs_me": {
+    "losses": 1,
+    "ties": 0,
+    "wins": 2
+   },
+   "weak_positions": []
+  },
+  "7": {
+   "games_vs_me": [
+    {
+     "mine": 123.86,
+     "result": "L",
+     "season": 2025,
+     "theirs": 149.88,
+     "week": 5
+    },
+    {
+     "mine": 102.48,
+     "result": "L",
+     "season": 2025,
+     "theirs": 195.06,
+     "week": 7
+    },
+    {
+     "mine": 122.5,
+     "result": "L",
+     "season": 2026,
+     "theirs": 180.8,
+     "week": 5
+    }
+   ],
+   "positions_in": {
+    "WR": 3
+   },
+   "positions_out": {
+    "RB": 1,
+    "WR": 3
+   },
+   "trades": 5,
+   "vs_me": {
+    "losses": 3,
+    "ties": 0,
+    "wins": 0
+   },
+   "weak_positions": []
+  },
+  "8": {
+   "games_vs_me": [
+    {
+     "mine": 115.12,
+     "result": "L",
+     "season": 2025,
+     "theirs": 184.38,
+     "week": 12
+    },
+    {
+     "mine": 158.76,
+     "result": "W",
+     "season": 2026,
+     "theirs": 157.72,
+     "week": 1
+    }
+   ],
+   "positions_in": {
+    "K": 1,
+    "QB": 1,
+    "RB": 7,
+    "TE": 3,
+    "WR": 6
+   },
+   "positions_out": {
+    "D/ST": 1,
+    "QB": 1,
+    "RB": 6,
+    "TE": 4,
+    "WR": 7
+   },
+   "trades": 17,
+   "vs_me": {
+    "losses": 1,
+    "ties": 0,
+    "wins": 1
+   },
+   "weak_positions": []
+  },
+  "9": {
+   "games_vs_me": [
+    {
+     "mine": 137.8,
+     "result": "L",
+     "season": 2025,
+     "theirs": 155.6,
+     "week": 2
+    },
+    {
+     "mine": 123.12,
+     "result": "W",
+     "season": 2025,
+     "theirs": 68.02,
+     "week": 11
+    },
+    {
+     "mine": 150.74,
+     "result": "W",
+     "season": 2026,
+     "theirs": 123.88,
+     "week": 10
+    }
+   ],
+   "positions_in": {
+    "RB": 2
+   },
+   "positions_out": {
+    "RB": 2,
+    "WR": 3
+   },
+   "trades": 4,
+   "vs_me": {
+    "losses": 1,
+    "ties": 0,
+    "wins": 2
+   },
+   "weak_positions": [
+    {
+     "gap": -4.5,
+     "position": "QB"
+    },
+    {
+     "gap": -3.0,
+     "position": "TE"
+    }
+   ]
+  }
+ },
+ "seasons": [
+  2026
+ ],
+ "spots": {},
+ "trades": [
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "J. Cook III",
+     "C. Godwin Jr.",
+     "T. Henderson"
+    ],
+    []
+   ],
+   "teams": [
+    "1",
+    "5"
+   ],
+   "week": 1
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [],
+    [
+     "D. Smith",
+     "O. Hampton"
+    ]
+   ],
+   "teams": [
+    "1",
+    "6"
+   ],
+   "week": 1
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "G. Pickens"
+    ],
+    [
+     "Q. Judkins",
+     "C. Tate"
+    ]
+   ],
+   "teams": [
+    "3",
+    "5"
+   ],
+   "week": 1
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "D. Metcalf",
+     "D. Stribling"
+    ],
+    [
+     "B. Thomas Jr."
+    ]
+   ],
+   "teams": [
+    "5",
+    "6"
+   ],
+   "week": 1
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "C. Lamb",
+     "T. Warren"
+    ],
+    [
+     "H. Fannin Jr.",
+     "R. Stevenson"
+    ]
+   ],
+   "teams": [
+    "5",
+    "8"
+   ],
+   "week": 1
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "T. Higgins"
+    ],
+    [
+     "A. Brown",
+     "T. Etienne Jr."
+    ]
+   ],
+   "teams": [
+    "6",
+    "8"
+   ],
+   "week": 1
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "O. Hampton"
+    ],
+    []
+   ],
+   "teams": [
+    "1",
+    "5"
+   ],
+   "week": 2
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [],
+    [
+     "J. Williams"
+    ]
+   ],
+   "teams": [
+    "1",
+    "10"
+   ],
+   "week": 2
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "T. Henderson",
+     "N. Collins"
+    ],
+    [
+     "C. Watson"
+    ]
+   ],
+   "teams": [
+    "5",
+    "10"
+   ],
+   "week": 2
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "H. Fannin Jr."
+    ],
+    [
+     "T. Warren"
+    ]
+   ],
+   "teams": [
+    "5",
+    "8"
+   ],
+   "week": 3
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "D. Henry"
+    ],
+    [
+     "A. Jeanty"
+    ]
+   ],
+   "teams": [
+    "8",
+    "9"
+   ],
+   "week": 3
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "J. Taylor"
+    ],
+    [
+     "G. Pickens",
+     "J. Love"
+    ]
+   ],
+   "teams": [
+    "3",
+    "5"
+   ],
+   "week": 4
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "M. Harrison Jr."
+    ],
+    [
+     "J. Johnson"
+    ]
+   ],
+   "teams": [
+    "3",
+    "8"
+   ],
+   "week": 4
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "J. Jefferson"
+    ],
+    [
+     "D. Moore"
+    ]
+   ],
+   "teams": [
+    "5",
+    "7"
+   ],
+   "week": 4
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "D. Moore"
+    ],
+    [
+     "J. Jefferson"
+    ]
+   ],
+   "teams": [
+    "5",
+    "7"
+   ],
+   "week": 5
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "B. Allen",
+     "J. Daniels"
+    ],
+    [
+     "A. Pierce",
+     "M. Harrison Jr.",
+     "J. Hurts"
+    ]
+   ],
+   "teams": [
+    "5",
+    "8"
+   ],
+   "week": 5
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "J. Taylor"
+    ],
+    [
+     "D. London",
+     "B. Irving"
+    ]
+   ],
+   "teams": [
+    "5",
+    "9"
+   ],
+   "week": 5
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [],
+    [
+     "T. Allgeier"
+    ]
+   ],
+   "teams": [
+    "3",
+    "7"
+   ],
+   "week": 6
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "K. Miller"
+    ],
+    []
+   ],
+   "teams": [
+    "6",
+    "8"
+   ],
+   "week": 6
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [],
+    [
+     "K. Shakir"
+    ]
+   ],
+   "teams": [
+    "7",
+    "9"
+   ],
+   "week": 6
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "G. Pickens"
+    ],
+    [
+     "E. Egbuka"
+    ]
+   ],
+   "teams": [
+    "3",
+    "6"
+   ],
+   "week": 7
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "M. Harrison Jr.",
+     "J. Cook III"
+    ],
+    [
+     "S. Barkley"
+    ]
+   ],
+   "teams": [
+    "5",
+    "6"
+   ],
+   "week": 7
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "B. Irving"
+    ],
+    [
+     "D. Adams",
+     "B. Corum",
+     "A. Jeanty"
+    ]
+   ],
+   "teams": [
+    "5",
+    "8"
+   ],
+   "week": 7
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "B. Tuten"
+    ],
+    []
+   ],
+   "teams": [
+    "6",
+    "8"
+   ],
+   "week": 7
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [],
+    [
+     "R. Rice"
+    ]
+   ],
+   "teams": [
+    "3",
+    "4"
+   ],
+   "week": 8
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "R. Odunze",
+     "L. Jackson"
+    ],
+    [
+     "J. Goff"
+    ]
+   ],
+   "teams": [
+    "3",
+    "5"
+   ],
+   "week": 8
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "P. Washington",
+     "J. Jacobs"
+    ],
+    [
+     "C. Watson",
+     "A. Jeanty"
+    ]
+   ],
+   "teams": [
+    "4",
+    "5"
+   ],
+   "week": 8
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [],
+    [
+     "O. Cooper Jr."
+    ]
+   ],
+   "teams": [
+    "4",
+    "8"
+   ],
+   "week": 8
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "B. Corum"
+    ],
+    []
+   ],
+   "teams": [
+    "5",
+    "8"
+   ],
+   "week": 8
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [],
+    [
+     "Q. Judkins"
+    ]
+   ],
+   "teams": [
+    "2",
+    "3"
+   ],
+   "week": 9
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "I. Likely"
+    ],
+    []
+   ],
+   "teams": [
+    "2",
+    "5"
+   ],
+   "week": 9
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "M. Evans"
+    ],
+    [
+     "D. London",
+     "R. Odunze"
+    ]
+   ],
+   "teams": [
+    "3",
+    "5"
+   ],
+   "week": 9
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "W. Reichard",
+     "G. Bernard"
+    ],
+    [
+     "Jaguars D/ST",
+     "T. Hockenson"
+    ]
+   ],
+   "teams": [
+    "3",
+    "8"
+   ],
+   "week": 9
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "J. Love",
+     "A. Jeanty"
+    ],
+    [
+     "D. Adams",
+     "J. Jacobs"
+    ]
+   ],
+   "teams": [
+    "4",
+    "5"
+   ],
+   "week": 9
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "J. Jefferson",
+     "P. Washington"
+    ],
+    [
+     "G. Pickens",
+     "A. Brown",
+     "O. Gordon II"
+    ]
+   ],
+   "teams": [
+    "5",
+    "6"
+   ],
+   "week": 9
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [],
+    [
+     "B. Corum"
+    ]
+   ],
+   "teams": [
+    "6",
+    "8"
+   ],
+   "week": 9
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [],
+    [
+     "J. Dobbins"
+    ]
+   ],
+   "teams": [
+    "8",
+    "10"
+   ],
+   "week": 9
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "J. Addison"
+    ],
+    []
+   ],
+   "teams": [
+    "2",
+    "5"
+   ],
+   "week": 10
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [],
+    [
+     "T. Dell"
+    ]
+   ],
+   "teams": [
+    "2",
+    "9"
+   ],
+   "week": 10
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "K. Allen"
+    ],
+    []
+   ],
+   "teams": [
+    "3",
+    "5"
+   ],
+   "week": 10
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "T. Hockenson"
+    ],
+    [
+     "G. Bernard"
+    ]
+   ],
+   "teams": [
+    "3",
+    "8"
+   ],
+   "week": 10
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "T. Atwell"
+    ],
+    []
+   ],
+   "teams": [
+    "7",
+    "8"
+   ],
+   "week": 10
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "C. Stroud"
+    ],
+    [
+     "T. Warren",
+     "J. Addison"
+    ]
+   ],
+   "teams": [
+    "1",
+    "5"
+   ],
+   "week": 11
+  },
+  {
+   "season": 2026,
+   "sent": [
+    [
+     "J. Coker"
+    ],
+    [
+     "R. Flournoy"
+    ]
+   ],
+   "teams": [
+    "5",
+    "8"
+   ],
+   "week": 11
+  }
+ ]
+}

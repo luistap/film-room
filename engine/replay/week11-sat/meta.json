@@ -1,0 +1,21 @@
+{
+ "captured": {
+  "$dt": "2026-11-30T23:15:36+00:00"
+ },
+ "me": "1",
+ "now": {
+  "$dt": "2026-11-21T10:00:00+00:00"
+ },
+ "scrubbed": "No league ID, member IDs, managers' or teams' names: each manager is 'Manager <team id>' and each team 'Team <id>'. Abbreviations, stock logos, players and NFL data are as ESPN had them.",
+ "season": 2026,
+ "sources": {
+  "games.parquet": "nflverse games.csv, seasons 2025-2026",
+  "league.json": "ESPN's league read, Nov 21 07:47 UTC, scrubbed (writer/replay.py scrub)",
+  "league_map.json": "writer/run.py map_inputs on ESPN's box scores and transactions",
+  "receipts.json": "writer/run.py receipt_inputs on ESPN's box scores, weeks 1-10",
+  "season_weeks.parquet": "ESPN's default league, projections and points by week, rostered players",
+  "snaps.json": "The Odds API line snapshots taken that week, up to the moment"
+ },
+ "week": 11,
+ "what": "The project owner's ESPN league (10 teams, PPR), week 11 of 2026, as the server would have built it at Sat Nov 21 2026 10:00 UTC (4a CT), for team 1."
+}

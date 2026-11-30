@@ -58,7 +58,7 @@ private func week11() throws -> WeekPayload {
 @Test func theWeek11CallReadsAsDrawn() throws {
     let p = try week11()
     #expect(p.week.week == 11 && p.week.phase == .inProgress)
-    #expect(p.myTeam?.name == "LT")
+    #expect(p.myTeam?.name == "Team 1" && p.myTeam?.abbrev == "LT")  // names scrubbed Nov 30
     let flex = try #require(p.calls.first { $0.slot == "FLEX" })
     #expect(flex.kind == .startSit && flex.state == .call)
     #expect(flex.players.compactMap { p.players[$0]?.shortName } == ["Smith", "Jameson"])

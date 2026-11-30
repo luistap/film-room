@@ -1,0 +1,54 @@
+#!/bin/sh
+# The core workflow on known data, offline: no account, no credentials, no network but
+# package installs.
+#   ops/demo            # 1. the writer builds week 11 from the committed replay and checks it
+#                       #    against the contract; 2. the app shows that week in a simulator
+#   ops/demo --no-app   # step 1 only (no Xcode needed)
+# The replay (engine/replay/week11-sat) is the server's inputs for the project owner's league,
+# week 11, as of Sat Nov 21 2026 10:00 UTC, scrubbed of people (engine/src/filmroom/writer/
+# replay.py). SIM=<udid> picks the simulator; OUT=<dir> keeps the files.
+set -eu
+cd "$(dirname "$0")/.."
+OUT=${OUT:-$(mktemp -d "${TMPDIR:-/tmp}/filmroom-demo.XXXXXX")}
+mkdir -p "$OUT"
+
+echo "== 1/2 the writer, offline, on the committed replay"
+(cd engine && uv sync -q && uv run filmroom writer replay --out "$OUT/payload.json")
+[ "${1:-}" = "--no-app" ] && exit 0
+
+XCODE=/Applications/Xcode.app/Contents/Developer
+if [ ! -d "$XCODE" ]; then
+    echo "no Xcode at /Applications/Xcode.app: the week is in $OUT/payload.json"
+    exit 0
+fi
+export DEVELOPER_DIR="$XCODE"
+
+echo "== 2/2 the app, in a simulator, on that week"
+xcodebuild -project FilmRoom/FilmRoom.xcodeproj -scheme FilmRoom \
+    -destination 'generic/platform=iOS Simulator' -derivedDataPath "$OUT/dd" -quiet build
+APP="$OUT/dd/Build/Products/Debug-iphonesimulator/FilmRoom.app"
+# an available iPhone on iOS 26 or later, a booted one first
+SIM=${SIM:-$(xcrun simctl list devices available -j | python3 -c '
+import json, re, sys
+d = json.load(sys.stdin)["devices"]
+c = [(x["state"] != "Booted", rt, x["udid"]) for rt, xs in d.items() for x in xs
+     if "iPhone" in x["name"] and re.search(r"iOS-(2[6-9]|[3-9][0-9])", rt)]
+print(sorted(c)[0][2] if c else "")')}
+if [ -z "$SIM" ]; then
+    echo "no iPhone simulator on iOS 26+: add one in Xcode (Window > Devices and Simulators)"
+    exit 1
+fi
+xcrun simctl boot "$SIM" 2>/dev/null || true
+# the Simulator window (it isn't at the same place in every Xcode); the app runs either way
+open -b com.apple.iphonesimulator 2>/dev/null || open "$XCODE/Applications/Simulator.app" 2>/dev/null ||
+    echo "(No Simulator window opened: in Xcode, Open Developer Tool > Simulator shows it.)"
+xcrun simctl bootstatus "$SIM" -b >/dev/null
+xcrun simctl install "$SIM" "$APP"
+BOX="$(xcrun simctl get_app_container "$SIM" utcs.FilmRoom data)/tmp/payload.json"
+mkdir -p "$(dirname "$BOX")"
+cp "$OUT/payload.json" "$BOX"
+xcrun simctl terminate "$SIM" utcs.FilmRoom 2>/dev/null || true
+xcrun simctl launch "$SIM" utcs.FilmRoom -FRPayloadFile "$BOX" >/dev/null
+echo "The app is showing the replayed week (its notice reads 'File payload.json · week 11')."
+echo "This Week: tap a clip for its Player case · League: the map · Receipts: ESPN graded, weeks 1-10."
+echo "Files: $OUT"

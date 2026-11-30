@@ -176,13 +176,16 @@ extension EnvironmentValues {
 struct ESPNNoticeView: View {
     let notice: ESPNNotice
 
+    private func headline(_ n: ESPNNotice) -> Text {
+        Text(n.endedByESPN ? "ESPN signed you out" : "Not signed in to ESPN").fontWeight(.semibold).foregroundStyle(FR.ink)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
                 Circle().fill(FR.orange).frame(width: 10, height: 10)
                 VStack(alignment: .leading, spacing: 2) {
-                    (Text(notice.endedByESPN ? "ESPN signed you out" : "Not signed in to ESPN").fontWeight(.semibold).foregroundStyle(FR.ink)
-                        + Text(" · as of \(CT.clock(notice.asOf))").foregroundStyle(FR.sub))
+                    Text("\(headline(notice))\(Text(" · as of \(CT.clock(notice.asOf))").foregroundStyle(FR.sub))")
                         .font(.system(size: 14)).lineLimit(1).minimumScaleFactor(0.8)
                     Text("\(notice.league) · sign in again to update").monoLabel(9, bold: true, color: FR.orange).lineLimit(1)
                 }

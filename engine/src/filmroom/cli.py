@@ -1122,6 +1122,30 @@ def cmd_writer_build(args: argparse.Namespace) -> int:
     return 1 if bad else 0
 
 
+def cmd_writer_replay(args: argparse.Namespace) -> int:
+    """The core workflow offline: the week built from a committed replay of the writer's
+    inputs (writer/replay.py), checked against the contract and written to a file."""
+    import json
+
+    from filmroom import payload
+    from filmroom.writer import replay
+
+    folder = Path(args.folder)
+    meta = replay.read_json(folder / "meta.json")
+    p = replay.build_week(folder)
+    bad = payload.problems(p)
+    Path(args.out).write_text(json.dumps(p, indent=1, ensure_ascii=False) + "\n")
+    print(f"replay: {meta['what']}")
+    print(f"week {p['week']['week']} ({p['week']['phase']}) as of {p['generated_at']}: "
+          f"{len(p['players'])} players, {len(p['games'])} games, {len(p['calls'])} calls, "
+          f"{len((p.get('receipts') or {}).get('items', []))} receipts -> {args.out}")  # fmt: skip
+    print("\n".join(_describe_calls(p)))
+    print(f"contract: {'ok' if not bad else f'{len(bad)} problems'}")
+    for b in bad:
+        print(f"problem: {b}", file=sys.stderr)
+    return 1 if bad else 0
+
+
 def cmd_writer_run(args: argparse.Namespace) -> int:
     """Every member's payload, checked, kept and upserted (the Railway worker's job)."""
     from filmroom.writer import run as wr
@@ -1349,6 +1373,12 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--now", help="build as of this ISO time (UTC)")
     sp.add_argument("--out", default="week_payload.json")
     sp.set_defaults(func=cmd_writer_build)
+    sp = wsub.add_parser("replay", help="build a week offline from a committed replay")
+    sp.add_argument(
+        "folder", nargs="?", default=str(REPO_ROOT / "engine" / "replay" / "week11-sat")
+    )
+    sp.add_argument("--out", default="replay_payload.json")
+    sp.set_defaults(func=cmd_writer_replay)
     sp = wsub.add_parser("run", help="every member's payload, checked and upserted")
     sp.add_argument("--if-due", action="store_true", help="only on the hour or at a lock")
     sp.add_argument("--dry-run", action="store_true", help="build and check, write nothing")

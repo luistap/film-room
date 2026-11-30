@@ -108,9 +108,11 @@ def league_parts(league: dict, pro: dict) -> tuple[dict, dict, dict, list, dict,
         tid = str(t["id"])
         teams[tid] = {
             "id": tid,
-            "name": t["name"].strip(),
+            # no people in committed data (Nov 30, the course guide): names are made up, as in
+            # the replay (engine/src/filmroom/writer/replay.py scrub)
+            "name": f"Team {tid}",
             "abbrev": t["abbrev"].strip(),
-            "manager": members.get(t.get("primaryOwner") or t["owners"][0], ""),
+            "manager": f"Manager {tid}",
             "logo": None
             if t.get("logoType") == "CUSTOM_UPLOAD"
             else t.get("logo"),  # uploads return 401 (MONO in core.js)

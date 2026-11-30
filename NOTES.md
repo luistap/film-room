@@ -111,7 +111,7 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
   **Graded:** the default branch on GitHub at the edit close (Dec 6), the last slide PDF and
   the live demo. Work pushed to `main` until then counts; so does anything left broken there.
 - The private repo needs the instructor and TA added before the URL goes in.
-- **The demo:** one slot of about 20 minutes, booked on the sign-up sheet with Luis's full name;
+- **The demo:** Luis booked his slot for **Fri Dec 4** (Nov 30). About 20 minutes, on the sign-up sheet;
   the instructor and TA both attend. Be ready to:
   - run the core workflow from known data and show its result;
   - show a test that could catch a wrong result, and where its expected value comes from;
@@ -211,10 +211,21 @@ pushed). Before the 3 pm PDF:
 - the push (commits and the `start` tag, when Luis asks).
 After Tue 4 pm CT: rebuild with week 12's grades and resubmit (by Dec 6).
 
+Built Nov 30 (Luis: "build the replay and ops/demo"), for "a local fixture, mock or replay"
+so staff can run the core workflow:
+- `engine/replay/week11-sat/` (about 1.5 MB), captured by `ops/replay/capture.py`. It is
+  checked to build the same week as the original read, names aside, and to hold no league
+  ID, member ID or name.
+- `filmroom writer replay`; `ops/demo` (the week, then the app in a simulator);
+  `engine/tests/test_replay.py`.
+- The contract fixture and the app sample's names are scrubbed (`DESIGN.md` Data rules,
+  Proposed Nov 30).
+- Luis's demo slot: Fri Dec 4.
+
 Found Nov 30, against these rules (not fixed yet):
 - There is no top-level README.
-- `contract/fixtures/week11-sat.json` and the app's bundled sample carry league members'
-  real names (`manager`).
+- ~~`contract/fixtures/week11-sat.json` and the app's bundled sample carry league members'
+  real names (`manager`).~~ Scrubbed Nov 30.
 - The backtest numbers are computed from gitignored `data/`, including AusSportsBetting's
   personal-use file, which can't be committed.
 

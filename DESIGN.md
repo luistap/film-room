@@ -1008,6 +1008,13 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     Rejected: reading coefficients fit on the file as outside its terms; keeping
     sign-ups off until a refit on The Odds API's snapshots (they start mid-November,
     too little before Dec 5).
+- **Proposed (Claude, Nov 30): no people in committed data** (the course guide: fixtures
+  "synthetic or scrubbed, never real personal data"). In the replay (`engine/replay/`), the
+  contract fixture and the app's bundled sample, each manager is "Manager <team id>" and each
+  team "Team <id>"; member IDs and the league ID are made up; uploaded logos are dropped.
+  Team abbreviations, ESPN's stock logos, players and NFL data stay. Team names go too because
+  one carried a member's first name. The history still holds the earlier fixture (the repo
+  is private).
 - **Noted (Nov 20).** Sleeper's API is for non-commercial use: fine for a
   free TestFlight; revisit before charging or showing ads.
 

@@ -28,11 +28,12 @@ git clone https://github.com/luistap/film-room.git && cd film-room
 ops/check
 ```
 
-`ops/check` runs three things and stops at the first failure.
+`ops/check` runs three things and stops at the first failure. `ops/demo` (below) runs the
+core workflow itself, offline.
 
 | Step | What it runs | Expected (Nov 30, 2026) |
 |---|---|---|
-| 1. The engine | `ruff check` and `pytest` in `engine/` | 225 passed, 1 skipped (the week 11 replay needs local data) |
+| 1. The engine | `ruff check` and `pytest` in `engine/` | 230 passed, 1 skipped (one older week 11 test needs local data) |
 | 2. Contract and app models | `swift test` in `FilmRoomKit/` | 16 FilmRoomLive + 28 FilmRoomKit tests pass |
 | 3. Decision 1's numbers | read from `docs/experiment-log.csv` | `confirm: +0.74 (+0.37 to +1.12), right on 53.5% of 9619` |
 
@@ -50,9 +51,44 @@ screen.)
 
 ## The demo
 
-**Without an account:** on the welcome screen, tap **Look at a sample week first**. It opens
+**The core workflow, offline, from known data:**
+
+```sh
+ops/demo            # the week, then the app in an iPhone simulator (iOS 26+)
+ops/demo --no-app   # the week only; no Xcode needed
+```
+
+1. **The server's writer runs offline.** The input is a committed replay of its inputs for
+   the project owner's league, week 11, as of Sat Nov 21 2026 10:00 UTC
+   (`engine/replay/week11-sat/`):
+   - ESPN's league read, scrubbed;
+   - the schedule;
+   - The Odds API's line snapshots;
+   - ESPN's weekly projections;
+   - the League map's and Receipts' inputs.
+
+   It runs the same parse and `build` as the server (the frozen rule, the close pairs, the
+   calls, the map, Receipts), then checks the week against the contract. It prints 6 calls,
+   including *FLEX: Smith 13.36 vs Jameson 11.25 → Smith*, and `contract: ok`. No account,
+   credentials or network is needed.
+2. **The app opens on that week** in a simulator. Its notice reads "File payload.json · week
+   11". From there: This Week → a clip's Player case → League (the map) → Receipts (ESPN's
+   projection graded on weeks 1–10).
+
+`engine/tests/test_replay.py` runs the same replay in `ops/check`. Its expected values come
+from the week the live build made that day (`contract/fixtures/week11-sat.json`). The replay
+was captured once by `ops/replay/capture.py`, which refuses to keep it unless two checks pass:
+- the scrubbed replay builds the same week as the original read, names aside;
+- no file holds the league ID, a member's ID or a member's name.
+
+**No people in committed data.** In the replay, the fixture and the app's bundled sample,
+each manager is "Manager <team id>" and each team "Team <id>". Member IDs and the league ID
+are made up. Team abbreviations, ESPN's stock logos, players and NFL data are as ESPN had
+them.
+
+**Without an account, in the app alone:** on the welcome screen, tap **Look at a sample week first**. It opens
 the app on a bundled week: Luis's league as it stood on Sat Nov 21, 2026
-(`contract/fixtures/week11-sat.json`). From there:
+(`contract/fixtures/week11-sat.json`, names scrubbed). From there:
 - This Week's calls; tap a clip for its Player case and the five detail pages;
 - the League map;
 - Receipts.
@@ -96,6 +132,9 @@ deletion is deployed (`DESIGN.md`, Leagues and access).
   guard and the plausibility alarm). In `test_grade.py::test_planted_answer_is_found_and_noise_is_not`,
   a projection equal to the real points must grade 100% right, and random noise must grade as
   a coin flip.
+- **The replay.** `engine/tests/test_replay.py` builds week 11 offline and requires the calls,
+  lineup and season strip the live build made on Nov 21 (`contract/fixtures/week11-sat.json`).
+  It also requires that no network call is made and that the replay holds no people.
 - **One contract, checked on both sides.** `contract/week_payload.schema.json` is the
   server-to-app format. The Python checks (`filmroom.payload`) and the Swift decoder tests read
   the same fixtures in `contract/fixtures/`.
@@ -143,12 +182,13 @@ python3 docs/slides/build.py                                    # deck.html and 
 
 | Path | What |
 |---|---|
-| `engine/` | Python: data loaders, the point-in-time backtest and the frozen rule, the server writer (`writer/`), the tick, and the web endpoint (`web.py`). `engine/README.md` has every command. |
+| `engine/` | Python: data loaders, the point-in-time backtest and the frozen rule, the server writer (`writer/`, with `replay.py`), the tick, and the web endpoint (`web.py`). `engine/README.md` has every command. |
+| `engine/replay/week11-sat/` | The committed replay of the writer's inputs (week 11, Nov 21), scrubbed of people. |
 | `FilmRoom/` | The SwiftUI app (Xcode project), its UI tests and the widget target (still Xcode's template). |
 | `FilmRoomKit/` | Swift package: `FilmRoomKit` (models, design system) and `FilmRoomLive` (Supabase and the endpoint). |
 | `contract/` | The `WeekPayload` JSON Schema and its fixtures. |
 | `supabase/` | Database migrations (row-level security, Vault) and their pgTAP tests. |
-| `ops/` | `check`, Railway deploy and log helpers, simulator helpers. `ops/README.md` covers the server. |
+| `ops/` | `check`, `demo`, `replay/capture.py`, Railway deploy and log helpers, simulator helpers. `ops/README.md` covers the server. |
 | `design/gen/` | Generators for the design rounds (mockups). |
 | `docs/` | `research.md` (facts and sources), `experiment-log.csv`, the pre-registration, `handoff.md`, the slides. |
 | `DESIGN.md`, `NOTES.md`, `SCOPE.md` | Every decision (Decided vs Proposed), the project log, and the scope changes. |

@@ -29,9 +29,9 @@
  "teams": {
   "1": {
    "id": "1",
-   "name": "LT",
+   "name": "Team 1",
    "abbrev": "LT",
-   "manager": "Luis Tapia",
+   "manager": "Manager 1",
    "logo": "https://uhogtmazyxygnfccgrsv.supabase.co/storage/v1/object/public/logos/64568113f7aec06f82b9d3123249f3d9.png",
    "record": {
     "wins": 9,
@@ -45,9 +45,9 @@
   },
   "2": {
    "id": "2",
-   "name": "Ceedeez nuts on your face",
+   "name": "Team 2",
    "abbrev": "LLT",
-   "manager": "Larry Harrison",
+   "manager": "Manager 2",
    "logo": "https://uhogtmazyxygnfccgrsv.supabase.co/storage/v1/object/public/logos/c1b27de868fc5c0a75c04b4dea5f7255.png",
    "record": {
     "wins": 6,
@@ -61,9 +61,9 @@
   },
   "3": {
    "id": "3",
-   "name": "Wakanda Warriors",
+   "name": "Team 3",
    "abbrev": "KTT",
-   "manager": "Kj Chestnutt",
+   "manager": "Manager 3",
    "logo": "https://uhogtmazyxygnfccgrsv.supabase.co/storage/v1/object/public/logos/b040676a3298895ceff61099f92a39f4.png",
    "record": {
     "wins": 3,
@@ -77,9 +77,9 @@
   },
   "4": {
    "id": "4",
-   "name": "All Gibbs No Brakes",
+   "name": "Team 4",
    "abbrev": "JST",
-   "manager": "Justin Viloria",
+   "manager": "Manager 4",
    "logo": "https://uhogtmazyxygnfccgrsv.supabase.co/storage/v1/object/public/logos/ff5bc13f2cd80a1a738fe3c4be4b9611.png",
    "record": {
     "wins": 4,
@@ -93,9 +93,9 @@
   },
   "5": {
    "id": "5",
-   "name": "Huzzi",
+   "name": "Team 5",
    "abbrev": "HUZI",
-   "manager": "Huzayfah Syed",
+   "manager": "Manager 5",
    "logo": "https://uhogtmazyxygnfccgrsv.supabase.co/storage/v1/object/public/logos/46e94d12afd23334e133dc9baa639397.png",
    "record": {
     "wins": 4,
@@ -109,9 +109,9 @@
   },
   "6": {
    "id": "6",
-   "name": "GrangersYeast",
+   "name": "Team 6",
    "abbrev": "666",
-   "manager": "Ethan Earle",
+   "manager": "Manager 6",
    "logo": "https://uhogtmazyxygnfccgrsv.supabase.co/storage/v1/object/public/logos/1b841498257a0736280ba35e4dc49ff6.png",
    "record": {
     "wins": 4,
@@ -125,9 +125,9 @@
   },
   "7": {
    "id": "7",
-   "name": "Durieisfat",
+   "name": "Team 7",
    "abbrev": "CCS",
-   "manager": "Ray Grasso",
+   "manager": "Manager 7",
    "logo": "https://uhogtmazyxygnfccgrsv.supabase.co/storage/v1/object/public/logos/84f9954a89fdd1cfa75b324cfccad18a.png",
    "record": {
     "wins": 6,
@@ -141,9 +141,9 @@
   },
   "8": {
    "id": "8",
-   "name": "BigBro",
+   "name": "Team 8",
    "abbrev": "DDT",
-   "manager": "Durie Quad",
+   "manager": "Manager 8",
    "logo": "https://uhogtmazyxygnfccgrsv.supabase.co/storage/v1/object/public/logos/eff271d500b779d6b6ce7cd1dd97fc48.png",
    "record": {
     "wins": 7,
@@ -157,9 +157,9 @@
   },
   "9": {
    "id": "9",
-   "name": "Kirking off Mahomies",
+   "name": "Team 9",
    "abbrev": "KoM",
-   "manager": "Souce H",
+   "manager": "Manager 9",
    "logo": null,
    "record": {
     "wins": 3,
@@ -173,9 +173,9 @@
   },
   "10": {
    "id": "10",
-   "name": "Winner",
+   "name": "Team 10",
    "abbrev": "WIN",
-   "manager": "Brock B",
+   "manager": "Manager 10",
    "logo": null,
    "record": {
     "wins": 4,

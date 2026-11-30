@@ -262,7 +262,8 @@ def test_week11_replay_matches_the_fixture() -> None:
     for k in ("lineup", "my_season", "me"):
         assert p[k] == fx[k], k
     # logos: the fixture points at the converted PNGs; a local replay keeps ESPN's SVGs
-    strip = lambda ts: {k: {**t, "logo": None} for k, t in ts.items()}  # noqa: E731
+    # logos: see below; names: the fixture's are made up since Nov 30 (no people in committed data)
+    strip = lambda ts: {k: {**t, "logo": None, "name": "", "manager": ""} for k, t in ts.items()}  # noqa: E731
     assert strip(p["teams"]) == strip(fx["teams"])
     for k, t in fx["teams"].items():
         assert t["logo"] == p["teams"][k]["logo"] or "/object/public/logos/" in t["logo"]
