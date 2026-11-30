@@ -1,0 +1,191 @@
+# Film Room
+
+Start/sit calls for your ESPN fantasy football league, made on film and graded every week.
+
+Film Room is an iPhone app. Each week it finds the close start/sit calls in your lineup
+(two players at one position, under 3 projected points apart). It makes each call with a
+rule that was frozen and tested against ESPN's own projection, shows every reason with its
+evidence, and grades every call on the league's real box score each Tuesday (the Receipts
+tab). A Python server on Railway writes each user's week; the app reads it from Supabase.
+
+- **Final writeup:** [`docs/slides/film-room-slides.pdf`](docs/slides/film-room-slides.pdf)
+  (six slides; how to rebuild them is below).
+- **Author:** Luis Tapia (solo).
+- **Starting point:** the tag `start` (`59ce1b0`, Nov 10, 2026: planning docs only, no code).
+  Everything after it is this project: `git diff --stat start..HEAD`.
+
+## Setup and the check (from a fresh clone)
+
+You need macOS with:
+- [`uv`](https://docs.astral.sh/uv/), which installs Python 3.12 and the engine's packages
+  itself;
+- Xcode 27.1 with an iOS 26 simulator, for the app and the Swift tests.
+
+No secrets, accounts or data downloads are needed.
+
+```sh
+git clone https://github.com/luistap/film-room.git && cd film-room
+ops/check
+```
+
+`ops/check` runs three things and stops at the first failure.
+
+| Step | What it runs | Expected (Nov 30, 2026) |
+|---|---|---|
+| 1. The engine | `ruff check` and `pytest` in `engine/` | 225 passed, 1 skipped (the week 11 replay needs local data) |
+| 2. Contract and app models | `swift test` in `FilmRoomKit/` | 16 FilmRoomLive + 28 FilmRoomKit tests pass |
+| 3. Decision 1's numbers | read from `docs/experiment-log.csv` | `confirm: +0.74 (+0.37 to +1.12), right on 53.5% of 9619` |
+
+Build the app:
+
+```sh
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild \
+  -project FilmRoom/FilmRoom.xcodeproj -scheme FilmRoom \
+  -destination 'generic/platform=iOS Simulator' build
+```
+
+Or open `FilmRoom/FilmRoom.xcodeproj` in Xcode, choose the **FilmRoom** scheme and an
+iPhone simulator, and press Run. (The FilmRoomWidgetsExtension scheme only opens the home
+screen.)
+
+## The demo
+
+**Without an account:** on the welcome screen, tap **Look at a sample week first**. It opens
+the app on a bundled week: Luis's league as it stood on Sat Nov 21, 2026
+(`contract/fixtures/week11-sat.json`). From there:
+- This Week's calls; tap a clip for its Player case and the five detail pages;
+- the League map;
+- Receipts.
+
+Every page ends with "About this data", which says which parts are real, which are stand-ins
+and which are a sample.
+
+**Live, as shown in the demo** (Luis's account, his two ESPN leagues):
+1. Continue with Google.
+2. Sign in to ESPN, on ESPN's own page in a sheet.
+3. Your ESPN leagues → add.
+4. This Week → a Player case → the League map → Receipts.
+
+The server writes each league's week every hour and at each lock. Week 12 (Nov 25–30) holds
+the first frozen live calls; they are graded Tue Dec 1 at 4 pm CT.
+
+New sign-ups are off on the hosted project for now, so the live path needs an existing
+account. Opening them to anyone with Google is decided and comes after in-app account
+deletion is deployed (`DESIGN.md`, Leagues and access).
+
+## Checks whose answers come from outside Film Room
+
+- **Receipts.** Each call is frozen at its lock (an hour before the pair's first kickoff) and
+  graded on the league's real fantasy points from ESPN's box score: numbers Film Room doesn't
+  compute.
+  - Before week 12, ESPN's own projection is graded the same way as a stand-in: 14 of 29 right
+    in Luis's league, weeks 1–11.
+  - Code: `engine/src/filmroom/writer/calls.py` (the freeze) and `receipts.py` (the grading).
+  - Tests: `engine/tests/test_writer.py::test_calls_freeze_at_the_lock` and
+    `test_receipts.py` (hand-built box scores).
+- **The held-out run (Decision 1).** The rule and its pass bar were frozen before the run, in
+  `docs/preregistration/endpoint-2025.json` (hash-checked).
+  - It ran once, on 2025 and 2026 weeks 1–9, never used in tuning, against players' actual
+    fantasy points: **PASS**, +0.74 points per disagreement with ESPN (95% +0.37 to +1.12).
+  - The result is the `confirm` row of `docs/experiment-log.csv`, which logs every test, kept
+    and rejected.
+  - `filmroom backtest endpoint confirm` refuses a pre-registration that was edited, isn't
+    committed, or already ran.
+- **Planted bugs.** `engine/tests/test_leakage.py` plants two leaks: stats stamped before
+  their game, and a feature built from the answer. Both must trip their guards (the game-clock
+  guard and the plausibility alarm). In `test_grade.py::test_planted_answer_is_found_and_noise_is_not`,
+  a projection equal to the real points must grade 100% right, and random noise must grade as
+  a coin flip.
+- **One contract, checked on both sides.** `contract/week_payload.schema.json` is the
+  server-to-app format. The Python checks (`filmroom.payload`) and the Swift decoder tests read
+  the same fixtures in `contract/fixtures/`.
+
+## What the repository can't rerun
+
+The backtest numbers (Decision 1, the ESPN baseline) are computed from data under `data/`,
+which git ignores. Most of it can be rebuilt with the engine's commands (`engine/README.md`):
+
+```sh
+cd engine
+uv run filmroom nflverse pull              # schedules, stats, snaps, injuries, rosters, 2018-2026
+uv run filmroom espn defaults pull         # ESPN's projections and actuals for every player, 2018 on
+uv run filmroom fantasypros sunday pull --seasons 2018-2026 --last-week 9   # ~1 hour, crawl delay 5 s
+```
+
+The one exception is the opening lines. They come from AusSportsBetting's `nfl.xlsx`, a
+browser download that says "personal use only; do not make this data available on another
+website". It is not in the repository, so the frozen run can't be reproduced from a clone. The
+code, the frozen rule and the logged result are committed.
+
+In the live app, opening lines come from The Odds API instead. Only Luis's account is served
+calls that use the AusSportsBetting-fit opening-line map (`DESIGN.md`, Data rules, Nov 30).
+
+## Rebuilding the slides
+
+Each number on a slide comes from a committed file named in that slide's evidence line.
+
+```sh
+python3 docs/slides/figures/confirm.py                          # Decision 1's chart, from the experiment log
+(cd engine && uv run python ../docs/slides/figures/seed_bug.py) # the bug: 5 runs, made-up data (new numbers each run)
+python3 docs/slides/build.py                                    # deck.html and the PDF (needs Google Chrome)
+```
+
+| Slide | Evidence |
+|---|---|
+| 1 What I built | `docs/research.md` (ESPN right on 56–57% of close calls, 2018–2026), `SCOPE.md`, `docs/slides/shots/` |
+| 2 Contributions | tag `start`, `engine/uv.lock`, `FilmRoomKit/Package.resolved`, `contract/`, `DESIGN.md` |
+| 3 Decision 1 | `docs/preregistration/endpoint-2025.json`, `docs/experiment-log.csv`, `engine/src/filmroom/backtest/endpoint.py` |
+| 4 Decision 2 | `engine/src/filmroom/writer/calls.py`, `receipts.py`, `engine/tests/test_writer.py`, `docs/slides/shots/receipts.png` |
+| 5 Debugging story | `git show c3433cb -- engine/src/filmroom/backtest/endpoint.py`, `docs/slides/figures/seed_bug.py`, `seed_bug.json` |
+| 6 What remains | `DESIGN.md` (Evaluation), `docs/handoff.md`, `.gitignore` |
+
+## What's where
+
+| Path | What |
+|---|---|
+| `engine/` | Python: data loaders, the point-in-time backtest and the frozen rule, the server writer (`writer/`), the tick, and the web endpoint (`web.py`). `engine/README.md` has every command. |
+| `FilmRoom/` | The SwiftUI app (Xcode project), its UI tests and the widget target (still Xcode's template). |
+| `FilmRoomKit/` | Swift package: `FilmRoomKit` (models, design system) and `FilmRoomLive` (Supabase and the endpoint). |
+| `contract/` | The `WeekPayload` JSON Schema and its fixtures. |
+| `supabase/` | Database migrations (row-level security, Vault) and their pgTAP tests. |
+| `ops/` | `check`, Railway deploy and log helpers, simulator helpers. `ops/README.md` covers the server. |
+| `design/gen/` | Generators for the design rounds (mockups). |
+| `docs/` | `research.md` (facts and sources), `experiment-log.csv`, the pre-registration, `handoff.md`, the slides. |
+| `DESIGN.md`, `NOTES.md`, `SCOPE.md` | Every decision (Decided vs Proposed), the project log, and the scope changes. |
+| `secrets/` | SOPS-encrypted keys for the live server; nothing in the check needs them. |
+
+## Built on
+
+- **Python** (`engine/uv.lock`): polars 2.1.0, httpx 0.28.1, starlette 1.10.0,
+  uvicorn 0.55.0, resvg-py 0.5.0, jsonschema, fastexcel.
+- **Swift**: supabase-swift 2.55.8.
+- **Hosted**: Supabase (Postgres, Auth, Vault) and Railway.
+- **Data**: ESPN's fantasy API (unofficial), nflverse, The Odds API (free plan), FantasyPros'
+  weekly rankings, DynastyProcess's player IDs, Open-Meteo, Sleeper's projections.
+- **Fonts**: Barlow Condensed, JetBrains Mono, Permanent Marker, Caveat. Their licenses sit
+  beside them in `FilmRoomKit/Sources/FilmRoomKit/Resources/Fonts/`.
+- **Agent help**: Claude Code wrote most of the code and tests, ran the backtests and the
+  simulator, and proposed options. Luis made the product, rule and design decisions (each is
+  recorded in `DESIGN.md`), ran the real sign-ins and approved every deploy.
+
+## Scope changes
+
+Film Room started as **Regression Radar** (`docs/proposal.md`), a season-to-season regression
+tool. On Nov 9 it became a weekly start/sit app: in-season lineup calls are the decisions
+Luis actually makes, on his phone. Since then:
+- Sleeper and Yahoo leagues were added to the plan (Nov 17), and are not built for the demo.
+- Receipts became the demo's independent check (Nov 24).
+- Widgets and the Live Activity became optional.
+
+`SCOPE.md` has each change with its reasons.
+
+## Known limitations
+
+- **No cross-position calls.** Only same-position pairs get a call: an RB in your FLEX
+  against a bench WR gets none. The frozen rule was tested only on same-position pairs.
+- **ESPN only.** Sleeper and Yahoo show as SOON. Push alerts and the Live Activity need the
+  Apple Developer Program.
+- **Little live grading yet.** By Dec 6 only week 12 is graded live; the accuracy evidence is
+  the backtest.
+- **Trade counts run low.** The League map rebuilds trades from rosters: 44 vs ESPN's counter
+  of 50 in Luis's league. Two trades between the same teams in one week merge.

@@ -1,0 +1,31 @@
+#!/bin/sh
+# The check a grader runs from a fresh clone: no secrets, no data/ folder, no accounts.
+# Network only for installing packages (uv, Swift Package Manager).
+#   ops/check
+# 1. the engine (Python): lint and tests, including the planted-leak tests and the frozen-call
+#    and Receipts grading tests;
+# 2. the shared contract and the app's models (Swift package FilmRoomKit), on the same
+#    fixtures the Python checks read; skipped if Xcode isn't installed;
+# 3. Decision 1's numbers, read back from the committed experiment log.
+set -eu
+cd "$(dirname "$0")/.."
+
+echo "== 1/3 engine: ruff and pytest"
+(cd engine && uv sync -q && uv run ruff check src tests && uv run pytest -q)
+
+echo "== 2/3 FilmRoomKit: swift test"
+XCODE=/Applications/Xcode.app/Contents/Developer
+if [ -d "$XCODE" ]; then
+    OUT=$(mktemp)
+    if (cd FilmRoomKit && DEVELOPER_DIR="$XCODE" swift test >"$OUT" 2>&1); then
+        grep -E "Test run with" "$OUT"
+    else
+        tail -40 "$OUT"; echo "swift test failed"; exit 1
+    fi
+else
+    echo "skipped: no Xcode at /Applications/Xcode.app"
+fi
+
+echo "== 3/3 Decision 1: the frozen rule's held-out result, from docs/experiment-log.csv"
+python3 docs/slides/figures/confirm.py
+echo "== all checks passed"
