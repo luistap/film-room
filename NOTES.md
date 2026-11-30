@@ -180,6 +180,15 @@ Luis's picks (Nov 30):
   old code's lower bound changed every run (+0.632 to +0.640) and the fixed one didn't
   (+0.6362). A regression test will pin it. Luis wants it explained plainly on the slide.
 
+Built Nov 30 (v1): `docs/slides/film-room-slides.pdf` (6 slides), from `deck.src.html` by
+`python3 docs/slides/build.py`. It describes `4649486`; the local tag `start` = `59ce1b0` (not
+pushed). Before the 3 pm PDF:
+- Luis reads every claim;
+- the README (slide 1 leaves it out until it exists);
+- a regression test for the bug (slide 5's check is the reproduction script for now);
+- the push (commits and the `start` tag, when Luis asks).
+After Tue 4 pm CT: rebuild with week 12's grades and resubmit (by Dec 6).
+
 Found Nov 30, against these rules (not fixed yet):
 - There is no top-level README.
 - `contract/fixtures/week11-sat.json` and the app's bundled sample carry league members'
