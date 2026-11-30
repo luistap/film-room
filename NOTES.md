@@ -402,11 +402,11 @@ Nov 30 (Luis), the demo-readiness picks (`DESIGN.md` Leagues and access, Data ru
 - other accounts get no opening-line fallback, the one part of the live rule fit on
   AusSportsBetting's personal-use file (Nov 20 rule; 1 of his 17 week 12 calls used it).
 
-Built Nov 30, committed, not deployed: the writer change, Settings › Account with
-deletion and Sign out of ESPN, the ESPN signed-out notice, and the server's
-`/v1/espn/status` and `DELETE /v1/espn/signin` (`DESIGN.md` Leagues and access). Next: Luis
-says "deploy", then the two Supabase settings for sign-ups (with his OK at the time) and
-his publishing Google's consent screen.
+Built Nov 30: the writer change, Settings › Account with deletion and Sign out of ESPN,
+the ESPN signed-out notice, and the server's `/v1/espn/status` and `DELETE
+/v1/espn/signin` (`DESIGN.md` Leagues and access). Deployed Nov 30 22:06 UTC (Luis:
+"deploy"). Next: the two Supabase settings for sign-ups (with his OK at the time) and his
+publishing Google's consent screen.
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):

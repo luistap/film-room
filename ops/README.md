@@ -99,7 +99,7 @@ Railway project `film-room`, service `tick`. Luis's other Railway project,
   port 8080. Routes:
   `GET /healthz`; `POST /v1/leagues/preview`, `POST /v1/leagues`, `DELETE /v1/account`;
   ESPN sign-in (Nov 29) `POST /v1/espn/signin`, `GET` and `POST /v1/espn/leagues`; and
-  since Nov 30 (committed, not yet deployed) `GET /v1/espn/status` and `DELETE
+  since Nov 30 (deployed 22:06 UTC) `GET /v1/espn/status` and `DELETE
   /v1/espn/signin` (Sign out of ESPN). A sign-in also writes at once the user's weeks not
   written in 75 minutes. Every route but `/healthz` needs the user's Supabase access token. It logs one line per save or deletion
   (our league row's id, never ESPN's league ID). The first week's write and the

@@ -64,11 +64,11 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 ### Next, in order
 
 **Nov 30 update:** items 2–4 below are done. Luis's picks are in `DESIGN.md` (Leagues and
-access, Data rules) and `NOTES.md`. Built and committed but **not deployed**: Settings ›
-Account, the ESPN signed-out notice, `/v1/espn/status`, `DELETE /v1/espn/signin`, and the
-writer's no-fallback rule for other accounts. Still to do:
-- the deploy (on Luis's "deploy", no lock in the next 15 minutes);
-- then sign-ups on and the email provider off on Supabase (hosted settings: ask Luis
+access, Data rules) and `NOTES.md`. Built: Settings › Account, the ESPN signed-out
+notice, `/v1/espn/status`, `DELETE /v1/espn/signin`, and the writer's no-fallback rule for
+other accounts. The server part was deployed Nov 30 at 22:06 UTC (Luis: "deploy"). Still to
+do:
+- sign-ups on and the email provider off on Supabase (hosted settings: ask Luis
   first), and Luis publishes Google's consent screen;
 - then item 1, item 5 and item 6.
 

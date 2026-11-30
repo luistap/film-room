@@ -565,7 +565,7 @@ Facts and sources behind these choices are in `docs/research.md`.
     Data rules (Nov 30), then the two Supabase settings and the database checks.
     Supersedes "New sign-ups are off" (Nov 24, below). Rejected: the demo on his
     account only; named attendees as Google test users.
-  - Built Nov 30 (not deployed yet; the server part waits for Luis's "deploy"):
+  - Built Nov 30; the server part deployed Nov 30 22:06 UTC (Luis's "deploy"):
     - **Settings** opens from the league pill's menu (below "Add a league") as a full page
       over the tabs: one grouped list whose one row is Account (`SettingsView.swift`).
     - **Account**, as r20b row 2 with the changes above: Google and the email
