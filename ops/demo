@@ -39,9 +39,11 @@ if [ -z "$SIM" ]; then
     exit 1
 fi
 xcrun simctl boot "$SIM" 2>/dev/null || true
-# the Simulator window (it isn't at the same place in every Xcode); the app runs either way
-open -b com.apple.iphonesimulator 2>/dev/null || open "$XCODE/Applications/Simulator.app" 2>/dev/null ||
-    echo "(No Simulator window opened: in Xcode, Open Developer Tool > Simulator shows it.)"
+# the simulator's window: Simulator before Xcode 27, DeviceHub (inside Xcode) since; the app
+# runs either way
+open -b com.apple.iphonesimulator 2>/dev/null || open -b com.apple.dt.Devices 2>/dev/null ||
+    open "/Applications/Xcode.app/Contents/Applications/DeviceHub.app" 2>/dev/null ||
+    echo "(No simulator window opened: open DeviceHub or Simulator from Xcode to see it.)"
 xcrun simctl bootstatus "$SIM" -b >/dev/null
 xcrun simctl install "$SIM" "$APP"
 BOX="$(xcrun simctl get_app_container "$SIM" utcs.FilmRoom data)/tmp/payload.json"
@@ -49,6 +51,7 @@ mkdir -p "$(dirname "$BOX")"
 cp "$OUT/payload.json" "$BOX"
 xcrun simctl terminate "$SIM" utcs.FilmRoom 2>/dev/null || true
 xcrun simctl launch "$SIM" utcs.FilmRoom -FRPayloadFile "$BOX" >/dev/null
-echo "The app is showing the replayed week (its notice reads 'File payload.json · week 11')."
+echo "The app is showing the replayed week in the booted iPhone simulator (in DeviceHub, pick it in the sidebar);"
+echo "its notice reads 'File payload.json · week 11'."
 echo "This Week: tap a clip for its Player case · League: the map · Receipts: ESPN graded, weeks 1-10."
 echo "Files: $OUT"

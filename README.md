@@ -71,7 +71,8 @@ ops/demo --no-app   # the week only; no Xcode needed
    calls, the map, Receipts), then checks the week against the contract. It prints 6 calls,
    including *FLEX: Smith 13.36 vs Jameson 11.25 → Smith*, and `contract: ok`. No account,
    credentials or network is needed.
-2. **The app opens on that week** in a simulator. Its notice reads "File payload.json · week
+2. **The app opens on that week** in a simulator. On Xcode 27 the simulator's screen is in
+   DeviceHub, which the script opens; pick the booted iPhone in its sidebar. Its notice reads "File payload.json · week
    11". From there: This Week → a clip's Player case → League (the map) → Receipts (ESPN's
    projection graded on weeks 1–10).
 
