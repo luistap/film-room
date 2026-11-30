@@ -1,43 +1,192 @@
-# Session handoff — Nov 23, 2026
+# Session handoff — Nov 30, 2026
 
-Updated Nov 23, at the end of the Nov 18–23 session. This session:
-- **Design:** round 17, round 18, and round 18's picks (1A 2A 3A 4A 5B).
-- **Railway:** now the only snapshotter (the Mac's agents are gone), with
-  four line snapshots a day.
-- **Engine:** the freeze and the confirm run (**PASS**); the hold-out is
-  over.
-- **Contract:** the `WeekPayload` contract with a real week 11 fixture.
-- **App:** the SwiftUI design system, This Week, the Player case and round
-  18's five pages, on that fixture.
+Updated Nov 30, at the end of the Nov 24–29 session. This session:
+- **Server (Railway, service `tick`):**
+  - the payload writer with Receipts (Nov 25);
+  - FantasyPros' Sunday read (deployed Nov 29; all four Sunday locks read 4 of 4 pages);
+  - the add-a-league endpoint (`filmroom.web`), running beside the worker in the same
+    container at https://tick-production-c1ab6d00.up.railway.app, with ESPN sign-in routes;
+  - the writer reading each league with a member's ESPN sign-in;
+  - one failing league no longer stops the run.
+- **Supabase:**
+  - Google sign-in is on; sign-ups are still off;
+  - the demo account carries Luis's Gmail;
+  - `espn_logins` (Vault) is applied; 40 database checks pass.
+- **App:**
+  - the welcome (round 20 B, Continue with Google);
+  - the first run: where you play → Sign in to ESPN (ESPN's page in a sheet) → your ESPN
+    leagues → your leagues → alerts;
+  - the league pill switches leagues (r20b row 1 A);
+  - the Receipts tab.
+- **Design:** round 20 (onboarding look, B picked) and round 19 (win chance, not picked).
+- **Luis's account** has two leagues, both written hourly: LA Crib Cup v4 (team 1, public) and
+  Puro Comandante 💪🏻 (team 10, read with his ESPN sign-in).
 
-Earlier sessions: Nov 18–21 (the logo, the backend decisions, the Supabase
-schema, Railway) and Nov 12–18 (rounds 9–16, the signal tests, the combined
-test, Sleeper and Yahoo in scope, accounts).
+Earlier sessions:
+- Nov 18–23: the writer, the freeze and confirm (PASS), the contract, the app's pages.
+- Nov 18–21: the logo, the backend decisions, the schema, Railway.
+- Nov 12–18: rounds 9–16 and the signal tests.
 
-To start a fresh session, paste: "Read ~/film-room/NOTES.md, then
-docs/handoff.md, then DESIGN.md and docs/research.md (and ops/README.md
-for the server)." and add the task. **To do** below is the current list;
-**The next session: the server writer** is the brief for the next task.
+To start a fresh session, paste the opening prompt at the end of "Start here" below.
 
-This file doesn't repeat those docs:
+This file doesn't repeat what other docs hold:
+- the project, plan and calendar: `NOTES.md`;
+- every decision, Decided vs Proposed: `DESIGN.md`;
+- facts and sources: `docs/research.md`;
+- the server and its settings: `ops/README.md`;
+- why the scope changed: `SCOPE.md`.
 
-- **What the project is, the plan and the calendar:** `NOTES.md`.
-- **Every decision, Decided vs Proposed:** `DESIGN.md`.
-- **Facts and sources:** `docs/research.md`.
-- **Why the scope changed:** `SCOPE.md`.
+It carries what they don't: where scratch work lives, how the canvas is built and
+published, how Luis likes to work, slips not to repeat, and the state of work in flight.
 
-It carries what they don't:
+## Start here (Nov 30)
 
-- where the scratch work lives, and that it will disappear;
-- how the design canvas is built and published;
-- how Luis likes to work;
-- slips not to repeat;
-- the state of work that was in flight when this was written.
+### Where things stand
 
-Once the in-flight work lands, fold the lasting parts (canvas pipeline,
-working style) into `NOTES.md` and trim this file.
+- **Demo:** about Dec 5 (Luis, Nov 21; the exact date isn't recorded).
+- **Must-haves, all live on real data:**
+  - This Week, the Player case and round 18's five pages;
+  - the League map;
+  - Receipts;
+  - onboarding (ESPN alone is fine).
+- **Calls:** week 12's are frozen at their locks. First real grades come on **Tue Dec 1**, at
+  the first writer run after 4p CT (22:00 UTC).
+- **Writes:** every quarter-hour run since the Nov 29 deploy exited 0, and both leagues are
+  written hourly and at locks.
+- **Not built:**
+  - Settings › Account and account deletion in the app (the server's `DELETE /v1/account`
+    is live and was tested with a throwaway user);
+  - the "ESPN signed you out" state;
+  - widgets (`FilmRoomWidgets` is still Xcode's template);
+  - the Live Activity;
+  - push alerts (they need the Apple Developer Program).
 
-## To do (Nov 23)
+### Next, in order
+
+1. **Tue Dec 1, after 22:00 UTC:** check the writer run that grades week 12
+   (`railway logs --service tick --lines 300`). Then check the Receipts tab on both
+   leagues (switch with the league pill).
+2. **Ask Luis, in one round of questions,** the demo-readiness decisions:
+   1. The alerts step says Film Room sends alerts, and none are sent. Keep it, change the
+      copy, or skip the step until APNs exists?
+   2. Can demo attendees sign up? That means turning sign-ups on and the email provider
+      off, both hosted changes that need his OK. Also, Google's consent screen is in
+      Testing, so only listed test users can sign in: either add attendees or publish
+      (openid, email and profile are non-sensitive scopes).
+   3. Approve or change the proposed onboarding copy (`DESIGN.md` Leagues and access,
+      "Proposed with it").
+   4. r20b rows 2–3 (Settings › Account, the three trouble states), as drawn or not?
+3. **Settings › Account with account deletion** (App Store requirement):
+   - the app calls `LeagueServer.deleteAccount()`;
+   - add "Sign out of ESPN" (a server route that deletes the `espn_logins` row).
+4. **ESPN signed out** (r20b row 3). When a kept sign-in expires:
+   - a private league's read fails, and the writer logs
+     `NOT written, ESPN read failed (… HTTP 401)`;
+   - `GET /v1/espn/leagues` answers `espn_signed_out`;
+   - the app needs a "Sign in to ESPN again" path.
+5. **A demo run-through on a fresh simulator:** welcome → Google → first run → This Week →
+   Player case → League map → Receipts. Write it down as the demo script.
+6. **Only if time is left:** widgets, then the Live Activity.
+
+### Waiting on Luis
+
+- **Secrets:** commit `secrets/supabase.env` and create `secrets/google-oauth.env`. Five
+  commands, from the repo root:
+  1. Encrypt the downloaded client file into `secrets/google-oauth.env` (it was in
+     `~/Downloads`, named `client_secret_407552720367-….json`):
+     `python3 -c 'import json,sys; w=json.load(open(sys.argv[1]))["web"];
+     print("SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID="+w["client_id"]);
+     print("SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET="+w["client_secret"])' <file> |
+     sops encrypt --filename-override secrets/google-oauth.env --input-type dotenv
+     --output-type dotenv /dev/stdin > secrets/google-oauth.env`
+  2. Check both files are encrypted: `grep -c 'ENC\[' secrets/google-oauth.env secrets/supabase.env`
+  3. `git add` both files and commit.
+  4. Move the download to the Trash.
+- **Push:** 38 commits on `main` ahead of origin (Nov 30). Push only when he asks.
+- **Picks still open:**
+  - r19 win chance A–F;
+  - the Receipts Proposed choices: stand-in positions, the Tue 4p CT grading time, the UI;
+  - the app icon's form, light mode's marker color, the Slate Crest's details.
+- **Unanswered:**
+  - the exact demo date, and the course repo's name and org;
+  - the Apple Developer Program (renewed last: Sign in with Apple, APNs and TestFlight
+    wait on it);
+  - Sleeper and Yahoo (deprioritized for the demo; Yahoo needs API access).
+
+### Verification (all passed Nov 29)
+
+- **Engine:** `cd engine && uv run ruff check src tests && uv run pytest -q` (220 passed).
+- **Swift package:** `cd FilmRoomKit && DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+  swift test` (14 FilmRoomLive + 28 FilmRoomKit).
+- **App build:** `DEVELOPER_DIR=… xcodebuild -project FilmRoom/FilmRoom.xcodeproj -scheme
+  FilmRoom -destination 'id=E0277DD5-14B4-4CFD-A50E-1BC5EBC0F460' -derivedDataPath <dir>
+  build`.
+- **UI tests,** opt-in by environment, screenshots to a folder:
+  - `TEST_RUNNER_FR_UITEST_ONBOARDING=1 TEST_RUNNER_FR_UITEST_SHOTS=<dir> xcodebuild test …
+    -only-testing:FilmRoomUITests/OnboardingFlowUITests` (to ESPN's sign-in form);
+  - `TEST_RUNNER_FR_UITEST_PILL=1 … -only-testing:FilmRoomUITests/LeaguePillUITests`
+    (switches leagues).
+- **Database:** `PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH" supabase test
+  db --remote --yes` (40 checks; Docker must be running; everything rolls back).
+- **Live:** `curl https://tick-production-c1ab6d00.up.railway.app/healthz`, and
+  `railway logs --service tick --lines 300`.
+- **Done by hand:**
+  - Luis signed in with Google and with ESPN in the simulator (Nov 29), and added his
+    second league;
+  - the throwaway-user deletion test passed through the public URL.
+
+### Gotchas from this session
+
+- **Deploys:** each needs Luis's explicit OK (he types "deploy"); the auto-mode check blocks
+  one without it. Before deploying, check that no lock is due at the next two quarter-hour
+  marks (`cd engine && uv run filmroom tick --now <mark> --dry-run`; silence means none).
+- **Railway start command:** it's a service setting (`sh /app/railway-start`, set through
+  `railway api`), and it overrides the Dockerfile's `CMD`.
+- **Shell commands for Luis:**
+  - Paste them as one line: wrapped commands broke twice.
+  - He can say "relaunch" and the agent launches the simulator itself.
+  - `xcodebuild test` runs on a clone and can shut the simulator down;
+    `xcrun simctl boot E0277DD5-…` brings it back.
+- **Simulator:**
+  - If Xcode's scheme is FilmRoomWidgetsExtension, Run jumps to the home screen and looks
+    like an app crash. The widget's fault is in Apple's code. Use the FilmRoom scheme.
+  - Google sign-in offers a passkey by QR code, which needs Bluetooth; use "Try another way".
+- **ESPN sign-in:**
+  - ESPN sets `SWID` for every visitor, so the sheet waits for `espn_s2`.
+  - The fan profile (`fan.api.espn.com/apis/v2/fans/{SWID}`) lists the leagues.
+  - Logs carry counts only.
+- **Supabase:**
+  - Core check 30 now counts only its test user's rows, because the live project has real
+    rows.
+  - `supabase db push --remote` applies migrations (dry run first).
+- **Railway logs:** `--lines 1500` returned nothing; 1200 works.
+
+### Opening prompt for the next session
+
+> Read ~/film-room/NOTES.md, then docs/handoff.md from "Start here (Nov 30)", then
+> DESIGN.md (Leagues and access, Platform) and ops/README.md (Railway).
+>
+> We're about a week from the Dec 5 demo. Everything on the must-have list runs on real data,
+> including onboarding with ESPN sign-in and the league pill.
+>
+> 1. If it's past 22:00 UTC on Tue Dec 1, check the Railway log for week 12's first real
+>    Receipts grades and tell me how the calls did on both leagues. If not, say when to look.
+> 2. Ask me the four demo-readiness decisions under "Next, in order" item 2 in one round of
+>    questions: the alerts copy, sign-ups for demo attendees, the proposed onboarding copy,
+>    and r20b rows 2–3.
+> 3. Then build Settings › Account with account deletion and "Sign out of ESPN", and the
+>    "ESPN signed you out" state.
+>
+> Standing rules:
+> - Commit locally and push only when I ask.
+> - Deploy only after I say "deploy", with no lock due in the next 15 minutes.
+> - Hosted Supabase or Railway setting changes need my OK.
+> - Never print ESPN league IDs, ESPN cookies or secrets.
+> - Record my decisions in DESIGN.md and NOTES.md in the same turn.
+
+## Earlier to-do lists (Nov 23–29; history and details)
+
+### To do (Nov 23, updated through Nov 29)
 
 The current list, in three parts: what waits on Luis, the backend and the
 UI. Each item's history and details are further down ("Next, in order" for
@@ -383,8 +532,8 @@ Started Nov 23: the design system and This Week (below).
    listed his two leagues, and he added the second (first week written). His
    account now has two leagues: r20b row 1 decided A (Nov 29) and built, the
    league pill switches (`LeaguePill`). Proposed copy changes in
-   `DESIGN.md` (Leagues and access). Not yet: the private-league sheet,
-   Settings with account deletion, This Week with several leagues (r20b). Proposed with it, not yet
+   `DESIGN.md` (Leagues and access). Not yet: Settings with account deletion,
+   the ESPN signed-out state (r20b rows 2–3). Proposed with it, not yet
    decided by Luis: Google only until Apple is set up; the copy says "your
    ESPN league" (r20 says ESPN, Sleeper and Yahoo). Was (r14): sign in with Apple or Google, add a league
    (ESPN public or private, Sleeper, Yahoo), pick your team, the
@@ -421,7 +570,7 @@ independent check (`NOTES.md` "Course rules"). The bundled sample and
 `ops/sim/shoot` cover the fixture and replay. Week 12's first lock is Thu
 Nov 26, 11:00 CT (Bears at Lions, noon CT).
 
-## The next session: the server writer
+## Done Nov 23–25: the server writer (the brief, kept for reference)
 
 **Goal:** Luis's league gets a real week 12 payload in Supabase before Thu
 Nov 26's first lock (11:00 CT), and keeps getting fresh ones through the
@@ -526,7 +675,7 @@ the output.
 - whether the writer should also fill opponent-side calls (no; only his
   team's calls, unless he says otherwise).
 
-## Where things stand
+## Where things stood (Nov 23; history)
 
 - **Design phase.** Rounds 1–7 are on the canvas. Luis approved round 7:
   - This Week, Matchup and the kit, which brings the three-inks rule and the
@@ -677,7 +826,7 @@ Other backtest guidance, agreed with Luis:
 close pairs, too few to see a small edge. ESPN's default league has every
 player's projection from 2018 on, which gives 2025 about 36,600.
 
-## In flight
+## In flight (Nov 23; history)
 
 - **Engine step 4, ESPN league client (first part done Nov 12).**
   - `filmroom espn pull` and `export` work. The 2025 weeks 1–17 and 2026
@@ -797,7 +946,7 @@ player's projection from 2018 on, which gives 2025 about 36,600.
   - Round 7's This Week shows LT's projected total as 138.3 (margin +6.5).
     ESPN's player projections add up to 138.2 (+6.4), which round 10 uses.
 
-## Next, in order
+## Next, in order (Nov 23; the tracks' history)
 
 History and details per track. The current list is **To do** at the top.
 
