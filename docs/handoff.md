@@ -28,7 +28,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Tue Dec 1, 15:27 UTC.
+Updated Tue Dec 1, 15:46 UTC.
 
 ### Read first
 
@@ -51,9 +51,9 @@ needs them.
   - the repo URL and the slide PDF are due **Tue Dec 1, 3 pm CT (21:00 UTC)**;
   - commits and a resubmitted PDF count until **Dec 6** (the edit close);
   - the demo is **Fri Dec 4** (about 20 minutes): `docs/demo-script.md`.
-- **Not on GitHub yet:** `main` is 67 commits ahead of origin (GitHub has `493a809`, Nov
-  23), and the local tag `start` (= `59ce1b0`) isn't pushed. The push is
-  `git push origin main && git push origin start`.
+- **On GitHub** (Luis: "push", Dec 1 ~15:46 UTC): `main` and the tag `start` (= `59ce1b0`).
+  Later pushes are `git push origin main`, only when he asks. Nothing is final until the
+  Dec 6 edit close: the default branch then is what's graded.
 - **The slides:** `docs/slides/film-room-slides.pdf` describes `dc6e780`. Slide 5 now cites
   the regression test. Luis hasn't read them all yet.
 - **Sign-ups are on** (Dec 1, 15:18 UTC, his OK): anyone with Google; the email provider
@@ -70,8 +70,9 @@ needs them.
 ### Next, in order
 
 1. **Before 3 pm CT today:**
-   - Luis reads the slides and `README.md`;
-   - Luis says "push"; he adds the professor and the TA to the repo;
+   - Luis reads the slides and `README.md` (on GitHub now);
+   - he decides on the old fixture in the history (below, Waiting on Luis), then adds the
+     professor and the TA to the repo;
    - he submits the URL and the PDF.
 2. **After 22:00 UTC today** (look from about 22:10): check the grading run
    (`railway logs --service tick --lines 300`) and the Receipts tab on both leagues
@@ -93,7 +94,11 @@ needs them.
 
 ### Waiting on Luis
 
-- **Push**, and repo access for the professor and the TA.
+- **Repo access** for the professor and the TA. Before adding them: the history on GitHub
+  (since the Nov 23 push) holds the original week 11 fixture, whose 10 `manager` fields are
+  his leaguemates' real names; `1eb49a6` scrubbed it going forward. Removing it means a
+  history rewrite and force-push, which changes every hash since Nov 23 (the slides cite
+  `dc6e780`, so the deck is rebuilt). Nov 30 left it because the repo was private. His call.
 - **Publish Google's consent screen** (openid, email, profile), so attendees can sign up.
 - **Secrets** (open since Nov 28): commit `secrets/supabase.env` and create
   `secrets/google-oauth.env`. Five steps, from the repo root:
