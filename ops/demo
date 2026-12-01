@@ -24,8 +24,16 @@ fi
 export DEVELOPER_DIR="$XCODE"
 
 echo "== 2/2 the app, in a simulator, on that week"
-xcodebuild -project FilmRoom/FilmRoom.xcodeproj -scheme FilmRoom \
-    -destination 'generic/platform=iOS Simulator' -derivedDataPath "$OUT/dd" -quiet build
+# The build's log goes to a file (Luis, Dec 1: it carried two known supabase-swift deprecation
+# warnings from WeekSource.swift); on a failure its errors print here.
+if ! xcodebuild -project FilmRoom/FilmRoom.xcodeproj -scheme FilmRoom \
+    -destination 'generic/platform=iOS Simulator' -derivedDataPath "$OUT/dd" -quiet build \
+    >"$OUT/build.log" 2>&1; then
+    grep -E "error:|BUILD FAILED" "$OUT/build.log" || tail -30 "$OUT/build.log"
+    echo "the app didn't build; the full log is $OUT/build.log"
+    exit 1
+fi
+echo "built the app (log: $OUT/build.log)"
 APP="$OUT/dd/Build/Products/Debug-iphonesimulator/FilmRoom.app"
 # an available iPhone on iOS 26 or later, a booted one first
 SIM=${SIM:-$(xcrun simctl list devices available -j | python3 -c '
