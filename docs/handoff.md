@@ -51,7 +51,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
   - commits and a resubmitted PDF count until **Dec 6** (the edit close), and the default
     branch and last PDF at that date are graded;
   - Luis's demo slot is **Fri Dec 4** (about 20 minutes).
-- **Not on GitHub yet:** `main` is 61 commits ahead of origin, plus the local tag `start`
+- **Not on GitHub yet:** `main` is 60+ commits ahead of origin, plus the local tag `start`
   (= `59ce1b0`). Push only when Luis says "push". Push the tag with `git push origin start`.
   The README's clone command and the slides' commit need both on GitHub.
 - **Repo access:** private; Luis adds the professor and the TA himself.
@@ -111,7 +111,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ### Waiting on Luis
 
-- **Push:** 61 commits plus the `start` tag (above).
+- **Push:** 60+ commits plus the `start` tag (above).
 - **Secrets** (still open from Nov 28): commit `secrets/supabase.env` and create
   `secrets/google-oauth.env`. Five steps, from the repo root:
   1. Encrypt the downloaded client file into `secrets/google-oauth.env` (it's in
