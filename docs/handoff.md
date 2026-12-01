@@ -1,206 +1,241 @@
-# Session handoff — Nov 30, 2026
+# Session handoff — Dec 1, 2026
 
-Updated Nov 30, at the end of the Nov 24–29 session. This session:
-- **Server (Railway, service `tick`):**
-  - the payload writer with Receipts (Nov 25);
-  - FantasyPros' Sunday read (deployed Nov 29; all four Sunday locks read 4 of 4 pages);
-  - the add-a-league endpoint (`filmroom.web`), running beside the worker in the same
-    container at https://tick-production-c1ab6d00.up.railway.app, with ESPN sign-in routes;
-  - the writer reading each league with a member's ESPN sign-in;
-  - one failing league no longer stops the run.
-- **Supabase:**
-  - Google sign-in is on; sign-ups are still off;
-  - the demo account carries Luis's Gmail;
-  - `espn_logins` (Vault) is applied; 40 database checks pass.
-- **App:**
-  - the welcome (round 20 B, Continue with Google);
-  - the first run: where you play → Sign in to ESPN (ESPN's page in a sheet) → your ESPN
-    leagues → your leagues → alerts;
-  - the league pill switches leagues (r20b row 1 A);
-  - the Receipts tab.
-- **Design:** round 20 (onboarding look, B picked) and round 19 (win chance, not picked).
-- **Luis's account** has two leagues, both written hourly: LA Crib Cup v4 (team 1, public) and
-  Puro Comandante 💪🏻 (team 10, read with his ESPN sign-in).
+Updated Dec 1 (morning), at the end of the Nov 30 session. This session:
+- **Luis's decisions** (`DESIGN.md`, `NOTES.md`):
+  - the alerts step says alerts are coming;
+  - the onboarding copy as built, with the pill line back;
+  - r20b row 2 and 3B as drawn, with Settings in the league pill's menu;
+  - sign-ups for anyone with Google, after in-app deletion (deployed now);
+  - the opening-line fallback (fit on AusSportsBetting's personal-use file) serves his
+    account only.
+- **Built and deployed** (Luis: "deploy", Nov 30 22:06 UTC):
+  - the writer's no-fallback rule for other accounts;
+  - `GET /v1/espn/status` and `DELETE /v1/espn/signin`;
+  - a new ESPN sign-in writes stale weeks at once.
+- **Built in the app:**
+  - Settings › Account: Google email, leagues, Sign out of ESPN, Delete account;
+  - This Week's "ESPN signed you out" notice;
+  - the alerts copy and the pill line;
+  - an "Account and settings" link on the first run's first step (Proposed).
+- **The course deliverables:**
+  - the slide deck (`docs/slides/`);
+  - `README.md`, `ops/check`, `ops/demo`;
+  - a scrubbed week 11 replay of the writer's inputs (`engine/replay/week11-sat/`);
+  - people's names scrubbed from the committed fixture and the app sample.
 
 Earlier sessions:
+- Nov 24–29: the Receipts writer, FantasyPros' read, the add-a-league endpoint, ESPN
+  sign-in, onboarding and the league pill.
 - Nov 18–23: the writer, the freeze and confirm (PASS), the contract, the app's pages.
-- Nov 18–21: the logo, the backend decisions, the schema, Railway.
 - Nov 12–18: rounds 9–16 and the signal tests.
 
 To start a fresh session, paste the opening prompt at the end of "Start here" below.
 
 This file doesn't repeat what other docs hold:
-- the project, plan and calendar: `NOTES.md`;
+- the project, plan, calendar and course rules: `NOTES.md`;
 - every decision, Decided vs Proposed: `DESIGN.md`;
 - facts and sources: `docs/research.md`;
 - the server and its settings: `ops/README.md`;
+- setup, the check, the demo and the slides' evidence: `README.md`;
 - why the scope changed: `SCOPE.md`.
 
 It carries what they don't: where scratch work lives, how the canvas is built and
 published, how Luis likes to work, slips not to repeat, and the state of work in flight.
 
-## Start here (Nov 30)
+## Start here (Dec 1)
 
 ### Where things stand
 
-- **Demo:** about Dec 5 (Luis, Nov 21; the exact date isn't recorded).
-- **Must-haves, all live on real data:**
-  - This Week, the Player case and round 18's five pages;
-  - the League map;
-  - Receipts;
-  - onboarding (ESPN alone is fine).
-- **Calls:** week 12's are frozen at their locks. First real grades come on **Tue Dec 1**, at
-  the first writer run after 4p CT (22:00 UTC).
-- **Writes:** every quarter-hour run since the Nov 29 deploy exited 0, and both leagues are
-  written hourly and at locks.
-- **Not built:**
-  - Settings › Account and account deletion in the app (the server's `DELETE /v1/account`
-    is live and was tested with a throwaway user);
-  - the "ESPN signed you out" state;
-  - widgets (`FilmRoomWidgets` is still Xcode's template);
-  - the Live Activity;
-  - push alerts (they need the Apple Developer Program).
+- **Deadlines** (`NOTES.md` Open questions 1 and 6, "The demo and code item"):
+  - the repo URL and the slide PDF are due **Tue Dec 1, 3 pm**;
+  - commits and a resubmitted PDF count until **Dec 6** (the edit close), and the default
+    branch and last PDF at that date are graded;
+  - Luis's demo slot is **Fri Dec 4** (about 20 minutes).
+- **Not on GitHub yet:** `main` is 61 commits ahead of origin, plus the local tag `start`
+  (= `59ce1b0`). Push only when Luis says "push". Push the tag with `git push origin start`.
+  The README's clone command and the slides' commit need both on GitHub.
+- **Repo access:** private; Luis adds the professor and the TA himself.
+- **The slides:** `docs/slides/film-room-slides.pdf`, six slides in Film Room's look. It
+  describes `de4dfa2`.
+  - Decision 1: freeze the rule, then test it once (PASS +0.74).
+  - Decision 2: a call freezes at its lock (Receipts).
+  - The bug: same seed, different answers (`75aab11` → `c3433cb`).
+  - Luis hasn't read them all yet.
+- **Live:** both leagues are written hourly. The 23:00 UTC run on Nov 30 (the first with
+  the new writer) wrote 7 and 10 calls, exit 0.
+- **Week 12's first real grades:** the 22:00 UTC writer run on Tue Dec 1 (4 pm CT), an hour
+  *after* the PDF deadline.
+- **Sign-ups are still off** on the hosted project. Flipping them is decided but waits for
+  Luis's OK at the time (below).
 
 ### Next, in order
 
-**Nov 30 update:** items 2–4 below are done. Luis's picks are in `DESIGN.md` (Leagues and
-access, Data rules) and `NOTES.md`. Built: Settings › Account, the ESPN signed-out
-notice, `/v1/espn/status`, `DELETE /v1/espn/signin`, and the writer's no-fallback rule for
-other accounts. The server part was deployed Nov 30 at 22:06 UTC (Luis: "deploy"). Still to
-do:
-- sign-ups on and the email provider off on Supabase (hosted settings: ask Luis
-  first), and Luis publishes Google's consent screen;
-- then item 1, item 5 and item 6.
-
-New opt-in UI tests:
-- `FR_UITEST_SETTINGS` (`SettingsUITests`, on the real account; it never opens the
-  delete alert);
-- `FR_UITEST_DELETE` with `FR_DELETE_TOKEN` (`AccountDeletionUITests`: a throwaway
-  `@film-room.invalid` user only; it checks the email before deleting).
-
-After any run that signs the simulator in as another user, `ops/sim/signin` restores the
-demo account.
-
-1. **Tue Dec 1, after 22:00 UTC:** check the writer run that grades week 12
-   (`railway logs --service tick --lines 300`). Then check the Receipts tab on both
-   leagues (switch with the league pill).
-2. **Ask Luis, in one round of questions,** the demo-readiness decisions:
-   1. The alerts step says Film Room sends alerts, and none are sent. Keep it, change the
-      copy, or skip the step until APNs exists?
-   2. Can demo attendees sign up? That means turning sign-ups on and the email provider
-      off, both hosted changes that need his OK. Also, Google's consent screen is in
-      Testing, so only listed test users can sign in: either add attendees or publish
-      (openid, email and profile are non-sensitive scopes).
-   3. Approve or change the proposed onboarding copy (`DESIGN.md` Leagues and access,
-      "Proposed with it").
-   4. r20b rows 2–3 (Settings › Account, the three trouble states), as drawn or not?
-3. **Settings › Account with account deletion** (App Store requirement):
-   - the app calls `LeagueServer.deleteAccount()`;
-   - add "Sign out of ESPN" (a server route that deletes the `espn_logins` row).
-4. **ESPN signed out** (r20b row 3). When a kept sign-in expires:
-   - a private league's read fails, and the writer logs
-     `NOT written, ESPN read failed (… HTTP 401)`;
-   - `GET /v1/espn/leagues` answers `espn_signed_out`;
-   - the app needs a "Sign in to ESPN again" path.
-5. **A demo run-through on a fresh simulator:** welcome → Google → first run → This Week →
-   Player case → League map → Receipts. Write it down as the demo script.
-6. **Only if time is left:** widgets, then the Live Activity.
+1. **Before 3 pm today:**
+   - Luis reads the slides and `README.md`;
+   - Luis says "push" → `git push origin main && git push origin start`;
+   - he submits the URL and the PDF.
+2. **After 22:00 UTC today:** check the grading run (`railway logs --service tick --lines
+   300`) and the Receipts tab on both leagues (switch with the pill). Report how Film
+   Room's week 12 calls did vs ESPN. Then update slide 4 for the resubmission:
+   - **Screenshot:** `LIVE=1 ops/sim/shoot <dd> <out> "receipts:0"`, then
+     `sips -Z 1400 <out>/receipts-0.png --out docs/slides/shots/receipts.png`.
+   - **Text:** edit `deck.src.html` slide 4's "Live, my league" paragraph and "Our response".
+   - **Rebuild:** commit the sources, then
+     `COMMIT=$(git rev-parse --short HEAD) python3 docs/slides/build.py --shots <dir>`,
+     look at every PNG, and commit `deck.html` and the PDF.
+   - Luis pushes and resubmits.
+3. **Ask Luis, in one round,** what's still open:
+   - **A regression test for the bug story** (Recommended): fails on `75aab11`'s unsorted
+     bootstrap and passes now. Shuffle the input rows and require the same interval. The old
+     function is copied verbatim in `docs/slides/figures/seed_bug.py`. Slide 5's check is
+     currently the reproduction script.
+   - **Hide the Roster tab** (it says "Not built yet") until it's built?
+   - **The build warnings `ops/demo` prints:** two supabase-swift deprecations in
+     `WeekSource.swift`. Either quiet `ops/demo`'s build output, or move to the new
+     initializers (adds `logger:`). The second touches the live sign-in code, so re-check
+     Luis's sign-in after.
+   - **Confirm or change `DESIGN.md` Data rules, Proposed Nov 30:** no people in committed
+     data (managers "Manager N", teams "Team N").
+   - **Turn on sign-ups:**
+     - Supabase: sign-ups on, the email provider off. Hosted settings, so ask first, then run
+       the database checks.
+     - Google: Luis publishes the consent screen.
+     - Then update the README's "sign-ups are off" line.
+4. **Rehearse Friday's demo from a clean start** and write it down as the demo script:
+   - the live path (Luis's account): Google → ESPN → This Week → Player case → map → Receipts;
+   - `ops/demo` (the replay);
+   - a test whose expected value comes from outside (`test_replay.py`, `test_leakage.py`, or
+     Receipts vs ESPN's box score);
+   - one case Film Room can't handle: an RB in the FLEX vs a bench WR.
+5. **Only if time is left:** widgets, then the Live Activity.
 
 ### Waiting on Luis
 
-- **Secrets:** commit `secrets/supabase.env` and create `secrets/google-oauth.env`. Five
-  commands, from the repo root:
-  1. Encrypt the downloaded client file into `secrets/google-oauth.env` (it was in
+- **Push:** 61 commits plus the `start` tag (above).
+- **Secrets** (still open from Nov 28): commit `secrets/supabase.env` and create
+  `secrets/google-oauth.env`. Five steps, from the repo root:
+  1. Encrypt the downloaded client file into `secrets/google-oauth.env` (it's in
      `~/Downloads`, named `client_secret_407552720367-….json`):
      `python3 -c 'import json,sys; w=json.load(open(sys.argv[1]))["web"];
      print("SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID="+w["client_id"]);
      print("SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET="+w["client_secret"])' <file> |
      sops encrypt --filename-override secrets/google-oauth.env --input-type dotenv
      --output-type dotenv /dev/stdin > secrets/google-oauth.env`
-  2. Check both files are encrypted: `grep -c 'ENC\[' secrets/google-oauth.env secrets/supabase.env`
-  3. `git add` both files and commit.
-  4. Move the download to the Trash.
-- **Push:** 38 commits on `main` ahead of origin (Nov 30). Push only when he asks.
+  2. Check both files are encrypted:
+     `grep -c 'ENC\[' secrets/google-oauth.env secrets/supabase.env`.
+  3. `git add` both files.
+  4. Commit.
+  5. Move the download to the Trash.
 - **Picks still open:**
+  - the five items in "Next" 3;
   - r19 win chance A–F;
-  - the Receipts Proposed choices: stand-in positions, the Tue 4p CT grading time, the UI;
+  - the Receipts Proposed choices;
   - the app icon's form, light mode's marker color, the Slate Crest's details.
-- **Unanswered:**
-  - (answered Nov 30: due Tue Dec 1, 3 pm, with edits until Dec 6; the repo stays private,
-    `luistap/film-room`, and Luis adds the professor and TA; `NOTES.md` Open questions 1 and 6);
-  - the Apple Developer Program (renewed last: Sign in with Apple, APNs and TestFlight
-    wait on it);
-  - Sleeper and Yahoo (deprioritized for the demo; Yahoo needs API access).
+- **Unanswered:** the Apple Developer Program (renewed last), and Sleeper and Yahoo
+  (deprioritized).
 
-### Verification (all passed Nov 29)
+### Verification (all passed Nov 30)
 
-- **Engine:** `cd engine && uv run ruff check src tests && uv run pytest -q` (220 passed).
-- **Swift package:** `cd FilmRoomKit && DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
-  swift test` (14 FilmRoomLive + 28 FilmRoomKit).
-- **App build:** `DEVELOPER_DIR=… xcodebuild -project FilmRoom/FilmRoom.xcodeproj -scheme
-  FilmRoom -destination 'id=E0277DD5-14B4-4CFD-A50E-1BC5EBC0F460' -derivedDataPath <dir>
-  build`.
-- **UI tests,** opt-in by environment, screenshots to a folder:
-  - `TEST_RUNNER_FR_UITEST_ONBOARDING=1 TEST_RUNNER_FR_UITEST_SHOTS=<dir> xcodebuild test …
-    -only-testing:FilmRoomUITests/OnboardingFlowUITests` (to ESPN's sign-in form);
-  - `TEST_RUNNER_FR_UITEST_PILL=1 … -only-testing:FilmRoomUITests/LeaguePillUITests`
-    (switches leagues).
+- **From a fresh clone,** exactly what staff run. Luis ran it himself:
+  `rm -rf /tmp/film-room-staff && git clone -q ~/film-room /tmp/film-room-staff && cd
+  /tmp/film-room-staff && ops/check && ops/demo`.
+  - `ops/check`: engine 230 passed, 1 skipped (ruff clean); Swift 16 + 28; `confirm:
+    +0.74 (+0.37 to +1.12)`.
+  - `ops/demo`: week 11 from the replay, 6 calls, `contract: ok`, then the app in a
+    simulator on that week (checked in every tab).
+- **Locally:** `cd engine && uv run ruff check src tests && uv run pytest -q` gives 231
+  passed (the week 11 local-data test runs too).
+- **App build from a clone:** `xcodebuild … -destination 'generic/platform=iOS Simulator'
+  build` succeeds.
+- **UI tests** (opt-in by environment; screenshots with `TEST_RUNNER_FR_UITEST_SHOTS`):
+  - `FR_UITEST_PILL` (`LeaguePillUITests`; it skips the menu's Settings item) and
+    `FR_UITEST_SETTINGS` (`SettingsUITests`) pass.
+  - `FR_UITEST_DELETE` with `FR_DELETE_TOKEN` (`AccountDeletionUITests`) passed on a
+    throwaway `@film-room.invalid` user made with the admin API: the admin API answered
+    404 after.
+  - After that test, `ops/sim/signin` restored the demo account in the simulator.
 - **Database:** `PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH" supabase test
-  db --remote --yes` (40 checks; Docker must be running; everything rolls back).
-- **Live:** `curl https://tick-production-c1ab6d00.up.railway.app/healthz`, and
-  `railway logs --service tick --lines 300`.
-- **Done by hand:**
-  - Luis signed in with Google and with ESPN in the simulator (Nov 29), and added his
-    second league;
-  - the throwaway-user deletion test passed through the public URL.
+  db --remote --yes` gives 43 checks. Counts now name the test users, because the live
+  project has real rows. Docker must be running.
+- **Live after the deploy:**
+  - `/healthz` 200;
+  - the new routes answer 401 without a session;
+  - `/v1/espn/status` as the demo account: `{"kept": true, "signed_in": true}`;
+  - the 22:15 run exited 0;
+  - the 23:00 writer run wrote both leagues.
+- **No course homework material** anywhere in the history (`git log --all -S` on its
+  names).
 
 ### Gotchas from this session
 
-- **Deploys:** each needs Luis's explicit OK (he types "deploy"); the auto-mode check blocks
-  one without it. Before deploying, check that no lock is due at the next two quarter-hour
-  marks (`cd engine && uv run filmroom tick --now <mark> --dry-run`; silence means none).
-- **Railway start command:** it's a service setting (`sh /app/railway-start`, set through
-  `railway api`), and it overrides the Dockerfile's `CMD`.
+- **Xcode 27.1 has no Simulator.app.** Simulator screens live in **DeviceHub**
+  (`/Applications/Xcode.app/Contents/Applications/DeviceHub.app`, bundle
+  `com.apple.dt.Devices`); pick the booted iPhone in its sidebar. `xcrun simctl io <udid>
+  screenshot` works without it. `ops/demo` opens DeviceHub.
+- **Slides** (`docs/slides/`; `README.md` "Rebuilding the slides"):
+  - Every slide cites only tracked files. Check with
+    `git ls-files --error-unmatch PATH`.
+  - The build is two commits: commit the sources, rebuild with `COMMIT=<that sha>`, then
+    commit `deck.html` and the PDF. Look at every `--shots` PNG at full size before
+    committing.
+  - `figures/seed_bug.py` gives new "before" numbers on every run (that is the bug). Don't
+    rerun it casually; `--svg-only` redraws from the committed JSON.
+  - Charts: palette validated with the dataviz skill (`#e76624`, `#338ced` on `#131315`);
+    text uses text colors, never series colors.
+- **The replay** (`engine/replay/week11-sat`; `writer/replay.py`):
+  - Re-capture with `cd engine && with-secrets ../secrets/espn.env -- uv run python
+    ../ops/replay/capture.py`. It needs `data/raw` and `design/gen/week11/raw_league.json`
+    (both local only).
+  - The capture refuses to keep a replay that builds a different week (names aside) or
+    still holds the league ID, a member ID or a name. It caught three leaks on Nov 30:
+    players' first and last names, rosters inside the schedule, and a team name with a
+    member's first name.
+  - Diagnose the scan by key path and length; never print the strings.
+- **Privacy:** committed data has made-up managers and teams. History before `1eb49a6` still
+  holds the old fixture's names; the repo is private, so history wasn't rewritten.
+- **`ops/check` and `ops/demo`:**
+  - Capture each step's own exit status: `swift test | grep` hid failures until fixed.
+  - `-FRPayloadFile` (debug builds) shows a payload with a "File … · week N" notice.
+  - `FILE=<payload> ops/sim/shoot <dd> <out> "case:0 map:0 receipts:0"` screenshots it.
+- **Deploys:** each needs Luis's explicit "deploy". Before deploying, check that no lock is
+  due at the next two quarter-hour marks
+  (`cd engine && uv run filmroom tick --now <mark> --dry-run`; silence means none).
+- **Railway:**
+  - The start command is a service setting (`sh /app/railway-start`).
+  - `--lines 1500` returned nothing; 1200 works.
 - **Shell commands for Luis:**
-  - Paste them as one line: wrapped commands broke twice.
+  - Paste them as one line; he runs them with `!`.
   - He can say "relaunch" and the agent launches the simulator itself.
-  - `xcodebuild test` runs on a clone and can shut the simulator down;
-    `xcrun simctl boot E0277DD5-…` brings it back.
-- **Simulator:**
-  - If Xcode's scheme is FilmRoomWidgetsExtension, Run jumps to the home screen and looks
-    like an app crash. The widget's fault is in Apple's code. Use the FilmRoom scheme.
-  - Google sign-in offers a passkey by QR code, which needs Bluetooth; use "Try another way".
+  - `xcodebuild test` can shut the simulator down; `xcrun simctl boot E0277DD5-…` brings
+    it back.
 - **ESPN sign-in:**
   - ESPN sets `SWID` for every visitor, so the sheet waits for `espn_s2`.
-  - The fan profile (`fan.api.espn.com/apis/v2/fans/{SWID}`) lists the leagues.
   - Logs carry counts only.
-- **Supabase:**
-  - Core check 30 now counts only its test user's rows, because the live project has real
-    rows.
-  - `supabase db push --remote` applies migrations (dry run first).
-- **Railway logs:** `--lines 1500` returned nothing; 1200 works.
 
 ### Opening prompt for the next session
 
-> Read ~/film-room/NOTES.md, then docs/handoff.md from "Start here (Nov 30)", then
-> DESIGN.md (Leagues and access, Platform) and ops/README.md (Railway).
+> Read ~/film-room/NOTES.md, then docs/handoff.md from "Start here (Dec 1)", then README.md.
 >
-> We're about a week from the Dec 5 demo. Everything on the must-have list runs on real data,
-> including onboarding with ESPN sign-in and the league pill.
+> The repo URL and the slide PDF were due today, Dec 1 at 3 pm; commits and a resubmitted PDF
+> count until Dec 6, and my demo is Friday, Dec 4.
 >
-> 1. If it's past 22:00 UTC on Tue Dec 1, check the Railway log for week 12's first real
->    Receipts grades and tell me how the calls did on both leagues. If not, say when to look.
-> 2. Ask me the four demo-readiness decisions under "Next, in order" item 2 in one round of
->    questions: the alerts copy, sign-ups for demo attendees, the proposed onboarding copy,
->    and r20b rows 2–3.
-> 3. Then build Settings › Account with account deletion and "Sign out of ESPN", and the
->    "ESPN signed you out" state.
+> 1. Check whether main and the start tag are on GitHub (git status against origin). If not,
+>    remind me, and push only when I say "push".
+> 2. If it's past 22:00 UTC on Dec 1, check the Railway log for week 12's first real Receipts
+>    grades and tell me how Film Room's calls did against ESPN on both leagues. Then update
+>    slide 4 with the real result and a fresh Receipts screenshot, rebuild the PDF, and tell
+>    me what changed so I can resubmit. If it's earlier, say when to look.
+> 3. Ask me, in one round of questions, the open items under "Next, in order" item 3: the
+>    regression test for the bug story, hiding the Roster tab, the build warnings in ops/demo,
+>    confirming "no people in committed data", and turning on sign-ups.
+> 4. Then help me rehearse Friday's demo from a clean start and write it down as the demo
+>    script.
 >
 > Standing rules:
 > - Commit locally and push only when I ask.
 > - Deploy only after I say "deploy", with no lock due in the next 15 minutes.
 > - Hosted Supabase or Railway setting changes need my OK.
-> - Never print ESPN league IDs, ESPN cookies or secrets.
+> - Never print ESPN league IDs, ESPN cookies, secrets, or my leaguemates' names.
 > - Record my decisions in DESIGN.md and NOTES.md in the same turn.
 
 ## Earlier to-do lists (Nov 23–29; history and details)
