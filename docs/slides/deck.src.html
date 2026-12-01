@@ -286,10 +286,11 @@ code, .code { font-family: var(--mono); font-size: 0.82em; color: var(--ink); ba
       <h2>Check and result</h2>
       <div class="panel chart" style="padding: 26px 30px 16px"><!--FIG:seed_bug--></div>
       <p class="block">Five separate runs, seed 7, the same made-up data (no real data). <b>Before:</b> a new answer every run, __SEED_OLD__. <b>After:</b> __SEED_FIXED__ every time.</p>
+      <p class="block"><b>Regression test:</b> the same rows, shuffled five ways, must give the same interval. It passes now and fails with the sort removed (<code>test_the_week_bootstrap_ignores_row_order</code>).</p>
       <p class="block muted">The run that first exposed it wasn't logged, so this reproduction is new (Nov 30).</p>
     </div>
   </div>
-  <div class="evidence"><span class="tag">Evidence</span>git show c3433cb -- engine/src/filmroom/backtest/endpoint.py · docs/slides/figures/seed_bug.py · docs/slides/figures/seed_bug.json</div>
+  <div class="evidence"><span class="tag">Evidence</span>git show c3433cb -- engine/src/filmroom/backtest/endpoint.py · engine/tests/test_endpoint.py · docs/slides/figures/seed_bug.py · seed_bug.json</div>
 </section>
 
 <!-- ============================ 6 · What remains ============================ -->

@@ -2,6 +2,7 @@
 statistic and the freeze/confirm guards."""
 
 import json
+import random
 import subprocess
 from datetime import UTC, datetime, timedelta
 
@@ -75,6 +76,23 @@ def test_the_pooled_rate_has_a_week_cluster_interval():
     e = endpoint.endpoint(pl.DataFrame(rows), B=500)
     assert (e.n, e.weeks, e.rate) == (100, 10, pytest.approx(0.6))
     assert e.t_lo < 0.6 < e.t_hi and e.deff > 1  # weeks differ, so clustering widens it
+
+
+def test_the_week_bootstrap_ignores_row_order():
+    """The debugging story (slide 5). At 75aab11 the week bootstrap took the weeks in the order
+    polars' group_by returned them, which polars doesn't fix, so one seed gave a different
+    interval on every run (docs/slides/figures/seed_bug.json). c3433cb sorts the weeks first.
+    The same rows in any order, with the same seed, must give the same interval; without the
+    sort, every shuffle below moves it."""
+    rnd = random.Random(1)  # seed_bug.py's made-up data: 27 weeks, 250-450 rows each
+    weeks = [(2025, w) for w in range(1, 19)] + [(2026, w) for w in range(1, 10)]
+    rows = [(s, w, rnd.gauss(0.7, 6)) for s, w in weeks for _ in range(rnd.randint(250, 450))]
+    df = pl.DataFrame(rows, schema=["season", "week", "g"], orient="row")
+    want = endpoint._week_mean_ci(df, "g", B=2000)
+    for i in range(5):
+        shuffled = df.sample(fraction=1.0, shuffle=True, seed=i)
+        # float sums within a week may differ in the last bits; the bug moved it by ~0.002
+        assert endpoint._week_mean_ci(shuffled, "g", B=2000) == pytest.approx(want, abs=1e-9)
 
 
 def test_points_gained_is_the_goal_with_its_own_interval():

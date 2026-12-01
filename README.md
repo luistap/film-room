@@ -33,7 +33,7 @@ core workflow itself, offline.
 
 | Step | What it runs | Expected (Nov 30, 2026) |
 |---|---|---|
-| 1. The engine | `ruff check` and `pytest` in `engine/` | 230 passed, 1 skipped (one older week 11 test needs local data) |
+| 1. The engine | `ruff check` and `pytest` in `engine/` | 231 passed, 1 skipped (one older week 11 test needs local data) |
 | 2. Contract and app models | `swift test` in `FilmRoomKit/` | 16 FilmRoomLive + 28 FilmRoomKit tests pass |
 | 3. Decision 1's numbers | read from `docs/experiment-log.csv` | `confirm: +0.74 (+0.37 to +1.12), right on 53.5% of 9619` |
 
@@ -106,9 +106,9 @@ and which are a sample.
 The server writes each league's week every hour and at each lock. Week 12 (Nov 25–30) holds
 the first frozen live calls; they are graded Tue Dec 1 at 4 pm CT.
 
-New sign-ups are off on the hosted project for now, so the live path needs an existing
-account. Opening them to anyone with Google is decided and comes after in-app account
-deletion is deployed (`DESIGN.md`, Leagues and access).
+Anyone with a Google account can sign up (since Dec 1); there is no email sign-up. Settings ›
+Account deletes the account and everything Film Room keeps for it (`DESIGN.md`, Leagues and
+access).
 
 ## Checks whose answers come from outside Film Room
 
@@ -176,7 +176,7 @@ python3 docs/slides/build.py                                    # deck.html and 
 | 2 Contributions | tag `start`, `engine/uv.lock`, `FilmRoomKit/Package.resolved`, `contract/`, `DESIGN.md` |
 | 3 Decision 1 | `docs/preregistration/endpoint-2025.json`, `docs/experiment-log.csv`, `engine/src/filmroom/backtest/endpoint.py` |
 | 4 Decision 2 | `engine/src/filmroom/writer/calls.py`, `receipts.py`, `engine/tests/test_writer.py`, `docs/slides/shots/receipts.png` |
-| 5 Debugging story | `git show c3433cb -- engine/src/filmroom/backtest/endpoint.py`, `docs/slides/figures/seed_bug.py`, `seed_bug.json` |
+| 5 Debugging story | `git show c3433cb -- engine/src/filmroom/backtest/endpoint.py`, `engine/tests/test_endpoint.py::test_the_week_bootstrap_ignores_row_order`, `docs/slides/figures/seed_bug.py`, `seed_bug.json` |
 | 6 What remains | `DESIGN.md` (Evaluation), `docs/handoff.md`, `.gitignore` |
 
 ## What's where

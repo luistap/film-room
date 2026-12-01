@@ -39,6 +39,8 @@ Facts and sources behind these choices are in `docs/research.md`.
 - **Decided (Nov 17, round 12 row 1 A).** A header menu (a pill at the top
   left) picks the league. The tabs stay This Week, Roster, League, Receipts.
 - **Decided (Nov 11).** The second tab is your own roster, not every player.
+  Dec 1 (Luis): the Roster tab, which says "Not built yet", stays in the tab bar for the
+  demo; hiding it until it's built was offered and not taken for now.
 - **Decided (Nov 11).** The League tab leads with a trade map (Luis's idea):
   managers as logos, trades as lines, full screen in the spirit of Snap Map.
   Tapping a manager opens their card (partners, positions moved, timing,
@@ -565,6 +567,14 @@ Facts and sources behind these choices are in `docs/research.md`.
     Data rules (Nov 30), then the two Supabase settings and the database checks.
     Supersedes "New sign-ups are off" (Nov 24, below). Rejected: the demo on his
     account only; named attendees as Google test users.
+    **Done Dec 1, 15:18 UTC (Luis's OK that morning):** pushed alone from a config file
+    declaring only `[auth] enable_signup = true` and `[auth.email] enabled = false`
+    (`supabase config diff` showed just those two; the 13 undeclared differences, Google
+    among them, were left as they were); `supabase/config.toml` agrees. Checked after:
+    `/auth/v1/settings` reads sign-ups on, email off, Google on; the 43 database checks
+    pass; the demo account's admin magic-link session (`ops/sim/signin`) still works.
+    Left: Luis publishes Google's consent screen (until then Google admits only its test
+    users).
   - Built Nov 30; the server part deployed Nov 30 22:06 UTC (Luis's "deploy"):
     - **Settings** opens from the league pill's menu (below "Add a league") as a full page
       over the tabs: one grouped list whose one row is Account (`SettingsView.swift`).
@@ -909,6 +919,11 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     Room's calls use these frozen weights
     (`docs/preregistration/endpoint-2025.json`) from week 12 on; this
     season's results are no longer held out.
+  - **Decided (Dec 1, Luis): a regression test pins the week bootstrap's sort** (the
+    debugging story, slide 5: `75aab11` didn't sort the weeks, `c3433cb` does).
+    `test_endpoint.py::test_the_week_bootstrap_ignores_row_order`: the same rows, shuffled
+    five ways, must give the same interval with the same seed. It passes, and fails with
+    `.sort(WEEK)` removed (the planted bug). Slide 5 cites it.
 - **Decided (Nov 12).** What a call is and when it's right:
   - The graded unit is a start/sit pair: two players at the same position on
     the same fantasy team and week.
@@ -1014,12 +1029,16 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   team "Team <id>"; member IDs and the league ID are made up; uploaded logos are dropped.
   Team abbreviations, ESPN's stock logos, players and NFL data stay. Team names go too because
   one carried a member's first name. The history still holds the earlier fixture (the repo
-  is private).
+  is private). Dec 1: put to Luis; not confirmed yet, so it stays Proposed.
 - **Noted (Nov 20).** Sleeper's API is for non-commercial use: fine for a
   free TestFlight; revisit before charging or showing ads.
 
 ## Platform
 
+- **Decided (Dec 1, Luis): `ops/demo` keeps the app build's log in a file** and prints
+  only errors on a failure, instead of the two supabase-swift deprecation warnings in
+  `WeekSource.swift`. Moving to the new initializers (`logger:`) waits until after the
+  demo, because it touches the live sign-in code.
 - **Proposed.** Deployment target iOS 26 (widget push and scheduled Live
   Activities). Luis's iPhone 14 Pro Max runs iOS 27.
 - **Proposed.** Live Activities: one per league matchup. Sunday uses two (about

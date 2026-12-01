@@ -207,7 +207,7 @@ pushed). Before the 3 pm PDF:
 - Luis reads every claim;
 - ~~the README~~ done Nov 30: `README.md` and `ops/check`, which passes from a fresh clone (225 + 1 skipped,
   Swift 16 + 28, Decision 1's numbers);
-- a regression test for the bug (slide 5's check is the reproduction script for now);
+- ~~a regression test for the bug~~ done Dec 1 (`test_the_week_bootstrap_ignores_row_order`; slide 5 cites it);
 - the push (commits and the `start` tag, when Luis asks).
 After Tue 4 pm CT: rebuild with week 12's grades and resubmit (by Dec 6).
 
@@ -535,6 +535,22 @@ the ESPN signed-out notice, and the server's `/v1/espn/status` and `DELETE
 /v1/espn/signin` (`DESIGN.md` Leagues and access). Deployed Nov 30 22:06 UTC (Luis:
 "deploy"). Next: the two Supabase settings for sign-ups (with his OK at the time) and his
 publishing Google's consent screen.
+
+Dec 1 (Luis), the open items from the handoff, in one round (`DESIGN.md` for each):
+- a regression test for the bug story: yes. Built: `test_endpoint.py::
+  test_the_week_bootstrap_ignores_row_order` passes and fails with the sort removed; slide 5
+  cites it, and the PDF was rebuilt before the 3 pm deadline;
+- the Roster tab ("Not built yet") stays visible for now;
+- `ops/demo`'s build warnings: quiet the output (the log goes to a file); the supabase-swift
+  initializers wait until after the demo, since they touch the live sign-in;
+- "no people in committed data" (`DESIGN.md` Data rules): not confirmed yet, still Proposed;
+- sign-ups: on now, with his OK. Done 15:18 UTC: sign-ups on, the email provider off
+  (database checks pass; the demo account's session still works). Left: he publishes
+  Google's consent screen.
+- Agent workflow (dotfiles, not this repo): agents keep `docs/handoff.md` "Start here"
+  current at the end of every turn that commits, deploys or records a decision (a rule in
+  the global AGENTS.md, enforced by a Stop hook), and a new session starts with `/pickup`,
+  whose opening prompt never changes. The standing rules live in the handoff's "Start here".
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
