@@ -162,7 +162,7 @@ code, .code { font-family: var(--mono); font-size: 0.82em; color: var(--ink); ba
       </div>
     </div>
   </div>
-  <div class="who"><b>Luis Tapia</b> · UT EID lmt2897 · github.com/luistap/film-room (private) · commit <b>de4dfa2</b><br>
+  <div class="who"><b>Luis Tapia</b> · UT EID lmt2897 · github.com/luistap/film-room (private) · commit <b>dc6e780</b><br>
     <span class="muted">README.md: ops/check (tests) · ops/demo (the core workflow offline) · SCOPE.md · the 56–57%: docs/research.md</span></div>
 </section>
 
@@ -175,7 +175,7 @@ code, .code { font-family: var(--mono); font-size: 0.82em; color: var(--ink); ba
   <div class="grid2">
     <div>
       <h2>Starting point</h2>
-      <p>No starting code. The repository begins at <code>59ce1b0</code> (Nov 10: planning docs only), tagged <code>start</code>; my work is <code>git diff start..de4dfa2</code>.</p>
+      <p>No starting code. The repository begins at <code>59ce1b0</code> (Nov 10: planning docs only), tagged <code>start</code>; my work is <code>git diff start..dc6e780</code>.</p>
       <ul class="libs block" style="margin-top: 14px">
         <li><span>Python</span>polars 2.1.0 · httpx 0.28.1 · starlette 1.10.0 · uvicorn 0.55.0 · resvg-py 0.5.0</li>
         <li><span>Swift</span>supabase-swift 2.55.8</li>
@@ -394,10 +394,11 @@ code, .code { font-family: var(--mono); font-size: 0.82em; color: var(--ink); ba
 </svg>
 </div>
       <p class="block">Five separate runs, seed 7, the same made-up data (no real data). <b>Before:</b> a new answer every run, +0.6345 to +0.6398. <b>After:</b> +0.6362 every time.</p>
+      <p class="block"><b>Regression test:</b> the same rows, shuffled five ways, must give the same interval. It passes now and fails with the sort removed (<code>test_the_week_bootstrap_ignores_row_order</code>).</p>
       <p class="block muted">The run that first exposed it wasn't logged, so this reproduction is new (Nov 30).</p>
     </div>
   </div>
-  <div class="evidence"><span class="tag">Evidence</span>git show c3433cb -- engine/src/filmroom/backtest/endpoint.py · docs/slides/figures/seed_bug.py · docs/slides/figures/seed_bug.json</div>
+  <div class="evidence"><span class="tag">Evidence</span>git show c3433cb -- engine/src/filmroom/backtest/endpoint.py · engine/tests/test_endpoint.py · docs/slides/figures/seed_bug.py · seed_bug.json</div>
 </section>
 
 <!-- ============================ 6 · What remains ============================ -->
