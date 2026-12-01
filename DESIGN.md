@@ -1033,6 +1033,9 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   Team abbreviations, ESPN's stock logos, players and NFL data stay. Team names go too because
   one carried a member's first name. The history still holds the earlier fixture (the repo
   is private). Dec 1: put to Luis; not confirmed yet, so it stays Proposed.
+  **Decided (Dec 1, Luis): the history stays as is** before the professor and the TA get
+  access: no rewrite, so commits before `1eb49a6` keep the old fixture's 10 names, and every
+  hash the slides cite stays valid.
 - **Noted (Nov 20).** Sleeper's API is for non-commercial use: fine for a
   free TestFlight; revisit before charging or showing ads.
 

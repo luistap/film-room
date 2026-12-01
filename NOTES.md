@@ -208,8 +208,11 @@ pushed). Before the 3 pm PDF:
 - ~~the README~~ done Nov 30: `README.md` and `ops/check`, which passes from a fresh clone (225 + 1 skipped,
   Swift 16 + 28, Decision 1's numbers);
 - ~~a regression test for the bug~~ done Dec 1 (`test_the_week_bootstrap_ignores_row_order`; slide 5 cites it);
-- the push (commits and the `start` tag, when Luis asks).
-After Tue 4 pm CT: rebuild with week 12's grades and resubmit (by Dec 6).
+- ~~the push~~ done Dec 1 (`main` and the `start` tag);
+- ~~submit~~ done Dec 1 before 3 pm CT: the URL and the PDF (it describes `dc6e780`).
+After Tue 4 pm CT: rebuild with week 12's grades and resubmit (by Dec 6). Week 12 was
+graded at 22:00 UTC Dec 1: my league 5 of 7, the other 0 of 4, and ESPN's projection
+agreed with all 11 calls, so this week doesn't separate Film Room from ESPN.
 
 Built Nov 30 (Luis: "build the replay and ops/demo"), for "a local fixture, mock or replay"
 so staff can run the core workflow:
@@ -556,6 +559,8 @@ Dec 1 (Luis), the open items from the handoff, in one round (`DESIGN.md` for eac
   more live grading. "ESPN leagues only for now" is in the intro. The slides aren't changed
   for it: slide 6 already names Sleeper and Yahoo, the Apple membership, cross-position
   pairs and weeks 12–14 live.
+- The old fixture in the history (10 real names before `1eb49a6`): leave it, no rewrite.
+  He adds the professor and the TA. He submitted the URL and the PDF before 3 pm CT.
 - Demo rehearsal (agent, from a fresh clone): `ops/check` and `ops/demo` pass, written down
   as `docs/demo-script.md`; Luis rehearses its live path after week 12's grades.
 

@@ -28,7 +28,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Tue Dec 1, 15:46 UTC.
+Updated Tue Dec 1, 22:40 UTC.
 
 ### Read first
 
@@ -57,8 +57,17 @@ needs them.
 - **Also pushed** (Luis: "push"): the README's "What's next" section (publishing after the
   Apple Developer renewal, Sleeper and Yahoo, cross-position calls, more live grading) and
   "ESPN leagues only for now" in its intro. The slides aren't changed for it.
-- **The slides:** `docs/slides/film-room-slides.pdf` describes `dc6e780`. Slide 5 now cites
-  the regression test. Luis hasn't read them all yet.
+- **Submitted** (Luis, before 3 pm CT Dec 1): the repo URL and `docs/slides/film-room-slides.pdf`
+  (it describes `dc6e780`; slide 5 cites the regression test). The history stays as is (his
+  call, Dec 1); he adds the professor and the TA himself.
+- **Week 12 graded** (the 22:00 UTC writer run, Dec 1; read from `week_payloads`, week 13's
+  `receipts`): my league 5 of 7 right, the other league 0 of 4. ESPN's projection agreed with
+  all 11 calls (`espn_agreed`), so week 12 doesn't separate Film Room from ESPN. Nothing was
+  left out (no ties, no both-started pairs). Weeks 1–11 (ESPN's stand-in) stay 14 of 29 and
+  29 of 44. The Railway log has no grading line; the payload is the record.
+- **Data map** for Luis: a private claude.ai page (Dec 1) drawn from the code at `ef91f84`:
+  the server's sources, the phone's calls, the Supabase tables, the payload's parts, the
+  schedule and five user flows. Not in the repo.
 - **Sign-ups are on** (Dec 1, 15:18 UTC, his OK): anyone with Google; the email provider
   is off. Google admits only its test users until Luis publishes the consent screen.
   Checks after the change: `/auth/v1/settings`; the 43 database checks pass; the demo
@@ -72,15 +81,9 @@ needs them.
 
 ### Next, in order
 
-1. **Before 3 pm CT today:**
-   - Luis reads the slides and `README.md` (on GitHub now);
-   - he decides on the old fixture in the history (below, Waiting on Luis), then adds the
-     professor and the TA to the repo;
-   - he submits the URL and the PDF.
-2. **After 22:00 UTC today** (look from about 22:10): check the grading run
-   (`railway logs --service tick --lines 300`) and the Receipts tab on both leagues
-   (switch with the pill). Report how Film Room's week 12 calls did vs ESPN on each.
-   Then update slide 4 for the resubmission:
+1. ~~Before 3 pm CT~~ done: submitted. Luis adds the professor and the TA.
+2. **Slide 4 with week 12** (the grades are in, above). Waiting on Luis: report both leagues
+   or only his own (slide 4 says "Live, my league"). Then:
    - **Screenshot:** `LIVE=1 ops/sim/shoot <dd> <out> "receipts:0"`, then
      `sips -Z 1400 <out>/receipts-0.png --out docs/slides/shots/receipts.png`.
    - **Text:** in `deck.src.html`, slide 4's "Live, my league" paragraph and "Our response".
@@ -97,11 +100,9 @@ needs them.
 
 ### Waiting on Luis
 
-- **Repo access** for the professor and the TA. Before adding them: the history on GitHub
-  (since the Nov 23 push) holds the original week 11 fixture, whose 10 `manager` fields are
-  his leaguemates' real names; `1eb49a6` scrubbed it going forward. Removing it means a
-  history rewrite and force-push, which changes every hash since Nov 23 (the slides cite
-  `dc6e780`, so the deck is rebuilt). Nov 30 left it because the repo was private. His call.
+- **Repo access** for the professor and the TA: he adds them. The history stays as is (Dec 1,
+  his call): commits before `1eb49a6` keep the old fixture's 10 real names.
+- **Slide 4's scope:** both leagues' week 12 results, or only his league's.
 - **Publish Google's consent screen** (openid, email, profile), so attendees can sign up.
 - **Secrets** (open since Nov 28): commit `secrets/supabase.env` and create
   `secrets/google-oauth.env`. Five steps, from the repo root:
@@ -169,7 +170,10 @@ needs them.
     member's first name.
   - Diagnose the scan by key path and length; never print the strings.
 - **Privacy:** committed data has made-up managers and teams. History before `1eb49a6` still
-  holds the old fixture's names; the repo is private, so history wasn't rewritten.
+  holds the old fixture's names; Luis decided Dec 1 to leave it (no rewrite).
+- **Reading grades:** query `week_payloads` (the newest week's `payload->receipts`) under
+  `with-secrets ../secrets/supabase.env`, printing counts and NFL players only; the tick
+  log shows writes, not grades.
 - **`ops/check` and `ops/demo`:**
   - Capture each step's own exit status: `swift test | grep` hid failures until fixed.
   - `-FRPayloadFile` (debug builds) shows a payload with a "File … · week N" notice.
