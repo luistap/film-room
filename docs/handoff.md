@@ -54,9 +54,9 @@ needs them.
 - **On GitHub** (Luis: "push", Dec 1 ~15:46 UTC): `main` and the tag `start` (= `59ce1b0`).
   Later pushes are `git push origin main`, only when he asks. Nothing is final until the
   Dec 6 edit close: the default branch then is what's graded.
-- **Committed after that push, not pushed:** the README's "What's next" section (publishing
-  after the Apple Developer renewal, Sleeper and Yahoo, cross-position calls, more live
-  grading) and "ESPN leagues only for now" in its intro. The slides aren't changed for it.
+- **Also pushed** (Luis: "push"): the README's "What's next" section (publishing after the
+  Apple Developer renewal, Sleeper and Yahoo, cross-position calls, more live grading) and
+  "ESPN leagues only for now" in its intro. The slides aren't changed for it.
 - **The slides:** `docs/slides/film-room-slides.pdf` describes `dc6e780`. Slide 5 now cites
   the regression test. Luis hasn't read them all yet.
 - **Sign-ups are on** (Dec 1, 15:18 UTC, his OK): anyone with Google; the email provider
