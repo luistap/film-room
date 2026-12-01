@@ -1,0 +1,106 @@
+# Demo script: Fri Dec 4, about 20 minutes
+
+The live demo for the instructor and the TA. The course asks for three things:
+- the core workflow run from known data, with its result;
+- a test that could catch a wrong result, and where its expected value comes from;
+- the two decisions, the debugging story, the contributions, the components, and one case
+  Film Room can't handle.
+
+Slides are `docs/slides/film-room-slides.pdf`, shown in any order.
+
+**Rehearsed Dec 1 (agent, from a fresh clone of `4a732ee`):** `ops/check` passed in 31 s
+(231 passed, 1 skipped; Swift 16 + 28; `confirm: +0.74`). `ops/demo` ran in 45 s with a quiet
+build: 6 calls, `contract: ok`, and the app on the replayed week. Every command in "The
+tests" below ran as written. **Luis still has to rehearse the live path** (section 2), after
+week 12's grades land (Tue Dec 1, 22:00 UTC).
+
+## Before the demo (Thursday night, then 30 minutes before)
+
+1. `git status -sb` in `~/film-room` shows nothing ahead of origin: what staff grade is what's on GitHub.
+2. Make the staff clone and warm it up, so nothing downloads during the demo:
+   `rm -rf /tmp/film-room-staff && git clone -q https://github.com/luistap/film-room.git /tmp/film-room-staff && cd /tmp/film-room-staff && ops/check && ops/demo`
+3. Simulator: iPhone 14 Pro Max (iOS 26.4) booted, in **DeviceHub** (Xcode 27 has no
+   Simulator.app). `ops/demo` leaves the app on the file week, so run `ops/sim/signin` from
+   `~/film-room` last: it relaunches the app signed in on your live week.
+4. Open the slides PDF full screen, and a terminal in `/tmp/film-room-staff` at a large font.
+5. Check the server is writing: the app's This Week says how old the week is.
+
+## The run
+
+| Min | Part | Show | Say |
+|---|---|---|---|
+| 0–2 | What it is | Slide 1 | Start/sit calls for ESPN leagues, made with a rule tested against ESPN's projection, graded on the real box score. Who it's for (me first), why: ESPN gives one number and no reasons. |
+| 2–7 | **Live path** | Simulator, your account | Section 2 below. End on Receipts: week 12's frozen calls graded on ESPN's box score. |
+| 7–9 | **Core workflow from known data** | Terminal: `ops/demo` | The server's writer on a committed replay of week 11 (Sat Nov 21), offline, no account. 6 calls, then `contract: ok`. Then the app opens on that file ("File payload.json · week 11"). |
+| 9–12 | **A test that catches a wrong result** | Terminal: section 3 | Plant the bug from the debugging story; the regression test fails; undo it and it passes. Then where the expected values come from. |
+| 12–16 | Decisions | Slides 3 and 4 | 1: freeze the rule and its bar, then run it once on held-out weeks (PASS +0.74). 2: a call freezes at its lock and is graded on Tuesday's box score. |
+| 16–17 | Debugging story | Slide 5 | Same seed, different answers: polars' `group_by` order; the sort; the test you just watched fail. |
+| 17–19 | **Can't handle** | Slide 6, then the test | An RB in your FLEX against a bench WR gets no call; section 4. |
+| 19–20 | Contributions | Slide 2 | Solo; Claude Code wrote most code and tests; I made each rule and design call (`DESIGN.md`), ran the real sign-ins, approved each deploy. `git diff --stat start..HEAD`. |
+
+Leave a few minutes for questions. If staff ask for an extra result, write down exactly what
+they asked for; it has to be added before the Dec 6 edit close.
+
+## 2. The live path (Luis rehearses this)
+
+On your account, on both leagues (switch with the league pill):
+1. **This Week:** the calls, the projected margin, the season strip.
+2. **A clip → its Player case:** the reasons with their evidence; one of the five detail
+   pages (Matchup, game line, props, injury, the game).
+3. **League:** the trade map; tap a manager, then a line.
+4. **Receipts:** week 12's frozen calls, graded. The expected answer is ESPN's box score,
+   not a number Film Room computes.
+5. **Settings › Account** (from the pill's menu): Google, the ESPN sign-in "Encrypted on our
+   server · read-only", and deletion.
+
+To also show sign-in, start the app signed out. This is untested; try it in your rehearsal:
+`xcrun simctl uninstall booted utcs.FilmRoom && xcrun simctl keychain booted reset`, run the
+app from Xcode, then **Continue with Google**. If Google offers a passkey by QR code, choose
+"Try another way" and use your password. Your account already has its leagues, so it should
+land on This Week. To show ESPN's sign-in and the league list, use **Add a league** in the
+pill's menu. If sign-in stalls, `ops/sim/signin` restores the account.
+
+Sign-ups are open to anyone with Google since Dec 1, but Google admits only its test users
+until you publish the consent screen. If an attendee wants to try it, publish it first.
+
+## 3. The tests (run in `/tmp/film-room-staff/engine`)
+
+**Plant the debugging story's bug:**
+
+```sh
+sed -i '' 's/k=pl.len()).sort(WEEK)$/k=pl.len())/' src/filmroom/backtest/endpoint.py
+git diff --stat                                          # one line: the sort is gone
+uv run pytest -q tests/test_endpoint.py -k row_order     # 1 failed
+git checkout -- src/filmroom/backtest/endpoint.py        # undo
+uv run pytest -q tests/test_endpoint.py -k row_order     # 1 passed
+```
+
+The test shuffles the same rows five ways and requires the same interval with the same
+seed. Without the sort, every shuffle moves it.
+
+**Where expected values come from outside Film Room:**
+- `uv run pytest -q tests/test_replay.py tests/test_leakage.py` (8 passed):
+  - `test_replay.py` requires the calls, lineup and season the live server built on Nov 21
+    (`contract/fixtures/week11-sat.json`), with no network and no people in the replay.
+  - `test_leakage.py` plants two leaks (stats stamped before their game; a feature built from
+    the answer), and both guards must trip.
+- **Receipts:** graded on ESPN's box score. The live result is on slide 4 after the
+  resubmission.
+- **Decision 1:** the rule and its bar were frozen and hash-checked before the one held-out
+  run (`docs/preregistration/endpoint-2025.json`, the `confirm` row of
+  `docs/experiment-log.csv`).
+
+## 4. The case it can't handle
+
+Only same-position pairs get a call; the frozen rule was tested only on those. Show
+`engine/tests/test_writer.py::test_pairs_same_position_close_and_benched`: a bench RB one
+point behind a WR starter gets no pair; only the two WRs do. Next step (slide 6): screen
+cross-position FLEX pairs on 2018–2021 and judge them on 2022–2024, logged like every test.
+
+## If something goes wrong
+
+- **No network:** `ops/demo` and the tests are offline. In the app, the welcome screen's
+  "Look at a sample week first" opens the bundled week.
+- **The simulator shut down** (`xcodebuild test` can do that): `xcrun simctl boot E0277DD5-14B4-4CFD-A50E-1BC5EBC0F460`.
+- **The app lost its session:** `ops/sim/signin`.
+- **The build fails in `ops/demo`:** it prints the errors and the log's path.

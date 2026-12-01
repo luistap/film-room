@@ -1,35 +1,19 @@
-# Session handoff — Dec 1, 2026
+# Session handoff
 
-Updated Dec 1 (morning), at the end of the Nov 30 session. This session:
-- **Luis's decisions** (`DESIGN.md`, `NOTES.md`):
-  - the alerts step says alerts are coming;
-  - the onboarding copy as built, with the pill line back;
-  - r20b row 2 and 3B as drawn, with Settings in the league pill's menu;
-  - sign-ups for anyone with Google, after in-app deletion (deployed now);
-  - the opening-line fallback (fit on AusSportsBetting's personal-use file) serves his
-    account only.
-- **Built and deployed** (Luis: "deploy", Nov 30 22:06 UTC):
-  - the writer's no-fallback rule for other accounts;
-  - `GET /v1/espn/status` and `DELETE /v1/espn/signin`;
-  - a new ESPN sign-in writes stale weeks at once.
-- **Built in the app:**
-  - Settings › Account: Google email, leagues, Sign out of ESPN, Delete account;
-  - This Week's "ESPN signed you out" notice;
-  - the alerts copy and the pill line;
-  - an "Account and settings" link on the first run's first step (Proposed).
-- **The course deliverables:**
-  - the slide deck (`docs/slides/`);
-  - `README.md`, `ops/check`, `ops/demo`;
-  - a scrubbed week 11 replay of the writer's inputs (`engine/replay/week11-sat/`);
-  - people's names scrubbed from the committed fixture and the app sample.
+**A fresh session starts with `/pickup`**, which reads "Start here" below, then the files it
+lists under "Read first". Agents keep "Start here" current at the end of every turn that
+commits, deploys, changes a hosted setting or records a decision (Luis, Dec 1; the rule is
+in `~/dotfiles/AGENTS.md`, "Handoffs", and a Stop hook enforces it).
 
-Earlier sessions:
+Sessions so far:
+- Dec 1 (morning): sign-ups on, the bug story's regression test (slide 5 and the PDF
+  rebuilt), `ops/demo`'s quiet build, the demo script, the handoff automation.
+- Nov 30: Settings › Account and deletion, the slide deck, `README.md`, `ops/check`,
+  `ops/demo`, the scrubbed week 11 replay.
 - Nov 24–29: the Receipts writer, FantasyPros' read, the add-a-league endpoint, ESPN
   sign-in, onboarding and the league pill.
 - Nov 18–23: the writer, the freeze and confirm (PASS), the contract, the app's pages.
 - Nov 12–18: rounds 9–16 and the signal tests.
-
-To start a fresh session, paste the opening prompt at the end of "Start here" below.
 
 This file doesn't repeat what other docs hold:
 - the project, plan, calendar and course rules: `NOTES.md`;
@@ -42,77 +26,76 @@ This file doesn't repeat what other docs hold:
 It carries what they don't: where scratch work lives, how the canvas is built and
 published, how Luis likes to work, slips not to repeat, and the state of work in flight.
 
-## Start here (Dec 1)
+## Start here
+
+Updated Tue Dec 1, 15:27 UTC.
+
+### Read first
+
+`NOTES.md`, then `README.md`. Look up `DESIGN.md` and `docs/demo-script.md` when a step
+needs them.
+
+### Standing rules (Luis)
+
+- Commit locally; push only when Luis says "push".
+- Deploy only after Luis says "deploy", with no lock due at the next two quarter-hour marks
+  (`cd engine && uv run filmroom tick --now <mark> --dry-run`; silence means none).
+- Hosted Supabase or Railway setting changes need his OK at the time.
+- Never print ESPN league IDs, ESPN cookies, secrets, or his leaguemates' names.
+- Record his decisions in `DESIGN.md` and `NOTES.md` in the same turn.
+- Questions for him go in one round.
 
 ### Where things stand
 
-- **Deadlines** (`NOTES.md` Open questions 1 and 6, "The demo and code item"):
-  - the repo URL and the slide PDF are due **Tue Dec 1, 3 pm**;
-  - commits and a resubmitted PDF count until **Dec 6** (the edit close), and the default
-    branch and last PDF at that date are graded;
-  - Luis's demo slot is **Fri Dec 4** (about 20 minutes).
-- **Not on GitHub yet:** `main` is 60+ commits ahead of origin, plus the local tag `start`
-  (= `59ce1b0`). Push only when Luis says "push". Push the tag with `git push origin start`.
-  The README's clone command and the slides' commit need both on GitHub.
-- **Repo access:** private; Luis adds the professor and the TA himself.
-- **The slides:** `docs/slides/film-room-slides.pdf`, six slides in Film Room's look. It
-  describes `de4dfa2`.
-  - Decision 1: freeze the rule, then test it once (PASS +0.74).
-  - Decision 2: a call freezes at its lock (Receipts).
-  - The bug: same seed, different answers (`75aab11` → `c3433cb`).
-  - Luis hasn't read them all yet.
-- **Live:** both leagues are written hourly. The 23:00 UTC run on Nov 30 (the first with
-  the new writer) wrote 7 and 10 calls, exit 0.
-- **Week 12's first real grades:** the 22:00 UTC writer run on Tue Dec 1 (4 pm CT), an hour
-  *after* the PDF deadline.
-- **Sign-ups are still off** on the hosted project. Flipping them is decided but waits for
-  Luis's OK at the time (below).
+- **Deadlines** (`NOTES.md`, "The demo and code item"):
+  - the repo URL and the slide PDF are due **Tue Dec 1, 3 pm CT (21:00 UTC)**;
+  - commits and a resubmitted PDF count until **Dec 6** (the edit close);
+  - the demo is **Fri Dec 4** (about 20 minutes): `docs/demo-script.md`.
+- **Not on GitHub yet:** `main` is 67 commits ahead of origin (GitHub has `493a809`, Nov
+  23), and the local tag `start` (= `59ce1b0`) isn't pushed. The push is
+  `git push origin main && git push origin start`.
+- **The slides:** `docs/slides/film-room-slides.pdf` describes `dc6e780`. Slide 5 now cites
+  the regression test. Luis hasn't read them all yet.
+- **Sign-ups are on** (Dec 1, 15:18 UTC, his OK): anyone with Google; the email provider
+  is off. Google admits only its test users until Luis publishes the consent screen.
+  Checks after the change: `/auth/v1/settings`; the 43 database checks pass; the demo
+  account's session still works.
+- **Rehearsed from a clean start** (a fresh clone of `4a732ee`): `ops/check` passed in 31 s
+  (231 + 1 skipped, Swift 16 + 28, confirm +0.74). `ops/demo` ran in 45 s, quiet build, 6
+  calls, `contract: ok`, and the app on the file week. The script's test commands ran as
+  written, the planted bug included.
+- **Live:** both leagues are written hourly. Week 12's first real grades come from the
+  **22:00 UTC writer run today** (4 pm CT), an hour after the PDF deadline.
 
 ### Next, in order
 
-1. **Before 3 pm today:**
+1. **Before 3 pm CT today:**
    - Luis reads the slides and `README.md`;
-   - Luis says "push" → `git push origin main && git push origin start`;
+   - Luis says "push"; he adds the professor and the TA to the repo;
    - he submits the URL and the PDF.
-2. **After 22:00 UTC today:** check the grading run (`railway logs --service tick --lines
-   300`) and the Receipts tab on both leagues (switch with the pill). Report how Film
-   Room's week 12 calls did vs ESPN. Then update slide 4 for the resubmission:
+2. **After 22:00 UTC today** (look from about 22:10): check the grading run
+   (`railway logs --service tick --lines 300`) and the Receipts tab on both leagues
+   (switch with the pill). Report how Film Room's week 12 calls did vs ESPN on each.
+   Then update slide 4 for the resubmission:
    - **Screenshot:** `LIVE=1 ops/sim/shoot <dd> <out> "receipts:0"`, then
      `sips -Z 1400 <out>/receipts-0.png --out docs/slides/shots/receipts.png`.
-   - **Text:** edit `deck.src.html` slide 4's "Live, my league" paragraph and "Our response".
+   - **Text:** in `deck.src.html`, slide 4's "Live, my league" paragraph and "Our response".
    - **Rebuild:** commit the sources, then
      `COMMIT=$(git rev-parse --short HEAD) python3 docs/slides/build.py --shots <dir>`,
      look at every PNG, and commit `deck.html` and the PDF.
+   - Also update `README.md` ("Little live grading yet", the 14 of 29 line) and
+     `docs/demo-script.md` (Receipts).
    - Luis pushes and resubmits.
-3. **Ask Luis, in one round,** what's still open:
-   - **A regression test for the bug story** (Recommended): fails on `75aab11`'s unsorted
-     bootstrap and passes now. Shuffle the input rows and require the same interval. The old
-     function is copied verbatim in `docs/slides/figures/seed_bug.py`. Slide 5's check is
-     currently the reproduction script.
-   - **Hide the Roster tab** (it says "Not built yet") until it's built?
-   - **The build warnings `ops/demo` prints:** two supabase-swift deprecations in
-     `WeekSource.swift`. Either quiet `ops/demo`'s build output, or move to the new
-     initializers (adds `logger:`). The second touches the live sign-in code, so re-check
-     Luis's sign-in after.
-   - **Confirm or change `DESIGN.md` Data rules, Proposed Nov 30:** no people in committed
-     data (managers "Manager N", teams "Team N").
-   - **Turn on sign-ups:**
-     - Supabase: sign-ups on, the email provider off. Hosted settings, so ask first, then run
-       the database checks.
-     - Google: Luis publishes the consent screen.
-     - Then update the README's "sign-ups are off" line.
-4. **Rehearse Friday's demo from a clean start** and write it down as the demo script:
-   - the live path (Luis's account): Google → ESPN → This Week → Player case → map → Receipts;
-   - `ops/demo` (the replay);
-   - a test whose expected value comes from outside (`test_replay.py`, `test_leakage.py`, or
-     Receipts vs ESPN's box score);
-   - one case Film Room can't handle: an RB in the FLEX vs a bench WR.
-5. **Only if time is left:** widgets, then the Live Activity.
+3. **Luis rehearses the live path** (`docs/demo-script.md`, section 2), after the grades.
+   Try the signed-out start (uninstall the app and reset the simulator's keychain); it's
+   untested. Fix the script with what he finds.
+4. **Only if time is left:** widgets, then the Live Activity.
 
 ### Waiting on Luis
 
-- **Push:** 60+ commits plus the `start` tag (above).
-- **Secrets** (still open from Nov 28): commit `secrets/supabase.env` and create
+- **Push**, and repo access for the professor and the TA.
+- **Publish Google's consent screen** (openid, email, profile), so attendees can sign up.
+- **Secrets** (open since Nov 28): commit `secrets/supabase.env` and create
   `secrets/google-oauth.env`. Five steps, from the repo root:
   1. Encrypt the downloaded client file into `secrets/google-oauth.env` (it's in
      `~/Downloads`, named `client_secret_407552720367-….json`):
@@ -127,46 +110,32 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
   4. Commit.
   5. Move the download to the Trash.
 - **Picks still open:**
-  - the five items in "Next" 3;
-  - r19 win chance A–F;
-  - the Receipts Proposed choices;
-  - the app icon's form, light mode's marker color, the Slate Crest's details.
+  - "No people in committed data" (`DESIGN.md` Data rules): put to him Dec 1, not
+    confirmed, still Proposed;
+  - hiding the Roster tab: Dec 1, not now;
+  - after the demo: the supabase-swift initializers in `WeekSource.swift` (then re-check
+    his sign-in);
+  - r19 win chance A–F; the Receipts Proposed choices; the app icon's form, light mode's
+    marker color, the Slate Crest's details.
 - **Unanswered:** the Apple Developer Program (renewed last), and Sleeper and Yahoo
   (deprioritized).
 
-### Verification (all passed Nov 30)
+### Verification
 
-- **From a fresh clone,** exactly what staff run. Luis ran it himself:
-  `rm -rf /tmp/film-room-staff && git clone -q ~/film-room /tmp/film-room-staff && cd
-  /tmp/film-room-staff && ops/check && ops/demo`.
-  - `ops/check`: engine 230 passed, 1 skipped (ruff clean); Swift 16 + 28; `confirm:
-    +0.74 (+0.37 to +1.12)`.
-  - `ops/demo`: week 11 from the replay, 6 calls, `contract: ok`, then the app in a
-    simulator on that week (checked in every tab).
-- **Locally:** `cd engine && uv run ruff check src tests && uv run pytest -q` gives 231
-  passed (the week 11 local-data test runs too).
-- **App build from a clone:** `xcodebuild … -destination 'generic/platform=iOS Simulator'
-  build` succeeds.
-- **UI tests** (opt-in by environment; screenshots with `TEST_RUNNER_FR_UITEST_SHOTS`):
-  - `FR_UITEST_PILL` (`LeaguePillUITests`; it skips the menu's Settings item) and
-    `FR_UITEST_SETTINGS` (`SettingsUITests`) pass.
-  - `FR_UITEST_DELETE` with `FR_DELETE_TOKEN` (`AccountDeletionUITests`) passed on a
-    throwaway `@film-room.invalid` user made with the admin API: the admin API answered
-    404 after.
-  - After that test, `ops/sim/signin` restored the demo account in the simulator.
-- **Database:** `PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH" supabase test
-  db --remote --yes` gives 43 checks. Counts now name the test users, because the live
-  project has real rows. Docker must be running.
-- **Live after the deploy:**
-  - `/healthz` 200;
-  - the new routes answer 401 without a session;
-  - `/v1/espn/status` as the demo account: `{"kept": true, "signed_in": true}`;
-  - the 22:15 run exited 0;
-  - the 23:00 writer run wrote both leagues.
-- **No course homework material** anywhere in the history (`git log --all -S` on its
-  names).
+- **Dec 1:**
+  - the fresh-clone rehearsal (above);
+  - `cd engine && uv run ruff check src tests && uv run pytest -q`: 232 passed locally (the
+    week 11 local-data test runs too);
+  - the regression test fails with `.sort(WEEK)` removed and passes with it;
+  - `PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH" supabase test db --remote --yes`:
+    43 checks pass (Docker must be running).
+- **Nov 30:**
+  - the UI tests (opt-in by environment: `FR_UITEST_PILL`, `FR_UITEST_SETTINGS`,
+    `FR_UITEST_DELETE` with `FR_DELETE_TOKEN` on a throwaway `@film-room.invalid` user);
+  - live after the deploy (`/healthz` 200; the new routes 401 without a session);
+  - no course homework material anywhere in the history.
 
-### Gotchas from this session
+### Gotchas
 
 - **Xcode 27.1 has no Simulator.app.** Simulator screens live in **DeviceHub**
   (`/Applications/Xcode.app/Contents/Applications/DeviceHub.app`, bundle
@@ -211,32 +180,15 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 - **ESPN sign-in:**
   - ESPN sets `SWID` for every visitor, so the sheet waits for `espn_s2`.
   - Logs carry counts only.
-
-### Opening prompt for the next session
-
-> Read ~/film-room/NOTES.md, then docs/handoff.md from "Start here (Dec 1)", then README.md.
->
-> The repo URL and the slide PDF were due today, Dec 1 at 3 pm; commits and a resubmitted PDF
-> count until Dec 6, and my demo is Friday, Dec 4.
->
-> 1. Check whether main and the start tag are on GitHub (git status against origin). If not,
->    remind me, and push only when I say "push".
-> 2. If it's past 22:00 UTC on Dec 1, check the Railway log for week 12's first real Receipts
->    grades and tell me how Film Room's calls did against ESPN on both leagues. Then update
->    slide 4 with the real result and a fresh Receipts screenshot, rebuild the PDF, and tell
->    me what changed so I can resubmit. If it's earlier, say when to look.
-> 3. Ask me, in one round of questions, the open items under "Next, in order" item 3: the
->    regression test for the bug story, hiding the Roster tab, the build warnings in ops/demo,
->    confirming "no people in committed data", and turning on sign-ups.
-> 4. Then help me rehearse Friday's demo from a clean start and write it down as the demo
->    script.
->
-> Standing rules:
-> - Commit locally and push only when I ask.
-> - Deploy only after I say "deploy", with no lock due in the next 15 minutes.
-> - Hosted Supabase or Railway setting changes need my OK.
-> - Never print ESPN league IDs, ESPN cookies, secrets, or my leaguemates' names.
-> - Record my decisions in DESIGN.md and NOTES.md in the same turn.
+- **Hosted Supabase settings** (Dec 1): CLI 3.2's `config push` writes only the properties
+  the file declares. Preview with `supabase config diff`. For a one-setting change, push from
+  a scratch `--workdir` whose `supabase/config.toml` declares only that change, with
+  `--remote="$(cat supabase/.temp/project-ref)"`. Never push the repo's full config: its
+  Google secret comes from an env var that isn't set.
+- **Email provider off** doesn't affect `ops/sim/signin`. The server's admin magic link
+  still makes the demo account's session (checked Dec 1).
+- **`secrets/` can't be read directly** (permissions deny it). Run consumers through
+  `with-secrets`, and never print what they hold.
 
 ## Earlier to-do lists (Nov 23–29; history and details)
 

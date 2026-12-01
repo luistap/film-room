@@ -1,7 +1,7 @@
 # Film Room — project notes
 
-Start here in a new agent session: "Read ~/film-room/NOTES.md, then
-docs/handoff.md, then DESIGN.md and docs/research.md." (`SCOPE.md` records
+Start a new agent session with `/pickup` (Dec 1): it reads `docs/handoff.md` "Start here",
+which agents keep current, then this file and `README.md`. (`SCOPE.md` records
 why the scope changed.) The project is **Film Room** (working name);
 it started as Regression Radar (see `SCOPE.md`). The folder was renamed from
 `~/regression-radar` to `~/film-room` on Nov 9, 2026.
@@ -551,6 +551,8 @@ Dec 1 (Luis), the open items from the handoff, in one round (`DESIGN.md` for eac
   current at the end of every turn that commits, deploys or records a decision (a rule in
   the global AGENTS.md, enforced by a Stop hook), and a new session starts with `/pickup`,
   whose opening prompt never changes. The standing rules live in the handoff's "Start here".
+- Demo rehearsal (agent, from a fresh clone): `ops/check` and `ops/demo` pass, written down
+  as `docs/demo-script.md`; Luis rehearses its live path after week 12's grades.
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
