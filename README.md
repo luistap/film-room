@@ -231,13 +231,11 @@ Luis actually makes, on his phone. Since then:
 - **Live grading has just started.** Week 12 is the first week graded live (Tue Dec 1), and
   by Dec 6 it's the only one, so the accuracy evidence is the backtest. Each Tuesday adds a
   week.
-- **Trade counts run low.** The League map rebuilds trades from rosters: 44 vs ESPN's counter
-  of 50 in Luis's league. Two trades between the same teams in one week merge.
 
 ## What's next
 
 - **Publishing.** Film Room isn't on TestFlight or the App Store yet. The plan is to publish
-  it, TestFlight first and then the App Store, once Luis renews his Apple Developer Program
+  it, TestFlight first and then the App Store, once I renew my Apple Developer Program
   membership. Push alerts and the Live Activity need that membership too.
 - **Sleeper and Yahoo leagues.** It works with ESPN leagues only today; Sleeper and Yahoo come
   next (their cards in the app say SOON).
