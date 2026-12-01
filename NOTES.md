@@ -551,6 +551,11 @@ Dec 1 (Luis), the open items from the handoff, in one round (`DESIGN.md` for eac
   current at the end of every turn that commits, deploys or records a decision (a rule in
   the global AGENTS.md, enforced by a Stop hook), and a new session starts with `/pickup`,
   whose opening prompt never changes. The standing rules live in the handoff's "Start here".
+- README (Luis): a "What's next" section. Publishing (TestFlight, then the App Store) once he
+  renews the Apple Developer Program; Sleeper and Yahoo; cross-position calls, coming soon;
+  more live grading. "ESPN leagues only for now" is in the intro. The slides aren't changed
+  for it: slide 6 already names Sleeper and Yahoo, the Apple membership, cross-position
+  pairs and weeks 12–14 live.
 - Demo rehearsal (agent, from a fresh clone): `ops/check` and `ops/demo` pass, written down
   as `docs/demo-script.md`; Luis rehearses its live path after week 12's grades.
 

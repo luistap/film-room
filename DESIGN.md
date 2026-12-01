@@ -630,6 +630,9 @@ Facts and sources behind these choices are in `docs/research.md`.
   - Release path: TestFlight first, then the App Store, so security is built
     to pass review from the start: in-app account deletion, a privacy
     policy, credentials encrypted at rest, and nothing secret in the app.
+    Dec 1 (Luis): publishing waits on renewing the Apple Developer Program; the README
+    says so, with Sleeper and Yahoo, cross-position calls and more live grading as
+    what's next. ESPN only for now.
   - **Decided (Nov 20, Luis).** The privacy policy (and the App Store's
     privacy labels) is written when the App Store submission gets close,
     not before TestFlight.

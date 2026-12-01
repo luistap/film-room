@@ -7,6 +7,7 @@ Film Room is an iPhone app. Each week it finds the close start/sit calls in your
 rule that was frozen and tested against ESPN's own projection, shows every reason with its
 evidence, and grades every call on the league's real box score each Tuesday (the Receipts
 tab). A Python server on Railway writes each user's week; the app reads it from Supabase.
+For now it works with **ESPN leagues only**, and it isn't published yet ("What's next" below).
 
 - **Final writeup:** [`docs/slides/film-room-slides.pdf`](docs/slides/film-room-slides.pdf)
   (six slides; how to rebuild them is below).
@@ -222,11 +223,26 @@ Luis actually makes, on his phone. Since then:
 
 ## Known limitations
 
-- **No cross-position calls.** Only same-position pairs get a call: an RB in your FLEX
+- **No cross-position calls yet.** Only same-position pairs get a call: an RB in your FLEX
   against a bench WR gets none. The frozen rule was tested only on same-position pairs.
-- **ESPN only.** Sleeper and Yahoo show as SOON. Push alerts and the Live Activity need the
-  Apple Developer Program.
-- **Little live grading yet.** By Dec 6 only week 12 is graded live; the accuracy evidence is
-  the backtest.
+  Cross-position calls are coming soon ("What's next").
+- **ESPN only for now.** Sleeper and Yahoo show as SOON. Push alerts and the Live Activity
+  need the Apple Developer Program.
+- **Live grading has just started.** Week 12 is the first week graded live (Tue Dec 1), and
+  by Dec 6 it's the only one, so the accuracy evidence is the backtest. Each Tuesday adds a
+  week.
 - **Trade counts run low.** The League map rebuilds trades from rosters: 44 vs ESPN's counter
   of 50 in Luis's league. Two trades between the same teams in one week merge.
+
+## What's next
+
+- **Publishing.** Film Room isn't on TestFlight or the App Store yet. The plan is to publish
+  it, TestFlight first and then the App Store, once Luis renews his Apple Developer Program
+  membership. Push alerts and the Live Activity need that membership too.
+- **Sleeper and Yahoo leagues.** It works with ESPN leagues only today; Sleeper and Yahoo come
+  next (their cards in the app say SOON).
+- **Cross-position calls,** such as an RB in your FLEX against a bench WR, coming soon. They
+  ship once they pass their own test the way the same-position rule did: screened on
+  2018–2021, judged once on 2022–2024.
+- **More live grading.** Every week's calls are graded on the Tuesday after, so the live
+  record grows through the season alongside the backtest.
