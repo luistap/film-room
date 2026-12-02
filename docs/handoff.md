@@ -6,6 +6,7 @@ commits, deploys, changes a hosted setting or records a decision (Luis, Dec 1; t
 in `~/dotfiles/AGENTS.md`, "Handoffs", and a Stop hook enforces it).
 
 Sessions so far:
+- Dec 2 (early): slide 4 with week 12's grades for both leagues; the deck rebuilt.
 - Dec 1 (morning): sign-ups on, the bug story's regression test (slide 5 and the PDF
   rebuilt), `ops/demo`'s quiet build, the demo script, the handoff automation.
 - Nov 30: Settings › Account and deletion, the slide deck, `README.md`, `ops/check`,
@@ -28,7 +29,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Tue Dec 1, 22:40 UTC.
+Updated Wed Dec 2, 06:55 UTC.
 
 ### Read first
 
@@ -60,11 +61,16 @@ needs them.
 - **Submitted** (Luis, before 3 pm CT Dec 1): the repo URL and `docs/slides/film-room-slides.pdf`
   (it describes `dc6e780`; slide 5 cites the regression test). The history stays as is (his
   call, Dec 1); he adds the professor and the TA himself.
-- **Week 12 graded** (the 22:00 UTC writer run, Dec 1; read from `week_payloads`, week 13's
-  `receipts`): my league 5 of 7 right, the other league 0 of 4. ESPN's projection agreed with
-  all 11 calls (`espn_agreed`), so week 12 doesn't separate Film Room from ESPN. Nothing was
-  left out (no ties, no both-started pairs). Weeks 1–11 (ESPN's stand-in) stay 14 of 29 and
-  29 of 44. The Railway log has no grading line; the payload is the record.
+- **Week 12 graded** (the 22:00 UTC writer run, Dec 1; read again Dec 2 from `week_payloads`,
+  week 13's `receipts`): my league 5 of 7 right, the other league 0 of 4. ESPN's projection
+  agreed with all 11 calls (`espn_agreed`), so week 12 doesn't separate Film Room from ESPN.
+  Nothing was left out (no ties, no both-started pairs). Weeks 1–11 (ESPN's stand-in): 14 of 29
+  and **29 of 51** (the Dec 1 handoff's "29 of 44" was a slip). The Railway log has no grading
+  line; the payload is the record.
+- **Slide 4 redone** (Luis, Dec 2: both leagues; `DESIGN.md` Evaluation): the text, a fresh
+  live Receipts screenshot (slide 1 shows it too), `README.md` and `docs/demo-script.md`.
+  Sources `5326593`, deck and PDF `2d14963`; every preview checked. **Not pushed**: `main` is
+  4 ahead of origin (`a3d75d3`, these two, and the handoff).
 - **Data map** for Luis: a private claude.ai page (Dec 1) drawn from the code at `ef91f84`:
   the server's sources, the phone's calls, the Supabase tables, the payload's parts, the
   schedule and five user flows. Not in the repo.
@@ -82,17 +88,8 @@ needs them.
 ### Next, in order
 
 1. ~~Before 3 pm CT~~ done: submitted. Luis adds the professor and the TA.
-2. **Slide 4 with week 12** (the grades are in, above). Waiting on Luis: report both leagues
-   or only his own (slide 4 says "Live, my league"). Then:
-   - **Screenshot:** `LIVE=1 ops/sim/shoot <dd> <out> "receipts:0"`, then
-     `sips -Z 1400 <out>/receipts-0.png --out docs/slides/shots/receipts.png`.
-   - **Text:** in `deck.src.html`, slide 4's "Live, my league" paragraph and "Our response".
-   - **Rebuild:** commit the sources, then
-     `COMMIT=$(git rev-parse --short HEAD) python3 docs/slides/build.py --shots <dir>`,
-     look at every PNG, and commit `deck.html` and the PDF.
-   - Also update `README.md` ("Little live grading yet", the 14 of 29 line) and
-     `docs/demo-script.md` (Receipts).
-   - Luis pushes and resubmits.
+2. ~~Slide 4 with week 12~~ done Dec 2 (above). Left for Luis: say "push", then resubmit
+   `docs/slides/film-room-slides.pdf` on Canvas (by Dec 6).
 3. **Luis rehearses the live path** (`docs/demo-script.md`, section 2), after the grades.
    Try the signed-out start (uninstall the app and reset the simulator's keychain); it's
    untested. Fix the script with what he finds.
@@ -100,10 +97,13 @@ needs them.
 
 ### Waiting on Luis
 
-- **Repo access** for the professor and the TA: he adds them. The history stays as is (Dec 1,
-  his call): commits before `1eb49a6` keep the old fixture's 10 real names.
-- **Slide 4's scope:** both leagues' week 12 results, or only his league's.
+- **Repo access** for the professor and the TA: he adds them. **Still not done** (Dec 2,
+  06:40 UTC: GitHub shows no collaborator besides him and no pending invitation), though the
+  URL is submitted. The history stays as is (Dec 1, his call): commits before `1eb49a6` keep
+  the old fixture's 10 real names.
+- **Push and resubmit:** `main` is 4 commits ahead (slide 4 and the handoff); then the PDF on Canvas.
 - **Publish Google's consent screen** (openid, email, profile), so attendees can sign up.
+  Not done as of Dec 2.
 - **Secrets** (open since Nov 28): commit `secrets/supabase.env` and create
   `secrets/google-oauth.env`. Five steps, from the repo root:
   1. Encrypt the downloaded client file into `secrets/google-oauth.env` (it's in
