@@ -105,7 +105,7 @@ and which are a sample.
 4. This Week → a Player case → the League map → Receipts.
 
 The server writes each league's week every hour and at each lock. Week 12 (Nov 25–30) holds
-the first frozen live calls; they are graded Tue Dec 1 at 4 pm CT.
+the first frozen live calls, graded Tue Dec 1 at 4 pm CT (Receipts, below).
 
 Anyone with a Google account can sign up (since Dec 1); there is no email sign-up. Settings ›
 Account deletes the account and everything Film Room keeps for it (`DESIGN.md`, Leagues and
@@ -116,8 +116,11 @@ access).
 - **Receipts.** Each call is frozen at its lock (an hour before the pair's first kickoff) and
   graded on the league's real fantasy points from ESPN's box score: numbers Film Room doesn't
   compute.
-  - Before week 12, ESPN's own projection is graded the same way as a stand-in: 14 of 29 right
-    in Luis's league, weeks 1–11.
+  - Week 12, the first live week: Film Room was right on 5 of 7 calls in Luis's league and 0 of
+    4 in his other league (5 of 11); none were left out. ESPN's projection picked the same
+    player on all 11, so week 12 doesn't test whether Film Room beats ESPN.
+  - Before week 12, ESPN's own projection is graded the same way as a stand-in, weeks 1–11:
+    14 of 29 right in Luis's league and 29 of 51 in the other.
   - Code: `engine/src/filmroom/writer/calls.py` (the freeze) and `receipts.py` (the grading).
   - Tests: `engine/tests/test_writer.py::test_calls_freeze_at_the_lock` and
     `test_receipts.py` (hand-built box scores).
@@ -229,8 +232,8 @@ Luis actually makes, on his phone. Since then:
 - **ESPN only for now.** Sleeper and Yahoo show as SOON. Push alerts and the Live Activity
   need the Apple Developer Program.
 - **Live grading has just started.** Week 12 is the first week graded live (Tue Dec 1), and
-  by Dec 6 it's the only one, so the accuracy evidence is the backtest. Each Tuesday adds a
-  week.
+  by Dec 6 it's the only one. ESPN agreed with all 11 of its calls, so the evidence that
+  Film Room beats ESPN is still the backtest. Each Tuesday adds a week.
 
 ## What's next
 

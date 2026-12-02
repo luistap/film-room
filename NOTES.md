@@ -564,6 +564,13 @@ Dec 1 (Luis), the open items from the handoff, in one round (`DESIGN.md` for eac
 - Demo rehearsal (agent, from a fresh clone): `ops/check` and `ops/demo` pass, written down
   as `docs/demo-script.md`; Luis rehearses its live path after week 12's grades.
 
+Dec 2 (Luis): slide 4, the README and the demo script report week 12 for **both leagues**
+(`DESIGN.md` Evaluation): 5 of 7 and 0 of 4, ESPN agreeing on all 11. Read again from
+`week_payloads` (the week 13 rows, 06:00 UTC): the other league's stand-in for weeks 1–11 is
+29 of 51, not the 29 of 44 the Dec 1 handoff gave (a slip; 44 is the map's trade count).
+He hasn't yet added the professor and the TA (GitHub shows no collaborator or invitation at
+06:40 UTC) or published Google's consent screen.
+
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
 

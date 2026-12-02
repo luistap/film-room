@@ -764,6 +764,11 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   calls are the demo's independent check: the expected result (who outscored
   whom) comes from the real games, not from Film Room. Widgets and the Live
   Activity stay optional.
+- **Decided (Dec 2, Luis).** The live result is reported for both of his leagues, not
+  only his own: slide 4, the README and the demo script give week 12 as 5 of 7 and 0 of 4
+  (5 of 11, none left out), say that ESPN's projection picked the same player on all 11,
+  and give the stand-in for weeks 1–11 as 14 of 29 and 29 of 51. Why: one league alone
+  could read as picking the better result.
 - **Proposed.** Receipts: every call is saved with its inputs and timestamps
   before its game's kickoff and graded after Tuesday stat corrections. Report
   by signal and by position.

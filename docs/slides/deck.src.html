@@ -245,15 +245,15 @@ code, .code { font-family: var(--mono); font-size: 0.82em; color: var(--ink); ba
       </div>
       <div class="block">
         <h2>Our response</h2>
-        <p>Receipts went back into the demo (Nov 24) as its independent check: the expected answer is ESPN's own box score, not a number we compute. Week 12's grades land after this PDF's deadline; a resubmission by Dec 6 adds them.</p>
+        <p>Kept. Receipts went back into the demo (Nov 24) as its independent check: the expected answer is ESPN's own box score, not a number we compute. Week 12, the first live week, graded all 11 frozen calls and left none out. ESPN picked the same player on every one, so this week can't show Film Room beating ESPN; that takes weeks where the two disagree (slide 6).</p>
       </div>
     </div>
     <div>
       <h2>Evidence and result</h2>
       <div class="diff" style="font-size: 15px"><div class="ctx">def test_calls_freeze_at_the_lock() -> None:   # engine/tests/test_writer.py</div><div class="ctx">    before = _pair_call(12.0)</div><div class="add">    after = _pair_call(10.0)  # ESPN moved after the lock: the call must not</div><div class="ctx">    out, late = calls.freeze([after], prior, lock + timedelta(minutes=5))</div><div class="add">    assert out == [before] and late == []</div></div>
       <div style="display: flex; gap: 30px; margin-top: 22px; align-items: flex-start">
-        <div style="width: 290px; flex-shrink: 0"><div class="phone" style="height: 470px"><img src="shots/receipts.png" alt="Receipts: 14 of 29, week 12 pending"></div><div class="cap">Receipts · live, Nov 30</div></div>
-        <p>Live, my league: ESPN's stand-in was right on <b>14 of 29</b> of my calls, weeks 1–11.<br><br>Week 12's <b>7 frozen calls</b> are graded <b>Tue Dec 1, 4 pm CT</b>.</p>
+        <div style="width: 290px; flex-shrink: 0"><div class="phone" style="height: 470px"><img src="shots/receipts.png" alt="Receipts: week 12, 5 of 7 right"></div><div class="cap">Receipts · live, Dec 2</div></div>
+        <p>Week 12, live: Film Room was right on <b>5 of 7</b> calls in my league and <b>0 of 4</b> in my other league (<b>5 of 11</b>). ESPN's projection agreed on <b>all 11</b>.<br><br>Weeks 1–11, ESPN's stand-in: <b>14 of 29</b> and <b>29 of 51</b>.</p>
       </div>
     </div>
   </div>
