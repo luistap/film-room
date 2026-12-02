@@ -6,6 +6,8 @@ commits, deploys, changes a hosted setting or records a decision (Luis, Dec 1; t
 in `~/dotfiles/AGENTS.md`, "Handoffs", and a Stop hook enforces it).
 
 Sessions so far:
+- Dec 2 (afternoon): pushed; the signed-out start tested up to Google; no features
+  before the demo.
 - Dec 2 (early): slide 4 with week 12's grades for both leagues; the deck rebuilt.
 - Dec 1 (morning): sign-ups on, the bug story's regression test (slide 5 and the PDF
   rebuilt), `ops/demo`'s quiet build, the demo script, the handoff automation.
@@ -29,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Wed Dec 2, 06:55 UTC.
+Updated Wed Dec 2, 19:20 UTC.
 
 ### Read first
 
@@ -69,8 +71,14 @@ needs them.
   line; the payload is the record.
 - **Slide 4 redone** (Luis, Dec 2: both leagues; `DESIGN.md` Evaluation): the text, a fresh
   live Receipts screenshot (slide 1 shows it too), `README.md` and `docs/demo-script.md`.
-  Sources `5326593`, deck and PDF `2d14963`; every preview checked. **Not pushed**: `main` is
-  4 ahead of origin (`a3d75d3`, these two, and the handoff).
+  Sources `5326593`, deck and PDF `2d14963`; every preview checked. **Pushed** Dec 2 (Luis:
+  "push"; origin = `dad58e7`). Later commits are local until he says "push" again.
+- **No new features before the demo** (Luis, Dec 2; `DESIGN.md` Out of scope): no widgets or
+  Live Activity; `main` changes only for what his rehearsal finds.
+- **The signed-out start, tested Dec 2 up to Google** (a throwaway UI test, not committed, on
+  the wiped simulator): the welcome, "Look at a sample week first" (the sample, labeled), and a
+  relaunch back on the welcome. The demo script's `xcrun simctl` lines now set Xcode's path.
+  The simulator is signed back in (`ops/sim/signin`) on the live week 13.
 - **Data map** for Luis: a private claude.ai page (Dec 1) drawn from the code at `ef91f84`:
   the server's sources, the phone's calls, the Supabase tables, the payload's parts, the
   schedule and five user flows. Not in the repo.
@@ -88,20 +96,23 @@ needs them.
 ### Next, in order
 
 1. ~~Before 3 pm CT~~ done: submitted. Luis adds the professor and the TA.
-2. ~~Slide 4 with week 12~~ done Dec 2 (above). Left for Luis: say "push", then resubmit
+2. ~~Slide 4 with week 12~~ done and pushed Dec 2. Left for Luis: resubmit
    `docs/slides/film-room-slides.pdf` on Canvas (by Dec 6).
-3. **Luis rehearses the live path** (`docs/demo-script.md`, section 2), after the grades.
-   Try the signed-out start (uninstall the app and reset the simulator's keychain); it's
-   untested. Fix the script with what he finds.
-4. **Only if time is left:** widgets, then the Live Activity.
+3. **Luis rehearses the live path** (`docs/demo-script.md`, section 2), Continue with Google
+   from signed out included (the part before Google passed Dec 2). Fix the script and the app
+   with what he finds; nothing else changes on `main` before the demo.
+4. Thursday night: the script's "Before the demo" (push anything local first).
+5. After the demo (Luis, Dec 2): widgets, then the Live Activity, only if he still wants them
+   before Dec 6.
 
 ### Waiting on Luis
 
 - **Repo access** for the professor and the TA: he adds them. **Still not done** (Dec 2,
-  06:40 UTC: GitHub shows no collaborator besides him and no pending invitation), though the
+  19:05 UTC: GitHub shows no collaborator besides him and no pending invitation), though the
   URL is submitted. The history stays as is (Dec 1, his call): commits before `1eb49a6` keep
   the old fixture's 10 real names.
-- **Push and resubmit:** `main` is 4 commits ahead (slide 4 and the handoff); then the PDF on Canvas.
+- **Resubmit the PDF** on Canvas (pushed Dec 2). `main` is ahead again by this session's
+  docs commits (`794d7cc` and the handoff); push when he says.
 - **Publish Google's consent screen** (openid, email, profile), so attendees can sign up.
   Not done as of Dec 2.
 - **Secrets** (open since Nov 28): commit `secrets/supabase.env` and create
@@ -146,6 +157,10 @@ needs them.
 
 ### Gotchas
 
+- **`xcrun simctl` needs `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`**:
+  `xcode-select` points at the Command Line Tools. `xcodebuild test` runs UI tests on a clone
+  of the simulator unless `-parallel-testing-enabled NO`, and leaves the simulator shut down.
+  The welcome's sample button's label is "LOOK AT A SAMPLE WEEK FIRST" (`monoLabel` capitals).
 - **Xcode 27.1 has no Simulator.app.** Simulator screens live in **DeviceHub**
   (`/Applications/Xcode.app/Contents/Applications/DeviceHub.app`, bundle
   `com.apple.dt.Devices`); pick the booted iPhone in its sidebar. `xcrun simctl io <udid>
