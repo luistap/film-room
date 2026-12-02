@@ -570,6 +570,13 @@ Dec 2 (Luis): slide 4, the README and the demo script report week 12 for **both 
 29 of 51, not the 29 of 44 the Dec 1 handoff gave (a slip; 44 is the map's trade count).
 He hasn't yet added the professor and the TA (GitHub shows no collaborator or invitation at
 06:40 UTC) or published Google's consent screen.
+Dec 2, later (Luis): pushed (`main` = `dad58e7` on GitHub); he resubmits the PDF on Canvas.
+No widgets or Live Activity before the demo: no new features until after Fri Dec 4, only
+fixes from his rehearsal (`DESIGN.md`, Out of scope). The signed-out start was tested on the
+simulator up to Google (a throwaway UI test, not committed): a fresh install opens on the
+welcome, the sample week opens, a relaunch is back on the welcome. The demo script's
+`xcrun simctl` lines now set Xcode's path. At 19:05 UTC GitHub still showed no collaborator
+besides him.
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):

@@ -1247,3 +1247,6 @@ Not used: home/away defensive splits, public betting percentages, ADP.
 
 An X/Twitter feed, public betting percentages, home/away defensive
 splits, the season-long regression radar, ADP, Android.
+
+Before the Fri Dec 4 demo (Luis, Dec 2): widgets and the Live Activity, and any other new
+feature. Until the demo, `main` changes only for what his rehearsal finds.

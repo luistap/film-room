@@ -55,9 +55,13 @@ On your account, on both leagues (switch with the league pill):
 5. **Settings › Account** (from the pill's menu): Google, the ESPN sign-in "Encrypted on our
    server · read-only", and deletion.
 
-To also show sign-in, start the app signed out. This is untested; try it in your rehearsal:
-`xcrun simctl uninstall booted utcs.FilmRoom && xcrun simctl keychain booted reset`, run the
-app from Xcode, then **Continue with Google**. If Google offers a passkey by QR code, choose
+To also show sign-in, start the app signed out. Tested Dec 2 up to Google: a fresh install
+with a wiped keychain opens on the welcome, "Look at a sample week first" opens the tabs on the
+sample ("Sample week 11 · not signed in"), and a relaunch is back on the welcome. Google itself
+is untested; try it in your rehearsal. `xcrun simctl` needs Xcode's path (`xcode-select` points
+at the Command Line Tools), so paste this as one line:
+`export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer && xcrun simctl uninstall booted utcs.FilmRoom && xcrun simctl keychain booted reset`
+Then run the app from Xcode, then **Continue with Google**. If Google offers a passkey by QR code, choose
 "Try another way" and use your password. Your account already has its leagues, so it should
 land on This Week. To show ESPN's sign-in and the league list, use **Add a league** in the
 pill's menu. If sign-in stalls, `ops/sim/signin` restores the account.
@@ -103,6 +107,6 @@ cross-position FLEX pairs on 2018–2021 and judge them on 2022–2024, logged l
 
 - **No network:** `ops/demo` and the tests are offline. In the app, the welcome screen's
   "Look at a sample week first" opens the bundled week.
-- **The simulator shut down** (`xcodebuild test` can do that): `xcrun simctl boot E0277DD5-14B4-4CFD-A50E-1BC5EBC0F460`.
+- **The simulator shut down** (`xcodebuild test` can do that): `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun simctl boot E0277DD5-14B4-4CFD-A50E-1BC5EBC0F460`.
 - **The app lost its session:** `ops/sim/signin`.
 - **The build fails in `ops/demo`:** it prints the errors and the log's path.
