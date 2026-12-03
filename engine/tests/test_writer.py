@@ -339,6 +339,30 @@ def test_logos_convert_once_and_reuse(tmp_path) -> None:
 # ---------- the League map ----------
 
 
+def test_a_finished_weeks_read_is_this_leagues_own(tmp_path) -> None:
+    """Found Dec 3: the ESPN store is shared by every league, and once Luis added a second
+    league (Nov 29) both League maps were rebuilt from the same league's rosters. A stored
+    read counts only for the league whose id ESPN echoes in it."""
+    from filmroom.store import RawStore
+    from filmroom.writer.run import _final
+
+    st = RawStore(tmp_path / "espn")
+    t = datetime(2026, 11, 20, tzinfo=UTC)
+    meta = {"season": 2026, "week": 5}
+
+    def put(league: int, tag: str, at: datetime) -> None:
+        body = json.dumps({"id": league, "tag": tag}).encode()
+        st.put(body, kind="espn_boxscore", url="u", status=200, meta=meta, fetched_at=at)
+
+    put(111, "mine", t)
+    put(111, "mine, corrected", t + timedelta(days=1))
+    put(222, "theirs", t + timedelta(days=2))  # the newest read is another league's
+    assert _final(st, "espn_boxscore", "111", 2026, 5, t)["tag"] == "mine, corrected"
+    assert _final(st, "espn_boxscore", "222", 2026, 5, t)["tag"] == "theirs"
+    assert _final(st, "espn_boxscore", "333", 2026, 5, t) is None  # never read: read it now
+    assert _final(st, "espn_boxscore", "111", 2026, 5, t + timedelta(days=3)) is None
+
+
 def test_trades_are_moves_without_an_add() -> None:
     from filmroom.writer import league_map as lm
 

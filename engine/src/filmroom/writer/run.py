@@ -404,18 +404,25 @@ TX_KIND = "espn_transactions"
 SEASON_KIND = "espn_league_season"
 
 
-def _final(store: RawStore, kind: str, season: int, week: int, after: datetime) -> Any | None:
-    """The newest stored read of (season, week) taken after ``after``, or None."""
-    best = None
-    for rec in store.records(kind, ok_only=True):
+def _final(store: RawStore, kind: str, league_id: str, season: int, week: int,
+           after: datetime) -> Any | None:  # fmt: skip
+    """This league's newest stored read of (season, week) taken after ``after``, or None.
+
+    The store is shared by every league and a read's meta doesn't say whose it is, so the
+    league is the id ESPN echoes in the body. Found Dec 3: without this check, once Luis
+    added a second league (Nov 29), each League map was rebuilt from whichever league's
+    rosters were read last, and both maps listed the same trades."""
+    for rec in reversed(list(store.records(kind, ok_only=True))):
         m = rec.meta
         if (
             m.get("season") == season
             and m.get("week") == week
-            and (datetime.fromisoformat(rec.fetched_at) >= after)
+            and datetime.fromisoformat(rec.fetched_at) >= after
         ):
-            best = rec
-    return None if best is None else store.read_json(best)
+            body = store.read_json(rec)
+            if str(body.get("id")) == str(league_id):
+                return body
+    return None
 
 
 def map_inputs(
@@ -434,19 +441,20 @@ def map_inputs(
         timeline = []
         for w in sorted(x for x in over if x < week):
             settled = last_kick[w] + timedelta(hours=6)
-            box = _final(st, "espn_boxscore", season, w, settled) or client.boxscore(season, w)
+            box = _final(st, BOX_KIND, league_id, season, w, settled)
+            box = box or client.boxscore(season, w)
             timeline.append((w, league_map.box_owners(box, w)))
         timeline.append((week, league_map.league_owners(body)))
         txs = []
         for w in range(1, week + 1):
             settled = last_kick.get(w, sh.now) + timedelta(days=2)
-            tx = _final(st, TX_KIND, season, w, settled) if settled <= sh.now else None
+            tx = _final(st, TX_KIND, league_id, season, w, settled) if settled <= sh.now else None
             if tx is None:
                 params = [("view", "mTransactions2"), ("scoringPeriodId", str(w))]
                 tx = client.get(season, params, TX_KIND, {"week": w})
             txs.append(tx)
         schedules = [(season, body["schedule"])]
-        prev = _final(st, SEASON_KIND, season - 1, 0, datetime(season, 3, 1, tzinfo=UTC))
+        prev = _final(st, SEASON_KIND, league_id, season - 1, 0, datetime(season, 3, 1, tzinfo=UTC))
         if prev is None:
             try:
                 prev = client.get(season - 1, [("view", "mMatchup")], SEASON_KIND, {"week": 0})
