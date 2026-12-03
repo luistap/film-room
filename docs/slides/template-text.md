@@ -25,7 +25,8 @@ github.com/luistap/film-room · commit [sha]
 ## 2 · What we contributed
 
 ### Starting point
-No starting code: tag start (59ce1b0) holds planning docs only. Libraries: polars 2.1, httpx 0.28, starlette 1.10, supabase-swift 2.55.
+No starting code: tag start (59ce1b0) holds planning docs only.
+Libraries: supabase-swift 2.55, polars 2.1, httpx 0.28, starlette 1.10.
 
 ### Our changes
 Everything after start (git diff start..HEAD): the backtest and frozen rule, the server, the database and the iPhone app.

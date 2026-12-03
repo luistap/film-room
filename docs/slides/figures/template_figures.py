@@ -36,20 +36,20 @@ def confirm_svg(res: dict) -> tuple[str, int, int]:
     for t in (0.4, 0.8, 1.2):
         o.append(f'<line x1="{x(t):.1f}" y1="44" x2="{x(t):.1f}" y2="222" stroke="{RULE}"/>')
     for t in (0.0, 0.4, 0.8, 1.2):
-        o.append(f'<text x="{x(t):.1f}" y="240" font-size="13" fill="{GREY}" text-anchor="middle">{t:+.1f}</text>')
+        o.append(f'<text x="{x(t):.1f}" y="240" font-size="15" fill="{GREY}" text-anchor="middle">{t:+.1f}</text>')
     o.append(f'<line x1="{x(0):.1f}" y1="30" x2="{x(0):.1f}" y2="224" stroke="{INK}" stroke-width="2"/>')
-    o.append(f'<text x="{x(0) + 7:.1f}" y="34" font-size="13" font-weight="bold" fill="{INK}">pass bar: low end above 0</text>')
-    o.append(f'<text x="{(l + W - r) / 2:.0f}" y="266" font-size="13" fill="{GREY}" text-anchor="middle">'
+    o.append(f'<text x="{x(0) + 7:.1f}" y="34" font-size="15" font-weight="bold" fill="{INK}">pass bar: low end above 0</text>')
+    o.append(f'<text x="{(l + W - r) / 2:.0f}" y="266" font-size="14" fill="{GREY}" text-anchor="middle">'
              "points gained per disagreement with ESPN (95% interval)</text>")
     rows = [("dev", "Tuning seasons, 2022–24", GREY, 104), ("confirm", "Held out, run once: 2025–26", PURPLE, 188)]
     for key, label, c, y in rows:
         v = res[key]
-        o.append(f'<text x="{x(0) + 7:.1f}" y="{y - 36}" font-size="14" font-weight="bold" fill="{c}">{label}</text>')
+        o.append(f'<text x="{x(0) + 7:.1f}" y="{y - 36}" font-size="16" font-weight="bold" fill="{c}">{label}</text>')
         o.append(f'<line x1="{x(v["lo"]):.1f}" y1="{y}" x2="{x(v["hi"]):.1f}" y2="{y}" stroke="{c}" stroke-width="4" stroke-linecap="round"/>')
         o.append(f'<circle cx="{x(v["pts"]):.1f}" cy="{y}" r="8" fill="{c}" stroke="#fff" stroke-width="2"/>')
-        o.append(f'<text x="{x(v["pts"]):.1f}" y="{y - 14}" font-size="15" font-weight="bold" fill="{c}" text-anchor="middle">{v["pts"]:+.2f}</text>')
+        o.append(f'<text x="{x(v["pts"]):.1f}" y="{y - 14}" font-size="17" font-weight="bold" fill="{c}" text-anchor="middle">{v["pts"]:+.2f}</text>')
         for end in ("lo", "hi"):
-            o.append(f'<text x="{x(v[end]):.1f}" y="{y + 20}" font-size="12" fill="{GREY}" text-anchor="middle">{v[end]:+.2f}</text>')
+            o.append(f'<text x="{x(v[end]):.1f}" y="{y + 21}" font-size="14" fill="{GREY}" text-anchor="middle">{v[end]:+.2f}</text>')
     o.append("</svg>")
     return "\n".join(o) + "\n", W, H
 

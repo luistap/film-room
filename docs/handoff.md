@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 3, 18:00 UTC.
+Updated Thu Dec 3, 18:30 UTC.
 
 ### Read first
 
@@ -102,9 +102,10 @@ needs them.
    `docs/slides/film-room-slides.pdf` on Canvas (by Dec 6).
 3. **The deck redone in the template** (Luis, Dec 3; `NOTES.md` "Deck"), for the Dec 4 demo:
    `docs/slides/film-room-template.pptx`, built by `template_deck.py 89aab55` from
-   `template-text.md` and `figures/template/`. Fit checked in Arial; `validate.py` passes. Not
-   yet seen rendered: Keynote's export hung (Dec 3, a dialog on Luis's screen, probably).
-   **Waiting on Luis:** upload the .pptx to Google Drive, open it in Slides, File › Download ›
+   `template-text.md` and `figures/template/`. Seen rendered through Keynote's PDF export
+   (`osascript`, Dec 3): every slide fits after three fixes (slide 5's title box, the chart's
+   label sizes, slide 2's library line). Keynote's first export hung on a dialog only Luis
+   could see; wrap osascript in `timeout`. **Waiting on Luis:** upload the .pptx to Google Drive, open it in Slides, File › Download ›
    PDF. Then: look at every page, fix what's off, commit the PDF as
    `docs/slides/film-room-slides.pdf`, update `README.md` ("Rebuilding the slides" and its
    slide table), and he pushes and resubmits on Canvas (by Dec 6).

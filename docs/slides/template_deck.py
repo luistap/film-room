@@ -41,14 +41,16 @@ def parse(md: str) -> list[dict]:
             img = [m[1] for x in lines if (m := IMAGE.match(x))]
             ev = [x.removeprefix("Evidence: ") for x in lines if x.startswith("Evidence: ")]
             body = [x for x in lines if not IMAGE.match(x) and not x.startswith("Evidence: ")]
-            out[name] = {"body": " ".join(body), "image": img[0] if img else None, "evidence": ev[0] if ev else None}
+            out[name] = {"body": "\n".join(body), "image": img[0] if img else None, "evidence": ev[0] if ev else None}
         slides.append({"n": int(n), "title": title.strip(), "fields": out})
     return slides
 
 
 def lines(text: str, size: float, width: float) -> int:
+    if "\n" in text:
+        return sum(lines(t, size, width) for t in text.split("\n"))
     font, n, cur = ImageFont.truetype(ARIAL, size), 1, ""
-    for w in text.split():
+    for w in text.split(" "):  # not at no-break spaces
         t = f"{cur} {w}".strip()
         if font.getlength(t) > width and cur:
             n, cur = n + 1, w
@@ -66,12 +68,16 @@ def box(slide, x, y, w, h, runs, size, color, bold=False, align=PP_ALIGN.LEFT):
     p = tf.paragraphs[0]
     p.alignment = align
     for text, link in runs:
-        r = p.add_run()
-        r.text = text
-        r.font.name, r.font.size, r.font.bold = "Arial", Pt(size), bold
-        r.font.color.rgb = RGBColor.from_string(color)
-        if link:
-            r.hyperlink.address = link
+        for i, part in enumerate(text.split("\n")):  # each body line is its own paragraph
+            if i:
+                p = tf.add_paragraph()
+                p.alignment = align
+            r = p.add_run()
+            r.text = part
+            r.font.name, r.font.size, r.font.bold = "Arial", Pt(size), bold
+            r.font.color.rgb = RGBColor.from_string(color)
+            if link:
+                r.hyperlink.address = link
     return y + h
 
 
@@ -103,8 +109,8 @@ def build(slides: list[dict], commit: str) -> Presentation:
     prs.slide_width, prs.slide_height = Pt(960), Pt(540)
     for s in slides:
         slide = prs.slides.add_slide(prs.slide_layouts[6])
-        box(slide, L, 34, 760, 34.5 * LINE, [(s["title"], None)], 34.5, PURPLE, bold=True)
-        box(slide, R - 60, 40, 60, 24, [(str(s["n"]), None)], 19.5, ORANGE, align=PP_ALIGN.RIGHT)
+        box(slide, L, 34, 820, 34.5 * LINE, [(s["title"], None)], 34.5, PURPLE, bold=True)
+        box(slide, R - 30, 40, 30, 24, [(str(s["n"]), None)], 19.5, ORANGE, align=PP_ALIGN.RIGHT)
         F, W = s["fields"], R - L
         if s["n"] == 1:
             field(slide, L, 106, W, "What was built", F["What was built"], commit, head=24, size=25.5, color=INK)
