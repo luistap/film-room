@@ -200,6 +200,9 @@ Luis's picks (Nov 30):
   Dec 4 demo. Text: `docs/slides/template-text.md`; pictures: `figures/template_figures.py`;
   deck: `docs/slides/template_deck.py COMMIT` (describes `89aab55`). The submitted PDF stays
   until he resubmits the new one.
+  **Dec 3, later (Luis):** app screens as in the first deck, but only where they help:
+  Decision 2 with the Receipts screen ("i like the new decision 2 slide"); no slide of demo
+  screens ("i'm going to go through the demo myself on the simulator").
 - **Decision 2:** a call freezes at its lock and is graded on ESPN's Tuesday box score
   (Receipts; `8b40f9b`). Week 12's first grades land Tue 4 pm CT, after the 3 pm
   deadline, so the first PDF shows them pending and a resubmission adds them.
@@ -208,6 +211,10 @@ Luis's picks (Nov 30):
   Nov 23 freeze and confirm). Reproduced Nov 30 on made-up data: with the same seed, the
   old code's lower bound changed every run (+0.632 to +0.640) and the fixed one didn't
   (+0.6362). A regression test will pin it. Luis wants it explained plainly on the slide.
+  **Changing Dec 3 (Luis):** "i still have no idea what we're even talking about there".
+  He turned down the backwards trades, empty pages and 44-vs-50 options too, and noted
+  that the guidelines allow an unresolved bug, or one that explains a decision. Two new
+  options come from week 12's live calls, and his pick is pending (handoff, item 3).
 
 Built Nov 30 (v1): `docs/slides/film-room-slides.pdf` (6 slides), from `deck.src.html` by
 `python3 docs/slides/build.py`. It describes `4649486`; the local tag `start` = `59ce1b0` (not

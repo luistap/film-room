@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 3, 17:45 UTC.
+Updated Thu Dec 3, 19:05 UTC.
 
 ### Read first
 
@@ -66,7 +66,9 @@ needs them.
 - **Week 12 graded** (the 22:00 UTC writer run, Dec 1; read again Dec 2 from `week_payloads`,
   week 13's `receipts`): my league 5 of 7 right, the other league 0 of 4. ESPN's projection
   agreed with all 11 calls (`espn_agreed`), so week 12 doesn't separate Film Room from ESPN.
-  Nothing was left out (no ties, no both-started pairs). Weeks 1–11 (ESPN's stand-in): 14 of 29
+  No ties or both-started pairs, but found Dec 3: the other league had 9 calls and 4 graded.
+  Its 5 Thanksgiving calls were made after their lock (league added Nov 29, 02:32 UTC), and
+  Receipts skips those without counting them (`receipts.film_room_calls`). Weeks 1–11 (ESPN's stand-in): 14 of 29
   and **29 of 51** (the Dec 1 handoff's "29 of 44" was a slip). The Railway log has no grading
   line; the payload is the record.
 - **Slide 4 redone** (Luis, Dec 2: both leagues; `DESIGN.md` Evaluation): the text, a fresh
@@ -109,12 +111,17 @@ needs them.
    (Dec 3, `~/Downloads/FILM ROOM SLIDES.pdf`); his one edit (slide 1's "why") is synced into
    `template-text.md`. He then asked for a simpler debugging story and app screens: the
    builder now takes `[phone shots/X.png]` (a screen beside the text, or a row of four), and
-   a private page shows a 7-slide preview and four stories
-   (https://claude.ai/artifact/22NkttvioJGzUgYJqoUfKH; preview text in the session's
-   scratchpad, rebuild it from the page if lost). **Waiting on Luis:** the story (A
-   backwards trades, recommended; B empty pages; C 44 vs 50 trades; D keep the seed one),
-   which screens, and speaker notes yes or no. Then rebuild, and he re-imports. Before that,
-   the old steps: upload the .pptx to Google Drive, open it in Slides, File › Download ›
+   a private page shows the preview (https://claude.ai/artifact/22NkttvioJGzUgYJqoUfKH).
+   His picks (Dec 3): Decision 2 gets the Receipts screen; no demo-screens slide; none of
+   the first four stories. The page now has two new ones from week 12's live calls (read
+   from `week_payloads`): "the missing receipts" (recommended; the other league's 5
+   Thanksgiving calls) and "did the rule even run?" (no live disagreement with ESPN; 9 of 16
+   calls locked before Sunday's FantasyPros read). Their text is on the page; the preview's
+   source is in the session scratchpad, so rebuild from the page if it's lost. **Waiting on
+   Luis:** which story; whether to write the Receipts fix and its test tonight (local
+   commit, no deploy) if he picks the missing receipts; speaker notes yes or no. Then
+   rebuild, swap in the other league's Receipts screen if he picks it (the simulator;
+   `ops/sim/signin` after), and he re-imports. Before that, the old steps: upload the .pptx to Google Drive, open it in Slides, File › Download ›
    PDF. Then: look at every page, fix what's off, commit the PDF as
    `docs/slides/film-room-slides.pdf`, update `README.md` ("Rebuilding the slides" and its
    slide table), and he pushes and resubmits on Canvas (by Dec 6).
