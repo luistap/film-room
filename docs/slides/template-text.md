@@ -1,8 +1,9 @@
 # The deck's text, in the course template (Dec 3)
 
 Luis, Dec 3: the template's six slides as they are, each field filled with a line or two, plus
-two pictures: the components diagram (slide 2) and Decision 1's chart (slide 3), both from
-`figures/template_figures.py`. Headings are the template's own; `[brackets]` mark a picture
+two pictures, the components diagram (slide 2) and Decision 1's chart (slide 3), both from
+`figures/template_figures.py`, and app screens (`shots/`): Receipts on Decision 2, the League
+map before and after its fix on the debugging story. Headings are the template's own; `[brackets]` mark a picture
 or a value filled in at export.
 
 ## 1 · Film Room
@@ -62,26 +63,29 @@ Freeze each call an hour before kickoff and grade it on ESPN's box score. Reject
 The server serves the last call made before the lock (1c7d294) and grades the frozen calls every Tuesday (8b40f9b).
 
 ### Evidence and result
-A test moves ESPN's projection after the lock, and the call must not change. Week 12, live: 5 of 11 right; ESPN made the same pick on all 11.
+[phone shots/receipts.png]
+A test moves ESPN's projection after the lock; the call must not change. Week 12, live: 5 of 11 right; ESPN agreed on all 11.
 
 ### Our response
-Kept. Receipts became the demo's independent check: ESPN's box score decides, not a number Film Room computes.
+Kept. Receipts became the demo's independent check: ESPN's box score decides, not Film Room.
 Evidence: engine/tests/test_writer.py · engine/src/filmroom/writer/receipts.py
 
-## 5 · Debugging story: same seed, different answers
+## 5 · Debugging story: one map, two leagues
 
 ### Symptom
-The backtest's pass/fail check gave a slightly different answer every run, even with the same random seed.
+My two leagues' trade maps showed the same trades, and mine jumped from 45 trades to 164 overnight.
 
 ### Finding the cause
-The seed picked the same row numbers each run, but polars returned the weeks in a different order, so row 3 was a different week.
+It began when I added a second league. The map took a past week's ESPN download by week, not by league.
 
 ### Fix or next diagnostic check
-Sort the weeks before sampling: one added .sort(WEEK) (c3433cb, Nov 17, before the official run). The agent wrote both the bug and the fix.
+Use a download only if its ESPN league ID matches (27e7032, Dec 3), as Receipts already did.
 
 ### Check and result
-Five runs, seed 7: before the fix, five answers (+0.6345 to +0.6398); after, +0.6362 every time. A regression test now pins it.
-Evidence: engine/tests/test_endpoint.py::test_the_week_bootstrap_ignores_row_order
+A two-league test fails without the check. Live: 49 trades in my league (ESPN counts 56), 9 in the other (9).
+[phone shots/map-bugged.png | Before]
+[phone shots/map-fixed.png | After]
+Evidence: engine/tests/test_writer.py · engine/src/filmroom/writer/run.py
 
 ## 6 · What remains
 

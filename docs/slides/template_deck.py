@@ -29,7 +29,7 @@ ARIAL = "/System/Library/Fonts/Supplemental/Arial.ttf"
 LINE = 1.16  # Arial's single line height, as a multiple of its size
 L, R = 55, 905  # the template's left edge and right edge (pt, on a 960 x 540 slide)
 IMAGE = re.compile(r"^\[(?!phone )(.+\.png)\]$")
-PHONE = re.compile(r"^\[phone (.+\.png)\]$")  # an app screenshot, drawn in a phone frame
+PHONE = re.compile(r"^\[phone (.+?\.png)(?: \| (.+))?\]$")  # a screenshot in a phone frame | caption
 
 
 def parse(md: str) -> list[dict]:
@@ -42,10 +42,11 @@ def parse(md: str) -> list[dict]:
             name, *lines = [x for x in f.strip().split("\n") if x.strip()]
             img = [m[1] for x in lines if (m := IMAGE.match(x))]
             ev = [x.removeprefix("Evidence: ") for x in lines if x.startswith("Evidence: ")]
-            phone = [m[1] for x in lines if (m := PHONE.match(x))]
+            phone = [(m[1], m[2]) for x in lines if (m := PHONE.match(x))]
             body = [x for x in lines if not IMAGE.match(x) and not PHONE.match(x) and not x.startswith("Evidence: ")]
             out[name] = {"body": "\n".join(body), "image": img[0] if img else None,
-                         "phone": phone[0] if phone else None, "evidence": ev[0] if ev else None}
+                         "phone": phone[0][0] if phone else None, "phones": phone,
+                         "evidence": ev[0] if ev else None}
         slides.append({"n": int(n), "title": title.strip(), "fields": out})
     return slides
 
@@ -161,12 +162,19 @@ def build(slides: list[dict], commit: str, tmp: Path) -> Presentation:
                 bottom = phone(slide, f["phone"], cx + (col - pw) / 2, 108, pw, tmp)
                 box(slide, cx + 6, bottom + 12, col - 12, 24, [(name, None)], 18, ORANGE, bold=True, align=PP_ALIGN.CENTER)
                 box(slide, cx + 6, bottom + 38, col - 12, 2 * 16 * LINE, [(f["body"], None)], 15, BODY, align=PP_ALIGN.CENTER)
-        elif phones:  # the text stacked on the left, one screen on the right
-            pw = 160
+        elif phones:  # the text stacked on the left, one screen or two side by side on the right
+            shots = [p for f in F.values() for p in f["phones"]]
+            pw, gap = (160, 0) if len(shots) == 1 else (128, 14)
+            block = len(shots) * pw + (len(shots) - 1) * gap
             y = 121
             for name, f in F.items():
-                y = field(slide, L, y, W - pw - 40, name, f, commit) + 12
-            phone(slide, F[phones[0]]["phone"], R - pw, 108, pw, tmp)
+                y = field(slide, L, y, W - block - 34, name, f, commit) + 12
+            for i, (rel, caption) in enumerate(shots):
+                x = R - block + i * (pw + gap)
+                bottom = phone(slide, rel, x, 108, pw, tmp)
+                if caption:
+                    box(slide, x - 10, bottom + 8, pw + 20, 22, [(caption, None)], 16, ORANGE,
+                        bold=True, align=PP_ALIGN.CENTER)
         elif any(f["image"] for f in F.values()):  # Decision 1: the chart on the right
             y = 121
             for name in ("Choice and alternative", "Change", "Our response"):
