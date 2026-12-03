@@ -194,8 +194,12 @@ Luis's picks (Nov 30):
   PDF with Chrome. Not a fill-in of the Google Slides template.
   **Changed Dec 3 (Luis):** "we might've done a little too much with the slides". Redo it
   in the template as it is: fill in its fields, maybe add a couple of things, much less
-  text per slide. Where it's built, what's added and when it's used were still open on Dec 3
-  (`docs/handoff.md`). The submitted PDF stays until a new one is resubmitted.
+  text per slide. His picks the same day: a .pptx that copies the template, which he opens in
+  Google Slides (no Slides connector here); two pictures, the components diagram and
+  Decision 1's chart; the same Decision 1, Decision 2, bug and case; and it's the deck for the
+  Dec 4 demo. Text: `docs/slides/template-text.md`; pictures: `figures/template_figures.py`;
+  deck: `docs/slides/template_deck.py COMMIT` (describes `89aab55`). The submitted PDF stays
+  until he resubmits the new one.
 - **Decision 2:** a call freezes at its lock and is graded on ESPN's Tuesday box score
   (Receipts; `8b40f9b`). Week 12's first grades land Tue 4 pm CT, after the 3 pm
   deadline, so the first PDF shows them pending and a resubmission adds them.

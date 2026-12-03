@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 3, 17:00 UTC.
+Updated Thu Dec 3, 18:00 UTC.
 
 ### Read first
 
@@ -100,11 +100,14 @@ needs them.
 1. ~~Before 3 pm CT~~ done: submitted. Luis adds the professor and the TA.
 2. ~~Slide 4 with week 12~~ done and pushed Dec 2. Left for Luis: resubmit
    `docs/slides/film-room-slides.pdf` on Canvas (by Dec 6).
-3. **The deck redone in the template** (Luis, Dec 3; `NOTES.md` "Deck"): the template's six
-   slides as they are, its fields filled with a line or two each, a couple of additions at
-   most. Waiting on his answers: where it's built (his Google Slides copy or the repo), which
-   additions, and whether it's ready for the demo. Then commit the PDF at the same path,
-   update `README.md`'s slide table, and he resubmits on Canvas (by Dec 6).
+3. **The deck redone in the template** (Luis, Dec 3; `NOTES.md` "Deck"), for the Dec 4 demo:
+   `docs/slides/film-room-template.pptx`, built by `template_deck.py 89aab55` from
+   `template-text.md` and `figures/template/`. Fit checked in Arial; `validate.py` passes. Not
+   yet seen rendered: Keynote's export hung (Dec 3, a dialog on Luis's screen, probably).
+   **Waiting on Luis:** upload the .pptx to Google Drive, open it in Slides, File › Download ›
+   PDF. Then: look at every page, fix what's off, commit the PDF as
+   `docs/slides/film-room-slides.pdf`, update `README.md` ("Rebuilding the slides" and its
+   slide table), and he pushes and resubmits on Canvas (by Dec 6).
 4. **Luis rehearses the live path** (`docs/demo-script.md`, section 2), Continue with Google
    from signed out included (the part before Google passed Dec 2). Fix the script and the app
    with what he finds; nothing else changes on `main` before the demo.
