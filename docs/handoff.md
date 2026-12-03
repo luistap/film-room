@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Wed Dec 2, 19:20 UTC.
+Updated Thu Dec 3, 17:00 UTC.
 
 ### Read first
 
@@ -81,7 +81,9 @@ needs them.
   The simulator is signed back in (`ops/sim/signin`) on the live week 13.
 - **Data map** for Luis: a private claude.ai page (Dec 1) drawn from the code at `ef91f84`:
   the server's sources, the phone's calls, the Supabase tables, the payload's parts, the
-  schedule and five user flows. Not in the repo.
+  schedule and five user flows. Not in the repo. Dec 3 (Luis: "dumb it down"): a **Simple
+  version** view added; it opens first (four parts, three things to remember, five flows in
+  plain steps, a glossary), and the original is "Full detail" (`#full`). Not in the repo.
 - **Sign-ups are on** (Dec 1, 15:18 UTC, his OK): anyone with Google; the email provider
   is off. Google admits only its test users until Luis publishes the consent screen.
   Checks after the change: `/auth/v1/settings`; the 43 database checks pass; the demo
@@ -98,11 +100,16 @@ needs them.
 1. ~~Before 3 pm CT~~ done: submitted. Luis adds the professor and the TA.
 2. ~~Slide 4 with week 12~~ done and pushed Dec 2. Left for Luis: resubmit
    `docs/slides/film-room-slides.pdf` on Canvas (by Dec 6).
-3. **Luis rehearses the live path** (`docs/demo-script.md`, section 2), Continue with Google
+3. **The deck redone in the template** (Luis, Dec 3; `NOTES.md` "Deck"): the template's six
+   slides as they are, its fields filled with a line or two each, a couple of additions at
+   most. Waiting on his answers: where it's built (his Google Slides copy or the repo), which
+   additions, and whether it's ready for the demo. Then commit the PDF at the same path,
+   update `README.md`'s slide table, and he resubmits on Canvas (by Dec 6).
+4. **Luis rehearses the live path** (`docs/demo-script.md`, section 2), Continue with Google
    from signed out included (the part before Google passed Dec 2). Fix the script and the app
    with what he finds; nothing else changes on `main` before the demo.
-4. Thursday night: the script's "Before the demo" (push anything local first).
-5. After the demo (Luis, Dec 2): widgets, then the Live Activity, only if he still wants them
+5. Thursday night: the script's "Before the demo" (push anything local first).
+6. After the demo (Luis, Dec 2): widgets, then the Live Activity, only if he still wants them
    before Dec 6.
 
 ### Waiting on Luis

@@ -192,6 +192,10 @@ Luis's picks (Nov 30):
   the held-out run, judged on points gained per disagreement (`edf2957`, `13de11c`).
 - **Deck:** our own, built in the repo (`docs/slides/`) in Film Room's look, exported to
   PDF with Chrome. Not a fill-in of the Google Slides template.
+  **Changed Dec 3 (Luis):** "we might've done a little too much with the slides". Redo it
+  in the template as it is: fill in its fields, maybe add a couple of things, much less
+  text per slide. Where it's built, what's added and when it's used were still open on Dec 3
+  (`docs/handoff.md`). The submitted PDF stays until a new one is resubmitted.
 - **Decision 2:** a call freezes at its lock and is graded on ESPN's Tuesday box score
   (Receipts; `8b40f9b`). Week 12's first grades land Tue 4 pm CT, after the 3 pm
   deadline, so the first PDF shows them pending and a resubmission adds them.
