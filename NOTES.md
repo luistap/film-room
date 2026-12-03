@@ -215,6 +215,12 @@ Luis's picks (Nov 30):
   He turned down the backwards trades, empty pages and 44-vs-50 options too, and noted
   that the guidelines allow an unresolved bug, or one that explains a decision. Two new
   options come from week 12's live calls, and his pick is pending (handoff, item 3).
+  **Decided Dec 3, evening (Luis):** the debugging story is the League map bug found that
+  night (both leagues' maps were rebuilt from the same league's saved ESPN reads, since
+  he added the second league Nov 29). "fix the actual bug" and "deploy": fixed (`27e7032`)
+  and deployed 21:34 UTC. The slide shows the live map before and after the fix ("take a
+  screenshot of the league map BUGGED version and then ... the fixed version"). No speaker
+  notes.
 
 Built Nov 30 (v1): `docs/slides/film-room-slides.pdf` (6 slides), from `deck.src.html` by
 `python3 docs/slides/build.py`. It describes `4649486`; the local tag `start` = `59ce1b0` (not

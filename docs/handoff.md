@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 3, 21:20 UTC.
+Updated Thu Dec 3, 21:40 UTC.
 
 ### Read first
 
@@ -118,23 +118,24 @@ needs them.
    Thanksgiving calls) and "did the rule even run?" (no live disagreement with ESPN; 9 of 16
    calls locked before Sunday's FantasyPros read). Their text is on the page; the preview's
    source is in the session scratchpad, so rebuild from the page if it's lost. He then
-   picked the trade-counter bug (Dec 3, evening); digging into it found a live bug:
-   - **The League map mixes his two leagues (found Dec 3, 21:00 UTC).** In the week 13 rows,
-     both leagues' maps list the same trades for weeks 1–12, entry for entry; week 1 has 44
-     "trades" (of 45 team pairs) and his own league has 43 more in week 13, the pattern of
-     one league's rosters compared with the other's. Cause in the code: one shared `espn`
-     store, and `run._final` picks a saved box score or transaction read by season and week
-     only (`receipts.graded_boxes` checks the league ID ESPN echoes; `_final` doesn't).
-     Suspected, not checked (the `espn` store isn't pulled to the Mac): Receipts' Nov 29
-     fetches of the other league's past box scores became the newest reads, so both maps
-     use that league's rosters with his league's draft. `_final` also reads last season's
-     schedule for head to head. The old "44 vs ESPN's 50" came from this map, so it isn't
-     the roster-rebuild undercount (the handoff's "Trade counts undercount").
-   **Waiting on Luis:** whether this is the debugging story; whether to fix `_final` tonight
-   (the league check, a two-league test, then his "deploy" and the lock check) or leave it
-   unresolved and keep the League map out of the demo; speaker notes yes or no. Then
-   rebuild and he re-imports. Before that, the old steps: upload the .pptx to Google Drive, open it in Slides, File › Download ›
-   PDF. Then: look at every page, fix what's off, commit the PDF as
+   picked the trade-counter bug (Dec 3, evening). Digging found a live bug, now fixed:
+   - **The League map mixed his two leagues** (`27e7032`; deployed Dec 3 21:34 UTC with
+     his "deploy", then one `railway ssh --service tick -- filmroom writer run`). The ESPN
+     store is shared, and `run._final` picked a saved box score, transaction or last-season
+     read by season and week only. Kept payloads (`ops/railway/pull`) show his map right
+     on Nov 24–26 (44, then 45 trades), the second league added Nov 29 02:32 UTC, and his
+     map at 164 by 03:00 (44 "trades" in week 1). Now a read counts only if ESPN's echoed
+     id is the league's; `test_a_finished_weeks_read_is_this_leagues_own` fails without it.
+     Live after the run: 49 trades in his league (ESPN's counter 56, the known undercount)
+     and 9 in the other (ESPN 9); before, 169 and 126. The old "44 vs 50" was the correct
+     Nov 24 map against ESPN's counter, so the undercount stands.
+   - **The deck** (Luis's picks, Dec 3): slide 5 is this bug, with live screenshots of the
+     map before and after (`shots/map-bugged.png`, `shots/map-fixed.png`); Decision 2 has
+     the Receipts screen; no demo-screens slide; no speaker notes. `film-room-template.pptx`
+     describes `2e59056` (`7daf4e0`); every page checked in Keynote. The ideas page now
+     shows the final deck and the story in plain words (link above).
+   **Next:** Luis uploads the .pptx to Google Drive (or File › Import slides for 1, 4 and
+   5), opens it in Slides, File › Download › PDF. Then: look at every page, fix what's off, commit the PDF as
    `docs/slides/film-room-slides.pdf`, update `README.md` ("Rebuilding the slides" and its
    slide table), and he pushes and resubmits on Canvas (by Dec 6).
 4. **Luis rehearses the live path** (`docs/demo-script.md`, section 2), Continue with Google
@@ -1572,7 +1573,11 @@ What Luis has reacted to:
   trades between the same teams in one week merge, and quick flips are lost.
   For Huzzi in 2026 that's 21 rebuilt vs. 29 on ESPN's
   `transactionCounter.trades`. The round 7 sheets show the rebuilt count,
-  so say which source a number comes from, or use ESPN's counter.
+  so say which source a number comes from, or use ESPN's counter. Dec 3, after the
+  `_final` fix: 49 rebuilt vs. ESPN's 56 in his league, 9 vs. 9 in the other.
+- **Saved ESPN reads are shared by every league** (`data/raw/espn`; a read's meta has no
+  league). Match a stored read on the league ID ESPN echoes in its body
+  (`receipts.graded_boxes`, `run._final`); found Dec 3, when it mixed his two leagues' maps.
 - **Assumptions stated as fact (Nov 9–10):**
   - claiming most data sources overwrite their history (only prop lines
     do);
