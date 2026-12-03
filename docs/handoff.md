@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 3, 19:05 UTC.
+Updated Thu Dec 3, 21:20 UTC.
 
 ### Read first
 
@@ -117,11 +117,23 @@ needs them.
    from `week_payloads`): "the missing receipts" (recommended; the other league's 5
    Thanksgiving calls) and "did the rule even run?" (no live disagreement with ESPN; 9 of 16
    calls locked before Sunday's FantasyPros read). Their text is on the page; the preview's
-   source is in the session scratchpad, so rebuild from the page if it's lost. **Waiting on
-   Luis:** which story; whether to write the Receipts fix and its test tonight (local
-   commit, no deploy) if he picks the missing receipts; speaker notes yes or no. Then
-   rebuild, swap in the other league's Receipts screen if he picks it (the simulator;
-   `ops/sim/signin` after), and he re-imports. Before that, the old steps: upload the .pptx to Google Drive, open it in Slides, File › Download ›
+   source is in the session scratchpad, so rebuild from the page if it's lost. He then
+   picked the trade-counter bug (Dec 3, evening); digging into it found a live bug:
+   - **The League map mixes his two leagues (found Dec 3, 21:00 UTC).** In the week 13 rows,
+     both leagues' maps list the same trades for weeks 1–12, entry for entry; week 1 has 44
+     "trades" (of 45 team pairs) and his own league has 43 more in week 13, the pattern of
+     one league's rosters compared with the other's. Cause in the code: one shared `espn`
+     store, and `run._final` picks a saved box score or transaction read by season and week
+     only (`receipts.graded_boxes` checks the league ID ESPN echoes; `_final` doesn't).
+     Suspected, not checked (the `espn` store isn't pulled to the Mac): Receipts' Nov 29
+     fetches of the other league's past box scores became the newest reads, so both maps
+     use that league's rosters with his league's draft. `_final` also reads last season's
+     schedule for head to head. The old "44 vs ESPN's 50" came from this map, so it isn't
+     the roster-rebuild undercount (the handoff's "Trade counts undercount").
+   **Waiting on Luis:** whether this is the debugging story; whether to fix `_final` tonight
+   (the league check, a two-league test, then his "deploy" and the lock check) or leave it
+   unresolved and keep the League map out of the demo; speaker notes yes or no. Then
+   rebuild and he re-imports. Before that, the old steps: upload the .pptx to Google Drive, open it in Slides, File › Download ›
    PDF. Then: look at every page, fix what's off, commit the PDF as
    `docs/slides/film-room-slides.pdf`, update `README.md` ("Rebuilding the slides" and its
    slide table), and he pushes and resubmits on Canvas (by Dec 6).
