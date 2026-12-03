@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 190" width="460" height="190" style="font-family:Arial,Helvetica,sans-serif">
+<rect width="460" height="190" fill="#fff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5f5966"/></marker></defs>
+<rect x="8" y="40" width="176" height="52" rx="8" fill="#f7f5fa" stroke="#d9d5de" stroke-width="1.5"/>
+<text x="20" y="62" font-size="15" font-weight="bold" fill="#543d76">Backtest</text>
+<text x="20" y="80" font-size="12" fill="#5f5966">Python · 2018–2026 data</text>
+<rect x="276" y="40" width="176" height="52" rx="8" fill="#f7f5fa" stroke="#d9d5de" stroke-width="1.5"/>
+<text x="288" y="62" font-size="15" font-weight="bold" fill="#543d76">Server</text>
+<text x="288" y="80" font-size="12" fill="#5f5966">Python on Railway · hourly</text>
+<rect x="276" y="128" width="176" height="52" rx="8" fill="#f7f5fa" stroke="#d9d5de" stroke-width="1.5"/>
+<text x="288" y="150" font-size="15" font-weight="bold" fill="#543d76">Supabase</text>
+<text x="288" y="168" font-size="12" fill="#5f5966">database · Google sign-in</text>
+<rect x="8" y="128" width="176" height="52" rx="8" fill="#f7f5fa" stroke="#d9d5de" stroke-width="1.5"/>
+<text x="20" y="150" font-size="15" font-weight="bold" fill="#543d76">iPhone app</text>
+<text x="20" y="168" font-size="12" fill="#5f5966">SwiftUI · This Week, Receipts</text>
+<text x="230" y="14" font-size="12" fill="#5f5966" text-anchor="middle">data: ESPN · nflverse · The Odds API · FantasyPros</text>
+<path d="M96,20 V38" stroke="#5f5966" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M364,20 V38" stroke="#5f5966" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M186,66 L274,66" stroke="#5f5966" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="230" y="59" font-size="12" font-weight="bold" fill="#af4d00" text-anchor="middle">frozen rule</text>
+<path d="M364,94 L364,126" stroke="#5f5966" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="356" y="114" font-size="12" font-weight="bold" fill="#af4d00" text-anchor="end">each user's week</text>
+<path d="M274,154 L186,154" stroke="#5f5966" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="230" y="147" font-size="12" font-weight="bold" fill="#af4d00" text-anchor="middle">your week</text>
+</svg>
