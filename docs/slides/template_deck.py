@@ -13,9 +13,10 @@ from __future__ import annotations
 
 import re
 import sys
+import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import MSO_AUTO_SIZE, PP_ALIGN
@@ -27,7 +28,8 @@ PURPLE, ORANGE, INK, BODY = "543d76", "af4d00", "24212a", "5f5966"
 ARIAL = "/System/Library/Fonts/Supplemental/Arial.ttf"
 LINE = 1.16  # Arial's single line height, as a multiple of its size
 L, R = 55, 905  # the template's left edge and right edge (pt, on a 960 x 540 slide)
-IMAGE = re.compile(r"^\[(.+\.png)\]$")
+IMAGE = re.compile(r"^\[(?!phone )(.+\.png)\]$")
+PHONE = re.compile(r"^\[phone (.+\.png)\]$")  # an app screenshot, drawn in a phone frame
 
 
 def parse(md: str) -> list[dict]:
@@ -40,8 +42,10 @@ def parse(md: str) -> list[dict]:
             name, *lines = [x for x in f.strip().split("\n") if x.strip()]
             img = [m[1] for x in lines if (m := IMAGE.match(x))]
             ev = [x.removeprefix("Evidence: ") for x in lines if x.startswith("Evidence: ")]
-            body = [x for x in lines if not IMAGE.match(x) and not x.startswith("Evidence: ")]
-            out[name] = {"body": "\n".join(body), "image": img[0] if img else None, "evidence": ev[0] if ev else None}
+            phone = [m[1] for x in lines if (m := PHONE.match(x))]
+            body = [x for x in lines if not IMAGE.match(x) and not PHONE.match(x) and not x.startswith("Evidence: ")]
+            out[name] = {"body": "\n".join(body), "image": img[0] if img else None,
+                         "phone": phone[0] if phone else None, "evidence": ev[0] if ev else None}
         slides.append({"n": int(n), "title": title.strip(), "fields": out})
     return slides
 
@@ -104,7 +108,28 @@ def picture(slide, rel, x, y, w):
     return y + h
 
 
-def build(slides: list[dict], commit: str) -> Presentation:
+def phone(slide, rel, x, y, w, tmp: Path):
+    """A screenshot in a dark phone frame with round corners (transparent outside)."""
+    with Image.open(HERE / rel) as im:
+        shot = im.convert("RGBA")
+    sw, sh = shot.size
+    bz = round(sw * 0.035)
+    W2, H2 = sw + 2 * bz, sh + 2 * bz
+    frame = Image.new("RGBA", (W2, H2), (0, 0, 0, 0))
+    outer = Image.new("L", (W2, H2), 0)
+    ImageDraw.Draw(outer).rounded_rectangle((0, 0, W2 - 1, H2 - 1), radius=round(W2 * 0.15), fill=255)
+    frame.paste(Image.new("RGBA", (W2, H2), (28, 28, 31, 255)), (0, 0), outer)
+    inner = Image.new("L", (sw, sh), 0)
+    ImageDraw.Draw(inner).rounded_rectangle((0, 0, sw - 1, sh - 1), radius=round(sw * 0.12), fill=255)
+    frame.paste(shot, (bz, bz), inner)
+    out = tmp / f"phone-{Path(rel).stem}.png"
+    frame.save(out)
+    h = w * H2 / W2
+    slide.shapes.add_picture(str(out), Pt(x), Pt(y), Pt(w), Pt(h))
+    return y + h
+
+
+def build(slides: list[dict], commit: str, tmp: Path) -> Presentation:
     prs = Presentation()
     prs.slide_width, prs.slide_height = Pt(960), Pt(540)
     for s in slides:
@@ -112,14 +137,15 @@ def build(slides: list[dict], commit: str) -> Presentation:
         box(slide, L, 34, 820, 34.5 * LINE, [(s["title"], None)], 34.5, PURPLE, bold=True)
         box(slide, R - 30, 40, 30, 24, [(str(s["n"]), None)], 19.5, ORANGE, align=PP_ALIGN.RIGHT)
         F, W = s["fields"], R - L
-        if s["n"] == 1:
-            field(slide, L, 106, W, "What was built", F["What was built"], commit, head=24, size=25.5, color=INK)
-            field(slide, L, 225, W, "Why we wanted to make it", F["Why we wanted to make it"], commit)
-            field(slide, L, 322, W, "The demo", F["The demo"], commit)
+        phones = [n for n, f in F.items() if f["phone"]]
+        if s["title"] == "Film Room":
+            y = field(slide, L, 106, W, "What was built", F["What was built"], commit, head=24, size=25.5, color=INK)
+            y = field(slide, L, max(225, y + 14), W, "Why we wanted to make it", F["Why we wanted to make it"], commit)
+            field(slide, L, max(322, y + 14), W, "The demo", F["The demo"], commit)  # template spots, or lower
             box(slide, L, 451, W, 20, [(F["Names and EIDs"]["body"], None)], 17.2, BODY)
             repo, _ = F["Repository URL and commit"]["body"].split(" · ")
             box(slide, L, 472, W, 20, [(repo, REPO), ("   ", None), (f"commit {commit}", f"{REPO}/tree/{commit}")], 17.2, BODY)
-        elif s["n"] == 2:
+        elif s["title"] == "What we contributed":
             for (name, f), (x, y) in zip(F.items(), [(L, 121), (506, 121), (L, 278), (506, 278)]):
                 w = 420 if x == L else R - 506
                 if f["image"]:
@@ -127,7 +153,21 @@ def build(slides: list[dict], commit: str) -> Presentation:
                     picture(slide, f["image"], x, y + 34, w)
                 else:
                     field(slide, x, y, w, name, f, commit)
-        elif s["n"] == 3:
+        elif phones and len(phones) == len(F):  # a row of screens, each with a caption
+            col = W / len(F)
+            pw = min(150, col - 24)
+            for i, (name, f) in enumerate(F.items()):
+                cx = L + i * col
+                bottom = phone(slide, f["phone"], cx + (col - pw) / 2, 108, pw, tmp)
+                box(slide, cx + 6, bottom + 12, col - 12, 24, [(name, None)], 18, ORANGE, bold=True, align=PP_ALIGN.CENTER)
+                box(slide, cx + 6, bottom + 38, col - 12, 2 * 16 * LINE, [(f["body"], None)], 15, BODY, align=PP_ALIGN.CENTER)
+        elif phones:  # the text stacked on the left, one screen on the right
+            pw = 160
+            y = 121
+            for name, f in F.items():
+                y = field(slide, L, y, W - pw - 40, name, f, commit) + 12
+            phone(slide, F[phones[0]]["phone"], R - pw, 108, pw, tmp)
+        elif any(f["image"] for f in F.values()):  # Decision 1: the chart on the right
             y = 121
             for name in ("Choice and alternative", "Change", "Our response"):
                 y = field(slide, L, y, 465, name, F[name], commit) + 14
@@ -136,20 +176,21 @@ def build(slides: list[dict], commit: str) -> Presentation:
             y = picture(slide, ev["image"], x, 155, R - x) + 10
             box(slide, x, y, R - x, lines(ev["body"], 21, R - x) * 21 * LINE, [(ev["body"], None)], 21, BODY)
         else:
-            ys = [133, 257, 380] if s["n"] == 6 else [123, 216, 310, 403]
+            ys = [133, 257, 380] if len(F) == 3 else [123, 216, 310, 403]
             for (name, f), y in zip(F.items(), ys):
                 field(slide, L, y, W, name, f, commit)
     return prs
 
 
 def main() -> None:
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: template_deck.py COMMIT")
+    if len(sys.argv) not in (2, 4):
+        raise SystemExit("usage: template_deck.py COMMIT [TEXT.md OUT.pptx]")
     commit = sys.argv[1]
-    slides = parse((HERE / "template-text.md").read_text())
-    out = HERE / "film-room-template.pptx"
-    build(slides, commit).save(out)
-    print(out.relative_to(HERE.parents[1]))
+    text, out = (Path(sys.argv[2]), Path(sys.argv[3])) if len(sys.argv) == 4 else (
+        HERE / "template-text.md", HERE / "film-room-template.pptx")
+    with tempfile.TemporaryDirectory() as tmp:
+        build(parse(text.read_text()), commit, Path(tmp)).save(out)
+    print(out)
 
 
 if __name__ == "__main__":

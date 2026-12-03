@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 3, 18:30 UTC.
+Updated Thu Dec 3, 17:45 UTC.
 
 ### Read first
 
@@ -105,7 +105,16 @@ needs them.
    `template-text.md` and `figures/template/`. Seen rendered through Keynote's PDF export
    (`osascript`, Dec 3): every slide fits after three fixes (slide 5's title box, the chart's
    label sizes, slide 2's library line). Keynote's first export hung on a dialog only Luis
-   could see; wrap osascript in `timeout`. **Waiting on Luis:** upload the .pptx to Google Drive, open it in Slides, File › Download ›
+   could see; wrap osascript in `timeout`. Luis put it in Google Slides and downloaded a PDF
+   (Dec 3, `~/Downloads/FILM ROOM SLIDES.pdf`); his one edit (slide 1's "why") is synced into
+   `template-text.md`. He then asked for a simpler debugging story and app screens: the
+   builder now takes `[phone shots/X.png]` (a screen beside the text, or a row of four), and
+   a private page shows a 7-slide preview and four stories
+   (https://claude.ai/artifact/22NkttvioJGzUgYJqoUfKH; preview text in the session's
+   scratchpad, rebuild it from the page if lost). **Waiting on Luis:** the story (A
+   backwards trades, recommended; B empty pages; C 44 vs 50 trades; D keep the seed one),
+   which screens, and speaker notes yes or no. Then rebuild, and he re-imports. Before that,
+   the old steps: upload the .pptx to Google Drive, open it in Slides, File › Download ›
    PDF. Then: look at every page, fix what's off, commit the PDF as
    `docs/slides/film-room-slides.pdf`, update `README.md` ("Rebuilding the slides" and its
    slide table), and he pushes and resubmits on Canvas (by Dec 6).
