@@ -12,7 +12,7 @@ or a value filled in at export.
 An iPhone app that makes the close start/sit calls in your ESPN fantasy lineup, shows the evidence, and grades each call on the real box score.
 
 ### Why we wanted to make it
-I set my lineups in ESPN's app, which only gives one projected number and no real reasoning behind that number. On close calls, that number picks the right player only 56–57% of the time.
+I set my lineups in ESPN's app, which only gives one projected number and no real reasoning behind that number. On close calls, that number picks the right player only 56 to 57% of the time.
 
 ### The demo
 Sign in with Google and ESPN, add my league, then open This Week: each close call with its evidence, and Receipts grading last week's calls.
