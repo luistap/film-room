@@ -39,7 +39,7 @@ League map (week 13, the fixed counts) and Receipts (5 of 7) all load live.
 | 2–7 | **Live path** | Simulator, your account | Section 2 below. End on Receipts: week 12's frozen calls graded on ESPN's box score (5 of 7 in my league, 0 of 4 in the other; ESPN agreed on all 11). |
 | 7–9 | **Core workflow from known data** | Terminal: `ops/demo` | The server's writer on a committed replay of week 11 (Sat Nov 21), offline, no account. 6 calls, then `contract: ok`. Then the app opens on that file ("File payload.json · week 11"). |
 | 9–12 | **A test that catches a wrong result** | Terminal: section 3 | Plant the bug from the debugging story; the regression test fails; undo it and it passes. Then where the expected values come from. |
-| 12–16 | Decisions | Slides 3 and 4 | 1: freeze the rule and its bar, then run it once on held-out weeks (PASS +0.74). 2: a call freezes at its lock and is graded on Tuesday's box score. |
+| 12–16 | Decisions | Slides 3 and 4 | 1: same-position calls only (week 12: 19 close choices called; 4 cross-position ones not). 2: PPR scoring only (both leagues match ESPN's PPR league; scored standard, 13% of 2025's close RB/WR/TE calls flip). |
 | 16–17 | Debugging story | Slide 5 | Same seed, different answers: polars' `group_by` order; the sort; the test you just watched fail. |
 | 17–19 | **Can't handle** | Slide 6, then the test | An RB in your FLEX against a bench WR gets no call; section 4. |
 | 19–20 | Contributions | Slide 2 | Solo; Claude Code wrote most code and tests; I made each rule and design call (`DESIGN.md`), ran the real sign-ins, approved each deploy. `git diff --stat start..HEAD`. |
@@ -57,7 +57,7 @@ On your account, on both leagues (switch with the league pill):
 4. **Receipts:** week 12's frozen calls, graded: 5 of 7 in your league, 0 of 4 in the other.
    The expected answer is ESPN's box score, not a number Film Room computes. ESPN's projection
    picked the same player on all 11, so say it plainly: week 12 doesn't separate Film Room
-   from ESPN; that evidence is still Decision 1's held-out run.
+   from ESPN; that evidence is still the held-out run (+0.74).
 5. **Settings › Account** (from the pill's menu): Google, the ESPN sign-in "Encrypted on our
    server · read-only", and deletion. **Show the Delete button; never tap it on your
    account.** Deleting removes each league no other account is in, and re-adding one makes a
@@ -118,8 +118,8 @@ seed. Without the sort, every shuffle moves it.
   - `test_leakage.py` plants two leaks (stats stamped before their game; a feature built from
     the answer), and both guards must trip.
 - **Receipts:** graded on ESPN's box score. Week 12: 5 of 7 and 0 of 4, with ESPN agreeing on
-  all 11 (slide 4).
-- **Decision 1:** the rule and its bar were frozen and hash-checked before the one held-out
+  all 11.
+- **The held-out run:** the rule and its bar were frozen and hash-checked before the one held-out
   run (`docs/preregistration/endpoint-2025.json`, the `confirm` row of
   `docs/experiment-log.csv`).
 

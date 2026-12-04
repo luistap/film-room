@@ -1,9 +1,9 @@
 # The deck's text, in the course template (Dec 3)
 
 Luis, Dec 3: the template's six slides as they are, each field filled with a line or two, plus
-two pictures, the components diagram (slide 2) and Decision 1's chart (slide 3), both from
-`figures/template_figures.py`, and app screens (`shots/`): Receipts on Decision 2, the League
-map before and after its fix on the debugging story. Headings are the template's own; `[brackets]` mark a picture
+two pictures, the components diagram (slide 2, `figures/template_figures.py`) and Decision 2's
+chart (slide 4, `figures/scoring_formats.py`), and app screens (`shots/`): This Week on Decision 1,
+the League map before and after its fix on the debugging story. Headings are the template's own; `[brackets]` mark a picture
 or a value filled in at export.
 
 ## 1 · Film Room
@@ -55,21 +55,22 @@ Kept for now. Next: test cross-position pairs the way the rule was tested, befor
 
 Evidence: engine/src/filmroom/writer/calls.py · docs/slides/figures/same_position.py
 
-## 4 · Decision 2: a call freezes at its lock
+## 4 · Decision 2: PPR scoring only
 
 ### Choice and alternative
-Freeze each call an hour before kickoff and grade it on ESPN's box score. Rejected: updating calls until kickoff, which grades with hindsight.
+Build and test for PPR scoring only (a point per catch). Rejected for now: half-PPR and standard, which would each need their own test.
 
 ### Change
-The server serves the last call made before the lock (1c7d294) and grades the frozen calls every Tuesday (8b40f9b).
+I had the agent test the rule on ESPN's default PPR league, after checking that my league scores exactly like it (Nov 12, 96c8e3b).
 
 ### Evidence and result
-[phone shots/receipts.png]
-A test moves ESPN's projection after the lock; the call must not change. Week 12, live: 5 of 11 right; ESPN agreed on all 11.
+[figures/template/formats.png]
+My leagues match ESPN's PPR league exactly. Scored standard, 13% of 2025's close RB/WR/TE calls flip.
 
 ### Our response
-Kept. Receipts became the demo's independent check: ESPN's box score decides, not Film Room.
-Evidence: engine/tests/test_writer.py · engine/src/filmroom/writer/receipts.py
+Kept PPR. Next: test half-PPR and standard the same way; until then, flag a league that isn't PPR.
+
+Evidence: engine/src/filmroom/espn/defaults.py · docs/slides/figures/scoring_formats.py
 
 ## 5 · Debugging story: one map, two leagues
 

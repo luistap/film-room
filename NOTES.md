@@ -644,7 +644,7 @@ Dec 4 (Luis asked what Film Room does with scoring formats; he floated it for De
 - The server reads points per reception and labels each league PPR, Half PPR or Standard
   (`writer/league.py` `scoring_label`). Nothing uses the label: no other weights, no warning, no
   refusal. `DESIGN.md`'s "score from each league's own scoringSettings" is still Proposed.
-- Both his leagues are PPR. For all 38 players in week 12's 19 close pairs, each league's ESPN
+- Both his leagues are PPR. For all 18 players in week 12's 19 close pairs, each league's ESPN
   projection equals ESPN's default PPR league's, as on Nov 12 (2025 week 5, 374 players,
   `docs/research.md`).
 - Format changes close calls: re-scored with ESPN's projected receptions, ESPN's own pick changes
@@ -655,8 +655,13 @@ made ... i deliberately left out other scoring formats" (`DESIGN.md`, Leagues an
 wide, 2025 weeks 1-18 (ESPN's default PPR league, scratch `flips2025.py`): of 37,074 close RB/WR/TE
 pairs, re-scoring changes ESPN's own pick in 5.6% at half-PPR and 13.2% at standard (RB 17.4%, WR
 12.1%, TE 12.3%; QB 0% of 4,073). Five slide-4 options on a private page
-(https://claude.ai/artifact/3ECzbniMnX2HSNwDEK3E6E), his pick pending; the script behind the
-picked numbers gets committed before the slide is built.
+(https://claude.ai/artifact/3ECzbniMnX2HSNwDEK3E6E). He picked A, one pair across formats (Wilson
+14.3 vs Meyers 14.0 in PPR; 8.9 vs 10.1 in standard). Built from `docs/slides/figures/
+scoring_formats.py` (committed; it reproduces every number above and draws `template/formats.png`).
+The slide's Change says the agent tested on ESPN's default PPR league after the Nov 12 check (374
+of 374 players identical, `docs/research.md`): the record shows that check, not a request from
+him to use PPR only, so the slide doesn't claim one. Demo script's run table now names both new
+decisions.
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):

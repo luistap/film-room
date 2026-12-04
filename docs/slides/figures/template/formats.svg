@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 276" width="440" height="276" style="font-family:Arial,Helvetica,sans-serif">
+<rect width="440" height="276" fill="#fff"/>
+<text x="6" y="16" font-size="14" fill="#5f5966">ESPN's week 12 projection, scored three ways</text>
+<line x1="128" y1="30" x2="128" y2="234" stroke="#d9d5de"/>
+<text x="128" y="258" font-size="15" fill="#5f5966" text-anchor="middle">PPR</text>
+<line x1="238" y1="30" x2="238" y2="234" stroke="#d9d5de"/>
+<text x="238" y="258" font-size="15" fill="#5f5966" text-anchor="middle">Half PPR</text>
+<line x1="340" y1="30" x2="340" y2="234" stroke="#d9d5de"/>
+<text x="340" y="258" font-size="15" fill="#5f5966" text-anchor="middle">Standard</text>
+<polyline points="128,54.6 238,129.5 340,204.4" fill="none" stroke="#543d76" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="128" cy="54.6" r="6" fill="#543d76" stroke="#fff" stroke-width="2"/>
+<circle cx="238" cy="129.5" r="6" fill="#543d76" stroke="#fff" stroke-width="2"/>
+<circle cx="340" cy="204.4" r="6" fill="#543d76" stroke="#fff" stroke-width="2"/>
+<text x="116" y="45.6" font-size="16" fill="#543d76" text-anchor="end"><tspan font-weight="bold">Wilson</tspan> 14.3</text>
+<text x="352" y="210.4" font-size="16" fill="#543d76" font-weight="bold">8.9</text>
+<polyline points="128,60.7 238,115.6 340,170.4" fill="none" stroke="#af4d00" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="128" cy="60.7" r="6" fill="#af4d00" stroke="#fff" stroke-width="2"/>
+<circle cx="238" cy="115.6" r="6" fill="#af4d00" stroke="#fff" stroke-width="2"/>
+<circle cx="340" cy="170.4" r="6" fill="#af4d00" stroke="#fff" stroke-width="2"/>
+<text x="116" y="79.7" font-size="16" fill="#af4d00" text-anchor="end"><tspan font-weight="bold">Meyers</tspan> 14.0</text>
+<text x="352" y="176.4" font-size="16" fill="#af4d00" font-weight="bold">10.1</text>
+</svg>

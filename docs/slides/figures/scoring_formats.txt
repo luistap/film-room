@@ -1,0 +1,18 @@
+League-wide, ESPN's default PPR league, 2025 weeks 1-18: close same-position pairs
+  QB: 4073 pairs; ESPN's pick changes at half-PPR 0.0%, standard 0.0%
+  RB: 7522 pairs; ESPN's pick changes at half-PPR 8.0%, standard 17.4%
+  WR: 24000 pairs; ESPN's pick changes at half-PPR 5.0%, standard 12.1%
+  TE: 5552 pairs; ESPN's pick changes at half-PPR 5.0%, standard 12.3%
+  RB/WR/TE: 37074 pairs; half-PPR 5.6%, standard 13.2%
+Luis's two leagues, week 12 (final lineups)
+  scoring: PPR, PPR
+  players in close pairs whose league projection equals ESPN's default PPR: 18 of 18
+  close pairs 19; ESPN's pick changes at half-PPR 3, standard 6
+  changes in standard: RB Javonte Williams vs Chris Rodriguez Jr.
+  changes in standard: WR Garrett Wilson vs Jakobi Meyers
+  changes in standard: WR Zay Flowers vs Jakobi Meyers
+  changes in standard: RB Chuba Hubbard vs Chris Rodriguez Jr.
+  changes in standard: WR DeVonta Smith vs Jakobi Meyers
+  changes in standard: WR Rome Odunze vs Carnell Tate
+  example Wilson: PPR 14.27, half 11.59, standard 8.91 (5.35 catches)
+  example Meyers: PPR 14.05, half 12.09, standard 10.13 (3.92 catches)

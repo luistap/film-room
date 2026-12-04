@@ -683,7 +683,7 @@ Facts and sources behind these choices are in `docs/research.md`.
   server labels each league PPR, Half PPR or Standard (`writer/league.py`) and nothing acts on
   it yet. Half-PPR and standard would each need their own test: on 2025's close RB/WR/TE pairs,
   re-scoring changes ESPN's own pick in 5.6% (half-PPR) and 13.2% (standard). It is slide 4,
-  Decision 2.
+  Decision 2, with option A's chart (`docs/slides/figures/scoring_formats.py`).
 - **Proposed.** Pull each league's history (drafts, transactions, trades) once
   and keep our own append-only copy.
 - **Proposed.** Poll ESPN live scoring only while games involving a rostered

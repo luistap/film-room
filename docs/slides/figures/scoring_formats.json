@@ -1,0 +1,55 @@
+{
+ "league_wide_2025": {
+  "RB": {
+   "pairs": 7522,
+   "half": 603,
+   "standard": 1311
+  },
+  "WR": {
+   "pairs": 24000,
+   "half": 1189,
+   "standard": 2909
+  },
+  "TE": {
+   "pairs": 5552,
+   "half": 279,
+   "standard": 681
+  },
+  "QB": {
+   "pairs": 4073,
+   "half": 0,
+   "standard": 0
+  }
+ },
+ "week12": {
+  "leagues": [
+   "PPR",
+   "PPR"
+  ],
+  "players": 18,
+  "same": 18,
+  "pairs": 19,
+  "half": 3,
+  "standard": 6,
+  "flipped": [
+   "RB Javonte Williams vs Chris Rodriguez Jr.",
+   "WR Garrett Wilson vs Jakobi Meyers",
+   "WR Zay Flowers vs Jakobi Meyers",
+   "RB Chuba Hubbard vs Chris Rodriguez Jr.",
+   "WR DeVonta Smith vs Jakobi Meyers",
+   "WR Rome Odunze vs Carnell Tate"
+  ]
+ },
+ "example": [
+  {
+   "name": "Wilson",
+   "ppr": 14.26525509,
+   "catches": 5.350910975
+  },
+  {
+   "name": "Meyers",
+   "ppr": 14.04502113,
+   "catches": 3.917525532
+  }
+ ]
+}
