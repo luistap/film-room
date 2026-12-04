@@ -612,6 +612,9 @@ presentation today, from Xcode and the simulator, maybe from sign-up on (not dec
 that morning (`docs/demo-script.md`, section 2): the build and the live screens, and a way to
 show the whole first run on his own account (`-FRWelcome -FROnboarding`) without a second
 account or deleting his. Google on the simulator is the one step he still has to try.
+Dec 4, later (Luis): the Roster tab is hidden until it's built (`DESIGN.md`); it only said
+"Not built yet". Slide 6's "What our checks do not establish" gets a new topic, no formulas
+(his pick pending).
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):

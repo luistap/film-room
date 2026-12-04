@@ -8,14 +8,15 @@
 import FilmRoomKit
 import SwiftUI
 
-/// The four tabs (DESIGN.md, round 12 row 1 A): This Week, Roster, League, Receipts.
+/// The tabs (DESIGN.md, round 12 row 1 A): This Week, League, Receipts. Roster, the second
+/// tab in the design, is hidden until it's built (Luis, Dec 4).
 /// Each tab is its own navigation stack: detail pages are full pages with a back button
 /// (Luis, Nov 21), not sheets.
 struct RootView: View {
     let payload: WeekPayload
     /// What the screen shows when it isn't a fresh read of your week (WeekModel.notice).
     var notice: String? = nil
-    enum Tabs: Hashable { case week, roster, league, receipts }
+    enum Tabs: Hashable { case week, league, receipts }
     /// For simulator screenshots, `-FRRoute map…` starts on the League tab and
     /// `-FRRoute receipts` on Receipts.
     @State private var tab: Tabs = {
@@ -29,9 +30,6 @@ struct RootView: View {
         TabView(selection: $tab) {
             Tab("This Week", systemImage: "calendar", value: .week) {
                 ThisWeekView(payload: payload)
-            }
-            Tab("Roster", systemImage: "person", value: .roster) {
-                NotYet(title: "Roster", note: "Ticker rows by position, with the depth panel (round 9).")
             }
             Tab("League", systemImage: "person.2", value: .league) {
                 LeagueMapView(payload: payload)

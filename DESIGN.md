@@ -41,6 +41,9 @@ Facts and sources behind these choices are in `docs/research.md`.
 - **Decided (Nov 11).** The second tab is your own roster, not every player.
   Dec 1 (Luis): the Roster tab, which says "Not built yet", stays in the tab bar for the
   demo; hiding it until it's built was offered and not taken for now.
+  **Dec 4 (Luis): hidden until it's built** ("could we disable it so it doesnt show during
+  the demo"). The tab bar is This Week, League, Receipts; the slides' Dec 3 screenshots still
+  show the old four-tab bar.
 - **Decided (Nov 11).** The League tab leads with a trade map (Luis's idea):
   managers as logos, trades as lines, full screen in the spirit of Snap Map.
   Tapping a manager opens their card (partners, positions moved, timing,
