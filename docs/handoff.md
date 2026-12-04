@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Fri Dec 4, 18:00 UTC.
+Updated Fri Dec 4, 18:10 UTC.
 
 ### Read first
 
@@ -194,15 +194,17 @@ needs them.
    and an evidence line to match, in `template-text.md`; he pastes it into Google Slides.
    `DESIGN.md` pins injury type and first game back as inputs to test. The .pptx isn't
    rebuilt (the PDF comes from his Google Slides deck).
-   Decision 1 is now "same-position calls only" (Luis, Dec 4; `NOTES.md` Deck). He picks its
-   evidence from six options on https://claude.ai/artifact/SmQSX3pa8uRAYa3v4b9LuQ (a tally, bars,
-   the 4 skipped graded, a lineup diagram, the app screen, the test's output); then commit the
-   counting script (scratch `xpos2.py`, reads week 12's rows) and anything else the pick needs
-   (the FLEX test, a figure, a screenshot), update `template-text.md` slide 3 (and its "Our
-   response", still the old decision's text on his slide), and the demo script's run table.
-   Slide 6's case (RB in FLEX vs a bench WR) now repeats Decision 1: still to settle.
+   Decision 1 is now "same-position calls only" with option E, the live This Week screen
+   (Luis, Dec 4; `NOTES.md` Deck): slide 3 built alone as `~/Downloads/film-room-slide3-decision1.pptx`
+   (`template_deck.py f060ff4`, checked in Keynote) for him to import; its count comes from
+   `docs/slides/figures/same_position.py`. Its evidence links work once he pushes. Still to do:
+   the demo script's run table (Decision 1's line). Slide 6's case (RB in FLEX vs a bench WR)
+   now repeats Decision 1: still to settle. Decision 2: he asked whether to make it the scoring
+   format (PPR only); findings in `NOTES.md` Deck (all testing PPR; live adjustments PPR-sized
+   for any format; format flips 3 of 19 close picks at half-PPR, 6 at standard). His call
+   pending: Decision 2, or slide 6's case instead.
 5. Before the demo, today: the script's "Before the demo" (push anything local first; `main`
-   is ahead of origin by 19 commits, the League map fix among them).
+   is ahead of origin by 23 commits, the League map fix among them).
 6. After the demo (Luis, Dec 2): widgets, then the Live Activity, only if he still wants them
    before Dec 6.
 
@@ -212,7 +214,7 @@ needs them.
   16:15 UTC: GitHub shows no collaborator besides him and no pending invitation), though the
   URL is submitted. The history stays as is (Dec 1, his call): commits before `1eb49a6` keep
   the old fixture's 10 real names.
-- **Resubmit the PDF** on Canvas (pushed Dec 2). `main` is ahead of origin by 19 commits
+- **Resubmit the PDF** on Canvas (pushed Dec 2). `main` is ahead of origin by 23 commits
   (`794d7cc` on); push when he says.
 - **Publish Google's consent screen** (openid, email, profile), so attendees can sign up.
   Not done as of Dec 2.

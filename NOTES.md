@@ -628,6 +628,27 @@ week 12 rows: 19 close same-position choices and 4 cross-position ones the FLEX 
 in one league, three of them bench RB Rodriguez); on the box score the starter was the better pick
 in 3 of the 4. Week 13 so far: 13 and 3. (A first count said 1; it missed FLEX shuffles.) Any
 number that goes on the slide needs its script committed first.
+Dec 4, later (Luis): Decision 1's evidence is option E, the live This Week screen. Built as its
+own slide for him to import (`~/Downloads/film-room-slide3-decision1.pptx`, from
+`template-text.md` by `template_deck.py f060ff4`; checked in Keynote): the screen (week 13, his
+main league, QB/RB/WR clips, three tabs) and "Week 12, my leagues: 19 close choices got a call; 4
+cross-position ones didn't", from `docs/slides/figures/same_position.py` (the server's own
+`close_pairs`; output in `same_position.txt`).
+Dec 4 (Luis asked what Film Room does with scoring formats; he floated it for Decision 2):
+- Everything tested is PPR. The backtest, the rule's weights and the held-out +0.74 use ESPN's
+  default PPR league's projections and actual points, FantasyPros' PPR pages for RB/WR/TE, and
+  the default league's rank-to-points curve. Sleeper's projection is PPR too.
+- Live, the starting number is ESPN's projection in the league's own scoring, and Receipts grade
+  on the league's own box score, so those follow any format. The rule's adjustments are PPR
+  points, added unchanged.
+- The server reads points per reception and labels each league PPR, Half PPR or Standard
+  (`writer/league.py` `scoring_label`). Nothing uses the label: no other weights, no warning, no
+  refusal. `DESIGN.md`'s "score from each league's own scoringSettings" is still Proposed.
+- Both his leagues are PPR. For all 38 players in week 12's 19 close pairs, each league's ESPN
+  projection equals ESPN's default PPR league's, as on Nov 12 (2025 week 5, 374 players,
+  `docs/research.md`).
+- Format changes close calls: re-scored with ESPN's projected receptions, ESPN's own pick changes
+  in 3 of those 19 pairs at half-PPR and 6 of 19 at standard (scratch `flips.py`, not committed).
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
