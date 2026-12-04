@@ -676,6 +676,14 @@ Facts and sources behind these choices are in `docs/research.md`.
 - **Proposed.** Score from each league's own `scoringSettings` rather than a
   hand-copied table. Keep a dated copy of ESPN's default PPR table only as a
   test fixture.
+- **Decided (Dec 4, Luis): PPR only, on purpose.** "I deliberately left out other scoring
+  formats." The backtest, the frozen rule and its held-out test use ESPN's default PPR league
+  and FantasyPros' PPR rankings; both his leagues score exactly like it. Live, ESPN's projection
+  and Receipts follow each league's own scoring, but the rule's adjustments are PPR points. The
+  server labels each league PPR, Half PPR or Standard (`writer/league.py`) and nothing acts on
+  it yet. Half-PPR and standard would each need their own test: on 2025's close RB/WR/TE pairs,
+  re-scoring changes ESPN's own pick in 5.6% (half-PPR) and 13.2% (standard). It is slide 4,
+  Decision 2.
 - **Proposed.** Pull each league's history (drafts, transactions, trades) once
   and keep our own append-only copy.
 - **Proposed.** Poll ESPN live scoring only while games involving a rostered

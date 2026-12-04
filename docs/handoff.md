@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Fri Dec 4, 18:10 UTC.
+Updated Fri Dec 4, 18:15 UTC.
 
 ### Read first
 
@@ -201,10 +201,16 @@ needs them.
    the demo script's run table (Decision 1's line). Slide 6's case (RB in FLEX vs a bench WR)
    now repeats Decision 1: still to settle. Decision 2: he asked whether to make it the scoring
    format (PPR only); findings in `NOTES.md` Deck (all testing PPR; live adjustments PPR-sized
-   for any format; format flips 3 of 19 close picks at half-PPR, 6 at standard). His call
-   pending: Decision 2, or slide 6's case instead.
+   for any format; format flips 3 of 19 close picks at half-PPR, 6 at standard). Decided
+   (Luis, Dec 4): Decision 2 becomes "PPR scoring only" (`DESIGN.md`); he picks its evidence on
+   https://claude.ai/artifact/3ECzbniMnX2HSNwDEK3E6E (A one pair across formats, my pick; B by
+   position, 2025; C his week 12 tally; D the six flips; E the check's output). Then: commit
+   `docs/slides/figures/scoring_formats.py` (from scratch `flips.py`/`flips2025.py`) and its
+   output, update `template-text.md` slide 4, build it alone as a .pptx in `~/Downloads`, check it
+   in Keynote, and update the demo script's run table (both decisions). Slide 6's case still
+   repeats Decision 1.
 5. Before the demo, today: the script's "Before the demo" (push anything local first; `main`
-   is ahead of origin by 23 commits, the League map fix among them).
+   is ahead of origin by 24 commits, the League map fix among them).
 6. After the demo (Luis, Dec 2): widgets, then the Live Activity, only if he still wants them
    before Dec 6.
 
@@ -214,7 +220,7 @@ needs them.
   16:15 UTC: GitHub shows no collaborator besides him and no pending invitation), though the
   URL is submitted. The history stays as is (Dec 1, his call): commits before `1eb49a6` keep
   the old fixture's 10 real names.
-- **Resubmit the PDF** on Canvas (pushed Dec 2). `main` is ahead of origin by 23 commits
+- **Resubmit the PDF** on Canvas (pushed Dec 2). `main` is ahead of origin by 24 commits
   (`794d7cc` on); push when he says.
 - **Publish Google's consent screen** (openid, email, profile), so attendees can sign up.
   Not done as of Dec 2.

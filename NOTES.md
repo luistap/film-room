@@ -649,6 +649,14 @@ Dec 4 (Luis asked what Film Room does with scoring formats; he floated it for De
   `docs/research.md`).
 - Format changes close calls: re-scored with ESPN's projected receptions, ESPN's own pick changes
   in 3 of those 19 pairs at half-PPR and 6 of 19 at standard (scratch `flips.py`, not committed).
+Dec 4, later (Luis): Decision 2 is "PPR scoring only", replacing the freeze-at-lock decision: "we
+dont need to have the independence check or whatever for decision 2. its just a decision that i
+made ... i deliberately left out other scoring formats" (`DESIGN.md`, Leagues and access). League-
+wide, 2025 weeks 1-18 (ESPN's default PPR league, scratch `flips2025.py`): of 37,074 close RB/WR/TE
+pairs, re-scoring changes ESPN's own pick in 5.6% at half-PPR and 13.2% at standard (RB 17.4%, WR
+12.1%, TE 12.3%; QB 0% of 4,073). Five slide-4 options on a private page
+(https://claude.ai/artifact/3ECzbniMnX2HSNwDEK3E6E), his pick pending; the script behind the
+picked numbers gets committed before the slide is built.
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
