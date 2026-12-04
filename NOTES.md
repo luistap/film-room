@@ -206,8 +206,8 @@ Luis's picks (Nov 30):
   **Dec 4 (Luis):** two slides he imports into Google Slides after slide 6, each built as its
   own .pptx in the session scratchpad (not by `template_deck.py`): 7, "An example: Caleb
   Williams" (week 12, the frozen formula line by line: ESPN 15.90, Film Room 18.41, actual
-  25.3 per ESPN's record; he remembered 25.9, unchecked; the bottom lists where each number
-  comes from); 8, "A week at a glance: week 13", a Tuesday-to-Tuesday timeline (his pick of
+  25.3 per ESPN's record; he remembered 25.9, and on Dec 4 said he misread it, so 25.3
+  stays; the bottom lists where each number comes from); 8, "A week at a glance: week 13", a Tuesday-to-Tuesday timeline (his pick of
   three sketches: hourly rebuilds, each lock, Tuesday 4 pm grading). "central time is fine":
   slide times are Central, as the app shows them. The 56–57% on slide 1 is our own
   measurement (`backtest history`, `96c8e3b`, `docs/research.md`: RB/WR/TE close pairs).
@@ -606,6 +606,12 @@ simulator up to Google (a throwaway UI test, not committed): a fresh install ope
 welcome, the sample week opens, a relaunch is back on the welcome. The demo script's
 `xcrun simctl` lines now set Xcode's path. At 19:05 UTC GitHub still showed no collaborator
 besides him.
+
+Dec 4 (Luis): besides the teaching team's demo, he walks through the app in his
+presentation today, from Xcode and the simulator, maybe from sign-up on (not decided). Checked
+that morning (`docs/demo-script.md`, section 2): the build and the live screens, and a way to
+show the whole first run on his own account (`-FRWelcome -FROnboarding`) without a second
+account or deleting his. Google on the simulator is the one step he still has to try.
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):

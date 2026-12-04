@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Fri Dec 4, 14:07 UTC.
+Updated Fri Dec 4, 16:24 UTC.
 
 ### Read first
 
@@ -168,27 +168,38 @@ needs them.
      timeline, Central time). Builders: scratch `ex/slide/caleb_slide.py` and
      `ex/week/week_slides.py timeline`; the week slide's times come from committed code
      (`railway-job`, `writer/run.py`, `tick.py`, `receipts.grade_at`). Not committed: those
-     builders, and a script that computes 18.41. Waiting on Luis: 25.3 vs his 25.9, where
-     slide 8 goes (I suggested after slide 2), and whether to commit the scripts.
+     builders, and a script that computes 18.41. 25.3 stays (Luis, Dec 4: he misread his
+     25.9). Waiting on Luis: where slide 8 goes (I suggested after slide 2), and whether to
+     commit the scripts (the course's evidence rule needs them if 7 and 8 are submitted).
    **Next:** Luis uploads the .pptx to Google Drive (or File › Import slides for 1, 4 and
    5, plus 3 and 4 if the formula slides go in), opens it in Slides, File › Download › PDF. Then: look at every page, fix what's off, commit the PDF as
    `docs/slides/film-room-slides.pdf`, update `README.md` ("Rebuilding the slides" and its
    slide table), and he pushes and resubmits on Canvas (by Dec 6).
-4. **Luis rehearses the live path** (`docs/demo-script.md`, section 2), Continue with Google
-   from signed out included (the part before Google passed Dec 2). Fix the script and the app
-   with what he finds; nothing else changes on `main` before the demo.
-5. Thursday night: the script's "Before the demo" (push anything local first).
+4. **Luis rehearses the live path** (`docs/demo-script.md`, section 2). Dec 4 (Luis): he
+   also walks through the app in his presentation today, from Xcode and the simulator, maybe
+   from sign-up on. Checked Dec 4, 16:00–16:25 UTC: a fresh clone of `6262d1c` passes
+   `ops/check` (232 + 1 skipped) and `ops/demo --no-app`; the app builds for the iPhone 14 Pro
+   Max (now in Xcode's DerivedData, so Run is quick); live on week 13, This Week, a Player
+   case, the map and Receipts load; `-FRWelcome -FROnboarding` (one line in section 2) shows
+   the welcome and then the whole first run on his own account. Untested: Google on the
+   simulator (he must try it once) and ESPN's sheet. Warned in the script: never tap Delete
+   on his account (week 12's saved calls would be orphaned); no second account on his own
+   team (shared saved weeks; delete before Sun 11 am CT if he makes one); untick any third
+   league in the ESPN list. The simulator is booted with the app on his live week. Fix the
+   script and the app with what he finds; nothing else changes on `main` before the demo.
+5. Before the demo, today: the script's "Before the demo" (push anything local first; `main`
+   is ahead of origin by 15 commits, the League map fix among them).
 6. After the demo (Luis, Dec 2): widgets, then the Live Activity, only if he still wants them
    before Dec 6.
 
 ### Waiting on Luis
 
-- **Repo access** for the professor and the TA: he adds them. **Still not done** (Dec 2,
-  19:05 UTC: GitHub shows no collaborator besides him and no pending invitation), though the
+- **Repo access** for the professor and the TA: he adds them. **Still not done** (Dec 4,
+  16:15 UTC: GitHub shows no collaborator besides him and no pending invitation), though the
   URL is submitted. The history stays as is (Dec 1, his call): commits before `1eb49a6` keep
   the old fixture's 10 real names.
-- **Resubmit the PDF** on Canvas (pushed Dec 2). `main` is ahead again by this session's
-  docs commits (`794d7cc` and the handoff); push when he says.
+- **Resubmit the PDF** on Canvas (pushed Dec 2). `main` is ahead of origin by 15 commits
+  (`794d7cc` on); push when he says.
 - **Publish Google's consent screen** (openid, email, profile), so attendees can sign up.
   Not done as of Dec 2.
 - **Secrets** (open since Nov 28): commit `secrets/supabase.env` and create

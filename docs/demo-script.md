@@ -14,6 +14,12 @@ build: 6 calls, `contract: ok`, and the app on the replayed week. Every command 
 tests" below ran as written. **Luis still has to rehearse the live path** (section 2); week
 12's grades are in (Tue Dec 1, 22:00 UTC).
 
+**Checked again Dec 4 (agent):** on a fresh clone of `6262d1c`, `ops/check` passed in 31 s
+(232 passed, 1 skipped, the League map test added; Swift 16 + 28; `confirm: +0.74`) and
+`ops/demo --no-app` made the same 6 calls. The app builds in Xcode's way (`xcodebuild`, the
+iPhone 14 Pro Max). On the simulator, signed in on week 13: This Week, a Player case, the
+League map (week 13, the fixed counts) and Receipts (5 of 7) all load live.
+
 ## Before the demo (Thursday night, then 30 minutes before)
 
 1. `git status -sb` in `~/film-room` shows nothing ahead of origin: what staff grade is what's on GitHub.
@@ -53,18 +59,39 @@ On your account, on both leagues (switch with the league pill):
    picked the same player on all 11, so say it plainly: week 12 doesn't separate Film Room
    from ESPN; that evidence is still Decision 1's held-out run.
 5. **Settings › Account** (from the pill's menu): Google, the ESPN sign-in "Encrypted on our
-   server · read-only", and deletion.
+   server · read-only", and deletion. **Show the Delete button; never tap it on your
+   account.** Deleting removes each league no other account is in, and re-adding one makes a
+   new league row, so week 12's saved calls (Receipts' 5 of 7 and 0 of 4) would no longer be
+   found.
 
-To also show sign-in, start the app signed out. Tested Dec 2 up to Google: a fresh install
-with a wiped keychain opens on the welcome, "Look at a sample week first" opens the tabs on the
-sample ("Sample week 11 · not signed in"), and a relaunch is back on the welcome. Google itself
-is untested; try it in your rehearsal. `xcrun simctl` needs Xcode's path (`xcode-select` points
-at the Command Line Tools), so paste this as one line:
-`export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer && xcrun simctl uninstall booted utcs.FilmRoom && xcrun simctl keychain booted reset`
-Then run the app from Xcode, then **Continue with Google**. If Google offers a passkey by QR code, choose
-"Try another way" and use your password. Your account already has its leagues, so it should
-land on This Week. To show ESPN's sign-in and the league list, use **Add a league** in the
-pill's menu. If sign-in stalls, `ops/sim/signin` restores the account.
+**The whole first run, from sign-up on, without touching your account** (checked Dec 4 on
+the simulator: both switches work in the debug build Xcode installs). Run the app from Xcode
+first (FilmRoom scheme, the iPhone 14 Pro Max; its screen is in DeviceHub), then relaunch it
+from a terminal, as one line:
+`export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer && xcrun simctl terminate booted utcs.FilmRoom; xcrun simctl launch booted utcs.FilmRoom -FRWelcome -FROnboarding`
+1. The welcome opens although you're signed in (`-FRWelcome`). Tap **Continue with
+   Google**. Google is the one step not yet tried on the simulator: try it once before the
+   presentation. If Google offers a passkey by QR code, choose "Try another way" and use
+   your password.
+2. After Google, the first run starts (`-FROnboarding`): Where do you play? → **ESPN** →
+   ESPN's own sign-in page in a sheet (have your ESPN password, and email for a code) → your
+   ESPN leagues, your two marked "Already on your account" → **Continue** → Your leagues →
+   **Continue** → This Week. If ESPN lists another league you're in, it comes ticked and the
+   button reads "Add 1 league": tap that league to untick it until the button reads
+   Continue, or it joins your account. Otherwise nothing on the account changes; the server
+   keeps the fresh ESPN sign-in in place of the old one.
+3. To get out at any point, relaunch without the switches (same line, without
+   `-FRWelcome -FROnboarding`): you're still signed in. If the session is gone,
+   `ops/sim/signin` restores it.
+
+Don't make a second Film Room account and add your own ESPN league to it on stage: two
+accounts on one team share that team's saved weeks, so the second account's weeks could
+become the record Sunday's calls freeze from. If you do, delete that second account (signed
+in as it) before Sunday's first lock, **Sun Dec 6, 11 am CT**. It also has to be a Google
+test user until the consent screen is published.
+
+Without a network, only the sample week (welcome › "Look at a sample week first"), `ops/demo`
+and the tests work.
 
 Sign-ups are open to anyone with Google since Dec 1, but Google admits only its test users
 until you publish the consent screen. If an attendee wants to try it, publish it first.

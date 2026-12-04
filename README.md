@@ -32,9 +32,9 @@ ops/check
 `ops/check` runs three things and stops at the first failure. `ops/demo` (below) runs the
 core workflow itself, offline.
 
-| Step | What it runs | Expected (Nov 30, 2026) |
+| Step | What it runs | Expected (Dec 4, 2026) |
 |---|---|---|
-| 1. The engine | `ruff check` and `pytest` in `engine/` | 231 passed, 1 skipped (one older week 11 test needs local data) |
+| 1. The engine | `ruff check` and `pytest` in `engine/` | 232 passed, 1 skipped (one older week 11 test needs local data) |
 | 2. Contract and app models | `swift test` in `FilmRoomKit/` | 16 FilmRoomLive + 28 FilmRoomKit tests pass |
 | 3. Decision 1's numbers | read from `docs/experiment-log.csv` | `confirm: +0.74 (+0.37 to +1.12), right on 53.5% of 9619` |
 
