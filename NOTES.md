@@ -619,6 +619,15 @@ how specific injuries (hamstring, knee, etc.) affect future play"). Checked: the
 the report's status, the report names the injury on every Questionable row, and no logged test
 used it. `template-text.md` updated, with "Next test or change" to match and an evidence line;
 `DESIGN.md` pins it. He pastes the text into his Google Slides deck.
+Dec 4, later (Luis): Decision 1 becomes "same-position calls only" (cross-position FLEX pairs the
+alternative), "more interesting and easier to talk about"; he already retitled slide 3 and filled
+its choice and change in Google Slides. The held-out chart is out ("the graph is confusing"); a
+private page shows six evidence options as his slide 3
+(https://claude.ai/artifact/SmQSX3pa8uRAYa3v4b9LuQ), his pick pending. Counted from the final
+week 12 rows: 19 close same-position choices and 4 cross-position ones the FLEX makes legal (all
+in one league, three of them bench RB Rodriguez); on the box score the starter was the better pick
+in 3 of the 4. Week 13 so far: 13 and 3. (A first count said 1; it missed FLEX shuffles.) Any
+number that goes on the slide needs its script committed first.
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
