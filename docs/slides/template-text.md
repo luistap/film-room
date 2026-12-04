@@ -41,19 +41,19 @@ Solo. I made every product, rule and design call, and checked results in the app
 ## 3 · Decision 1: same-position calls only
 
 ### Choice and alternative
-Call only two players at the same position (WR vs WR). Rejected for now: cross-position FLEX calls (RB vs WR), which we never tested on.
+Call only two players at one position (WR vs WR). Rejected for now: cross-position FLEX calls (RB vs WR), which we never tested on.
 
 ### Change
 I had the agent build the server's calls for same-position pairs only, and pin cross-position for a later test (Nov 23, 1c7d294).
 
 ### Evidence and result
 [phone shots/this-week.png | Week 13, live]
-Every clip compares two players at one position. Week 12, both my leagues: 19 close choices like these got a call; 4 cross-position ones didn't.
+Each clip is two players at one position. Week 12, my leagues: 19 close choices got a call; 4 cross-position ones didn't.
 
 ### Our response
 Kept for now. Next: test cross-position pairs the way the rule was tested, before any becomes a call.
 
-Evidence: engine/src/filmroom/writer/calls.py · docs/slides/figures/same_position.py · docs/slides/figures/same_position.txt
+Evidence: engine/src/filmroom/writer/calls.py · docs/slides/figures/same_position.py
 
 ## 4 · Decision 2: a call freezes at its lock
 
