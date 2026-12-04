@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Fri Dec 4, 16:24 UTC.
+Updated Fri Dec 4, 17:25 UTC.
 
 ### Read first
 
@@ -187,8 +187,14 @@ needs them.
    team (shared saved weeks; delete before Sun 11 am CT if he makes one); untick any third
    league in the ESPN list. The simulator is booted with the app on his live week. Fix the
    script and the app with what he finds; nothing else changes on `main` before the demo.
+   His first finding (Dec 4): the Roster tab only said "Not built yet", so it's hidden until
+   built (`9b43ee1`; `DESIGN.md`); rebuilt and installed on the simulator, the tab bar is This
+   Week, League, Receipts. Open: slide 6's "What our checks do not establish" gets a new
+   topic, no formulas. Offered: the League map misses some trades (recommended), the live
+   injury tag vs the tested report, one user so far, or the current line shorter. He wanted
+   to clarify before picking; then update `template-text.md` and give him the text to paste.
 5. Before the demo, today: the script's "Before the demo" (push anything local first; `main`
-   is ahead of origin by 15 commits, the League map fix among them).
+   is ahead of origin by 17 commits, the League map fix among them).
 6. After the demo (Luis, Dec 2): widgets, then the Live Activity, only if he still wants them
    before Dec 6.
 
@@ -198,7 +204,7 @@ needs them.
   16:15 UTC: GitHub shows no collaborator besides him and no pending invitation), though the
   URL is submitted. The history stays as is (Dec 1, his call): commits before `1eb49a6` keep
   the old fixture's 10 real names.
-- **Resubmit the PDF** on Canvas (pushed Dec 2). `main` is ahead of origin by 15 commits
+- **Resubmit the PDF** on Canvas (pushed Dec 2). `main` is ahead of origin by 17 commits
   (`794d7cc` on); push when he says.
 - **Publish Google's consent screen** (openid, email, profile), so attendees can sign up.
   Not done as of Dec 2.
