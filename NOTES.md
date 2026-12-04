@@ -203,6 +203,14 @@ Luis's picks (Nov 30):
   **Dec 3, later (Luis):** app screens as in the first deck, but only where they help:
   Decision 2 with the Receipts screen ("i like the new decision 2 slide"); no slide of demo
   screens ("i'm going to go through the demo myself on the simulator").
+  **Dec 4 (Luis):** two slides he imports into Google Slides after slide 6, each built as its
+  own .pptx in the session scratchpad (not by `template_deck.py`): 7, "An example: Caleb
+  Williams" (week 12, the frozen formula line by line: ESPN 15.90, Film Room 18.41, actual
+  25.3 per ESPN's record; he remembered 25.9, unchecked; the bottom lists where each number
+  comes from); 8, "A week at a glance: week 13", a Tuesday-to-Tuesday timeline (his pick of
+  three sketches: hourly rebuilds, each lock, Tuesday 4 pm grading). "central time is fine":
+  slide times are Central, as the app shows them. The 56–57% on slide 1 is our own
+  measurement (`backtest history`, `96c8e3b`, `docs/research.md`: RB/WR/TE close pairs).
 - **Decision 2:** a call freezes at its lock and is graded on ESPN's Tuesday box score
   (Receipts; `8b40f9b`). Week 12's first grades land Tue 4 pm CT, after the 3 pm
   deadline, so the first PDF shows them pending and a resubmission adds them.

@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 3, 21:40 UTC.
+Updated Fri Dec 4, 14:07 UTC.
 
 ### Read first
 
@@ -134,8 +134,44 @@ needs them.
      the Receipts screen; no demo-screens slide; no speaker notes. `film-room-template.pptx`
      describes `2e59056` (`7daf4e0`); every page checked in Keynote. The ideas page now
      shows the final deck and the story in plain words (link above).
+   - **Proposed, waiting on Luis (Dec 3, 22:20 UTC; he asked for the formula's math and
+     every factor considered):** a new slide 3, "Film Room's formula" (the equation, each
+     position's weights from `endpoint-2025.json`, and per position the factors tested and
+     not kept, from `docs/experiment-log.csv` and `docs/research.md`), and Decision 1 as
+     slide 4, "which factors go in", keeping the held-out chart. That makes 7 slides (the
+     guide allows adding). Uncommitted: `template_figures.py` draws
+     `figures/template/formula.png` (`uv run --with pillow`); `template_deck.py` has a
+     full-width figure branch. The preview text is
+     `/private/tmp/claude-501/s/261245867396/scratchpad/ideas/d1b/text.md`. If he says
+     yes: copy it into `template-text.md`, rebuild, commit. If no: drop those changes.
+   - **Found Dec 3, 23:10 UTC, not fixed, not yet on any slide:** the held-out test
+     (2025 + 2026 wks 1–9) had no wind forecast for any outdoor game (0 of 552 QB
+     rows; 2018–24 has all). There, wind only nudged indoor games (0 mph, +0.42 for a
+     QB). The live server does fetch outdoor forecasts. Rerunning the test would be a
+     second look at held-out data, so that's Luis's call. The worked example for his
+     slide (Caleb Williams vs Jameis Winston, 2026 wk 6, +10.02) is on the ideas page;
+     scripts in `/private/tmp/claude-501/s/261245867396/scratchpad/ex/` (`heldout2.py`
+     rebuilds the Nov 23 run and reproduces +0.74 on 9,619 exactly). Any number he puts
+     on a slide needs its script committed first.
+   - **Pinned (Luis, Dec 3), not tested:** a "first game back from injury" factor. Week
+     6 he started Kirk Cousins over Caleb Williams, who was back from a grade 2
+     hamstring after missing wks 3–5. The formula only took the Q tag (−1.28). Already
+     on edge-research's list ("add first game back"), never tested.
+   - **Found Dec 3, not fixed:** the live server's Q tag comes from ESPN's player status
+     (`writer/build.py`), but the formula was fit and tested on the NFL's final injury
+     report. They can disagree: Caleb wk 12 was "questionable" on ESPN but not on the
+     report. His example slide (scratch `ex/slide/caleb_slide.py`, Film Room 18.41 vs
+     ESPN 15.90, actual 25.3) uses the report, as the test did.
+   - **Slides 7 and 8 (Luis, Dec 4; `NOTES.md` "Deck"):** he imports them into his Google
+     Slides deck himself, from `~/Downloads/film-room-deck-with-example.pptx` (the committed
+     6 + the Caleb example as 7) and `~/Downloads/film-room-week-at-a-glance.pptx` (week 13's
+     timeline, Central time). Builders: scratch `ex/slide/caleb_slide.py` and
+     `ex/week/week_slides.py timeline`; the week slide's times come from committed code
+     (`railway-job`, `writer/run.py`, `tick.py`, `receipts.grade_at`). Not committed: those
+     builders, and a script that computes 18.41. Waiting on Luis: 25.3 vs his 25.9, where
+     slide 8 goes (I suggested after slide 2), and whether to commit the scripts.
    **Next:** Luis uploads the .pptx to Google Drive (or File › Import slides for 1, 4 and
-   5), opens it in Slides, File › Download › PDF. Then: look at every page, fix what's off, commit the PDF as
+   5, plus 3 and 4 if the formula slides go in), opens it in Slides, File › Download › PDF. Then: look at every page, fix what's off, commit the PDF as
    `docs/slides/film-room-slides.pdf`, update `README.md` ("Rebuilding the slides" and its
    slide table), and he pushes and resubmits on Canvas (by Dec 6).
 4. **Luis rehearses the live path** (`docs/demo-script.md`, section 2), Continue with Google
