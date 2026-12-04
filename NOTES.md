@@ -613,8 +613,12 @@ that morning (`docs/demo-script.md`, section 2): the build and the live screens,
 show the whole first run on his own account (`-FRWelcome -FROnboarding`) without a second
 account or deleting his. Google on the simulator is the one step he still has to try.
 Dec 4, later (Luis): the Roster tab is hidden until it's built (`DESIGN.md`); it only said
-"Not built yet". Slide 6's "What our checks do not establish" gets a new topic, no formulas
-(his pick pending).
+"Not built yet". Slide 6's "What our checks do not establish" gets a new topic, no formulas:
+his pick is specific injuries ("we have a broad questionable tag but havent looked deeper into
+how specific injuries (hamstring, knee, etc.) affect future play"). Checked: the rule reads only
+the report's status, the report names the injury on every Questionable row, and no logged test
+used it. `template-text.md` updated, with "Next test or change" to match and an evidence line;
+`DESIGN.md` pins it. He pastes the text into his Google Slides deck.
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):

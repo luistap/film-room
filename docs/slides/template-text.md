@@ -93,7 +93,9 @@ Evidence: engine/tests/test_writer.py · engine/src/filmroom/writer/run.py
 Your RB in the FLEX against a bench WR gets no call: Film Room only compares two players at the same position.
 
 ### What our checks do not establish
-That Film Room beats ESPN live. The pass is a backtest; week 12 is the only live week graded by Dec 6, and ESPN agreed on all 11 calls.
+How a specific injury changes a player's points. The rule sees only the Questionable tag, one adjustment for every injury: a sore ankle counts the same as a strained hamstring, and nothing marks a player's first game back.
 
 ### Next test or change
-Keep grading live weeks against ESPN, and test cross-position FLEX pairs the same way: screen on 2018–2021, judge once on 2022–2024.
+Test the injury the report names (knee, ankle, hamstring…) and a first-game-back flag the way the rule was tested: screen on 2018–2021, judge once on 2022–2024. Then cross-position FLEX pairs.
+
+Evidence: engine/src/filmroom/backtest/endpoint.py (the Questionable tag) · docs/experiment-log.csv (every injury input tested)

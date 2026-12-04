@@ -1193,6 +1193,12 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     on). Test it like any new rule: screen on 2018-2021, judge on
     2022-2024, log it in `docs/experiment-log.csv`, before any such pair
     becomes a call.
+  - **Pinned (Dec 4, Luis): the injury itself.** "Not all injuries are created the same":
+    the rule knows only the Questionable tag, one weight for every injury. To test like any
+    new input: the injury the NFL's report names (knee, ankle, hamstring…; nflverse's
+    `report_primary_injury`, filled on every Questionable row) and a first-game-back flag
+    (pinned Dec 3, after Caleb Williams' week 6). Slide 6 names it as what the checks
+    don't establish.
   - **Built Nov 23: the server writer** (`engine/src/filmroom/writer/`,
     `filmroom writer build | run | setup`).
     - Every input is read as the backtest read it at the pair's lock
