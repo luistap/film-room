@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Fri Dec 4, 18:15 UTC.
+Updated Fri Dec 4, 18:33 UTC.
 
 ### Read first
 
@@ -197,20 +197,15 @@ needs them.
    Decision 1 is now "same-position calls only" with option E, the live This Week screen
    (Luis, Dec 4; `NOTES.md` Deck): slide 3 built alone as `~/Downloads/film-room-slide3-decision1.pptx`
    (`template_deck.py f060ff4`, checked in Keynote) for him to import; its count comes from
-   `docs/slides/figures/same_position.py`. Its evidence links work once he pushes. Still to do:
-   the demo script's run table (Decision 1's line). Slide 6's case (RB in FLEX vs a bench WR)
-   now repeats Decision 1: still to settle. Decision 2: he asked whether to make it the scoring
-   format (PPR only); findings in `NOTES.md` Deck (all testing PPR; live adjustments PPR-sized
-   for any format; format flips 3 of 19 close picks at half-PPR, 6 at standard). Decided
-   (Luis, Dec 4): Decision 2 becomes "PPR scoring only" (`DESIGN.md`); he picks its evidence on
-   https://claude.ai/artifact/3ECzbniMnX2HSNwDEK3E6E (A one pair across formats, my pick; B by
-   position, 2025; C his week 12 tally; D the six flips; E the check's output). Then: commit
-   `docs/slides/figures/scoring_formats.py` (from scratch `flips.py`/`flips2025.py`) and its
-   output, update `template-text.md` slide 4, build it alone as a .pptx in `~/Downloads`, check it
-   in Keynote, and update the demo script's run table (both decisions). Slide 6's case still
-   repeats Decision 1.
+   `docs/slides/figures/same_position.py`. Its evidence links work once he pushes.
+   Decision 2 is now "PPR scoring only" with option A, Wilson vs Meyers across formats (Luis,
+   Dec 4; `DESIGN.md`, `NOTES.md` Deck): slide 4 built alone as
+   `~/Downloads/film-room-slide4-decision2.pptx` (`template_deck.py 8209d87`, checked in Keynote)
+   for him to import; every number comes from `docs/slides/figures/scoring_formats.py` (its
+   `.txt`). The demo script's run table names both new decisions. Slide 6's case (RB in FLEX vs a
+   bench WR) still repeats Decision 1: his call.
 5. Before the demo, today: the script's "Before the demo" (push anything local first; `main`
-   is ahead of origin by 24 commits, the League map fix among them).
+   is ahead of origin by 26 commits, the League map fix among them).
 6. After the demo (Luis, Dec 2): widgets, then the Live Activity, only if he still wants them
    before Dec 6.
 
@@ -220,7 +215,7 @@ needs them.
   16:15 UTC: GitHub shows no collaborator besides him and no pending invitation), though the
   URL is submitted. The history stays as is (Dec 1, his call): commits before `1eb49a6` keep
   the old fixture's 10 real names.
-- **Resubmit the PDF** on Canvas (pushed Dec 2). `main` is ahead of origin by 24 commits
+- **Resubmit the PDF** on Canvas (pushed Dec 2). `main` is ahead of origin by 26 commits
   (`794d7cc` on); push when he says.
 - **Publish Google's consent screen** (openid, email, profile), so attendees can sign up.
   Not done as of Dec 2.
