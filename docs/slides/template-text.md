@@ -38,21 +38,22 @@ Everything after start (git diff start..HEAD): the backtest and frozen rule, the
 ### Who did what
 Solo. I made every product, rule and design call, and checked results in the app and against ESPN. Claude Code wrote most of the code and tests.
 
-## 3 · Decision 1: freeze the rule, test it once
+## 3 · Decision 1: same-position calls only
 
 ### Choice and alternative
-Freeze the rule and its pass bar, then test it once on 2025–26 weeks it never saw. Rejected: tuning on all seasons, nothing held out.
+Call only two players at the same position (WR vs WR). Rejected for now: cross-position FLEX calls (RB vs WR), which we never tested on.
 
 ### Change
-I asked the agent for a freeze-then-confirm harness that refuses a rule that was edited or already ran (edf2957, 13de11c).
+I had the agent build the server's calls for same-position pairs only, and pin cross-position for a later test (Nov 23, 1c7d294).
 
 ### Evidence and result
-[figures/template/confirm.png]
-PASS: +0.74 points per disagreement with ESPN, on 9,619 held-out disagreements.
+[phone shots/this-week.png | Week 13, live]
+Every clip compares two players at one position. Week 12, both my leagues: 19 close choices like these got a call; 4 cross-position ones didn't.
 
 ### Our response
-Kept the rule exactly as frozen. The live server refuses any rule whose hash doesn't match.
-Evidence: docs/experiment-log.csv
+Kept for now. Next: test cross-position pairs the way the rule was tested, before any becomes a call.
+
+Evidence: engine/src/filmroom/writer/calls.py · docs/slides/figures/same_position.py · docs/slides/figures/same_position.txt
 
 ## 4 · Decision 2: a call freezes at its lock
 

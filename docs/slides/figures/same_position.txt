@@ -1,0 +1,8 @@
+Week 12 of 2026, each league's final lineup
+league 1 (row written 2026-12-01T05:00 UTC): 10 same-position, 4 cross-position
+  cross-position: RB RB Javonte Williams 17.03 vs bench WR Jakobi Meyers 14.05
+  cross-position: WR WR Garrett Wilson 14.27 vs bench RB Chris Rodriguez Jr. 15.60
+  cross-position: WR WR Zay Flowers 14.64 vs bench RB Chris Rodriguez Jr. 15.60
+  cross-position: FLEX WR DeVonta Smith 14.28 vs bench RB Chris Rodriguez Jr. 15.60
+league 2 (row written 2026-12-01T05:00 UTC): 9 same-position, 0 cross-position
+both leagues: 19 same-position (called), 4 cross-position (no call), 19 of 23
