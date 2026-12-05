@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Sat Dec 5, 05:40 UTC (Fri 11:40 pm CT).
+Updated Sat Dec 5, 06:10 UTC (Sat 12:10 am CT).
 
 ### Read first
 
@@ -60,7 +60,10 @@ needs them.
   `secrets/` to `.gitignore` (`espn.env` and `odds-api.env` stay tracked; `supabase.env` is
   now ignored), and by accident a gitlink: `.claude/worktrees/agent-a0fb086a87800ae66`, a
   Nov 24 agent worktree whose branch is merged into `main`. GitHub shows it as a broken
-  submodule. Fixes for both are proposed below; neither is done.
+  submodule. **Fixed locally in `bd73a38`** (Luis, Dec 5: "the secrets dir ... is still
+  showing on github"): `secrets/` untracked (the files stay on his Mac and still decrypt), the
+  gitlink untracked and `.claude/worktrees/` ignored. The worktree folder itself is left in
+  place. `main` is ahead of origin until he says "push"; history keeps the encrypted files.
 - **On GitHub** (Luis: "push", Dec 1 ~15:46 UTC): `main` and the tag `start` (= `59ce1b0`).
   Later pushes are `git push origin main`, only when he asks. Nothing is final until the
   Dec 6 edit close: the default branch then is what's graded.
@@ -238,13 +241,26 @@ needs them.
 
 ### Waiting on Luis
 
-- **Asked Dec 5, 05:40 UTC, in one round** (no answers yet):
+- **Making the repo public** (Luis, Dec 5: "i plan on making the repo public for the prof and
+  ta"). Checked Dec 5 before he does, printing counts only:
+  - no plaintext key or league ID anywhere in the history (`ODDS_API_KEY`,
+    `ESPN_LEAGUE_ID_PUBLIC`, `SUPABASE_SECRET_KEY`: 0 hits). `SUPABASE_URL` appears, as
+    designed. The second league's ID isn't scanned (no local copy).
+  - **Leaguemates' real names are in the current tree**: all nine, with their team names, in
+    `design/gen/look/project/Playbook-Live.dc.html` and `design/gen/r8/Playbook-Live-2025.dc.html`.
+    Two team names also appear in `design/gen/sysgen/r7.js`, `r14.js` and this file. The other
+    hits are NFL players who share a name with a leaguemate.
+  - **The history keeps those names** whatever the tree does: the old fixture before `1eb49a6`
+    and those mockups. Only a history rewrite removes them, and that changes every SHA the
+    slides and the submitted PDF cite.
+  - Also public: his UT EID and school email (`NOTES.md`). The slide screenshots show
+    leaguemates' team logos.
+  - Recommended: stay private and add the two as collaborators (his to do, or `gh api` with
+    their usernames and his go). If public anyway: scrub the two mockups first.
+- **Asked Dec 5, 05:40 UTC, in one round** (Q3 and Q4 answered: fixed in `bd73a38`):
   1. Is `FILM ROOM (1).pdf` the deck he'll submit? Did the demo turn up anything that needs
      fixing on `main`?
   2. OK to commit the slide 7–8 scripts (the four steps in item 3)?
-  3. OK to untrack the gitlink, ignore `.claude/worktrees/` and remove the stale worktree?
-  4. `secrets/`: keep it ignored and drop the Secrets step below, or remove that ignore line
-     so `supabase.env` can be committed?
   5. What time on Dec 6 does Canvas close?
 - **Repo access** for the professor and the TA: he adds them. **Still not done** (Dec 5,
   05:25 UTC: GitHub shows no collaborator besides him and no pending invitation), though the
@@ -253,8 +269,8 @@ needs them.
 - **Resubmit the PDF** on Canvas, after the steps in item 3.
 - **Publish Google's consent screen** (openid, email, profile), so attendees can sign up.
   Not done as of Dec 2.
-- **Secrets** (open since Nov 28): commit `secrets/supabase.env` and create
-  `secrets/google-oauth.env`. Five steps, from the repo root:
+- **Secrets** (open since Nov 28; Dec 5: `secrets/` stays off the repository, so nothing is
+  committed): create `secrets/google-oauth.env` on the Mac. Steps, from the repo root:
   1. Encrypt the downloaded client file into `secrets/google-oauth.env` (it's in
      `~/Downloads`, named `client_secret_407552720367-….json`):
      `python3 -c 'import json,sys; w=json.load(open(sys.argv[1]))["web"];
@@ -264,9 +280,7 @@ needs them.
      --output-type dotenv /dev/stdin > secrets/google-oauth.env`
   2. Check both files are encrypted:
      `grep -c 'ENC\[' secrets/google-oauth.env secrets/supabase.env`.
-  3. `git add` both files.
-  4. Commit.
-  5. Move the download to the Trash.
+  3. Move the download to the Trash.
 - **Picks still open:**
   - "No people in committed data" (`DESIGN.md` Data rules): put to him Dec 1, not
     confirmed, still Proposed;
