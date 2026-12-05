@@ -93,12 +93,17 @@ def field(slide, x, y, w, name, f, commit, head: float = 20.2, size: float = 21,
     if f["body"]:
         y = box(slide, x, y, w, lines(f["body"], size, w) * size * LINE, [(f["body"], None)], size, color)
     if f["evidence"]:
-        runs: list[tuple[str, str | None]] = [("Evidence: ", None)]
-        for i, path in enumerate(f["evidence"].split(" · ")):
-            runs += [(" · ", None)] if i else []
-            runs.append((path, f"{REPO}/blob/{commit}/{path.split('::')[0]}"))
-        y = box(slide, x, y + 4, w, 17 * LINE, runs, 15, BODY)
+        y = evidence(slide, x, y + 4, w, f["evidence"], commit)
     return y
+
+
+def evidence(slide, x, y, w, paths: str, commit: str) -> float:
+    """"Evidence: a · b", each path linked to the file at ``commit``."""
+    runs: list[tuple[str, str | None]] = [("Evidence: ", None)]
+    for i, path in enumerate(paths.split(" · ")):
+        runs += [(" · ", None)] if i else []
+        runs.append((path, f"{REPO}/blob/{commit}/{path.split('::')[0]}"))
+    return box(slide, x, y, w, 17 * LINE, runs, 15, BODY)
 
 
 def picture(slide, rel, x, y, w):
@@ -175,6 +180,11 @@ def build(slides: list[dict], commit: str, tmp: Path) -> Presentation:
                 if caption:
                     box(slide, x - 10, bottom + 8, pw + 20, 22, [(caption, None)], 16, ORANGE,
                         bold=True, align=PP_ALIGN.CENTER)
+        elif len(F) == 1 and next(iter(F.values()))["image"]:  # one figure, full width, its evidence below
+            f = next(iter(F.values()))
+            y = picture(slide, f["image"], L, 100, W)
+            if f["evidence"]:
+                evidence(slide, L, y + 8, W, f["evidence"], commit)
         elif any(f["image"] for f in F.values()):  # Decision 1: the chart on the right
             y = 121
             for name in ("Choice and alternative", "Change", "Our response"):

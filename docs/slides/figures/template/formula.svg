@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 403" width="850" height="403" style="font-family:Arial,Helvetica,sans-serif">
+<rect width="850" height="403" fill="#fff"/>
+<text x="0" y="26" font-size="25" font-weight="bold" fill="#24212a"><tspan fill="#543d76">Film Room</tspan> = ESPN&#8217;s projection + &#931; weight &#215; (factor &#8722; its average)</text>
+<text x="0" y="52" font-size="16" fill="#5f5966">&#931; adds up the factors in the player&#8217;s row below. At a close call, start the higher number.</text>
+<text x="0" y="82" font-size="13" font-weight="bold" fill="#5f5966">Position</text>
+<text x="80" y="82" font-size="13" font-weight="bold" fill="#5f5966">In the formula: weight × factor</text>
+<text x="492" y="82" font-size="13" font-weight="bold" fill="#5f5966">Tested, not kept</text>
+<line x1="0" y1="91" x2="850" y2="91" stroke="#d9d5de" stroke-width="1.5"/>
+<text x="0" y="112" font-size="16" font-weight="bold" fill="#543d76">QB</text>
+<text x="80" y="112" font-size="16" fill="#543d76" xml:space="preserve"><tspan font-weight="bold">+0.33</tspan> × Vegas team points</text>
+<text x="80" y="133" font-size="16" fill="#543d76" xml:space="preserve"><tspan font-weight="bold">+0.68</tspan> × red-zone plays a game<tspan font-weight="bold">   −0.08</tspan> × wind (mph)</text>
+<text x="80" y="154" font-size="16" fill="#543d76" xml:space="preserve"><tspan font-weight="bold">−1.31</tspan> × Questionable<tspan font-weight="bold">   +0.44</tspan> × experts’ gap</text>
+<text x="492" y="112" font-size="15" fill="#5f5966">point spread (fit to 0), pace, pass rate, expected</text>
+<text x="492" y="131" font-size="15" fill="#5f5966">points, rain, matchup, teammates out, limited</text>
+<text x="492" y="150" font-size="15" fill="#5f5966">practice, man coverage, pass rush, Sleeper</text>
+<line x1="0" y1="165" x2="850" y2="165" stroke="#d9d5de" stroke-width="1.5"/>
+<text x="0" y="186" font-size="16" font-weight="bold" fill="#543d76">RB</text>
+<text x="80" y="186" font-size="16" fill="#543d76" xml:space="preserve"><tspan font-weight="bold">−0.52</tspan> × Questionable<tspan font-weight="bold">   +0.38</tspan> × experts’ gap</text>
+<line x1="0" y1="197" x2="478" y2="197" stroke="#d9d5de" stroke-dasharray="3 4"/>
+<text x="0" y="218" font-size="16" font-weight="bold" fill="#543d76">WR</text>
+<text x="80" y="218" font-size="16" fill="#543d76" xml:space="preserve"><tspan font-weight="bold">−1.29</tspan> × Questionable<tspan font-weight="bold">   +0.64</tspan> × experts’ gap</text>
+<line x1="0" y1="229" x2="478" y2="229" stroke="#d9d5de" stroke-dasharray="3 4"/>
+<text x="0" y="250" font-size="16" font-weight="bold" fill="#543d76">TE</text>
+<text x="80" y="250" font-size="16" fill="#543d76" xml:space="preserve"><tspan font-weight="bold">−0.84</tspan> × Questionable<tspan font-weight="bold">   +0.45</tspan> × experts’ gap</text>
+<text x="492" y="186" font-size="15" fill="#5f5966">Vegas line, wind, matchup, teammates out, pace,</text>
+<text x="492" y="205" font-size="15" fill="#5f5966">red-zone use, expected points, routes, target</text>
+<text x="492" y="224" font-size="15" fill="#5f5966">location, limited practice, Sleeper; at WR and TE also</text>
+<text x="492" y="243" font-size="15" fill="#5f5966">rain and man/zone coverage</text>
+<line x1="0" y1="261" x2="850" y2="261" stroke="#d9d5de" stroke-width="1.5"/>
+<text x="0" y="282" font-size="16" font-weight="bold" fill="#543d76">K</text>
+<text x="80" y="282" font-size="16" fill="#543d76" xml:space="preserve"><tspan font-weight="bold">+0.07</tspan> × points favored by<tspan font-weight="bold">   −0.07</tspan> × wind (mph)</text>
+<text x="492" y="282" font-size="15" fill="#5f5966">Vegas team points (fit to 0), rain, experts’ gap</text>
+<line x1="0" y1="293" x2="850" y2="293" stroke="#d9d5de" stroke-width="1.5"/>
+<text x="0" y="314" font-size="16" font-weight="bold" fill="#543d76">D/ST</text>
+<text x="80" y="314" font-size="16" fill="#543d76" xml:space="preserve"><tspan font-weight="bold">−0.46</tspan> × opponent’s Vegas points</text>
+<text x="492" y="314" font-size="15" fill="#5f5966">experts’ gap</text>
+<line x1="0" y1="325" x2="850" y2="325" stroke="#d9d5de" stroke-width="1.5"/>
+<text x="0" y="345" font-size="13" fill="#5f5966">Weight: points ESPN missed by per unit of the factor, fit on 2018–24 and shrunk toward 0 when unsure. A factor not yet public an hour before the</text>
+<text x="0" y="362" font-size="13" fill="#5f5966">first kickoff counts as average. Vegas team points: what the betting line expects the team to score. Experts’ gap: FantasyPros’ Sunday</text>
+<text x="0" y="379" font-size="13" fill="#5f5966">consensus rank, in ESPN’s points, minus ESPN. Questionable: 1 if tagged, else 0. Never tested (paid or no history): player props, snap share,</text>
+<text x="0" y="396" font-size="13" fill="#5f5966">% started.</text>
+</svg>

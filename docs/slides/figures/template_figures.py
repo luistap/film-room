@@ -1,11 +1,12 @@
-"""The two pictures in the course-template deck (Dec 3), in the template's colors: Decision 1's
-chart (slide 3) and the components diagram (slide 2).
+"""The pictures in the course-template deck (Dec 3), in the template's colors: the components
+diagram (slide 2), Decision 1's formula (slide 3) and its held-out chart (no longer on a slide).
 
     python3 docs/slides/figures/template_figures.py
 
 The chart reads confirm.json, which confirm.py derives from docs/experiment-log.csv. It writes
-template/confirm.svg and template/components.svg, then PNGs at 3x for Google Slides (Chrome,
-macOS path).
+template/confirm.svg, template/components.svg and template/formula.svg, then PNGs at 3x for
+Google Slides (Chrome, macOS path). Measuring the formula's chips needs Pillow
+(`uv run --with pillow python3 ...`).
 """
 
 from __future__ import annotations
@@ -89,6 +90,97 @@ def components_svg() -> tuple[str, int, int]:
     return "\n".join(o) + "\n", W, H
 
 
+# The frozen formula (docs/preregistration/endpoint-2025.json, weights rounded) and, per position,
+# the factors the experiment log and docs/research.md tested and didn't keep. Each row:
+# (positions, [(weight, factor)] per position, what was tested and not kept).
+ROWS = [
+    (["QB"], [[("+0.33", "Vegas team points"), ("+0.68", "red-zone plays a game"), ("\u22120.08", "wind (mph)"),
+               ("\u22121.31", "Questionable"), ("+0.44", "experts\u2019 gap")]],
+     "point spread (fit to 0), pace, pass rate, expected points, rain, matchup, teammates out, "
+     "limited practice, man coverage, pass rush, Sleeper"),
+    (["RB", "WR", "TE"], [[("\u22120.52", "Questionable"), ("+0.38", "experts\u2019 gap")],
+                         [("\u22121.29", "Questionable"), ("+0.64", "experts\u2019 gap")],
+                         [("\u22120.84", "Questionable"), ("+0.45", "experts\u2019 gap")]],
+     "Vegas line, wind, matchup, teammates out, pace, red-zone use, expected points, routes, "
+     "target location, limited practice, Sleeper; at WR and TE also rain and man/zone coverage"),
+    (["K"], [[("+0.07", "points favored by"), ("\u22120.07", "wind (mph)")]],
+     "Vegas team points (fit to 0), rain, experts\u2019 gap"),
+    (["D/ST"], [[("\u22120.46", "opponent\u2019s Vegas points")]], "experts\u2019 gap"),
+]
+NOTE = ("Weight: points ESPN missed by per unit of the factor, fit on 2018\u201324 and shrunk toward 0 when "
+        "unsure. A factor not yet public an hour before the first kickoff counts as average. Vegas team points: what the "
+        "betting line expects the team to score. Experts\u2019 gap: FantasyPros\u2019 Sunday consensus rank, in "
+        "ESPN\u2019s points, minus ESPN. Questionable: 1 if tagged, else 0. Never tested (paid or no history): "
+        "player props, snap share, %\u00a0started.")
+
+
+def formula_svg() -> tuple[str, int, int]:
+    """Film Room's number as an equation, then a table: per position, each factor's weight, and
+    the factors tested and not kept."""
+    from PIL import ImageFont
+
+    sup = "/System/Library/Fonts/Supplemental/"
+    reg = {n: ImageFont.truetype(sup + "Arial.ttf", n) for n in (13, 15, 16)}
+    bold = {n: ImageFont.truetype(sup + "Arial Bold.ttf", n) for n in (16, 25)}
+    W, X1, X2, LH = 850, 80, 492, 21  # formula column at X1, "not kept" column at X2
+    esc = lambda t: t.replace("&", "&amp;")  # noqa: E731
+
+    def wrap(words: list[str], font, width: float, sep: str = " ") -> list[list[str]]:
+        lines, cur = [], []
+        for w in words:
+            if cur and font.getlength(sep.join([*cur, w])) > width:
+                lines.append(cur)
+                cur = []
+            cur.append(w)
+        return lines + [cur]
+
+    o: list[str] = []
+    y = 26
+    o.append(f'<text x="0" y="{y}" font-size="25" font-weight="bold" fill="{INK}">'
+             f'<tspan fill="{PURPLE}">Film Room</tspan> = ESPN&#8217;s projection + &#931; weight &#215; '
+             '(factor &#8722; its average)</text>')
+    y += 26
+    o.append(f'<text x="0" y="{y}" font-size="16" fill="{GREY}">&#931; adds up the factors in the player&#8217;s '
+             'row below. At a close call, start the higher number.</text>')
+    y += 30
+    for x, t in ((0, "Position"), (X1, "In the formula: weight \u00d7 factor"), (X2, "Tested, not kept")):
+        o.append(f'<text x="{x}" y="{y}" font-size="13" font-weight="bold" fill="{GREY}">{esc(t)}</text>')
+    y += 9
+    for poss, formulas, dropped in ROWS:
+        o.append(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}" stroke="{RULE}" stroke-width="1.5"/>')
+        top, ry = y, y
+        for i, (pos, terms) in enumerate(zip(poss, formulas, strict=True)):
+            if i:
+                o.append(f'<line x1="0" y1="{ry}" x2="{X2 - 14}" y2="{ry}" stroke="{RULE}" stroke-dasharray="3 4"/>')
+            lines = wrap([f"{w} \u00d7 {f}" for w, f in terms], bold[16], X2 - 14 - X1, sep="   ")
+            o.append(f'<text x="0" y="{ry + 21}" font-size="16" font-weight="bold" fill="{PURPLE}">{pos}</text>')
+            ly = ry + 21
+            for line in lines:
+                spans = []
+                for j, term in enumerate(line):
+                    w, f = term.split(" \u00d7 ", 1)
+                    gap = "   " if j else ""
+                    spans.append(f'<tspan font-weight="bold">{gap}{w}</tspan> \u00d7 {esc(f)}')
+                o.append(f'<text x="{X1}" y="{ly}" font-size="16" fill="{PURPLE}" xml:space="preserve">{"".join(spans)}</text>')
+                ly += LH
+            ry = ly - LH + 11
+        dl = wrap(dropped.split(" "), reg[15], W - X2 - 12)
+        dy = top + 21
+        for line in dl:
+            o.append(f'<text x="{X2}" y="{dy}" font-size="15" fill="{GREY}">{esc(" ".join(line))}</text>')
+            dy += 19
+        y = max(ry, dy - 19 + 11)
+    o.append(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}" stroke="{RULE}" stroke-width="1.5"/>')
+    y += 20
+    for line in wrap(NOTE.split(" "), reg[13], W):
+        o.append(f'<text x="0" y="{y}" font-size="13" fill="{GREY}">{esc(" ".join(line))}</text>')
+        y += 17
+    H = y - 10
+    head = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" style="{FONT}">',
+            f'<rect width="{W}" height="{H}" fill="#fff"/>']
+    return "\n".join(head + o + ["</svg>"]) + "\n", W, H
+
+
 def png(svg_path: Path, w: int, h: int) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         page = Path(tmp) / "p.html"
@@ -101,7 +193,8 @@ def png(svg_path: Path, w: int, h: int) -> None:
 def main() -> None:
     OUT.mkdir(exist_ok=True)
     res = json.loads((HERE / "confirm.json").read_text())
-    for name, (text, w, h) in (("confirm", confirm_svg(res)), ("components", components_svg())):
+    for name, (text, w, h) in (("confirm", confirm_svg(res)), ("components", components_svg()),
+                               ("formula", formula_svg())):
         path = OUT / f"{name}.svg"
         path.write_text(text)
         png(path, w, h)

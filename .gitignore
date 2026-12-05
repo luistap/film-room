@@ -21,3 +21,6 @@ design/refs/
 
 # Claude Code machine-local settings
 .claude/settings.local.json
+
+# secrets
+secrets/
