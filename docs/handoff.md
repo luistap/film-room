@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Fri Dec 4, 18:33 UTC.
+Updated Sat Dec 5, 05:40 UTC (Fri 11:40 pm CT).
 
 ### Read first
 
@@ -54,6 +54,13 @@ needs them.
   - the repo URL and the slide PDF are due **Tue Dec 1, 3 pm CT (21:00 UTC)**;
   - commits and a resubmitted PDF count until **Dec 6** (the edit close);
   - the demo is **Fri Dec 4** (about 20 minutes): `docs/demo-script.md`.
+- **All pushed** (Dec 4, ~23:22 CT, by Luis): origin = `abb5397`, his own "gitignore update"
+  commit. That commit also took in the formula-slide code (`template_figures.py`,
+  `figures/template/formula.png`/`.svg`, `template_deck.py`'s full-width branch), added
+  `secrets/` to `.gitignore` (`espn.env` and `odds-api.env` stay tracked; `supabase.env` is
+  now ignored), and by accident a gitlink: `.claude/worktrees/agent-a0fb086a87800ae66`, a
+  Nov 24 agent worktree whose branch is merged into `main`. GitHub shows it as a broken
+  submodule. Fixes for both are proposed below; neither is done.
 - **On GitHub** (Luis: "push", Dec 1 ~15:46 UTC): `main` and the tag `start` (= `59ce1b0`).
   Later pushes are `git push origin main`, only when he asks. Nothing is final until the
   Dec 6 edit close: the default branch then is what's graded.
@@ -139,11 +146,13 @@ needs them.
      position's weights from `endpoint-2025.json`, and per position the factors tested and
      not kept, from `docs/experiment-log.csv` and `docs/research.md`), and Decision 1 as
      slide 4, "which factors go in", keeping the held-out chart. That makes 7 slides (the
-     guide allows adding). Uncommitted: `template_figures.py` draws
+     guide allows adding). Committed by Luis in `abb5397` (Dec 4): `template_figures.py` draws
      `figures/template/formula.png` (`uv run --with pillow`); `template_deck.py` has a
      full-width figure branch. The preview text is
      `/private/tmp/claude-501/s/261245867396/scratchpad/ideas/d1b/text.md`. If he says
      yes: copy it into `template-text.md`, rebuild, commit. If no: drop those changes.
+     Overtaken: his deck now has a page with the equation alone (page 8), cropped from
+     `formula.png`, before the Caleb example; `template-text.md` doesn't have it.
    - **Found Dec 3, 23:10 UTC, not fixed, not yet on any slide:** the held-out test
      (2025 + 2026 wks 1–9) had no wind forecast for any outdoor game (0 of 552 QB
      rows; 2018–24 has all). There, wind only nudged indoor games (0 mph, +0.42 for a
@@ -169,12 +178,30 @@ needs them.
      `ex/week/week_slides.py timeline`; the week slide's times come from committed code
      (`railway-job`, `writer/run.py`, `tick.py`, `receipts.grade_at`). Not committed: those
      builders, and a script that computes 18.41. 25.3 stays (Luis, Dec 4: he misread his
-     25.9). Waiting on Luis: where slide 8 goes (I suggested after slide 2), and whether to
+     25.9). Slide 8 went after slide 2 (his deck, Dec 4). Still waiting on Luis: whether to
      commit the scripts (the course's evidence rule needs them if 7 and 8 are submitted).
-   **Next:** Luis uploads the .pptx to Google Drive (or File › Import slides for 1, 4 and
-   5, plus 3 and 4 if the formula slides go in), opens it in Slides, File › Download › PDF. Then: look at every page, fix what's off, commit the PDF as
-   `docs/slides/film-room-slides.pdf`, update `README.md` ("Rebuilding the slides" and its
-   slide table), and he pushes and resubmits on Canvas (by Dec 6).
+     They're still in that scratchpad: `ex/slide/caleb_slide.py`, `ex/w12caleb.py`,
+     `ex/w12calc.py`, `ex/week/week_slides.py`.
+   - **His Google Slides PDF, reviewed Dec 5 05:30 UTC:** `~/Downloads/FILM ROOM (1).pdf`
+     (Dec 4 23:18 CT, 9 pages: 1, 2, week at a glance, D1, D2, the bug, what remains, the
+     equation, Caleb). Every link resolves at its own commit, and all of those commits are
+     on origin. Off:
+     - **Slide 1 says `commit 2e59056`**, but slides 3–4 cite `same_position.py` and
+       `scoring_formats.py`, which were added later. The described commit must contain
+       every cited file.
+     - Slides 7–8 have no committed script behind their numbers.
+     - Cosmetic: the page numbers are out of order (the week page shows 8, D1's 3 is under
+       the phone, the equation page has none, Caleb shows 7). The equation page shows the
+       cut-off top of a second line. D2's "change the call significantly" has no test
+       behind it; the measured figures are 13.2% of close RB/WR/TE pairs at standard and
+       5.6% at half-PPR (2025, `scoring_formats.py`'s league-wide figures in `NOTES.md`).
+   **Next (proposed Dec 5, waiting on his OK):**
+   1. Commit the slide 7–8 scripts under `docs/slides/figures/`.
+   2. He sets slide 1's commit to that sha and downloads the PDF again.
+   3. Check every page, commit the PDF as `docs/slides/film-room-slides.pdf`, and update
+      `README.md` ("Rebuilding the slides" and its slide table, which still describe the old
+      6-slide deck).
+   4. He says "push" and resubmits on Canvas (by Dec 6).
 4. **Luis rehearses the live path** (`docs/demo-script.md`, section 2). Dec 4 (Luis): he
    also walks through the app in his presentation today, from Xcode and the simulator, maybe
    from sign-up on. Checked Dec 4, 16:00–16:25 UTC: a fresh clone of `6262d1c` passes
@@ -204,19 +231,26 @@ needs them.
    for him to import; every number comes from `docs/slides/figures/scoring_formats.py` (its
    `.txt`). The demo script's run table names both new decisions. Slide 6's case (RB in FLEX vs a
    bench WR) still repeats Decision 1: his call.
-5. Before the demo, today: the script's "Before the demo" (push anything local first; `main`
-   is ahead of origin by 26 commits, the League map fix among them).
+5. ~~Before the demo: push~~ done (Luis pushed, origin = `abb5397`). How the demo went, and
+   any extra result the staff asked for, isn't recorded yet.
 6. After the demo (Luis, Dec 2): widgets, then the Live Activity, only if he still wants them
    before Dec 6.
 
 ### Waiting on Luis
 
-- **Repo access** for the professor and the TA: he adds them. **Still not done** (Dec 4,
-  16:15 UTC: GitHub shows no collaborator besides him and no pending invitation), though the
+- **Asked Dec 5, 05:40 UTC, in one round** (no answers yet):
+  1. Is `FILM ROOM (1).pdf` the deck he'll submit? Did the demo turn up anything that needs
+     fixing on `main`?
+  2. OK to commit the slide 7–8 scripts (the four steps in item 3)?
+  3. OK to untrack the gitlink, ignore `.claude/worktrees/` and remove the stale worktree?
+  4. `secrets/`: keep it ignored and drop the Secrets step below, or remove that ignore line
+     so `supabase.env` can be committed?
+  5. What time on Dec 6 does Canvas close?
+- **Repo access** for the professor and the TA: he adds them. **Still not done** (Dec 5,
+  05:25 UTC: GitHub shows no collaborator besides him and no pending invitation), though the
   URL is submitted. The history stays as is (Dec 1, his call): commits before `1eb49a6` keep
   the old fixture's 10 real names.
-- **Resubmit the PDF** on Canvas (pushed Dec 2). `main` is ahead of origin by 26 commits
-  (`794d7cc` on); push when he says.
+- **Resubmit the PDF** on Canvas, after the steps in item 3.
 - **Publish Google's consent screen** (openid, email, profile), so attendees can sign up.
   Not done as of Dec 2.
 - **Secrets** (open since Nov 28): commit `secrets/supabase.env` and create
