@@ -672,7 +672,8 @@ Facts and sources behind these choices are in `docs/research.md`.
 - **Decided (Nov 9).** Multiple leagues. Public leagues read without login.
   Private leagues need `espn_s2` and `SWID`, stored only as SOPS-encrypted files
   under `secrets/` and read through `with-secrets`. (That is Luis's own
-  league in the engine; app users' logins: Nov 20 above.)
+  league in the engine; app users' logins: Nov 20 above.) Dec 5 (Luis): `secrets/` is
+  gitignored and untracked, so the encrypted files live only on his Mac, not on GitHub.
 - **Proposed.** Score from each league's own `scoringSettings` rather than a
   hand-copied table. Keep a dated copy of ESPN's default PPR table only as a
   test fixture.

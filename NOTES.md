@@ -663,6 +663,15 @@ of 374 players identical, `docs/research.md`): the record shows that check, not 
 him to use PPR only, so the slide doesn't claim one. Demo script's run table now names both new
 decisions.
 
+Dec 5 (Luis): `secrets/` comes off GitHub. His `abb5397` gitignored it; the two tracked files
+are now untracked, and the encrypted files stay on his Mac (`DESIGN.md`, Leagues and access). The
+accidental `.claude/worktrees/` gitlink from the same commit is untracked and ignored. He plans to
+make the repo public for the professor and the TA. Checked first, counts only:
+- no plaintext key or league ID appears anywhere in the 200 commits' history;
+- two committed design mockups still hold all nine leaguemates' real names and team names;
+- the history keeps those names regardless.
+His call is pending (handoff, "Waiting on Luis").
+
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
 

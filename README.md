@@ -197,7 +197,7 @@ python3 docs/slides/build.py                                    # deck.html and 
 | `design/gen/` | Generators for the design rounds (mockups). |
 | `docs/` | `research.md` (facts and sources), `experiment-log.csv`, the pre-registration, `handoff.md`, the slides. |
 | `DESIGN.md`, `NOTES.md`, `SCOPE.md` | Every decision (Decided vs Proposed), the project log, and the scope changes. |
-| `secrets/` | SOPS-encrypted keys for the live server; nothing in the check needs them. |
+| `secrets/` | Not in the repository (gitignored): the live server's SOPS-encrypted keys stay on the author's Mac. Nothing in the check needs them. |
 
 ## Built on
 

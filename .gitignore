@@ -24,3 +24,6 @@ design/refs/
 
 # secrets
 secrets/
+
+# agent worktrees (local only)
+.claude/worktrees/

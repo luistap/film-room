@@ -124,7 +124,8 @@ Railway project `film-room`, service `tick`. Luis's other Railway project,
    age and `with-secrets` in `~/.local` and `~/bin` and creates the department age key.
    The department home is shared by every lab host.
 3. **Claude, on the Mac:** add the department key's *public* recipient for
-   `secrets/odds-api.env` only (not `espn.env`), run `sops updatekeys`, and commit.
+   `secrets/odds-api.env` only (not `espn.env`), run `sops updatekeys`, and copy the file to
+   the host (`secrets/` is gitignored since Dec 5).
 4. **Luis:** push `main`.
 5. **Claude:** `gh repo clone luistap/film-room ~/film-room` on the host, `uv sync`,
    `filmroom nflverse pull` for games.csv, a `tick --dry-run`, one real `odds lines`
