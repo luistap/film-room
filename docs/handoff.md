@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Sat Dec 5, 18:30 UTC (12:30 pm CT).
+Updated Sat Dec 5, 18:40 UTC (12:40 pm CT).
 
 ### Read first
 
@@ -63,7 +63,9 @@ needs them.
   submodule. **Fixed locally in `bd73a38`** (Luis, Dec 5: "the secrets dir ... is still
   showing on github"): `secrets/` untracked (the files stay on his Mac and still decrypt), the
   gitlink untracked and `.claude/worktrees/` ignored. The worktree folder itself is left in
-  place. `main` is ahead of origin until he says "push"; history keeps the encrypted files.
+  place. History keeps the encrypted files.
+- **Pushed Dec 5, ~18:40 UTC** (Luis: "commit and push"): `main` on GitHub has everything through
+  this handoff, including the secrets fix, the final deck and the slide scripts.
 - **On GitHub** (Luis: "push", Dec 1 ~15:46 UTC): `main` and the tag `start` (= `59ce1b0`).
   Later pushes are `git push origin main`, only when he asks. Nothing is final until the
   Dec 6 edit close: the default branch then is what's graded.
@@ -202,11 +204,16 @@ needs them.
    `docs/slides/film-room-slides.pdf`. `README.md` "The slides" replaces "Rebuilding the
    slides" and lists each page's evidence; every path in it is tracked. It warns that
    `build.py` writes over that PDF. He made it final without changing slide 1's commit
-   (`2e59056`, which lacks `same_position.py` and `scoring_formats.py`), and the Caleb page's
-   script isn't committed; the README's row says so.
+   (`2e59056`, which lacks `same_position.py` and `scoring_formats.py`).
+   **Scripts committed** (`de61c89`, Luis: "yes commit"): `figures/week13_times.py` (page 3)
+   and `figures/caleb_example.py` (page 9), each with its `.txt`. Both reproduce their page
+   exactly; the Caleb run reads the held-out test's own frame, and needed `uv run filmroom
+   nflverse pull --seasons 2026` (Dec 5; local `data/` only) for week 12's weekly rosters.
+   The builders `caleb_slide.py` and `week_slides.py` are committed as they ran. The README's
+   slide table cites all four.
    Not changed: `docs/demo-script.md`'s run table still has the old slide numbers and
    debugging story.
-   **Next:** he says "push" and resubmits that PDF on Canvas (by Dec 6).
+   **Next:** he resubmits that PDF on Canvas (by Dec 6).
 4. **Luis rehearses the live path** (`docs/demo-script.md`, section 2). Dec 4 (Luis): he
    also walks through the app in his presentation today, from Xcode and the simulator, maybe
    from sign-up on. Checked Dec 4, 16:00–16:25 UTC: a fresh clone of `6262d1c` passes
@@ -262,15 +269,13 @@ needs them.
 - **Asked Dec 5, 05:40 UTC, in one round** (answered: the PDF is final; the secrets and the
   gitlink fixed in `bd73a38`). Still open:
   - did the demo turn up anything that needs fixing on `main`?
-  - commit the scripts behind the week page and the Caleb example? (The course's evidence rule
-    wants them, since both pages are in the submitted PDF.)
   - what time on Dec 6 does Canvas close?
 - **Repo access** for the professor and the TA: he adds them. **Still not done** (Dec 5,
   05:25 UTC: GitHub shows no collaborator besides him and no pending invitation), though the
   URL is submitted. The history stays as is (Dec 1, his call): commits before `1eb49a6` keep
   the old fixture's 10 real names.
-- **Push, then resubmit the PDF** on Canvas: `docs/slides/film-room-slides.pdf` (= his
-  `~/Downloads/FILM ROOM (1).pdf`). `main` is 5 commits ahead of origin.
+- **Resubmit the PDF** on Canvas: `docs/slides/film-room-slides.pdf` (= his
+  `~/Downloads/FILM ROOM (1).pdf`), pushed Dec 5.
 - **Publish Google's consent screen** (openid, email, profile), so attendees can sign up.
   Not done as of Dec 2.
 - **Secrets** (open since Nov 28; Dec 5: `secrets/` stays off the repository, so nothing is
