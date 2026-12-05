@@ -671,6 +671,9 @@ make the repo public for the professor and the TA. Checked first, counts only:
 - two committed design mockups still hold all nine leaguemates' real names and team names;
 - the history keeps those names regardless.
 His call is pending (handoff, "Waiting on Luis").
+Dec 5 (Luis): his Google Slides export of Dec 4 (`~/Downloads/FILM ROOM (1).pdf`, nine pages) is
+the final deck, committed as `docs/slides/film-room-slides.pdf`. The README's "The slides" lists
+each page's evidence. Slide 1 still names `2e59056`, and the Caleb example's script isn't committed.
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):

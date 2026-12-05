@@ -10,7 +10,7 @@ tab). A Python server on Railway writes each user's week; the app reads it from 
 For now it works with **ESPN leagues only**, and it isn't published yet ("What's next" below).
 
 - **Final writeup:** [`docs/slides/film-room-slides.pdf`](docs/slides/film-room-slides.pdf)
-  (six slides; how to rebuild them is below).
+  (nine slides, Dec 4; where each one comes from is under "The slides" below).
 - **Author:** Luis Tapia (solo).
 - **Starting point:** the tag `start` (`59ce1b0`, Nov 10, 2026: planning docs only, no code).
   Everything after it is this project: `git diff --stat start..HEAD`.
@@ -164,24 +164,41 @@ code, the frozen rule and the logged result are committed.
 In the live app, opening lines come from The Odds API instead. Only Luis's account is served
 calls that use the AusSportsBetting-fit opening-line map (`DESIGN.md`, Data rules, Nov 30).
 
-## Rebuilding the slides
+## The slides
 
-Each number on a slide comes from a committed file named in that slide's evidence line.
+[`docs/slides/film-room-slides.pdf`](docs/slides/film-room-slides.pdf) is the final deck (Dec 4),
+exported from Luis's Google Slides copy of the course template. That Google Slides deck isn't in
+the repository. Its slides started here as `.pptx` files, built from `template-text.md` and
+imported into it, then edited there:
 
 ```sh
-python3 docs/slides/figures/confirm.py                          # Decision 1's chart, from the experiment log
-(cd engine && uv run python ../docs/slides/figures/seed_bug.py) # the bug: 5 runs, made-up data (new numbers each run)
-python3 docs/slides/build.py                                    # deck.html and the PDF (needs Google Chrome)
+uv run --with python-pptx --with pillow python docs/slides/template_deck.py COMMIT  # film-room-template.pptx
+uv run --with pillow python3 docs/slides/figures/template_figures.py               # the components diagram and the formula
 ```
 
-| Slide | Evidence |
-|---|---|
-| 1 What I built | `docs/research.md` (ESPN right on 56–57% of close calls, 2018–2026), `SCOPE.md`, `docs/slides/shots/` |
-| 2 Contributions | tag `start`, `engine/uv.lock`, `FilmRoomKit/Package.resolved`, `contract/`, `DESIGN.md` |
-| 3 Decision 1 | `docs/preregistration/endpoint-2025.json`, `docs/experiment-log.csv`, `engine/src/filmroom/backtest/endpoint.py` |
-| 4 Decision 2 | `engine/src/filmroom/writer/calls.py`, `receipts.py`, `engine/tests/test_writer.py`, `docs/slides/shots/receipts.png` |
-| 5 Debugging story | `git show c3433cb -- engine/src/filmroom/backtest/endpoint.py`, `engine/tests/test_endpoint.py::test_the_week_bootstrap_ignores_row_order`, `docs/slides/figures/seed_bug.py`, `seed_bug.json` |
-| 6 What remains | `DESIGN.md` (Evaluation), `docs/handoff.md`, `.gitignore` |
+`COMMIT` is the commit the slides describe: slide 1 shows it, and every evidence link points at a
+commit. Decisions 1 and 2 count from the live database. `same_position.py` and
+`scoring_formats.py` have their commands in their docstrings, and their output is committed
+beside them (`.txt`, `.json`).
+
+Pages are listed in the PDF's order; the number printed on a slide can differ.
+
+| Page | Slide | Evidence |
+|---|---|---|
+| 1 | Film Room (what I built) | `SCOPE.md`; the commit it names, `2e59056` |
+| 2 | What we contributed | tag `start` (`git diff --stat start..HEAD`), `engine/uv.lock`, `FilmRoomKit/Package.resolved`, `docs/slides/figures/template/components.png` |
+| 3 | A week at a glance: week 13 | the schedule in `engine/railway-job`, `engine/src/filmroom/tick.py`, `engine/src/filmroom/writer/run.py`, `engine/src/filmroom/writer/receipts.py` (`grade_at`) |
+| 4 | Decision 1: same-position calls only | `engine/src/filmroom/writer/calls.py`, `docs/slides/figures/same_position.py` and `.txt`, `docs/slides/shots/this-week.png` |
+| 5 | Decision 2: PPR scoring only | `engine/src/filmroom/espn/defaults.py`, `docs/slides/figures/scoring_formats.py`, `.txt` and `.json`, `docs/slides/figures/template/formats.png` |
+| 6 | Debugging story: one map, two leagues | fix `27e7032`, `engine/tests/test_writer.py::test_a_finished_weeks_read_is_this_leagues_own`, `engine/src/filmroom/writer/run.py`, `docs/slides/shots/map-bugged.png`, `map-fixed.png` |
+| 7 | What remains | `engine/src/filmroom/backtest/endpoint.py` (the Questionable tag), `docs/experiment-log.csv` (every input tested), `DESIGN.md` (injury type, first game back) |
+| 8 | Film Room's formula | `docs/slides/figures/template/formula.png` (`template_figures.py`), the frozen rule in `docs/preregistration/endpoint-2025.json` |
+| 9 | An example: Caleb Williams | the frozen rule's weights and averages in `docs/preregistration/endpoint-2025.json`; the script that computes this example isn't committed |
+
+The first version, submitted Dec 1, was built differently: `deck.src.html` → `deck.html` →
+PDF by `build.py`, with figures from `confirm.py` and `seed_bug.py`. It's in the history as
+`2d14963:docs/slides/film-room-slides.pdf`. **Running `build.py` now overwrites the final
+PDF.**
 
 ## What's where
 
