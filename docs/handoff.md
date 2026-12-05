@@ -31,7 +31,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Sat Dec 5, 06:10 UTC (Sat 12:10 am CT).
+Updated Sat Dec 5, 18:30 UTC (12:30 pm CT).
 
 ### Read first
 
@@ -198,13 +198,15 @@ needs them.
        cut-off top of a second line. D2's "change the call significantly" has no test
        behind it; the measured figures are 13.2% of close RB/WR/TE pairs at standard and
        5.6% at half-PPR (2025, `scoring_formats.py`'s league-wide figures in `NOTES.md`).
-   **Next (proposed Dec 5, waiting on his OK):**
-   1. Commit the slide 7–8 scripts under `docs/slides/figures/`.
-   2. He sets slide 1's commit to that sha and downloads the PDF again.
-   3. Check every page, commit the PDF as `docs/slides/film-room-slides.pdf`, and update
-      `README.md` ("Rebuilding the slides" and its slide table, which still describe the old
-      6-slide deck).
-   4. He says "push" and resubmits on Canvas (by Dec 6).
+   **Done Dec 5 (`4e36d8a`):** Luis: "that new pdf is my final deck". It's committed as
+   `docs/slides/film-room-slides.pdf`. `README.md` "The slides" replaces "Rebuilding the
+   slides" and lists each page's evidence; every path in it is tracked. It warns that
+   `build.py` writes over that PDF. He made it final without changing slide 1's commit
+   (`2e59056`, which lacks `same_position.py` and `scoring_formats.py`), and the Caleb page's
+   script isn't committed; the README's row says so.
+   Not changed: `docs/demo-script.md`'s run table still has the old slide numbers and
+   debugging story.
+   **Next:** he says "push" and resubmits that PDF on Canvas (by Dec 6).
 4. **Luis rehearses the live path** (`docs/demo-script.md`, section 2). Dec 4 (Luis): he
    also walks through the app in his presentation today, from Xcode and the simulator, maybe
    from sign-up on. Checked Dec 4, 16:00–16:25 UTC: a fresh clone of `6262d1c` passes
@@ -257,16 +259,18 @@ needs them.
     leaguemates' team logos.
   - Recommended: stay private and add the two as collaborators (his to do, or `gh api` with
     their usernames and his go). If public anyway: scrub the two mockups first.
-- **Asked Dec 5, 05:40 UTC, in one round** (Q3 and Q4 answered: fixed in `bd73a38`):
-  1. Is `FILM ROOM (1).pdf` the deck he'll submit? Did the demo turn up anything that needs
-     fixing on `main`?
-  2. OK to commit the slide 7–8 scripts (the four steps in item 3)?
-  5. What time on Dec 6 does Canvas close?
+- **Asked Dec 5, 05:40 UTC, in one round** (answered: the PDF is final; the secrets and the
+  gitlink fixed in `bd73a38`). Still open:
+  - did the demo turn up anything that needs fixing on `main`?
+  - commit the scripts behind the week page and the Caleb example? (The course's evidence rule
+    wants them, since both pages are in the submitted PDF.)
+  - what time on Dec 6 does Canvas close?
 - **Repo access** for the professor and the TA: he adds them. **Still not done** (Dec 5,
   05:25 UTC: GitHub shows no collaborator besides him and no pending invitation), though the
   URL is submitted. The history stays as is (Dec 1, his call): commits before `1eb49a6` keep
   the old fixture's 10 real names.
-- **Resubmit the PDF** on Canvas, after the steps in item 3.
+- **Push, then resubmit the PDF** on Canvas: `docs/slides/film-room-slides.pdf` (= his
+  `~/Downloads/FILM ROOM (1).pdf`). `main` is 5 commits ahead of origin.
 - **Publish Google's consent screen** (openid, email, profile), so attendees can sign up.
   Not done as of Dec 2.
 - **Secrets** (open since Nov 28; Dec 5: `secrets/` stays off the repository, so nothing is
