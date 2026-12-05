@@ -1,0 +1,10 @@
+2026 week 12: CHI at DET, kickoff 2026-11-26 18:00:00+00:00, lock 2026-11-26 17:00:00+00:00
+ESPN projection 15.90, actual 25.30
+  implied  this week     29.0  known by the lock True   weight +0.328 x (this week - 22.7571) = +2.05
+  spread   this week      1.5  known by the lock True   weight -0.001 x (this week - 0.0671) = -0.00
+  fc_wind  this week      0.0  known by the lock True   weight -0.082 x (this week - 5.1804) = +0.42
+  rz_pg    this week      0.6  known by the lock True   weight +0.677 x (this week - 0.5912) = +0.01
+  q_tag    this week      0.0  known by the lock True   weight -1.310 x (this week - 0.0266) = +0.03
+  fp_gap   this week     None  known by the lock False  weight +0.443 x (this week - -0.0016) = +0.00
+total +2.51; Film Room 15.90 +2.51 = 18.41
+missed by: ESPN 9.4, Film Room 6.9

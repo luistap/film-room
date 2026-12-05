@@ -177,9 +177,13 @@ uv run --with pillow python3 docs/slides/figures/template_figures.py            
 ```
 
 `COMMIT` is the commit the slides describe: slide 1 shows it, and every evidence link points at a
-commit. Decisions 1 and 2 count from the live database. `same_position.py` and
-`scoring_formats.py` have their commands in their docstrings, and their output is committed
-beside them (`.txt`, `.json`).
+commit. Pages 3 and 9 were built on their own, by `week_slides.py` and `caleb_slide.py`. The
+numbers come from scripts in `docs/slides/figures/`:
+- `same_position.py` and `scoring_formats.py` (Decisions 1 and 2) read the live database;
+- `week13_times.py` (page 3) and `caleb_example.py` (page 9) read the local `data/` store.
+
+Each docstring has the script's command, and its output is committed beside it (`.txt`,
+`.json`).
 
 Pages are listed in the PDF's order; the number printed on a slide can differ.
 
@@ -187,13 +191,13 @@ Pages are listed in the PDF's order; the number printed on a slide can differ.
 |---|---|---|
 | 1 | Film Room (what I built) | `SCOPE.md`; the commit it names, `2e59056` |
 | 2 | What we contributed | tag `start` (`git diff --stat start..HEAD`), `engine/uv.lock`, `FilmRoomKit/Package.resolved`, `docs/slides/figures/template/components.png` |
-| 3 | A week at a glance: week 13 | the schedule in `engine/railway-job`, `engine/src/filmroom/tick.py`, `engine/src/filmroom/writer/run.py`, `engine/src/filmroom/writer/receipts.py` (`grade_at`) |
+| 3 | A week at a glance: week 13 | `docs/slides/figures/week13_times.py` and `.txt` (kickoffs, locks, grading), the schedule in `engine/railway-job`, `engine/src/filmroom/writer/run.py`, `engine/src/filmroom/writer/receipts.py` (`grade_at`) |
 | 4 | Decision 1: same-position calls only | `engine/src/filmroom/writer/calls.py`, `docs/slides/figures/same_position.py` and `.txt`, `docs/slides/shots/this-week.png` |
 | 5 | Decision 2: PPR scoring only | `engine/src/filmroom/espn/defaults.py`, `docs/slides/figures/scoring_formats.py`, `.txt` and `.json`, `docs/slides/figures/template/formats.png` |
 | 6 | Debugging story: one map, two leagues | fix `27e7032`, `engine/tests/test_writer.py::test_a_finished_weeks_read_is_this_leagues_own`, `engine/src/filmroom/writer/run.py`, `docs/slides/shots/map-bugged.png`, `map-fixed.png` |
 | 7 | What remains | `engine/src/filmroom/backtest/endpoint.py` (the Questionable tag), `docs/experiment-log.csv` (every input tested), `DESIGN.md` (injury type, first game back) |
 | 8 | Film Room's formula | `docs/slides/figures/template/formula.png` (`template_figures.py`), the frozen rule in `docs/preregistration/endpoint-2025.json` |
-| 9 | An example: Caleb Williams | the frozen rule's weights and averages in `docs/preregistration/endpoint-2025.json`; the script that computes this example isn't committed |
+| 9 | An example: Caleb Williams | `docs/slides/figures/caleb_example.py` and `.txt` (every number on the page), the frozen rule in `docs/preregistration/endpoint-2025.json` |
 
 The first version, submitted Dec 1, was built differently: `deck.src.html` → `deck.html` →
 PDF by `build.py`, with figures from `confirm.py` and `seed_bug.py`. It's in the history as

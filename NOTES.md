@@ -674,6 +674,12 @@ His call is pending (handoff, "Waiting on Luis").
 Dec 5 (Luis): his Google Slides export of Dec 4 (`~/Downloads/FILM ROOM (1).pdf`, nine pages) is
 the final deck, committed as `docs/slides/film-room-slides.pdf`. The README's "The slides" lists
 each page's evidence. Slide 1 still names `2e59056`, and the Caleb example's script isn't committed.
+Dec 5, later (Luis: "commit and push"): the scripts behind pages 3 and 9 are committed. `figures/
+week13_times.py` prints week 13's kickoffs, locks and grading in Central time. `figures/caleb_example.py`
+runs the frozen rule on the held-out test's own frame and prints every number on the Caleb page
+(15.90, +2.51, 18.41, 25.3), after a `nflverse pull --seasons 2026` brought the weekly rosters
+through week 12. The Dec 3 scratch script never had a week 12 row. The page builders
+(`caleb_slide.py`, `week_slides.py`) are committed as they ran.
 
 Rough calendar (demo about mid-December; Nov 21: about two weeks out, around
 Dec 5, so this calendar is out of date; the Nov 23 scope above replaces it):
