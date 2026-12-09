@@ -1239,6 +1239,45 @@ def cmd_writer_run(args: argparse.Namespace) -> int:
     return 1 if any("NOT written" in ln for ln in lines) else 0
 
 
+def cmd_writer_q_check(args: argparse.Namespace) -> int:
+    """The weekly check on the Q tag's source (Dec 9): the tag the writer read from ESPN
+    before inactives against nflverse's final report. Run after ``ops/railway/pull`` and
+    ``filmroom nflverse pull``. Exit 1 when any tag differs, 2 when there is nothing to check."""
+    from collections import defaultdict
+
+    from filmroom.writer import qcheck
+    from filmroom.writer import run as wr
+
+    st = RawStore(data_dir() / "raw" / "week_payloads")
+    recs = [r for r in st.records(wr.KIND, ok_only=True) if r.meta.get("week") == args.week]
+    season = args.season or max((r.meta.get("season") or 0 for r in recs), default=0)
+    members: dict[tuple, qcheck.Kept] = defaultdict(list)
+    for r in recs:
+        if r.meta.get("season") == season:
+            members[(r.meta.get("league"), r.meta.get("team"))].append(
+                (datetime.fromisoformat(r.fetched_at), st.read_json(r))
+            )
+    if not members:
+        print(f"no kept payloads for week {args.week}; run ops/railway/pull first")
+        return 2
+    report = qcheck.final_report(nflverse_store(), season, args.week)
+    if report is None:
+        print(f"nflverse has no final report for {season} week {args.week} yet; "
+              "run `filmroom nflverse pull` again later")  # fmt: skip
+        return 2
+    read = qcheck.tags_read(members.values())
+    last = [max(k, key=lambda x: x[0])[1] for k in members.values()]
+    res = qcheck.compare(read, report, last)
+    print(f"{season} week {args.week}, {len(members)} teams' payloads: {len(read)} players "
+          f"with a game; the writer's Q tag and the final report agree on {res.agree}, "
+          f"differ on {len(res.differ)}; {res.unmatched} not on nflverse's rosters")  # fmt: skip
+    for d in res.differ:
+        print(f"  {d}")
+    for c in res.calls:
+        print(f"  in a call: {c}")
+    return 1 if res.differ else 0
+
+
 def cmd_writer_setup(args: argparse.Namespace) -> int:
     """One-time: a hand-made user, the league's row and the membership (hosted changes)."""
     from filmroom.writer import league as wl
@@ -1455,6 +1494,10 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--week", type=int)
     sp.add_argument("--now", help="pretend it is this ISO time (UTC)")
     sp.set_defaults(func=cmd_writer_run)
+    sp = wsub.add_parser("q-check", help="weekly: the Q tags read vs nflverse's final report")
+    sp.add_argument("--week", type=int, required=True)
+    sp.add_argument("--season", type=int, help="default: the newest season kept for the week")
+    sp.set_defaults(func=cmd_writer_q_check)
     sp = wsub.add_parser("setup", help="one-time: test user, league row, membership")
     sp.add_argument("--email", required=True)
     sp.add_argument("--team", required=True)

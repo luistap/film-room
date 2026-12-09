@@ -40,6 +40,7 @@ MIN_PROJ = 5.0  # both players projected this much or more ...
 MAX_GAP = 3.0  # ... and under this far apart (endpoint.MAX_GAP, explore.MIN_PROJ)
 LOCK_BEFORE = timedelta(hours=1)
 Q_TAG_LEAD = timedelta(hours=24)  # nflverse.INJURY_LEAD
+INACTIVES_BEFORE = timedelta(minutes=90)  # inactives: ESPN clears the Q of an active player
 WIND_LEAD = timedelta(hours=18)  # openmeteo.FORECAST_LEAD
 FP_ALLOWANCE = timedelta(hours=1)  # fp_sunday.ALLOWANCE
 

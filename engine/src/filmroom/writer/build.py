@@ -192,7 +192,9 @@ def build(inp: Inputs) -> dict[str, Any]:
         r: dict[str, Reading] = dict(
             lines.readings(g, p["nfl_team"], own_lock, inp.now, opening=inp.opening_line)
         )
-        r["q_tag"] = Reading(1.0 if p["status"] == "questionable" else 0.0, kick - Q_TAG_LEAD)
+        # the final report's tag, as ESPN showed it before inactives (calls.q_tag_status)
+        status = calls_.q_tag_status(pid, p["status"], kick, inp.prior, inp.now)
+        r["q_tag"] = Reading(1.0 if status == "questionable" else 0.0, kick - Q_TAG_LEAD)
         # indoors the backtest read 0; a retractable roof not yet announced stays unknown
         if g["roof"] in ("dome", "closed"):
             r["fc_wind"] = Reading(0.0, kick - WIND_LEAD)

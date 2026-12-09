@@ -1243,6 +1243,30 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     `report_primary_injury`, filled on every Questionable row) and a first-game-back flag
     (pinned Dec 3, after Caleb Williams' week 6). Slide 6 names it as what the checks
     don't establish.
+  - **Decided (Dec 9, Luis): the live Q tag is ESPN's from before inactives.**
+    - The problem: the rule was fit on the final injury report's Questionable, for players
+      who then played. ESPN shows that tag until inactives (kickoff − 90 min), then clears
+      it for a player who is active. The writer read ESPN after that. In weeks 12–13, 18
+      report-Q players in the kept payloads played, and the tag was gone at the lock for 11
+      of them. One call's pick would have changed (week 13, Tate vs Meyers).
+    - Luis's reasoning: a player who goes into Sunday Questionable is banged up, active or
+      not, so the nudge should stay.
+    - From inactives on, the writer reads the status in its last payload kept between the
+      final report and inactives (`calls.q_tag_status`); with none kept, ESPN's status now.
+      Before inactives nothing changes. That status matched the report on all 305
+      player-weeks checked (weeks 12–13).
+    - The Health row says both: "Smith questionable on the final report, active today: the
+      rule still takes 1.2 off, as the test did." The Player case's injury tag stays ESPN's
+      status now.
+    - A weekly check: `filmroom writer q-check --week N`, on the Mac after
+      `ops/railway/pull`, compares the tag read with nflverse's final report once nflverse
+      has the week. Weeks 12–13: 306 of 307 agree. Kincaid (week 12) was added to a roster
+      after his Thursday inactives, so no payload had him before them.
+    - Rejected: the report itself from nflverse (rebuilt about once a day, a new dependency
+      on the server, ESPN-to-NFL id matching), and the report with ESPN as backup (the
+      most code).
+    - The Dec 3 finding (Caleb Williams, week 12, Q on ESPN but not on the report): ESPN
+      tagged him at 22:00 UTC Nov 26, after his 18:00 kickoff, so no lock read it.
   - **Built Nov 23: the server writer** (`engine/src/filmroom/writer/`,
     `filmroom writer build | run | setup`).
     - Every input is read as the backtest read it at the pair's lock

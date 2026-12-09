@@ -7,13 +7,16 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import replace
+from datetime import UTC, datetime
 
 import httpx
 import pytest
 
 from filmroom import payload
 from filmroom.config import REPO_ROOT
-from filmroom.writer import replay
+from filmroom.writer import replay, rule
+from filmroom.writer.build import build
 
 REPLAY = REPO_ROOT / "engine" / "replay" / "week11-sat"
 FIXTURE = REPO_ROOT / "contract" / "fixtures" / "week11-sat.json"
@@ -52,6 +55,27 @@ def test_the_replay_makes_the_calls_the_live_build_made(week: dict) -> None:
     flex = made[("4241478", "4426388")]  # Smith over Jameson, the call round 18 drew
     assert flex["film_room"] == [13.36, 11.25] and flex["edge"] == 2.11 and flex["slot"] == "FLEX"
     assert week["lineup"] == fx["lineup"] and week["my_season"] == fx["my_season"]
+
+
+def test_after_inactives_the_q_tag_comes_from_the_payload_kept_before(
+    week: dict, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Sunday after inactives, ESPN shows Smith active; Saturday's kept payload had him
+    questionable (as on the final report), so his call still takes the Q nudge."""
+    monkeypatch.setattr(httpx.Client, "send", lambda *a, **k: pytest.fail("network"))
+    inp = replay.load(REPLAY)
+    sun = datetime(2026, 11, 22, 16, 35, tzinfo=UTC)  # his kickoff 18:00, inactives 16:30
+    flex = {}
+    for status in ("active", "questionable"):
+        sat = json.loads(json.dumps(week))
+        sat["players"]["4241478"]["status"] = status
+        p = build(replace(inp, now=sun, prior=[(inp.now, sat)]))
+        flex[status] = next(c for c in p["calls"] if set(c["players"]) == {"4241478", "4426388"})
+    assert flex["questionable"]["film_room"][0] == pytest.approx(
+        flex["active"]["film_room"][0] + rule.weight("WR", "q_tag")["weight"], abs=0.011
+    )
+    q_row = next(s for s in flex["questionable"]["signals"] if s["key"] == "q_tag")
+    assert q_row["reason"].startswith("Smith questionable on the final report, active today")
 
 
 def test_the_replay_grades_receipts_and_draws_the_map(week: dict) -> None:

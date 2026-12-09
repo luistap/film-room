@@ -13,7 +13,7 @@ changes a call. Only its state and, once both games are over, its result move.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -106,19 +106,31 @@ def _team_line(side: Side, key: str) -> float | None:
     return None if r is None else r.value
 
 
+def _q_words(s: Side) -> str:
+    """A tagged player's Health words, with his own position's weight. A tag ESPN cleared at
+    inactives (q_tag_status) is said as both: the final report's Q and today's status."""
+    w = rule.weight(s.player["position"], "q_tag")
+    off = abs((1 - w["mean"]) * w["weight"])
+    name, now = s.player["short_name"], s.player["status"]
+    if now == "questionable":
+        return f"{name} questionable: the rule takes {off:.1f} off"
+    return (
+        f"{name} questionable on the final report, {now.replace('_', ' ')} today: the rule "
+        f"still takes {off:.1f} off, as the test did"
+    )
+
+
 def _signal_reason(f: str, a: Side, b: Side, na: tuple, nb: tuple, lock: datetime) -> str:
     sa, sb = a.player["short_name"], b.player["short_name"]
     if f == "q_tag":
-        tagged = [s for s in (a, b) if s.player["status"] == "questionable"]
+        tagged = [s for s in (a, b) if s.readings.get("q_tag", rule.UNKNOWN).value == 1.0]
         late = [s for s, n in ((a, na), (b, nb)) if n[1] == "none"]
         if late:
             names = " and ".join(s.player["short_name"] for s in late)
             return f"{names}'s final report comes after this lock, so it doesn't count yet."
         if not tagged:
             return "Neither is tagged."
-        w = rule.weight(a.player["position"], "q_tag")
-        who = " and ".join(s.player["short_name"] for s in tagged)
-        return f"{who} questionable: the rule takes {abs((1 - w['mean']) * w['weight']):.1f} off."
+        return "; ".join(_q_words(s) for s in tagged) + "."
     if f == "fp_gap":
         if na[1] == "none" and nb[1] == "none":
             if lock.astimezone(EASTERN).weekday() != 6:
@@ -336,6 +348,28 @@ def final_report_at(kickoff: datetime) -> datetime:
     return datetime(day.year, day.month, day.day, FINAL_REPORT_HOUR_ET, tzinfo=EASTERN)
 
 
+def q_tag_status(
+    pid: str,
+    status_now: str,
+    kickoff: datetime,
+    prior: Sequence[tuple[datetime, Mapping[str, Any]]],
+    now: datetime,
+) -> str:
+    """ESPN's status as the Q tag reads it. The rule was fit on the final injury report's
+    Questionable, which ESPN shows until inactives (kickoff - 90 min); there it clears the
+    tag of a player who is active. So from inactives on, the status is the one in the last
+    payload kept between the final report and inactives (``prior``: this week's earlier
+    payloads), or the status now when there is none (Dec 9, Luis: ESPN before inactives)."""
+    cut = kickoff - rule.INACTIVES_BEFORE
+    if now < cut:
+        return status_now
+    start = final_report_at(kickoff)
+    kept = [(at, p) for at, p in prior if start <= at < cut and pid in p["players"]]
+    if not kept:
+        return status_now
+    return max(kept, key=lambda x: x[0])[1]["players"][pid]["status"]
+
+
 def health(week: int, slot: str, s: Side) -> dict[str, Any]:
     lock = s.lock
     total, nudges = score(s, lock)
@@ -357,7 +391,7 @@ def health(week: int, slot: str, s: Side) -> dict[str, Any]:
             }
         )
     report = final_report_at(s.kickoff)
-    inactives = s.kickoff - timedelta(minutes=90)
+    inactives = s.kickoff - rule.INACTIVES_BEFORE
     return {
         "id": call_id(week, "health", [s.pid], pos),
         "kind": "health",

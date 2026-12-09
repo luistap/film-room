@@ -225,6 +225,36 @@ def test_final_report_two_days_before_at_4pm_et() -> None:
     assert calls.z(calls.final_report_at(mnf)) == "2026-11-21T21:00:00Z"  # the fixture's
 
 
+def test_the_q_tag_is_espns_from_before_inactives() -> None:
+    """ESPN clears the Q of an active player at inactives (kickoff - 90 min); the rule was
+    fit on the final report's Q, so from inactives on the writer reads the last status kept
+    between the report and inactives (Dec 9, Luis)."""
+    report = calls.final_report_at(T0)  # Fri 4p ET
+    kept = lambda at, status: (at, {"players": {"1": {"status": status}}})  # noqa: E731
+    prior = [kept(report - timedelta(hours=2), "active"),  # before the report: not read
+             kept(T0 - timedelta(hours=2), "questionable"),  # the last one before inactives
+             kept(T0 - timedelta(minutes=80), "active")]  # fmt: skip
+    after = T0 - timedelta(minutes=75)
+    assert calls.q_tag_status("1", "active", T0, prior, after) == "questionable"
+    assert calls.q_tag_status("1", "active", T0, prior, T0 - timedelta(hours=1, minutes=31)) == (
+        "active"  # before inactives: ESPN's status now
+    )
+    assert calls.q_tag_status("1", "active", T0, prior[:1], after) == "active"  # none kept
+    assert calls.q_tag_status("2", "active", T0, prior, after) == "active"  # not in them
+
+
+def test_a_tag_cleared_at_inactives_is_said_both_ways() -> None:
+    lock = T0 - timedelta(hours=1)
+    q = {"q_tag": Reading(1.0, lock - timedelta(hours=23))}
+    a = Side("1", player("1", "WR", 12.0, slot="WR"), game(), q)  # active now, Q on the report
+    b = Side("2", player("2", "WR", 11.0, status="questionable"), game(), q)
+    row = next(s for s in calls.start_sit(12, "WR", a, b)["signals"] if s["key"] == "q_tag")
+    assert row["reason"] == (
+        "P1 questionable on the final report, active today: the rule still takes 1.2 off, "
+        "as the test did; P2 questionable: the rule takes 1.2 off."
+    )
+
+
 # ---------- forecast ----------
 
 
@@ -323,6 +353,31 @@ def test_week11_replay_matches_the_fixture() -> None:
     flex = next(c for c in p["calls"] if set(c["players"]) == {"4241478", "4426388"})
     assert flex["film_room"] == [13.36, 11.25] and flex["pick"] == "4241478"
     assert flex["edge"] == 2.11 and flex["slot"] == "FLEX"
+
+
+# ---------- the weekly Q check ----------
+
+
+def test_the_q_check_compares_the_tag_read_with_the_report() -> None:
+    from filmroom.writer import qcheck
+
+    wr = lambda pid, status: {**player(pid, "WR", 12.0), "status": status}  # noqa: E731
+
+    def pay(s1: str, s2: str, calls_: list | None = None) -> dict:
+        return {"players": {"1": wr("1", s1), "2": wr("2", s2), "3": wr("3", "active")},
+                "games": {"g1": game()}, "calls": calls_ or []}  # fmt: skip
+
+    call = {**_pair_call(), "players": ["2", "3"]}
+    member = [(T0 - timedelta(hours=2), pay("questionable", "active")),  # before inactives
+              (T0 - timedelta(minutes=75), pay("active", "active", [call]))]  # fmt: skip
+    read = qcheck.tags_read([member, member[:1]])
+    assert {pid: q for pid, (q, _) in read.items()} == {"1": True, "2": False, "3": False}
+
+    report = {"1": "Questionable", "2": "Questionable", "3": None}  # "2": ESPN missed his Q
+    res = qcheck.compare(read, report, [member[-1][1]])
+    assert res.agree == 2 and len(res.differ) == 1 and res.differ[0].startswith("WR Player 2")
+    assert res.calls == ["WR Player 2 vs WR Player 3 (lock 2026-11-29T17:00:00Z)"]
+    assert qcheck.compare(read, {"1": "Questionable"}, []).unmatched == 2
 
 
 # ---------- logos ----------

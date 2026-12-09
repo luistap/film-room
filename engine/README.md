@@ -130,6 +130,20 @@ side takes its own position's weights (`DESIGN.md`, Platform, decided Dec 9). `c
 copies those weights from `endpoint-2025.json` without refitting them. It also pins the stored
 DynastyProcess ID map by hash, so the one run reads that map and no newer one.
 
+## The server writer: the weekly Q check
+
+```sh
+../ops/railway/pull                                  # the server's kept payloads, to data/raw
+uv run filmroom nflverse pull --seasons 2026         # the NFL's injury reports
+uv run filmroom writer q-check --week 14             # exit 1 if a tag differs, 2 if nothing to check
+```
+
+The writer reads a player's Questionable tag from ESPN as it stood before inactives
+(`writer/calls.py`, `q_tag_status`; `DESIGN.md`, Platform, decided Dec 9). `q-check` compares
+that tag, for every player with a game in the kept payloads, with nflverse's final injury
+report (the source the rule was fit on), and lists any call a difference touched. nflverse
+has the week's report a day or so after the games.
+
 ## Layout
 
 - `src/filmroom/store.py`: append-only raw store with checksums

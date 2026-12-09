@@ -133,7 +133,10 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
   - he's keeping Film Room going. New work stays on a branch until grades post, and `main`
     stays as graded (`21ef854`). First up is cross-position calls (`DESIGN.md` Platform).
     Their frozen test passed on Dec 9: +0.62 points per disagreement (+0.23 to +0.99) on
-    2025 + 2026 weeks 1–9. The live writer doesn't make them yet.
+    2025 + 2026 weeks 1–9. They're live since Dec 9 (on the branch).
+  - Next (Dec 9): the live Q tag. ESPN clears it at inactives, so the writer now reads
+    ESPN's status from before them. A weekly check compares that with the NFL's final
+    report (`DESIGN.md` Platform).
 
 ### The final writeup: a slide deck (Luis, Nov 30)
 
