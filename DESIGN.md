@@ -1230,6 +1230,13 @@ Not used: home/away defensive splits, public betting percentages, ADP.
       disagreement with ESPN (week bootstrap +0.23 to +0.99), right on 53.2% of 9,855;
       27 weeks, design effect 4.5. The 2022–2024 estimate had been +0.74, with 87% power.
       Cross-position pairs may now become calls, but the live writer doesn't make them yet.
+    - **Decided (Dec 9, Luis): live cross-position calls.** A pair gets a call when the FLEX
+      makes the swap legal: the starter is in the FLEX, or a FLEX starter shares the
+      starter's position and can slide into his slot. This is the rule behind slide 4's count
+      (`same_position.py`). In the app it's the same clip, titled by the starter's slot, with
+      both positions named ("FLEX · WR vs RB"; Receipts "RB vs WR"). Rejected: the FLEX
+      starter only, and a separate "Cross-position" label. Built in `f74bb98`; it goes live
+      only after his "deploy".
   - **Pinned (Dec 4, Luis): the injury itself.** "Not all injuries are created the same":
     the rule knows only the Questionable tag, one weight for every injury. To test like any
     new input: the injury the NFL's report names (knee, ankle, hamstring…; nflverse's

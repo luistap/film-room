@@ -3,7 +3,8 @@
 Start/sit calls for your ESPN fantasy football league, made on film and graded every week.
 
 Film Room is an iPhone app. Each week it finds the close start/sit calls in your lineup
-(two players at one position, under 3 projected points apart). It makes each call with a
+(two players under 3 projected points apart: at one position, or an RB, WR or TE against
+another when the FLEX allows the swap). It makes each call with a
 rule that was frozen and tested against ESPN's own projection, shows every reason with its
 evidence, and grades every call on the league's real box score each Tuesday (the Receipts
 tab). A Python server on Railway writes each user's week; the app reads it from Supabase.
@@ -32,10 +33,10 @@ ops/check
 `ops/check` runs three things and stops at the first failure. `ops/demo` (below) runs the
 core workflow itself, offline.
 
-| Step | What it runs | Expected (Dec 4, 2026) |
+| Step | What it runs | Expected (Dec 9, 2026) |
 |---|---|---|
-| 1. The engine | `ruff check` and `pytest` in `engine/` | 232 passed, 1 skipped (one older week 11 test needs local data) |
-| 2. Contract and app models | `swift test` in `FilmRoomKit/` | 16 FilmRoomLive + 28 FilmRoomKit tests pass |
+| 1. The engine | `ruff check` and `pytest` in `engine/` | 239 passed, 1 skipped (one older week 11 test needs local data) |
+| 2. Contract and app models | `swift test` in `FilmRoomKit/` | 16 FilmRoomLive + 31 FilmRoomKit tests pass |
 | 3. Decision 1's numbers | read from `docs/experiment-log.csv` | `confirm: +0.74 (+0.37 to +1.12), right on 53.5% of 9619` |
 
 Build the app:
@@ -132,6 +133,11 @@ access).
     and rejected.
   - `filmroom backtest endpoint confirm` refuses a pre-registration that was edited, isn't
     committed, or already ran.
+- **The cross-position test (Dec 9).** The same frozen rule on cross-position pairs (an RB
+  against a WR, and so on), with no refit (`docs/preregistration/cross-2025.json`). It ran
+  once on the same seasons: **PASS**, +0.62 points per disagreement with ESPN (95% +0.23 to
+  +0.99), right on 53.2% of 9,855. It's the second `confirm` row of
+  `docs/experiment-log.csv`.
 - **Planted bugs.** `engine/tests/test_leakage.py` plants two leaks: stats stamped before
   their game, and a feature built from the answer. Both must trip their guards (the game-clock
   guard and the plausibility alarm). In `test_grade.py::test_planted_answer_is_found_and_noise_is_not`,
@@ -247,9 +253,8 @@ Luis actually makes, on his phone. Since then:
 
 ## Known limitations
 
-- **No cross-position calls yet.** Only same-position pairs get a call: an RB in your FLEX
-  against a bench WR gets none. The frozen rule was tested only on same-position pairs.
-  Cross-position calls are coming soon ("What's next").
+- **Cross-position calls are new** (Dec 9). They're made only among RB, WR and TE, when the
+  FLEX allows the swap: no QB in an OP slot. None has been graded live yet.
 - **ESPN only for now.** Sleeper and Yahoo show as SOON. Push alerts and the Live Activity
   need the Apple Developer Program.
 - **Live grading has just started.** Week 12 is the first week graded live (Tue Dec 1), and
@@ -263,8 +268,5 @@ Luis actually makes, on his phone. Since then:
   membership. Push alerts and the Live Activity need that membership too.
 - **Sleeper and Yahoo leagues.** It works with ESPN leagues only today; Sleeper and Yahoo come
   next (their cards in the app say SOON).
-- **Cross-position calls,** such as an RB in your FLEX against a bench WR, coming soon. They
-  ship once they pass their own test the way the same-position rule did: screened on
-  2018–2021, judged once on 2022–2024.
 - **More live grading.** Every week's calls are graded on the Tuesday after, so the live
   record grows through the season alongside the backtest.
