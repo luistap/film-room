@@ -23,6 +23,9 @@ for s in odds_api espn_defaults sleeper week_payloads; do
         echo "$s: not on the volume yet"
         continue
     fi
+    # Into an existing folder the download nests a second copy ($s/$s) that the merge
+    # would miss (found Dec 9), so the mirror, a cache of the volume, starts empty each time.
+    rm -rf "${mirror:?}/$s"
     files download "/raw/$s" "$mirror/$s" --overwrite >/dev/null
     (cd "$repo/engine" && uv run --quiet filmroom store merge "$mirror/$s" "$repo/data/raw/$s")
 done
