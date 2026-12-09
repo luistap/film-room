@@ -162,8 +162,8 @@ def _signal_reason(f: str, a: Side, b: Side, na: tuple, nb: tuple, lock: datetim
     return ""
 
 
-def _evidence(pos: str, f: str) -> str:
-    w = rule.weight(pos, f)
+def _evidence(positions: tuple[str, ...], f: str) -> str:
+    """The input's frozen weight; each position's when the pair crosses positions."""
     unit = {
         "q_tag": "for a Q tag",
         "fp_gap": "a point of gap",
@@ -172,13 +172,20 @@ def _evidence(pos: str, f: str) -> str:
         "fc_wind": "a mph",
         "rz_pg": "a chance a game",
     }.get(f, "a unit")
-    return f"{w['weight']:+.2f} {unit} · fit 2018-2024, frozen Nov 23"
+    if len(set(positions)) == 1:
+        each = f"{rule.weight(positions[0], f)['weight']:+.2f}"
+    else:
+        each = ", ".join(f"{p} {rule.weight(p, f)['weight']:+.2f}" for p in positions)
+    return f"{each} {unit} · fit 2018-2024, frozen Nov 23"
 
 
 def signals(a: Side, b: Side, lock: datetime, na: dict, nb: dict) -> list[dict[str, Any]]:
     """The call's rows: every input the rule has at the position (in-call), then the game
-    line and weather as context where the rule doesn't use them."""
+    line and weather as context where the rule doesn't use them. In a cross-position pair
+    (two of RB/WR/TE, which share their inputs) each side's nudge is his own position's."""
     pos = a.player["position"]
+    positions = (pos, b.player["position"])
+    at = pos if positions[0] == positions[1] else " or ".join(positions)
     out = []
     seen: set[str] = set()
     for f in rule.inputs(pos):
@@ -198,7 +205,7 @@ def signals(a: Side, b: Side, lock: datetime, na: dict, nb: dict) -> list[dict[s
                 "tag": "in_call",
                 "points": None if unknown else r2(pa - pb),
                 "reason": _signal_reason(main, a, b, na[main], nb[main], lock),
-                "evidence": _evidence(pos, main),
+                "evidence": _evidence(positions, main),
                 "page": PAGES.get(key),
             }
         )
@@ -213,7 +220,7 @@ def signals(a: Side, b: Side, lock: datetime, na: dict, nb: dict) -> list[dict[s
                     "points": None,
                     "reason": f"{a.player['nfl_team']} expected to score {ia:.1f}, "
                     f"{b.player['nfl_team']} {ib:.1f}.",
-                    "evidence": f"Tested: no gain over ESPN at {pos} (2022-24)",
+                    "evidence": f"Tested: no gain over ESPN at {at} (2022-24)",
                     "page": "game_line",
                 }
             )
@@ -228,7 +235,7 @@ def signals(a: Side, b: Side, lock: datetime, na: dict, nb: dict) -> list[dict[s
                     "tag": "context",
                     "points": None,
                     "reason": "; ".join(parts) + ".",
-                    "evidence": f"Open-Meteo; wind isn't in the rule at {pos}",
+                    "evidence": f"Open-Meteo; wind isn't in the rule at {at}",
                     "page": "game",
                 }
             )
@@ -249,19 +256,35 @@ def _wind_words(s: Side, r: Reading | None) -> str:
 # ---------- the calls ----------
 
 
+# Positions the FLEX takes. Cross-position calls are made only among these: the frozen rule
+# passed its cross-position test on RB/WR/TE pairs (DESIGN.md, Platform, Dec 9).
+FLEX_POSITIONS = ("RB", "WR", "TE")
+
+
 def close_pairs(lineup: list[dict[str, str]], players: Mapping[str, dict]) -> list[tuple[str, str]]:
-    """(starter, bench player) at the same position, both projected 5+, under 3 apart."""
+    """(starter, bench player), both projected 5+, under 3 apart: at the same position, or
+    at two of RB/WR/TE when the FLEX makes the swap legal (the starter is in the FLEX, or a
+    FLEX starter plays the starter's position and can slide into his slot)."""
 
     def proj(pid: str) -> float | None:
         return players[pid]["projection"]["espn"]
 
     starters = [s for s in lineup if s["slot"] not in BENCH]
     bench = [s for s in lineup if s["slot"] == "BE"]
+    in_flex = {players[s["player"]]["position"] for s in starters if s["slot"] == "FLEX"}
+
+    def legal(s: dict[str, str], ps: dict, pb: dict) -> bool:
+        if ps["position"] == pb["position"]:
+            return True
+        if not {ps["position"], pb["position"]} <= set(FLEX_POSITIONS):
+            return False
+        return s["slot"] == "FLEX" or ps["position"] in in_flex
+
     out = []
     for s in starters:
         for b in bench:
             ps, pb = players[s["player"]], players[b["player"]]
-            if ps["position"] != pb["position"] or ps["game"] is None or pb["game"] is None:
+            if not legal(s, ps, pb) or ps["game"] is None or pb["game"] is None:
                 continue
             a_, b_ = proj(s["player"]), proj(b["player"])
             if a_ is None or b_ is None or min(a_, b_) < rule.MIN_PROJ:
@@ -274,6 +297,13 @@ def close_pairs(lineup: list[dict[str, str]], players: Mapping[str, dict]) -> li
 def call_id(week: int, kind: str, pids: list[str], position: str) -> str:
     tail = "-".join(sorted(pids, key=int))
     return f"w{week}-{kind if kind == 'health' else position.lower().replace('/', '')}-{tail}"
+
+
+def _named(s: Side, a: Side, b: Side) -> str:
+    """His name, after his position when the pair crosses positions (over WR Jameson
+    Williams)."""
+    cross = a.player["position"] != b.player["position"]
+    return f"{s.player['position']} {s.player['name']}" if cross else s.player["name"]
 
 
 def start_sit(week: int, slot: str, a: Side, b: Side) -> dict[str, Any]:
@@ -289,7 +319,7 @@ def start_sit(week: int, slot: str, a: Side, b: Side) -> dict[str, Any]:
         "players": [a.pid, b.pid],
         "lock": z(lock),
         "state": "call",
-        "summary": f"over {other.player['name']}",
+        "summary": f"over {_named(other, a, b)}",
         "espn": [a.player["projection"]["espn"], b.player["projection"]["espn"]],
         "film_room": [r2(sa), r2(sb)],
         "pick": pick.pid,
@@ -322,7 +352,7 @@ def health(week: int, slot: str, s: Side) -> dict[str, Any]:
                 "points": r2(n),
                 "reason": f"The rule takes {abs((1 - w['mean']) * w['weight']):.1f} off a "
                 f"questionable {pos}'s ESPN projection.",
-                "evidence": _evidence(pos, "q_tag"),
+                "evidence": _evidence((pos,), "q_tag"),
                 "page": "injury" if "report" in s.player else None,
             }
         )

@@ -97,7 +97,7 @@ struct ReceiptsView: View {
 
     func sentence(_ b: ReceiptsBoard, _ r: Receipts) -> String {
         if b.caller == .filmRoom {
-            return "Film Room’s frozen calls you made: two players at one position, one started and one sat. Points are your league’s, after Tuesday’s stat corrections."
+            return "Film Room’s frozen calls you made: two players at one position (or an RB, WR or TE against another through the FLEX), one started and one sat. Points are your league’s, after Tuesday’s stat corrections."
         }
         let made = "The start/sit calls you made: two players at one position, one started and one sat, ESPN under 3 points apart."
         return "\(made) Film Room’s own calls start in week \(r.firstLiveWeek); until one is graded, ESPN’s projection stands in."

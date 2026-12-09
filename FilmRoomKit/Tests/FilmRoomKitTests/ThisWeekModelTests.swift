@@ -32,6 +32,17 @@ import Testing
     #expect(flex.agreeing == (0, 1))
 }
 
+@Test func aCrossPositionClipNamesBothPositions() throws {
+    var p = WeekPayload.week11Sample
+    let flex = try #require(p.calls.first { $0.slot == "FLEX" })
+    #expect(flex.crossPositions(in: p) == nil) // Smith and Jameson are both WRs
+    #expect(flex.label(index: 0, in: p) == "Clip 01 · FLEX · call")
+    p.players[flex.players[1]]?.position = .rb // the bench player as an RB: legal through the FLEX
+    let pos = try #require(flex.crossPositions(in: p))
+    #expect(pos == (.wr, .rb))
+    #expect(flex.label(index: 0, in: p) == "Clip 01 · FLEX · WR vs RB · call")
+}
+
 @Test func centralTimeLabels() {
     let p = WeekPayload.week11Sample
     let flex = p.calls[0]

@@ -121,7 +121,7 @@ def started(slot: str | None) -> bool:
 
 def _side(p: Mapping[str, Any], called: float | None, espn: float | None,
           points: float | None) -> dict[str, Any]:  # fmt: skip
-    return {
+    side = {
         "id": p["id"],
         "name": p["name"],
         "short_name": p["short_name"],
@@ -130,6 +130,9 @@ def _side(p: Mapping[str, Any], called: float | None, espn: float | None,
         "espn": espn,
         "points": points,
     }
+    if p.get("position"):  # optional; a cross-position call's two sides differ (RB over WR)
+        side["position"] = p["position"]
+    return side
 
 
 def _order(r: dict[str, Any]) -> tuple:

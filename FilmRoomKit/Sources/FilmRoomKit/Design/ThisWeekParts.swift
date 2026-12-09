@@ -164,7 +164,7 @@ public struct ClipCard: View {
             PanelBackground()
             stills
             VStack(alignment: .leading, spacing: 3) {
-                Text(call.label(index: index)).monoLabel()
+                Text(call.label(index: index, in: payload)).monoLabel()
                 Text(call.title(in: payload).uppercased())
                     .font(FR.cond(25, .bold)).tracking(0.2).foregroundStyle(FR.ink)
                     .lineLimit(1).minimumScaleFactor(0.8)

@@ -141,6 +141,48 @@ def test_pairs_same_position_close_and_benched() -> None:
     assert calls.close_pairs(lineup, ps) == [("1", "2")]
 
 
+def test_cross_position_pairs_only_where_the_flex_allows() -> None:
+    ps = {
+        "1": player("1", "RB", 12.0, slot="RB"), "2": player("2", "RB", 6.0, slot="RB"),
+        "3": player("3", "WR", 12.0, slot="WR"), "4": player("4", "WR", 11.0, slot="FLEX"),
+        "5": player("5", "TE", 10.0, slot="TE"), "9": player("9", "QB", 11.0, slot="QB"),
+        "6": player("6", "RB", 11.5), "7": player("7", "TE", 10.5), "8": player("8", "QB", 11.2),
+    }  # fmt: skip
+    lineup = [{"slot": p["fantasy_slot"], "player": k} for k, p in ps.items()]
+    got = set(calls.close_pairs(lineup, ps))
+    same = {("1", "6"), ("5", "7"), ("9", "8")}
+    # The FLEX WR against bench RB and TE; the WR-slot WR too, since the FLEX WR can slide
+    # into his slot. Not the RB- or TE-slot starters (no RB or TE in the FLEX), and no QB.
+    cross = {("4", "6"), ("4", "7"), ("3", "6"), ("3", "7")}
+    assert got == same | cross
+
+
+def test_a_cross_position_call_scores_each_side_as_the_backtest_did() -> None:
+    lock = T0 - timedelta(hours=1)
+    q = {"q_tag": Reading(1.0, lock - timedelta(hours=23))}  # both Questionable
+    a = Side("1", player("1", "WR", 12.0, slot="FLEX", status="questionable"), game(), q)
+    b = Side("2", player("2", "RB", 11.4, status="questionable"), game(), q)
+    c = calls.start_sit(12, "FLEX", a, b)
+    # ESPN starts the WR (12.0 vs 11.4). Each with his own position's Q weight, the RB wins:
+    # 11.4 - 0.52 * 0.94 = 10.91 vs 12.0 - 1.29 * 0.93 = 10.80. The RB's weight on both, or
+    # the WR's, would keep the WR.
+    assert (c["position"], c["pick"], c["summary"]) == ("WR", "2", "over WR Player 1")
+    q_row = next(s for s in c["signals"] if s["key"] == "q_tag")
+    assert q_row["evidence"].startswith("WR -1.29, RB -0.52 for a Q tag")
+
+    row = {"pair_lock": lock, "a_position": "WR", "b_position": "RB",
+           "a_projected": 12.0, "b_projected": 11.4}  # fmt: skip
+    for x in ("a_", "b_"):
+        row[f"{x}q_tag"], row[f"{x}q_tag_at"] = 1.0, lock - timedelta(hours=23)
+        row[f"{x}fp_gap"], row[f"{x}fp_gap_at"] = None, None
+    w = {pos: ws for pos, ws in endpoint.weights_from(rule.frozen()).items() if pos in ("RB", "WR")}
+    theirs = endpoint.score_pairs(pl.DataFrame([row]), w)
+    assert c["film_room"] == [
+        pytest.approx(theirs["a_score"][0], abs=0.01),
+        pytest.approx(theirs["b_score"][0], abs=0.01),
+    ]
+
+
 def _pair_call(now_proj: float = 12.0) -> dict:
     a = Side("1", player("1", "WR", now_proj, slot="WR"), game(), {})
     b = Side("2", player("2", "WR", 11.0), game(), {})

@@ -48,8 +48,9 @@ extension WeekPayload {
 }
 
 extension Call {
-    /// "Clip 01 · FLEX · call".
-    public func label(index: Int) -> String {
+    /// "Clip 01 · FLEX · call"; with the payload, a cross-position call adds both positions
+    /// ("Clip 01 · FLEX · WR vs RB · call").
+    public func label(index: Int, in p: WeekPayload? = nil) -> String {
         let state = switch self.state {
         case .call: "call"
         case .noCall: "no call"
@@ -58,7 +59,17 @@ extension Call {
         case .live: "live"
         case .final: "final"
         }
-        return String(format: "Clip %02d · %@ · %@", index + 1, slot == "BE" ? position.rawValue : slot, state)
+        var place = slot == "BE" ? position.rawValue : slot
+        if let p, let pos = crossPositions(in: p) { place += " · \(pos.0.rawValue) vs \(pos.1.rawValue)" }
+        return String(format: "Clip %02d · %@ · %@", index + 1, place, state)
+    }
+
+    /// The two players' positions, in order, when they differ: a cross-position call through
+    /// the FLEX (an RB against a WR). Nil for a same-position or health call.
+    public func crossPositions(in p: WeekPayload) -> (Position, Position)? {
+        guard players.count == 2, let a = p.players[players[0]]?.position,
+              let b = p.players[players[1]]?.position, a != b else { return nil }
+        return (a, b)
     }
 
     /// The clip's title: the verdict, the choice, or the player.

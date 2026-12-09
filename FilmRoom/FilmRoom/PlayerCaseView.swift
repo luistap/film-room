@@ -177,7 +177,8 @@ struct PlayerCaseView: View {
                         lean: lean(market(a), market(b), 4), route: a.props == nil ? nil : .props(player: a.id, call: lineID)),
             ]),
             ("Matchup", a.matchup?.basis.thisSeason ?? "", [
-                TapeRow(label: "\(a.position.rawValue) pts vs usual", note: "\(rank(a)) · \(rank(b))",
+                TapeRow(label: a.position == b.position ? "\(a.position.rawValue) pts vs usual"
+                            : "\(a.position.rawValue) · \(b.position.rawValue) pts vs usual", note: "\(rank(a)) · \(rank(b))",
                         left: a.matchup.map { String.signed($0.defense.allowedVsUsual) } ?? "–",
                         right: b.matchup.map { String.signed($0.defense.allowedVsUsual) } ?? "–",
                         lean: lean(a.matchup?.effect, b.matchup?.effect, 1), route: a.matchup == nil ? nil : .matchup(player: a.id, call: lineID)),

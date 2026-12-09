@@ -91,11 +91,17 @@ public struct ReceiptsBoard: Sendable {
 }
 
 extension Receipt {
+    /// "WR", or "RB vs WR" (the pick's first) when the two sides' positions differ.
+    public var positionLabel: String {
+        if let a = pick.position, let b = other.position, a != b { return "\(a.rawValue) vs \(b.rawValue)" }
+        return position.rawValue
+    }
+
     /// "Wk 9 · WR · ESPN 13.3 vs 10.6" (the stand-in) or "Wk 12 · WR · FR 13.4 vs 11.3".
     public var numbersLine: String {
         let who = caller == .espn ? "ESPN" : "FR"
         let f = { (v: Double?) in v.map { String(format: "%.1f", $0) } ?? "–" }
-        return "Wk \(week) · \(position.rawValue) · \(who) \(f(pick.called)) vs \(f(other.called))"
+        return "Wk \(week) · \(positionLabel) · \(who) \(f(pick.called)) vs \(f(other.called))"
     }
 
     /// "You started Flowers", and on Film Room's calls ESPN's other pick.

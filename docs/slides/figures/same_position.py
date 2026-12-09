@@ -61,7 +61,10 @@ def main() -> None:
         players = p["players"]
         if not isinstance(players, dict):
             players = {x["id"]: x for x in players}
-        same = calls.close_pairs(p["lineup"], players)
+        same = [  # since Dec 9 close_pairs also returns cross-position pairs; keep same-position
+            (a, b) for a, b in calls.close_pairs(p["lineup"], players)
+            if players[a]["position"] == players[b]["position"]
+        ]
         cross = cross_pairs(p["lineup"], players)
         total_same, total_cross = total_same + len(same), total_cross + len(cross)
         print(

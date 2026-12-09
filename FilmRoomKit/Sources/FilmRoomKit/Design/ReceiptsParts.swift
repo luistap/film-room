@@ -46,7 +46,7 @@ public struct ReceiptRow: View {
     var label: String {
         let r = receipt
         let who = r.caller == .espn ? "ESPN" : "Film Room"
-        var s = "Week \(r.week), \(r.position.rawValue): \(who) picked \(r.pick.name) over \(r.other.name). \(r.startedLine)."
+        var s = "Week \(r.week), \(r.positionLabel): \(who) picked \(r.pick.name) over \(r.other.name). \(r.startedLine)."
         if let a = r.pick.points, let b = r.other.points, let m = r.margin {
             s += " \(String(format: "%.1f", a)) to \(String(format: "%.1f", b)), \(r.right == true ? "right" : "wrong") by \(String(format: "%.1f", abs(m)))."
         } else {

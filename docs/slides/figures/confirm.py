@@ -33,7 +33,9 @@ def parse(row: dict) -> dict:
 
 def main() -> None:
     rows = list(csv.DictReader(LOG.open()))
-    confirm = [r for r in rows if r["kind"] == "confirm"]
+    # the same-position rule's run; the cross-position test (Dec 9) has its own confirm row
+    confirm = [r for r in rows if r["kind"] == "confirm"
+               and r["hypothesis"] == "candidate-fp-open beats ESPN on pooled disagreements"]
     dev = [r for r in rows if r["kind"] == "endpoint-dev" and r["hypothesis"].startswith("candidate-fp-open pooled")
            and r["n"] == "18263"]  # fmt: skip
     if len(confirm) != 1 or len(dev) != 1:

@@ -28,6 +28,24 @@ import Testing
     #expect(flowers.stamp == "✗ −5.2")
 }
 
+@Test func aCrossPositionReceiptNamesBothPositions() throws {
+    var r = receipt(12, caller: .filmRoom, right: true, margin: 2.1)
+    #expect(r.numbersLine == "Wk 12 · WR · FR 13.4 vs 11.3") // no side positions: the call's
+    r.pick.position = .rb
+    r.other.position = .wr
+    #expect(r.positionLabel == "RB vs WR")
+    #expect(r.numbersLine == "Wk 12 · RB vs WR · FR 13.4 vs 11.3")
+    r.other.position = .rb
+    #expect(r.positionLabel == "WR") // same position: the call's, as before
+}
+
+@Test func aReceiptSideDecodesWithOrWithoutItsPosition() throws {
+    let base = #"{"id":"1","name":"A B","short_name":"B","headshot":null,"called":1,"espn":1,"points":null"#
+    let without = try JSONDecoder().decode(Receipt.Side.self, from: Data((base + "}").utf8))
+    let with = try JSONDecoder().decode(Receipt.Side.self, from: Data((base + #","position":"TE"}"#).utf8))
+    #expect(without.position == nil && with.position == .te)
+}
+
 private func side(_ id: String, _ name: String, called: Double, points: Double?) -> Receipt.Side {
     Receipt.Side(id: id, name: name, shortName: name, headshot: nil, called: called, espn: called, points: points)
 }

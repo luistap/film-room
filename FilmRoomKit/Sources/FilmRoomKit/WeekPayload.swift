@@ -601,6 +601,9 @@ public struct Receipt: Codable, Sendable, Equatable, Identifiable {
         public var id: String
         public var name: String
         public var shortName: String
+        /// His position; optional in the contract (Dec 9). A cross-position call's two sides
+        /// differ (an RB against a WR through the FLEX).
+        public var position: Position? = nil
         public var headshot: URL?
         /// The caller's number for him (Film Room's, or ESPN's projection for the stand-in).
         public var called: Double?
@@ -609,7 +612,7 @@ public struct Receipt: Codable, Sendable, Equatable, Identifiable {
         public var points: Double?
 
         enum CodingKeys: String, CodingKey {
-            case id, name, shortName = "short_name", headshot, called, espn, points
+            case id, name, shortName = "short_name", position, headshot, called, espn, points
         }
     }
 

@@ -470,7 +470,7 @@
         "id": {"$ref": "#/$defs/id"},
         "kind": {"enum": ["start_sit", "health"], "description": "start_sit: a starter against a bench player at a slot. health: a tagged player on the roster (will he play)."},
         "slot": {"type": "string"},
-        "position": {"$ref": "#/$defs/position"},
+        "position": {"$ref": "#/$defs/position", "description": "players[0]'s position. In a cross-position start_sit call (two of RB/WR/TE, legal through the FLEX; since Dec 9) the bench player's differs."},
         "players": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 1, "maxItems": 2, "description": "start_sit: [the one in your lineup now, the bench one]. health: [him]."},
         "lock": {"$ref": "#/$defs/time", "description": "The earlier kickoff minus 60 minutes."},
         "state": {"enum": ["call", "no_call", "bye", "questionable", "live", "final"], "description": "The clip's rail (DESIGN.md, round 15 row 1 B)."},
@@ -501,7 +501,7 @@
     "receipt": {
       "type": "object",
       "additionalProperties": false,
-      "description": "One start/sit call that was made (same position, one started and one benched), with the caller's pick first.",
+      "description": "One start/sit call that was made (same position, or two of RB/WR/TE through the FLEX; one started and one benched), with the caller's pick first.",
       "required": ["id", "week", "caller", "position", "lock", "pick", "other", "state", "right", "margin", "you_started", "espn_agreed", "grade_at"],
       "properties": {
         "id": {"$ref": "#/$defs/id", "description": "Film Room's: the call's id. The stand-in's: espn-w<week>-<position>-<ids>."},
@@ -527,6 +527,7 @@
         "id": {"$ref": "#/$defs/id"},
         "name": {"type": "string"},
         "short_name": {"type": "string"},
+        "position": {"$ref": "#/$defs/position", "description": "Optional (Dec 9): his position. A cross-position call's two sides differ."},
         "headshot": {"type": ["string", "null"], "format": "uri"},
         "called": {"type": ["number", "null"], "description": "The caller's number for him: Film Room's (ESPN plus the in-call signals) or ESPN's projection."},
         "espn": {"type": ["number", "null"], "description": "ESPN's projection (Film Room's calls: at the lock; the stand-in: its last before kickoff)."},
