@@ -6,6 +6,8 @@ commits, deploys, changes a hosted setting or records a decision (Luis, Dec 1; t
 in `~/dotfiles/AGENTS.md`, "Handoffs", and a Stop hook enforces it).
 
 Sessions so far:
+- Dec 9: after the course. Cross-position calls tested (PASS), built, deployed; work on the
+  branch `cross-position`.
 - Dec 2 (afternoon): pushed; the signed-out start tested up to Google; no features
   before the demo.
 - Dec 2 (early): slide 4 with week 12's grades for both leagues; the deck rebuilt.
@@ -31,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Sat Dec 5, 18:40 UTC (12:40 pm CT).
+Updated Wed Dec 9, 23:20 UTC (5:20 pm CT).
 
 ### Read first
 
@@ -47,10 +49,32 @@ needs them.
 - Never print ESPN league IDs, ESPN cookies, secrets, or his leaguemates' names.
 - Record his decisions in `DESIGN.md` and `NOTES.md` in the same turn.
 - Questions for him go in one round.
+- New work goes on a branch until grades post (now `cross-position`); `main` stays as graded at
+  the Dec 6 edit close (`21ef854`) (Luis, Dec 9).
 
 ### Where things stand
 
-- **Deadlines** (`NOTES.md`, "The demo and code item"):
+- **Dec 9: the course is over.** Luis resubmitted the final PDF before the Dec 6 close, and
+  the demo turned up nothing to fix. The repo is **public**, with the leaguemates' names left
+  in two mockups and the history (his call: `DESIGN.md` Data rules). He's keeping Film Room
+  going, on the branch `cross-position` (`NOTES.md`, "After the edit close").
+- **Cross-position calls (Dec 9; `DESIGN.md` Platform, under "same-position pairs only for
+  now").**
+  - His picks: the frozen rule as it is (each side gets its own position's weights), judged
+    once on 2025 + 2026 weeks 1–9, on more points.
+  - Dev (2018–2024, `2cd99e4`): +0.74 out of sample, power 87%.
+  - Frozen in `61bc21c` (`docs/preregistration/cross-2025.json`): the weights are copied, not
+    refit, and the stored DynastyProcess ID map is pinned by hash.
+  - **PASS** (`52c98c6`): +0.62 points per disagreement (+0.23 to +1.0), right on 53.2% of
+    9,855.
+  - Live: any swap the FLEX allows, shown as the same clip with both positions named. Built
+    in `f74bb98` (writer, contract, app); the README is updated (`740cea7`).
+  - **Deployed** Dec 9, 22:36 UTC (his "deploy"; no lock at 22:45 or 23:00). Checked after the 23:00 UTC run:
+    both week 14 rows were rewritten with 0 contract problems. The second league has 2
+    cross-position calls (Diggs and Wilson, WR, each vs bench RB Croskey-Merritt; Film Room
+    keeps the WR as ESPN does; locks Sun Dec 13 17:00 UTC). `/healthz` is 200.
+  - The branch is **pushed** (his "push the branch"). `main` on GitHub is untouched.
+- **Deadlines (all past)** (`NOTES.md`, "The demo and code item"):
   - the repo URL and the slide PDF are due **Tue Dec 1, 3 pm CT (21:00 UTC)**;
   - commits and a resubmitted PDF count until **Dec 6** (the edit close);
   - the demo is **Fri Dec 4** (about 20 minutes): `docs/demo-script.md`.
@@ -110,6 +134,20 @@ needs them.
   **22:00 UTC writer run today** (4 pm CT), an hour after the PDF deadline.
 
 ### Next, in order
+
+Now (Dec 9, on `cross-position`):
+
+1. **Watch week 14's cross-position calls.** They freeze at their locks; the first grades
+   come Tue Dec 15, 22:00 UTC. Read them from `week_payloads` (counts and NFL players only;
+   Gotchas, "Reading grades"). The simulator (iPhone 14 Pro Max) runs the branch's build
+   (`740cea7`, installed Dec 9 22:42 UTC, his session kept), so it shows "FLEX · WR vs RB".
+2. **After grades post** (Luis says when): merge `cross-position` into `main` and push, only
+   on his word.
+3. Then his pick of what's next: README "What's next" (publishing after the Apple renewal,
+   Sleeper and Yahoo), widgets and the Live Activity (his Dec 2 order), or the pinned injury
+   inputs (`DESIGN.md` Platform: injury type, first game back).
+
+The course items below (Dec 1–6) are done or expired; kept for history.
 
 1. ~~Before 3 pm CT~~ done: submitted. Luis adds the professor and the TA.
 2. ~~Slide 4 with week 12~~ done and pushed Dec 2. Left for Luis: resubmit
@@ -250,6 +288,10 @@ needs them.
 
 ### Waiting on Luis
 
+- **Dec 9, answered:** the PDF was resubmitted; the demo turned up nothing; the repo stays public
+  as it is (no scrub, no rewrite); cross-position calls built, deployed and the branch pushed.
+  The items below about going public, the Dec 5 questions, repo access and the resubmission
+  are settled.
 - **Making the repo public** (Luis, Dec 5: "i plan on making the repo public for the prof and
   ta"). Checked Dec 5 before he does, printing counts only:
   - no plaintext key or league ID anywhere in the history (`ODDS_API_KEY`,
@@ -318,6 +360,21 @@ needs them.
 
 ### Gotchas
 
+- **The FantasyPros input's ID map moves** (found Dec 9). `with_fp_inputs` reads the newest
+  stored DynastyProcess `db_playerids`. Only the Nov 17 copy (`b84b8310`) reproduces
+  `endpoint-2025.json`'s RB `fp_gap` weight; the Nov 23 and Dec 3 copies give +0.3777 against
+  +0.3789. A new pre-registration pins its map (`cross_preregistration(inputs=...)`), and
+  `confirm` reads that one.
+- **Switching the simulator's league without tapping** (Dec 9): the app keeps its pick in
+  `FRLeagueID`. `simctl spawn … defaults write utcs.FilmRoom …` doesn't reach the app. With the
+  app terminated, write to its container's file instead: `defaults write
+  "<data container>/Library/Preferences/utcs.FilmRoom" FRLeagueID -string <id>`, run via
+  `simctl spawn`. Take the id from the other file in `Library/Application Support/FilmRoom/weeks/`,
+  through a shell variable: it may be the ESPN league ID, so never print it.
+- **Two `confirm` rows** in `docs/experiment-log.csv` since Dec 9. `confirm.py` (ops/check
+  step 3) selects Decision 1's by its hypothesis. `same_position.py` keeps only same-position
+  pairs, since `calls.close_pairs` now returns cross-position ones too. Both still reproduce
+  their committed output.
 - **`xcrun simctl` needs `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`**:
   `xcode-select` points at the Command Line Tools. `xcodebuild test` runs UI tests on a clone
   of the simulator unless `-parallel-testing-enabled NO`, and leaves the simulator shut down.
