@@ -451,12 +451,27 @@ def cmd_fp_sunday_pull(args: argparse.Namespace) -> int:
     return 0
 
 
-def fp_sunday_consensus(games: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame, list[str]]:
-    """The archive's rows with ESPN ids, its consensus per player-week, and unread pages."""
+def playerids_record(sha256: str | None = None):
+    """DynastyProcess's db_playerids as stored: the newest, or the one with ``sha256``."""
+    dp = RawStore(data_dir() / "raw" / "dynastyprocess")
+    recs = list(dp.records("dynastyprocess_playerids", ok_only=True))
+    if sha256 is None:
+        return dp, recs[-1]
+    for rec in recs:
+        if rec.sha256 == sha256:
+            return dp, rec
+    raise LookupError(f"db_playerids {sha256[:12]} isn't in the local store")
+
+
+def fp_sunday_consensus(
+    games: pl.DataFrame, ids_sha256: str | None = None
+) -> tuple[pl.DataFrame, pl.DataFrame, list[str]]:
+    """The archive's rows with ESPN ids, its consensus per player-week, and unread pages.
+    Players map through the newest stored db_playerids, or the one with ``ids_sha256``."""
     from filmroom import fp_sunday, sleeper
 
-    dp = RawStore(data_dir() / "raw" / "dynastyprocess")
-    ids = sleeper.read_ids(dp.read(list(dp.records("dynastyprocess_playerids", ok_only=True))[-1]))
+    dp, rec = playerids_record(ids_sha256)
+    ids = sleeper.read_ids(dp.read(rec))
     r, bad = fp_sunday.ranks(fp_sunday_store())
     r = fp_sunday.with_espn_ids(r, ids)
     return r, fp_sunday.consensus(r), bad
@@ -656,14 +671,14 @@ def endpoint_frame(pf: pl.DataFrame, seasons: list[int]) -> pl.DataFrame:
     )
 
 
-def with_fp_inputs(df: pl.DataFrame) -> pl.DataFrame:
+def with_fp_inputs(df: pl.DataFrame, ids_sha256: str | None = None) -> pl.DataFrame:
     """Add ``fp_gap`` (FantasyPros' Sunday consensus) to an endpoint frame; null when the
-    archive isn't stored."""
+    archive isn't stored. ``ids_sha256`` names the ID map (``fp_sunday_consensus``)."""
     from filmroom.backtest import endpoint
     from filmroom.espn.defaults import stored_player_weeks
 
     games = nflverse.games(nflverse_store())
-    _, cons, _ = fp_sunday_consensus(games)
+    _, cons, _ = fp_sunday_consensus(games, ids_sha256)
     return endpoint.with_fp(df, cons, stored_player_weeks(defaults_store(), games))
 
 
@@ -803,6 +818,59 @@ def cmd_endpoint_dev(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_endpoint_cross_dev(args: argparse.Namespace) -> int:
+    """Cross-position pairs on 2018-2024 with the frozen rule, before the cross-position
+    test is frozen (DESIGN.md, Platform, decided Dec 9)."""
+    import json
+
+    from filmroom.backtest import endpoint
+
+    df = _endpoint_dev_frame(args)
+    frozen = json.loads(Path(args.frozen).read_text())
+    record = _log_recorder(
+        args,
+        inputs="; ".join(
+            f"{p} {'+'.join(frozen['rule'][p])}" for p in endpoint.CROSS
+        ) + " (the frozen rule, its own position's weights on each side)",
+        metric="points gained per disagreement (week bootstrap); share right alongside",
+        tuned_after_seeing="no",
+        source="filmroom backtest endpoint cross-dev",
+    )  # fmt: skip
+    for line in endpoint.cross_dev_report(df, frozen, record=record):
+        print(line)
+    return 0
+
+
+def cmd_endpoint_cross_freeze(args: argparse.Namespace) -> int:
+    """Write the cross-position test's pre-registration: the frozen rule as it is, its
+    weights copied (no refit)."""
+    import json
+    import subprocess
+
+    from filmroom.backtest import endpoint
+
+    src = Path(args.frozen).resolve()
+    decisions = {
+        "positions": csv_list(args.positions),
+        "confirm_seasons": args.confirm_seasons,
+        "goal": args.goal,
+    }
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    _, ids = playerids_record()  # pinned, so the one run reads the map frozen here
+    prereg = endpoint.cross_preregistration(
+        json.loads(src.read_text()), decisions, commit=commit,
+        source=str(src.relative_to(REPO_ROOT.resolve())),
+        inputs={"dynastyprocess_playerids": ids.sha256},
+    )  # fmt: skip
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(prereg, indent=1, ensure_ascii=False) + "\n")
+    print(f"wrote {out} (hash {prereg['hash'][:12]}); commit it before `confirm --prereg {out}`")
+    return 0
+
+
 def cmd_endpoint_transfer(args: argparse.Namespace) -> int:
     """Do the line slopes fit on closes carry over to the opening lines? 2018-2021 only."""
     from filmroom.backtest import endpoint
@@ -919,7 +987,8 @@ def cmd_endpoint_confirm(args: argparse.Namespace) -> int:
     pw = stored_player_weeks(defaults_store(), games)
     rosters = nflverse.load(store, "rosters_weekly", seasons)
     pf, _ = explore.player_frame(pw, rosters, games, seasons, held_out=True)
-    df = with_line_inputs(with_fp_inputs(endpoint_frame(pf, seasons)))
+    ids_sha256 = prereg.get("inputs", {}).get("dynastyprocess_playerids")
+    df = with_line_inputs(with_fp_inputs(endpoint_frame(pf, seasons), ids_sha256))
     if 2026 in seasons:
         df = df.filter((pl.col("season") < 2026) | (pl.col("week") <= 9))
     missing = endpoint.missing_inputs(df, prereg["rule"])
@@ -934,7 +1003,8 @@ def cmd_endpoint_confirm(args: argparse.Namespace) -> int:
         kind="confirm",
         hypothesis=f"{prereg['name']} beats ESPN on pooled disagreements",
         inputs="frozen",
-        positions="/".join(prereg["decisions"]["positions"]),
+        positions="/".join(prereg["decisions"]["positions"])
+        + (" cross-position" if prereg.get("pairs", {}).get("cross_position") else ""),
         fit_seasons="2018-2024",
         judged_seasons=prereg["decisions"]["confirm_seasons"],
         metric=prereg["decisions"]["goal"],
@@ -1486,6 +1556,35 @@ def build_parser() -> argparse.ArgumentParser:
     sp = ep.add_parser("confirm", help="the one held-out run, from a committed freeze")
     sp.add_argument("--prereg", default=str(REPO_ROOT / "docs/preregistration/endpoint-2025.json"))
     sp.set_defaults(func=cmd_endpoint_confirm)
+    frozen = str(REPO_ROOT / "docs/preregistration/endpoint-2025.json")
+    sp = ep.add_parser(
+        "cross-dev", help="cross-position pairs on 2018-2024 with the frozen rule (no refit)"
+    )
+    sp.add_argument("--frame", default=str(data_dir() / "derived" / "pf_2018_2024.parquet"))
+    sp.add_argument(
+        "--endpoint-frame",
+        default=str(data_dir() / "derived" / "endpoint_2018_2024.parquet"),
+        help="cache of the combined inputs (built from --frame when missing)",
+    )
+    sp.add_argument("--frozen", default=frozen, help="the frozen same-position rule")
+    sp.add_argument("--log", action="store_true", help="append to experiment-log.csv")
+    sp.set_defaults(func=cmd_endpoint_cross_dev)
+    sp = ep.add_parser(
+        "cross-freeze", help="pre-register the cross-position test: the frozen rule as it is"
+    )
+    sp.add_argument("--frozen", default=frozen, help="the frozen same-position rule")
+    sp.add_argument("--positions", required=True, help="Luis's decision (Dec 9): RB,WR,TE")
+    sp.add_argument(
+        "--confirm-seasons", required=True, help="decided Dec 9: 2025-2026 (2026 cut at week 9)"
+    )
+    sp.add_argument(
+        "--goal",
+        required=True,
+        choices=("right_more_often", "more_points"),
+        help="Luis's decision (Dec 9): more_points",
+    )
+    sp.add_argument("--out", default=str(REPO_ROOT / "docs/preregistration/cross-2025.json"))
+    sp.set_defaults(func=cmd_endpoint_cross_freeze)
     sp = bt.add_parser("coverage", help="coverage, route and location matchups: 2018-21 screen")
     sp.add_argument("--frame", default=str(data_dir() / "derived" / "pf_2018_2024.parquet"))
     sp.add_argument(

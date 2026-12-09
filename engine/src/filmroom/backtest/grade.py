@@ -59,6 +59,44 @@ def close_pairs(
     )
 
 
+def cross_pairs(
+    pw: pl.DataFrame,
+    *,
+    group: Sequence[str] = ("season", "week"),
+    proj: str = "projected",
+    positions: Sequence[str] = ("RB", "WR", "TE"),
+    min_proj: float = 5.0,
+    max_gap: float = 3.0,
+) -> pl.DataFrame:
+    """Cross-position pairs: two players at different ``positions`` (an RB against a WR,
+    and so on), both projected at ``min_proj``+, at most ``max_gap`` apart, ties dropped.
+
+    Each side keeps its own position (``a_position``, ``b_position``); side ``a`` is the
+    position listed first in ``positions``. Columns other than the group keys come back
+    twice, prefixed ``a_`` and ``b_``, as in ``close_pairs``.
+    """
+    if "position" in group:
+        raise ValueError("cross_pairs pairs different positions; leave position out of group")
+    base = pw.filter(
+        pl.col("position").is_in(list(positions))
+        & (pl.col(proj) >= min_proj)
+        & pl.col("actual").is_not_null()
+    )
+    keys = list(group)
+    other = [c for c in base.columns if c not in keys]
+    parts = []
+    for i, pa in enumerate(positions):
+        for pb in positions[i + 1 :]:
+            a = base.filter(pl.col("position") == pa).rename({c: f"a_{c}" for c in other})
+            b = base.filter(pl.col("position") == pb).rename({c: f"b_{c}" for c in other})
+            parts.append(a.join(b, on=keys))
+    return (
+        pl.concat(parts)
+        .with_columns(gap=(pl.col(f"a_{proj}") - pl.col(f"b_{proj}")).abs())
+        .filter((pl.col("gap") <= max_gap) & (pl.col("a_actual") != pl.col("b_actual")))
+    )
+
+
 def with_pick(pairs: pl.DataFrame, name: str, score: str) -> pl.DataFrame:
     """Add ``{name}_right``: did the player with the higher ``score`` outscore the other?
 

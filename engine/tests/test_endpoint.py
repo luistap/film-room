@@ -175,6 +175,96 @@ def test_confirm_runs_once(tmp_path):
         endpoint.check_confirm(path, tmp_path, log)
 
 
+# ---------- cross-position pairs (DESIGN.md, Platform, decided Dec 9) ----------
+
+
+def players(rows):
+    """One week's players: (espn_id, position, projected, actual, q_tag), all at 1 PM with
+    their report public the day before."""
+    return pl.DataFrame(
+        [(2023, 5, i, pos, proj, act, SUN_1PM - timedelta(hours=1), q,
+          SUN_1PM - timedelta(days=1)) for i, pos, proj, act, q in rows],
+        schema=["season", "week", "espn_id", "position", "projected", "actual", "lock", "q_tag",
+                "q_tag_at"],
+        orient="row",
+    )  # fmt: skip
+
+
+def test_cross_pairs_pair_two_different_positions_only():
+    from filmroom.backtest import grade
+
+    df = players([
+        (1, "RB", 10.0, 12.0, 0.0),
+        (2, "RB", 11.0, 9.0, 0.0),
+        (3, "WR", 10.5, 8.0, 0.0),
+        (4, "TE", 4.0, 6.0, 0.0),   # projected under 5: never paired
+        (5, "WR", 15.0, 1.0, 0.0),  # more than 3 from everyone at another position
+        (6, "TE", 9.5, 9.0, 0.0),   # ties RB 2's actual: that pair is dropped
+        (7, "QB", 10.0, 20.0, 0.0),  # not a cross position
+    ])  # fmt: skip
+    p = grade.cross_pairs(df)
+    got = sorted(p.select("a_espn_id", "a_position", "b_espn_id", "b_position").rows())
+    # RB 1 vs RB 2 is a same-position pair, so it isn't here
+    assert got == [(1, "RB", 3, "WR"), (1, "RB", 6, "TE"), (2, "RB", 3, "WR"), (3, "WR", 6, "TE")]
+
+
+CROSS_W = {
+    "RB": {"q_tag": Weight(weight=-0.5, raw=-0.5, se=0.1, mean=0.0)},
+    "WR": {"q_tag": Weight(weight=-2.0, raw=-2.0, se=0.1, mean=0.0)},
+}
+
+
+def test_each_side_of_a_cross_pair_takes_its_own_positions_weights():
+    # Both are Questionable. With each side's own weights the RB wins, 9.5 to 8.5. Scored
+    # with one position's weights on both sides (the RB's, or the WR's), the WR would win.
+    df = players([(1, "RB", 10.0, 12.0, 1.0), (2, "WR", 10.5, 8.0, 1.0)])
+    row = endpoint.judged(df, CROSS_W, ["RB", "WR"], cross=True).row(0, named=True)
+    assert (row["a_score"], row["b_score"]) == (pytest.approx(9.5), pytest.approx(8.5))
+    assert (row["espn_right"], row["rule_right"]) == (False, True)
+
+
+CROSS_DECISIONS = {"positions": ["RB", "WR"], "confirm_seasons": "2025-2026", "goal": "more_points"}
+
+
+def frozen_same_position():
+    rule = Rule("t", {"RB": ("q_tag",), "WR": ("q_tag",)})
+    return endpoint.preregistration(rule, CROSS_W, CROSS_DECISIONS, commit="abc")
+
+
+def test_a_cross_position_freeze_copies_the_frozen_rule():
+    frozen = frozen_same_position()
+    pre = endpoint.cross_preregistration(frozen, CROSS_DECISIONS, commit="def", source="f.json")
+    assert pre["rule"] == frozen["rule"]  # copied, not refit
+    assert pre["pairs"]["cross_position"] and pre["pairs"]["group"] == ["season", "week"]
+    assert pre["frozen_from"] == {"path": "f.json", "name": "t", "hash": frozen["hash"]}
+    assert endpoint.config_hash(pre) == pre["hash"]
+    pinned = endpoint.cross_preregistration(
+        frozen, CROSS_DECISIONS, commit="def", source="f.json", inputs={"ids": "abc"}
+    )
+    assert pinned["inputs"] == {"ids": "abc"} and pinned["hash"] != pre["hash"]
+
+
+def test_a_cross_position_freeze_refuses_an_edited_rule_or_missing_decisions():
+    frozen = frozen_same_position()
+    with pytest.raises(ValueError, match="decisions are missing"):
+        endpoint.cross_preregistration(frozen, {"positions": ["RB", "WR"]}, commit="d", source="f")
+    with pytest.raises(ValueError, match="not in it"):
+        endpoint.cross_preregistration(
+            frozen, CROSS_DECISIONS | {"positions": ["RB", "TE"]}, commit="d", source="f"
+        )
+    frozen["rule"]["WR"]["q_tag"]["weight"] = -5.0
+    with pytest.raises(ValueError, match="edited"):
+        endpoint.cross_preregistration(frozen, CROSS_DECISIONS, commit="d", source="f")
+
+
+def test_confirm_judges_the_pairs_its_freeze_names():
+    df = players([(1, "RB", 10.0, 12.0, 1.0), (2, "WR", 10.5, 8.0, 1.0)])
+    frozen = frozen_same_position()
+    cross = endpoint.cross_preregistration(frozen, CROSS_DECISIONS, commit="d", source="f")
+    assert endpoint.confirm_result(df, cross, B=50)[0].n == 1  # the RB-WR disagreement
+    assert endpoint.confirm_result(df, frozen, B=50)[0].n == 0  # no same-position pair here
+
+
 def test_the_explore_frame_still_refuses_held_out_seasons():
     from filmroom.backtest import explore
 

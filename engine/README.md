@@ -120,7 +120,15 @@ uv run filmroom backtest history     # ESPN's projection league-wide, per season
 uv run filmroom backtest endpoint screen --input fp_gap --log   # a new input, 2018-2021 only
 uv run filmroom backtest endpoint transfer --log                 # line slopes: close vs open
 uv run filmroom backtest endpoint dev [--rule NAME] [--base NAME] [--log]  # fit 2018-21, judge 2022-24
+uv run filmroom backtest endpoint cross-dev [--log]   # the frozen rule on cross-position pairs, 2018-2024
+uv run filmroom backtest endpoint cross-freeze --positions RB,WR,TE --confirm-seasons 2025-2026 --goal more_points
+uv run filmroom backtest endpoint confirm --prereg ../docs/preregistration/cross-2025.json   # once, after committing
 ```
+
+Cross-position pairs (an RB against a WR, and so on) reuse the frozen rule as it is: each
+side takes its own position's weights (`DESIGN.md`, Platform, decided Dec 9). `cross-freeze`
+copies those weights from `endpoint-2025.json` without refitting them. It also pins the stored
+DynastyProcess ID map by hash, so the one run reads that map and no newer one.
 
 ## Layout
 

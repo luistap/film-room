@@ -519,8 +519,8 @@ NO_THURSDAY_OPEN = {fb: -timedelta(days=2, hours=12) for fb in OPEN_LINES.values
 
 def opener_used(p: pl.DataFrame) -> int:
     """Pairs where a side's close wasn't public at the pair lock but its open was."""
-    if "a_implied_open_at" not in p.columns:
-        return 0
+    if "a_implied_open_at" not in p.columns or "position" not in p.columns:
+        return 0  # cross-position pairs are RB/WR/TE, which read no lines
     lock = pl.col("pair_lock")
     side = [
         (pl.col(f"{x}implied_at") > lock) & (pl.col(f"{x}implied_open_at") <= lock)
@@ -564,33 +564,38 @@ def score_pairs(
     """``a_score``/``b_score``: ESPN's projection plus the nudges, each input read at the
     pair's lock (``pair_lock``), plus any named extra ``allow`` per input. An input not
     public then reads its ``fallback`` column if that one is; otherwise it takes its
-    fit-season mean."""
+    fit-season mean. Each side takes its own position's weights: ``a_position`` and
+    ``b_position`` in cross-position pairs, else the pair's ``position``."""
     allow = allow or {}
     fallback = fallback or {}
     lock = pl.col("pair_lock")
     out = {}
     for side in ("a_", "b_"):
         expr = pl.col(f"{side}projected")
+        position = pl.col(f"{side}position" if f"{side}position" in pairs.columns else "position")
         for pos, ws in weights.items():
             nudge = sum(
                 (_nudge(side, f, w, lock, allow, fallback) for f, w in ws.items()),
                 pl.lit(0.0),
             )
-            expr = (
-                pl.when(pl.col("position") == pos)
-                .then(pl.col(f"{side}projected") + nudge)
-                .otherwise(expr)
-            )
+            expr = pl.when(position == pos).then(pl.col(f"{side}projected") + nudge).otherwise(expr)
         out[f"{side}score"] = expr
     return pairs.with_columns(**out)
 
 
-def pairs_for(df: pl.DataFrame, positions: Sequence[str]) -> pl.DataFrame:
-    """Close pairs at ``positions`` with the pair's lock and ESPN's pick."""
-    p = grade.close_pairs(
-        df, group=("season", "week", "position"), positions=positions, min_proj=MIN_PROJ,
-        max_gap=MAX_GAP,
-    ).filter(pl.col("gap") < MAX_GAP)  # fmt: skip
+def pairs_for(df: pl.DataFrame, positions: Sequence[str], *, cross: bool = False) -> pl.DataFrame:
+    """Close pairs at ``positions`` with the pair's lock and ESPN's pick: same-position
+    pairs, or with ``cross`` pairs of two different ``positions`` (``grade.cross_pairs``)."""
+    if cross:
+        p = grade.cross_pairs(
+            df, group=WEEK, positions=positions, min_proj=MIN_PROJ, max_gap=MAX_GAP
+        )
+    else:
+        p = grade.close_pairs(
+            df, group=("season", "week", "position"), positions=positions, min_proj=MIN_PROJ,
+            max_gap=MAX_GAP,
+        )  # fmt: skip
+    p = p.filter(pl.col("gap") < MAX_GAP)
     p = p.with_columns(
         pair_lock=pl.min_horizontal("a_lock", "b_lock"),
         same_lock=pl.col("a_lock") == pl.col("b_lock"),
@@ -604,8 +609,10 @@ def judged(
     positions: Sequence[str],
     allow: Mapping[str, timedelta] | None = None,
     fallback: Mapping[str, str] | None = None,
+    *,
+    cross: bool = False,
 ) -> pl.DataFrame:
-    p = score_pairs(pairs_for(df, positions), weights, allow, fallback)
+    p = score_pairs(pairs_for(df, positions, cross=cross), weights, allow, fallback)
     return grade.with_pick(p, "rule", "score")
 
 
@@ -912,6 +919,104 @@ def dev_report(
     return out
 
 
+CROSS = ("RB", "WR", "TE")
+CROSS_GROUPS = {"RB vs WR": ("RB", "WR"), "RB vs TE": ("RB", "TE"), "WR vs TE": ("WR", "TE")}
+
+
+def _weight_drift(refit: Fitted, frozen: Fitted, positions: Sequence[str]) -> list[str]:
+    """The inputs whose refit weight or mean differs from the frozen one."""
+    return [
+        f"{pos} {f} {refit[pos][f].weight:+.4f} (frozen {w.weight:+.4f})"
+        for pos in positions
+        for f, w in frozen[pos].items()
+        if not (
+            math.isclose(refit[pos][f].weight, w.weight, abs_tol=1e-9)
+            and math.isclose(refit[pos][f].mean, w.mean, abs_tol=1e-9)
+        )
+    ]
+
+
+def cross_dev_report(
+    df: pl.DataFrame, frozen: dict, *, B: int = 2000, record: Recorder | None = None
+) -> list[str]:
+    """Cross-position pairs (an RB against a WR, and so on) on the tuning seasons, before
+    the Dec 9 test is frozen (DESIGN.md, Platform). The rule is already chosen: the frozen
+    one, as it is. This only estimates its edge, for power, and describes it:
+
+    1. the rule refit on 2018-2021 the way it was frozen (shrunk), judged on 2022-2024's
+       cross-position pairs: out of sample;
+    2. the frozen weights themselves on 2018-2024: in sample, since they were fit there."""
+
+    def rec(kind: str, what: str, positions: str, e: Endpoint, **extra: str) -> None:
+        if record:
+            record(kind=kind, hypothesis=what, positions=positions, result=str(e), n=e.n,
+                   **extra)  # fmt: skip
+
+    seasons = sorted(df["season"].unique().to_list())
+    if seasons and seasons[-1] >= 2025:
+        raise ValueError("cross_dev_report reads 2018-2024 only; the held-out run is `confirm`")
+    rule = RULES[frozen["name"]]
+    w_frozen = weights_from(frozen)
+    name = f"{rule.name}, cross-position pairs"
+    out = [
+        f"rule {rule.name} as frozen ({frozen['hash'][:12]}), on cross-position pairs: "
+        "two of RB/WR/TE at different positions, same week, both projected "
+        f"{MIN_PROJ:g}+, under {MAX_GAP:g} apart, ties dropped",
+    ]
+    drift = _weight_drift(fit(df, rule, TUNE, B=500, shrink=True), w_frozen, CROSS)
+    out.append(
+        "  refit on 2018-2024 here gives the frozen weights: "
+        + ("yes" if not drift else "no, the data changed since the freeze: " + "; ".join(drift))
+    )
+
+    w = fit(df, rule, FIT, B=500, shrink=True)
+    chk = df.filter(pl.col("season").is_in(list(CHECK)))
+    out.append("\n1. FIT 2018-2021 (SHRUNK, AS FROZEN), JUDGED ON 2022-2024 CROSS-POSITION PAIRS")
+    out += _weights_line({pos: w[pos] for pos in CROSS})
+    p = judged(chk, w, CROSS, fallback=rule.fallback, cross=True)
+    e = endpoint(p, B=B)
+    out.append(f"  pooled, RB/WR/TE cross-position: {e}")
+    rec("endpoint-dev", f"{name}, fit 2018-2021", "RB/WR/TE cross", e,
+        fit_seasons="2018-2021", judged_seasons="2022-2024")  # fmt: skip
+    out.append(f"    same-lock pairs only: {endpoint(p.filter(pl.col('same_lock')), B=B)}")
+    for label, pos in CROSS_GROUPS.items():
+        g = endpoint(judged(chk, w, pos, fallback=rule.fallback, cross=True), B=B)
+        out.append(f"  {label}: {g}")
+        rec("endpoint-dev", f"{name}, one position pair, fit 2018-2021", label, g,
+            fit_seasons="2018-2021", judged_seasons="2022-2024")  # fmt: skip
+    for s in CHECK:
+        out.append(f"  {s}: {endpoint(p.filter(pl.col('season') == s), B=B)}")
+    every = grade.accuracy(p, "rule", B=500)
+    grade.check_plausible(name, every)  # raises LeakageError above 65% on 300+ pairs
+    out.append(
+        f"  every cross-position pair: the rule is right on {every.rate:.1%} of {every.n} "
+        f"(ESPN {grade.accuracy(p, 'espn', B=500).rate:.1%}); the alarm is 65%"
+    )
+    same = judged(chk, w, CROSS, fallback=rule.fallback)
+    out.append(f"  for comparison, RB/WR/TE same-position pairs: {endpoint(same, B=B)}")
+    per = e.n / len(CHECK)
+    out.append(
+        "  power for the decided run (2025 + 2026 weeks 1-9, more points) at this edge and "
+        "clustering, and at 2/3 of it:"
+    )
+    n = int(per * 1.5)
+    out.append(
+        f"    ~{n} disagreements; {power_points(e.pts, e.pts_sd, n):.0%} at {e.pts:+.2f}, "
+        f"{power_points(e.pts * 2 / 3, e.pts_sd, n):.0%} at {e.pts * 2 / 3:+.2f}"
+    )
+
+    out.append("\n2. THE FROZEN WEIGHTS ON 2018-2024 (IN SAMPLE: THEY WERE FIT ON THESE SEASONS)")
+    out += _weights_line({pos: w_frozen[pos] for pos in CROSS})
+    q = judged(df, w_frozen, CROSS, fallback=rule.fallback, cross=True)
+    pooled = endpoint(q, B=B)
+    out.append(f"  pooled 2018-2024: {pooled}")
+    rec("sensitivity", f"{name}, the frozen weights in sample", "RB/WR/TE cross", pooled,
+        fit_seasons="2018-2024", judged_seasons="2018-2024")  # fmt: skip
+    for s in seasons:
+        out.append(f"  {s}: {endpoint(q.filter(pl.col('season') == s), B=B)}")
+    return out
+
+
 # ---------- freeze and confirm ----------
 
 PREREG_DIR = Path("docs/preregistration")
@@ -933,11 +1038,7 @@ def preregistration(
     rule: Rule, weights: Fitted, decisions: Mapping[str, object], *, commit: str
 ) -> dict:
     """The frozen rule: what is tested, how, and what passes. Hashed."""
-    missing = [k for k in DECISIONS if decisions.get(k) in (None, "", [])]
-    if missing:
-        raise ValueError(f"Luis's decisions are missing: {missing} (DESIGN.md, Evaluation)")
-    if decisions["goal"] not in GOALS:
-        raise ValueError(f"goal must be one of {GOALS}")
+    _check_decisions(decisions)
     body = {
         "name": rule.name,
         "created": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -967,6 +1068,62 @@ def preregistration(
             "secondary": "per position group, per season, cluster-t interval, same-lock "
             "pairs; descriptive only",
         },
+    }
+    body["hash"] = config_hash(body)
+    return body
+
+
+def _check_decisions(decisions: Mapping[str, object]) -> None:
+    missing = [k for k in DECISIONS if decisions.get(k) in (None, "", [])]
+    if missing:
+        raise ValueError(f"Luis's decisions are missing: {missing} (DESIGN.md, Evaluation)")
+    if decisions["goal"] not in GOALS:
+        raise ValueError(f"goal must be one of {GOALS}")
+
+
+def cross_preregistration(
+    frozen: dict,
+    decisions: Mapping[str, object],
+    *,
+    commit: str,
+    source: str,
+    inputs: Mapping[str, str] | None = None,
+) -> dict:
+    """The cross-position test (DESIGN.md, Platform, decided Dec 9): the rule frozen in
+    ``frozen`` (read from ``source``) as it is, judged on pairs of two different
+    ``decisions["positions"]``. Its weights for those positions are copied unchanged:
+    nothing is refit. ``inputs`` pins stored data versions the run must read (source ->
+    sha256). Hashed like ``preregistration``."""
+    _check_decisions(decisions)
+    if config_hash(frozen) != frozen.get("hash"):
+        raise ValueError(f"{source}: hash doesn't match its contents; it was edited")
+    positions = list(decisions["positions"])  # type: ignore[call-overload]
+    absent = [p for p in positions if p not in frozen["rule"]]
+    if len(positions) < 2 or absent:
+        raise ValueError(f"need two or more positions the frozen rule covers; not in it: {absent}")
+    same = frozen["pairs"]
+    if (same["min_projected"], same["max_gap_exclusive"]) != (MIN_PROJ, MAX_GAP):
+        raise ValueError(f"{source} used other pair thresholds than this code's")
+    body = {
+        "name": f"{frozen['name']}-cross",
+        "created": datetime.now(UTC).isoformat(timespec="seconds"),
+        "code_commit": commit,
+        "decisions": dict(decisions),
+        "fit_seasons": frozen["fit_seasons"],
+        "frozen_from": {"path": source, "name": frozen["name"], "hash": frozen["hash"]},
+        "pairs": {
+            "group": list(WEEK),
+            "cross_position": True,
+            "positions": positions,
+            "min_projected": MIN_PROJ,
+            "max_gap_exclusive": MAX_GAP,
+            "drop_tied_actuals": True,
+        },
+        "lock": frozen["lock"],
+        "fallback": frozen.get("fallback") or {},
+        "rule": {pos: frozen["rule"][pos] for pos in positions},
+        "endpoint": frozen["endpoint"],
+        "inputs": dict(inputs or {}),
     }
     body["hash"] = config_hash(body)
     return body
@@ -1023,10 +1180,12 @@ def weights_from(prereg: dict) -> Fitted:
 
 
 def confirm_result(df: pl.DataFrame, prereg: dict, *, B: int = 2000) -> tuple[Endpoint, bool]:
-    """The pooled endpoint on the confirm seasons with the frozen weights (no refit)."""
+    """The pooled endpoint on the confirm seasons with the frozen weights (no refit), on
+    same-position pairs or, for ``cross_preregistration``, cross-position ones."""
     p = judged(
         df, weights_from(prereg), prereg["decisions"]["positions"],
         fallback=prereg.get("fallback") or {},
+        cross=bool(prereg.get("pairs", {}).get("cross_position")),
     )  # fmt: skip
     e = endpoint(p, B=B)
     if prereg["decisions"]["goal"] == "more_points":
@@ -1042,6 +1201,8 @@ __all__ = [
     "check_confirm",
     "config_hash",
     "confirm_result",
+    "cross_dev_report",
+    "cross_preregistration",
     "dev_report",
     "dst_rows",
     "endpoint",
