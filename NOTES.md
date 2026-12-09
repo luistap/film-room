@@ -66,7 +66,8 @@ it started as Regression Radar (see `SCOPE.md`). The folder was renamed from
    in App Store Connect (a suffix if taken).
 6. ~~Course repo name, and whether it lives in the `utac-f26` org.~~ Nov 30 (Luis): the
    repo stays `luistap/film-room` on his own account (the guide asks for that), **private**.
-   Luis gives the professor and the TA access himself.
+   Luis gives the professor and the TA access himself. **Public since Dec 5–9** (his call; no
+   collaborators needed).
 7. Accounts, storage and the server. Decided Nov 17–20 (`DESIGN.md`,
    "Leagues and access" and "Platform"):
    - sign up with Apple or Google; TestFlight first, then the App Store;
@@ -125,6 +126,12 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
   The tests, inputs and results cited stay with the code.
 - Checked Nov 30: no course homework material anywhere in the history (the only mention is the
   rule above, in this file).
+- **After the edit close (Luis, Dec 9):**
+  - he resubmitted the final nine-page PDF on Canvas before Dec 6;
+  - the Dec 4 demo turned up nothing to fix, and the staff asked for no extra result;
+  - the repo is public, names and all (`DESIGN.md` Data rules);
+  - he's keeping Film Room going. New work stays on a branch until grades post, and `main`
+    stays as graded (`21ef854`). First up is cross-position calls (`DESIGN.md` Platform).
 
 ### The final writeup: a slide deck (Luis, Nov 30)
 

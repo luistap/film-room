@@ -1055,6 +1055,11 @@ Not used: home/away defensive splits, public betting percentages, ADP.
   **Decided (Dec 1, Luis): the history stays as is** before the professor and the TA get
   access: no rewrite, so commits before `1eb49a6` keep the old fixture's 10 names, and every
   hash the slides cite stays valid.
+  **Decided (Dec 9, Luis): the repo stays public, as it is.** He made `luistap/film-room`
+  public by Dec 9. Two design mockups still carry his leaguemates' real names and team names
+  (`design/gen/look/project/Playbook-Live.dc.html`, `design/gen/r8/Playbook-Live-2025.dc.html`),
+  and `design/gen/sysgen/r7.js` and `r14.js` carry two team names. Asked whether to scrub
+  them, rewrite the history or go private again, he chose "Leave as is".
 - **Noted (Nov 20).** Sleeper's API is for non-commercial use: fine for a
   free TestFlight; revisit before charging or showing ads.
 
@@ -1202,6 +1207,24 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     on). Test it like any new rule: screen on 2018-2021, judge on
     2022-2024, log it in `docs/experiment-log.csv`, before any such pair
     becomes a call.
+    **Decided (Dec 9, Luis): how the cross-position test runs** (it replaces the
+    seasons above).
+    - The rule is the frozen `candidate-fp-open` as it is. Each player gets ESPN's
+      projection plus his own position's frozen nudges (the Q tag and the FantasyPros gap).
+      Nothing new is fit.
+    - Pairs: an RB, a WR or a TE against a player at another of those positions, in the
+      same week, both projected 5+, under 3 apart, ties dropped. The thresholds are the
+      same-position test's.
+    - It's judged once on 2025 + 2026 weeks 1–9, on more points: the 95% week-bootstrap
+      lower bound must be above 0. The share right is reported alongside.
+    - Why not 2022–2024: the frozen weights were fit on 2018–2024, so those seasons are
+      in-sample. The cost of 2025–26: its same-position results were read Nov 23, but
+      nothing in this rule is chosen from them.
+    - Rejected: per-position offsets fit on 2018–2021 (the Nov 17 quick checks found no
+      gain from mean offsets), and adding 2026 weeks 10–13 (fresh pulls, including the
+      opening-lines download).
+    - A side effect of the frozen rule: its nudges are centered on each position's mean,
+      so a WR gets about +0.12 over an RB when every input matches.
   - **Pinned (Dec 4, Luis): the injury itself.** "Not all injuries are created the same":
     the rule knows only the Questionable tag, one weight for every injury. To test like any
     new input: the injury the NFL's report names (knee, ankle, hamstring…; nflverse's
@@ -1270,3 +1293,7 @@ splits, the season-long regression radar, ADP, Android.
 
 Before the Fri Dec 4 demo (Luis, Dec 2): widgets and the Live Activity, and any other new
 feature. Until the demo, `main` changes only for what his rehearsal finds.
+
+After the course (Luis, Dec 9): keep building. New work goes on its own branch until grades
+are posted, and `main` stays as graded at Canvas's Dec 6 edit close (`21ef854`). First up:
+cross-position calls (Platform, "same-position pairs only for now").
