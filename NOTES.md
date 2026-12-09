@@ -132,6 +132,8 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
   - the repo is public, names and all (`DESIGN.md` Data rules);
   - he's keeping Film Room going. New work stays on a branch until grades post, and `main`
     stays as graded (`21ef854`). First up is cross-position calls (`DESIGN.md` Platform).
+    Their frozen test passed on Dec 9: +0.62 points per disagreement (+0.23 to +0.99) on
+    2025 + 2026 weeks 1–9. The live writer doesn't make them yet.
 
 ### The final writeup: a slide deck (Luis, Nov 30)
 

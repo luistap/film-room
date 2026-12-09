@@ -1225,6 +1225,11 @@ Not used: home/away defensive splits, public betting percentages, ADP.
       opening-lines download).
     - A side effect of the frozen rule: its nudges are centered on each position's mean,
       so a WR gets about +0.12 over an RB when every input matches.
+    - **Done Dec 9. PASS** (`docs/preregistration/cross-2025.json`, frozen in `61bc21c`,
+      with the stored ID map pinned). On 2025 and 2026 weeks 1–9: +0.62 points per
+      disagreement with ESPN (week bootstrap +0.23 to +0.99), right on 53.2% of 9,855;
+      27 weeks, design effect 4.5. The 2022–2024 estimate had been +0.74, with 87% power.
+      Cross-position pairs may now become calls, but the live writer doesn't make them yet.
   - **Pinned (Dec 4, Luis): the injury itself.** "Not all injuries are created the same":
     the rule knows only the Questionable tag, one weight for every injury. To test like any
     new input: the injury the NFL's report names (knee, ankle, hamstring…; nflverse's
