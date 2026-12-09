@@ -1,0 +1,126 @@
+{
+ "name": "candidate-fp-open-cross",
+ "created": "2026-12-09T22:24:51+00:00",
+ "code_commit": "2cd99e4d9a226d50f482aa237329248be292026d",
+ "decisions": {
+  "positions": [
+   "RB",
+   "WR",
+   "TE"
+  ],
+  "confirm_seasons": "2025-2026",
+  "goal": "more_points"
+ },
+ "fit_seasons": [
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024
+ ],
+ "frozen_from": {
+  "path": "docs/preregistration/endpoint-2025.json",
+  "name": "candidate-fp-open",
+  "hash": "33cead8c6aee380a33c23afbdf139938bc7884a574a15f176d899c075a2f0512"
+ },
+ "pairs": {
+  "group": [
+   "season",
+   "week"
+  ],
+  "cross_position": true,
+  "positions": [
+   "RB",
+   "WR",
+   "TE"
+  ],
+  "min_projected": 5.0,
+  "max_gap_exclusive": 3.0,
+  "drop_tied_actuals": true
+ },
+ "lock": "a pair locks at the earlier kickoff - 60 min; inputs not public by then read their fallback if it is public, else take their fit-season mean",
+ "fallback": {
+  "implied": "implied_open",
+  "spread": "spread_open",
+  "opp_implied": "opp_implied_open"
+ },
+ "rule": {
+  "RB": {
+   "q_tag": {
+    "weight": -0.523213839688066,
+    "raw": -0.722066384965195,
+    "se": 0.3789257691281821,
+    "mean": 0.05751797436698968,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   },
+   "fp_gap": {
+    "weight": 0.378943960930386,
+    "raw": 0.38951956018126366,
+    "se": 0.06418257371635365,
+    "mean": -0.10468640627383677,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   }
+  },
+  "WR": {
+   "q_tag": {
+    "weight": -1.2895717884097668,
+    "raw": -1.343469931966437,
+    "se": 0.2690920572168507,
+    "mean": 0.06984798922455263,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   },
+   "fp_gap": {
+    "weight": 0.6415728485113571,
+    "raw": 0.6456473138023859,
+    "se": 0.05129003383049986,
+    "mean": -0.15137196790022248,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   }
+  },
+  "TE": {
+   "q_tag": {
+    "weight": -0.8346176647908529,
+    "raw": -1.0404355361936144,
+    "se": 0.4627528793980223,
+    "mean": 0.05622146118721461,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   },
+   "fp_gap": {
+    "weight": 0.4513843567476814,
+    "raw": 0.4696624949755473,
+    "se": 0.09265287908968314,
+    "mean": -0.12868227971797486,
+    "fb_weight": null,
+    "fb_raw": null,
+    "fb_se": null,
+    "fb_mean": null
+   }
+  }
+ },
+ "endpoint": {
+  "right_more_often": "share of disagreements with ESPN's pick where the rule's pick outscored the other; pass = 95% week-bootstrap lower bound > 0.50 (B=2000, seed 7)",
+  "more_points": "points gained per disagreement; pass = 95% week-bootstrap lower bound > 0 (B=2000, seed 7)",
+  "secondary": "per position group, per season, cluster-t interval, same-lock pairs; descriptive only"
+ },
+ "inputs": {
+  "dynastyprocess_playerids": "e511ecb282c1e5a42d27c4d4398c6be45355d8f4ea29371bf329283d668d3dcd"
+ },
+ "hash": "bdd74606353f824667919698024a2a5128f72acbd77929da83140289d0adf160"
+}
