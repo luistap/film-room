@@ -1404,9 +1404,35 @@ fixed.
   its dev run as `candidate-fp-open-sleeper` (QB, RB, WR, TE).
 - **D/ST:** nothing on the opponent's offense adds to its implied total, which already
   prices it.
-- **First game back:** no clear effect at any position. RB leans negative for ESPN
-  (+0.95 points of miss, so ESPN under-projects returning RBs) but isn't significant
-  over four tests. The pinned item in `DESIGN.md` can be marked as screened.
+- **First game back:** no clear effect at any position. RB leans toward ESPN
+  under-projecting returning RBs (+0.95 points of miss), but it isn't significant over four
+  tests. The pinned item in `DESIGN.md` is marked as screened.
+
+**The two dev runs on 2022–2024 (logged; output in
+`data/derived/endpoint_dev_fp-open-fri_2018_2024.txt` and `..._fp-open-sleeper_...`).** Each
+is judged against `candidate-fp-open` on the same pairs, with its picks in place of ESPN's.
+
+| Rule | Points per disagreement (week bootstrap) | Right | Disagreements | Bar |
+|---|---|---|---|---|
+| `candidate-fp-open-fri` | +0.88 (+0.03 to +1.67; cluster t +0.04 to +1.72) | 55.2% | 1,170 | **passes** |
+| `candidate-fp-open-sleeper` | +0.19 (−0.20 to +0.59) | 51.9% | 5,397 | fails |
+
+- **The Friday fallback passes, barely.**
+  - Its fitted weights are QB +0.10, RB +0.23, WR +0.41 and TE +0.37 a point, against the
+    Sunday page's +0.45, +0.38, +0.65 and +0.47.
+  - Against ESPN, the rule with it gains +0.89 per disagreement (+0.63 to +1.13), as
+    without it: the 1,170 changed picks are under 1% of the close pairs.
+  - Two dev runs were judged today. Each had its own bar, so one passing by chance is
+    possible; the judged run is the check.
+  - **A judged run has little power anywhere we have now.** Saturday games are mostly
+    weeks 15–17, so 2026 weeks 10–14 add almost nothing. A rough count for 2025 + 2026
+    weeks 1–13 is about 700 changed picks, which gives roughly a one-in-three chance of
+    clearing the bar even if the +0.88 is real. Where it runs is Luis's call.
+  - **To be live, the server would need a Friday or Saturday read.** The mid-week copy
+    that the tick now saves at Saturday locks is that read, if Luis adopts the fallback.
+- **Sleeper fails**, the same pattern as WR wind and FFToday's QB gap: a real slope, but
+  the picks it changes don't gain reliably.
+- **The rule is unchanged.**
 
 ### Other sources looked at (Nov 17, research agent)
 

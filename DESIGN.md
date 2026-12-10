@@ -855,6 +855,33 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     - The QB slope holds (refit on 2018–2024: +0.18, se 0.055), but the picks it changes
       are too few to gain reliably.
     - The rule is unchanged, and nothing in the app reads FFToday.
+- **Free items 1–3 (Dec 10, Luis: "yes start the free items 1-3"; `docs/research.md`,
+  "Where accuracy could still come from").** Each input and bar was written down
+  (`edc0d75`) before any result.
+  - **Sleeper's archive passes the rewrite check.** On 2026 weeks 11–13 it matches our own
+    pre-kickoff copies on 69% of 1,132 player-weeks. The rest moved 0.07 points on average,
+    toward the result only 48% of the time.
+  - **Sleeper on top of the frozen rule: not added.**
+    - The 2018–2021 screen keeps QB, RB, WR and TE (+0.18 to +0.39 a point of the gap);
+      K is out.
+    - `candidate-fp-open-sleeper` (`4eb27a9`) against `candidate-fp-open` on the same
+      2022–2024 pairs: +0.19 points per disagreement (−0.20 to +0.59), right on 51.9% of
+      5,397. It fails the bar, the same pattern as WR wind and FFToday.
+  - **FantasyPros' mid-week scrape as `fp_gap`'s fallback: passes its dev bar, barely.**
+    - `candidate-fp-open-fri`: when the Sunday page isn't public at a pair's lock, the
+      Friday scrape (`fp_fri`) stands in with its own weight. It reaches Saturday locks
+      and Sunday pairs without a Sunday page, not Thursday locks.
+    - Against `candidate-fp-open` on the same 2022–2024 pairs: +0.88 points per
+      disagreement (week bootstrap +0.03 to +1.67; cluster t +0.04 to +1.72), right on
+      55.2% of 1,170.
+    - Not in the live rule: a pass only sends it on to a judged run on seasons it hasn't
+      seen, and where that run happens is Luis's call.
+  - **FFToday can't stand in at Thursday locks.** Its final number moved on mid-week news,
+    so nothing archived is public that early. The tick saves a mid-week FantasyPros copy at
+    Thursday, Friday and Saturday locks from now on, for a later fit. It's stored apart, so
+    the live rule doesn't read it.
+  - **D/ST on the opponent's offense (sacks taken per dropback, giveaways per game, last
+    starting QB Out or Doubtful): out.** None adds to the opponent's implied total.
 
 ## Evaluation
 
@@ -1338,6 +1365,10 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     `report_primary_injury`, filled on every Questionable row) and a first-game-back flag
     (pinned Dec 3, after Caleb Williams' week 6). Slide 6 names it as what the checks
     don't establish.
+    - **First game back, screened (Dec 10): out at every position** (2018–2021 over
+      `candidate-fp-open`; RB +0.95 points of ESPN's miss, p = 0.09, not significant over
+      four tests). The injury type isn't screened: split by injury, the Q-tagged players
+      who played leave tens per group.
   - **Decided (Dec 9, Luis): the live Q tag is ESPN's from before inactives.**
     - The problem: the rule was fit on the final injury report's Questionable, for players
       who then played. ESPN shows that tag until inactives (kickoff − 90 min), then clears

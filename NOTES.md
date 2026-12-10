@@ -154,6 +154,16 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
       (+0.22 a point of the gap), not RB, WR or TE.
     - "yes run the qb test": against the frozen rule on 2022–2024, +0.43 points per
       disagreement (−0.59 to +1.48). That fails the bar, so the rule is unchanged.
+  - Dec 10, his request for an in-depth look at accuracy, then "yes start the free items
+    1-3" (`DESIGN.md` Signals, "Free items 1–3"):
+    - Sleeper's archive isn't rewritten. Sleeper on top of the rule fails its bar (+0.19,
+      −0.20 to +0.59).
+    - FantasyPros' Friday scrape, standing in when the Sunday page isn't out at a pair's
+      lock, passes its dev bar barely (+0.88, +0.03 to +1.67, on 1,170 changed picks). It
+      isn't live; a judged run comes first.
+    - D/ST inputs on the opponent's offense and the first game back are out.
+    - The tick now saves a mid-week FantasyPros copy at Thursday, Friday and Saturday locks
+      (not deployed; the live rule doesn't read it).
 
 ### The final writeup: a slide deck (Luis, Nov 30)
 
