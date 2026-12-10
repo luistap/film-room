@@ -1095,6 +1095,61 @@ judged data was used. *Checked*
   - nothing here says whether the movement predicts the miss. Testing that needs outcomes,
     and these weeks are the fresh 2026 weeks a future input may be judged on.
 
+### FFToday's weekly projections (Dec 10, Luis's find)
+
+Luis found FFToday's weekly projection pages (`fftoday.com/rankings/playerwkproj.php?Season=
+&GameWeek=&PosID=&LeagueID=`), scored in his custom FFToday league set to ESPN PPR. His
+reading was that they are ESPN's final pre-kickoff projections. They aren't. *Checked*
+- **They're FFToday's own projections.** The scoring is ESPN PPR, but the numbers are
+  FFToday's.
+  - 2026 week 12 RBs: 49 of 50 match ESPN players by name. FFToday is 1.67 points from
+    ESPN's last pre-kickoff number on average, and only 3 of the 49 land within 0.05
+    (correlation 0.92).
+  - Jahmyr Gibbs (FFToday 25.6, ESPN 25.61) is one of those 3: a coincidence. Others: Bucky
+    Irving 17.7 vs 20.97, James Cook 18.4 vs 14.18, Quinshon Judkins 11.6 vs 15.68.
+  - The table is full PPR: 102 rush yards, 1.1 rush TD, 4 catches, 36 yards and 0.2 receiving
+    TD give Gibbs's 25.6. No adjustment is needed.
+- **Format by era** (week 5 pages sampled each season):
+  - 2010–2018: everything in whole numbers, yards in steps of 5, every WR at 0 or 1 TD, and
+    points in whole or half points;
+  - 2019–2022: exact yards, but whole TDs;
+  - 2023–2026: TDs to one decimal (Justin Jefferson 0.8, Ja'Marr Chase 0.7).
+- **Pages:** QB, RB, WR, TE, K and IDP; 50 rows a page. A week has about 60 RBs and 95 WRs. The
+  two RB pages for 2026 week 12 hold 50 of the 55 RBs ESPN projected 5+.
+- **No IDs and no timestamps.** Players join to ESPN by name and team.
+- **The archive keeps the pre-game numbers.** Wayback captures taken before kickoff,
+  compared stat line by stat line with today's pages:
+  - about 3–6 hours before Sunday kickoffs: 2018 week 4 RBs, 48 of 49 identical; 2018 week 5
+    WRs, 50 of 50; 2026 week 10 WRs, 48 of 49;
+  - 1–3 days before: 2021 week 6 RBs, 49 of 49; WRs, 48 of 48; 2026 weeks 11–12 RBs, 40 of
+    47 and 45 of 49, the rest moved by mid-week news;
+  - so there's no sign of edits after the games. FFToday does update until close to kickoff
+    (Jay Ajayi, 2018 week 4, changed in the last 3 hours), so the time of the final number
+    isn't known exactly.
+- **Terms:** robots.txt is comments only (no rules, no content signals), there's no terms
+  page, and the footer says "All rights reserved". Treat it like the AusSportsBetting file:
+  private research only, in `data/raw`, never in the app.
+
+**What it can and can't do.**
+- **It can't replace ESPN's numbers, now or historically.** Film Room's calls adjust the
+  ESPN projection Luis's league shows. FFToday's history is a different forecaster's
+  history, so it can't stand in for ESPN's pre-2018 seasons.
+- **It can be tested as an input,** the way the FantasyPros gap was: "FFToday's number
+  minus ESPN's", per position.
+  - The order: screen on 2018–2021, register the candidate with its bar, then run
+    `endpoint dev` against `candidate-fp-open` on 2022–2024.
+  - If it earns a weight, it becomes one more term in the rule. Nothing else in the formula
+    changes.
+- **Caveats for that test:**
+  - through 2022 the whole-number TDs add up to ±3 points of rounding to the gap at WR and
+    TE, so a gap built on yards and catches only may be cleaner;
+  - the final number's time is unknown, which matters most for Thursday and Monday
+    players;
+  - FantasyPros' consensus may already include FFToday's view, so the two inputs may
+    overlap.
+- **2010–2017 adds nothing for the rule.** There are no ESPN numbers to pair with those
+  seasons, apart from datascope's whole-number 2014 file.
+
 ### Other sources looked at (Nov 17, research agent)
 
 *Researched* by a research agent; the xlsx facts above were re-checked here.
