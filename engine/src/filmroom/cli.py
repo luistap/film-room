@@ -944,7 +944,7 @@ def with_injury_inputs(df: pl.DataFrame) -> pl.DataFrame:
     from filmroom.backtest import injury
 
     rep, played, _, cq, cb = _injury_sources(_frame_seasons(df))
-    return injury.with_injury_inputs(df, rep, played, cq, cb)
+    return injury.with_q_prac(injury.with_injury_inputs(df, rep, played, cq, cb), rep)
 
 
 def cmd_endpoint_injury_costs(args: argparse.Namespace) -> int:
@@ -1047,7 +1047,7 @@ def cmd_endpoint_dev(args: argparse.Namespace) -> int:
         fit_seasons="2018-2021",
         judged_seasons="2022-2024",
         metric="points gained per disagreement (week bootstrap); share right alongside",
-        tuned_after_seeing="no",
+        tuned_after_seeing=endpoint.TUNED_AFTER_SEEING.get(rule.name, "no"),
         source=f"filmroom backtest endpoint dev --rule {rule.name}",
     )
     base = endpoint.RULES[args.base]
@@ -1152,6 +1152,7 @@ SCREENED = {
     "first_back": "first game back after missing his team's last game",
     "inj_q": "Questionable: his injury group and practice, cost against the average (pts)",
     "inj_back": "first game back: the injury that kept him out, cost against the average (pts)",
+    "q_prac": "Questionable: last practice full +1, limited 0, did not practice -1",
 }
 
 

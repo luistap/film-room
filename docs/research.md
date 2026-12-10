@@ -1583,6 +1583,26 @@ for the 805 Questionable players who played:
     it, so 2022–2024 would be its only clean test, and few picks would change (Questionable
     players are about 5% of the rows). Luis's call.
 
+**Practice status as its own input (Dec 10, Luis: "yes test q players' status as its own
+input on 22-24"). Registered before any 2022–2024 result.**
+- **`q_prac`:** a Questionable player's last practice on the final report: full +1,
+  limited 0, did not practice −1. A blank status and every player who isn't Questionable
+  get 0; K and D/ST get null. Known with `q_tag` (kickoff − 24 h).
+  - It's one number with even steps, so one weight per position. The 2018–2021 look had
+    roughly even steps.
+- **`candidate-fp-open-qprac`:** the frozen rule plus `q_prac` at QB, RB, WR and TE.
+  - Weights are fit on 2018–2021 as usual. There's no screen, since 2018–2021 is already
+    seen for this.
+  - Judged on points against `candidate-fp-open` on the same 2022–2024 pairs.
+  - Bar: the week-bootstrap 95% lower bound of points per disagreement above 0. A pass
+    only sends it on to a judged run.
+  - The log records it as defined after a look (`TUNED_AFTER_SEEING`).
+- **What 2022–2024 has already seen:** on Nov 17, a related quick check on 2018–2024 (last
+  practice did not practice or limited; `docs/edge-research.md` §1.2) found "nothing clear
+  beyond the tag". That look was null and didn't shape this input.
+- **Live use, if it passes:** the app would need each Questionable player's last practice
+  before his lock (the same open question as for the injury groups).
+
 ### Other sources looked at (Nov 17, research agent)
 
 *Researched* by a research agent; the xlsx facts above were re-checked here.

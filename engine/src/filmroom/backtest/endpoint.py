@@ -187,6 +187,25 @@ CANDIDATE_FP_OPEN_SLEEPER = with_input(
     CANDIDATE_FP_OPEN, "sleeper_gap", FP_POSITIONS, "candidate-fp-open-sleeper"
 )
 
+# Registered Dec 10, before any 2022-2024 result (Luis: "yes test q players' status as its own
+# input on 22-24"): the frozen rule plus ``q_prac`` at QB, RB, WR and TE (a Questionable
+# player's last practice: full +1, limited 0, did not practice -1; 0 otherwise;
+# backtest/injury.py). Defined after a descriptive look at 2018-2021 (ESPN's miss on
+# Questionable players: full -0.4, limited -1.7, did not practice -2.8), so no screen: its
+# weights are fit on 2018-2021 as usual and 2022-2024 is the test. A related feature (last
+# practice DNP or limited) was looked at on 2018-2024 on Nov 17 and added nothing clear.
+# Judged on points against candidate-fp-open on the same 2022-2024 pairs (`endpoint dev
+# --rule candidate-fp-open-qprac --base candidate-fp-open`). Bar, set before the run: the
+# week-bootstrap 95% lower bound of points gained per disagreement above 0. A pass only
+# sends it on to a judged run on seasons it hasn't seen.
+CANDIDATE_FP_OPEN_QPRAC = with_input(
+    CANDIDATE_FP_OPEN, "q_prac", FP_POSITIONS, "candidate-fp-open-qprac"
+)
+# Rules defined after a look at their tuning seasons: the experiment log says so.
+TUNED_AFTER_SEEING = {
+    "candidate-fp-open-qprac": "yes: defined after a descriptive look at 2018-2021 (Dec 10)",
+}
+
 RULES = {
     r.name: r
     for r in (
@@ -198,6 +217,7 @@ RULES = {
         CANDIDATE_FP_OPEN_FFT,
         CANDIDATE_FP_OPEN_FRI,
         CANDIDATE_FP_OPEN_SLEEPER,
+        CANDIDATE_FP_OPEN_QPRAC,
     )
 }
 

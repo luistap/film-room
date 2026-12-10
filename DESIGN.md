@@ -1386,7 +1386,11 @@ Not used: home/away defensive splits, public betting percentages, ADP.
         - On 2018–2021, all eight screens are out (best: `inj_q` at WR, p = 0.07).
         - After the screen, ESPN's miss on 2018–2021 Questionable players does line up with
           practice (full −0.4, limited −1.7, did not practice −2.8). 2016–2017 doesn't
-          back it. Testing it is Luis's call (`docs/research.md`).
+          back it.
+      - **Decided (Dec 10, Luis): test it** ("yes test q players' status as its own input
+        on 22-24"). `candidate-fp-open-qprac` adds `q_prac` (full +1, limited 0, did not
+        practice −1, for Questionable players) at QB/RB/WR/TE. It's judged against
+        `candidate-fp-open` on 2022–2024 with the usual bar, and registered before the run.
   - **Decided (Dec 9, Luis): the live Q tag is ESPN's from before inactives.**
     - The problem: the rule was fit on the final injury report's Questionable, for players
       who then played. ESPN shows that tag until inactives (kickoff − 90 min), then clears

@@ -172,6 +172,8 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
       ankle for players who play Questionable; head/neck players do better than average.
       One pattern after the screen (ESPN misses more for Questionable players who didn't
       practice) is his call to test.
+    - "yes test q players' status as its own input on 22-24": `candidate-fp-open-qprac`,
+      registered before the run.
 
 ### The final writeup: a slide deck (Luis, Nov 30)
 

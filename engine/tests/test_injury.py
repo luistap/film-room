@@ -185,3 +185,46 @@ def test_inputs_from_2018_on():
     wr = out.filter(pl.col("position") == "WR")
     assert wr["inj_q_at"][0] == k - timedelta(hours=24)
     assert wr["inj_back_at"][0] == k - timedelta(hours=24)  # the later of the two stamps
+
+
+def test_q_prac_scores_a_questionable_players_last_practice():
+    k = datetime(2022, 9, 18, 17, tzinfo=UTC)
+    ids = ["full", "lim", "dnp", "blank", "notq", "k"]
+    df = pl.DataFrame(
+        {"season": [2022] * 6, "week": [2] * 6, "gsis_id": ids,
+         "position": ["WR", "RB", "QB", "TE", "WR", "K"],
+         "q_tag": [1.0, 1.0, 1.0, 1.0, 0.0, 0.0], "q_tag_at": [k - timedelta(hours=24)] * 6}
+    )  # fmt: skip
+    statuses = [
+        "Full Participation in Practice",
+        "Limited Participation in Practice",
+        "Did Not Participate In Practice",
+        "\n    ",
+        "Did Not Participate In Practice",
+    ]
+    r = injury.report(
+        pl.DataFrame(
+            {"season": [2022.0] * 5, "week": [2.0] * 5, "game_type": ["REG"] * 5,
+             "gsis_id": ids[:5], "report_status": ["Questionable"] * 4 + [None],
+             "report_primary_injury": ["Knee"] * 5, "practice_status": statuses,
+             "date_modified": [k - timedelta(days=2)] * 5},
+            schema_overrides={"report_status": pl.String},
+        )
+    )  # fmt: skip
+    out = injury.with_q_prac(df, r)
+    got = dict(zip(out["gsis_id"].to_list(), out["q_prac"].to_list(), strict=True))
+    # a DNP player who isn't Questionable gets 0: the input only splits the Q tag
+    assert got == {"full": 1.0, "lim": 0.0, "dnp": -1.0, "blank": 0.0, "notq": 0.0, "k": None}
+    assert out.filter(pl.col("gsis_id") == "full")["q_prac_at"][0] == k - timedelta(hours=24)
+
+
+def test_the_practice_rule_adds_q_prac_at_four_positions_and_says_it_was_seen():
+    from filmroom.backtest import endpoint
+
+    r = endpoint.RULES["candidate-fp-open-qprac"]
+    base = endpoint.CANDIDATE_FP_OPEN
+    for pos, fs in r.features.items():
+        extra = ("q_prac",) if pos in ("QB", "RB", "WR", "TE") else ()
+        assert fs == (*base.features[pos], *extra)
+    assert r.fallback == base.fallback
+    assert endpoint.TUNED_AFTER_SEEING[r.name].startswith("yes")

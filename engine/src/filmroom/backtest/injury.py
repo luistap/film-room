@@ -424,3 +424,30 @@ def with_injury_inputs(
         [d, rest.with_columns(inj_q=pl.lit(None, pl.Float64), inj_back=pl.lit(None, pl.Float64))],
         how="diagonal_relaxed",
     )
+
+
+PRACTICE_SCORE = {"full": 1.0, "limited": 0.0, "did not practice": -1.0}
+
+
+def with_q_prac(df: pl.DataFrame, rep: pl.DataFrame) -> pl.DataFrame:
+    """``q_prac`` (registered Dec 10, endpoint.CANDIDATE_FP_OPEN_QPRAC): a Questionable
+    player's last practice on the final report, full +1, limited 0, did not practice -1; 0
+    for a blank status and for players not Questionable; null at K and D/ST. Known with
+    ``q_tag`` (kickoff - 24 h)."""
+    keys = ["season", "week", "gsis_id"]
+    base = df.drop("q_prac", "q_prac_at", strict=False)
+    skill = pl.col("position").is_in(list(SKILL)) & pl.col("gsis_id").is_not_null()
+    d, rest = base.filter(skill), base.filter(~skill)
+    d = d.with_columns(pl.col("season").cast(pl.Int64), pl.col("week").cast(pl.Int64))
+    score = pl.col("practice").replace_strict(PRACTICE_SCORE, default=0.0, return_dtype=pl.Float64)
+    d = (
+        d.join(rep.select(*keys, _s=score), on=keys, how="left")
+        .with_columns(
+            q_prac=pl.when(pl.col("q_tag") == 1.0).then(pl.col("_s").fill_null(0.0)).otherwise(0.0),
+            q_prac_at=pl.col("q_tag_at"),
+        )
+        .drop("_s")
+    )
+    return pl.concat(
+        [d, rest.with_columns(q_prac=pl.lit(None, pl.Float64))], how="diagonal_relaxed"
+    )
