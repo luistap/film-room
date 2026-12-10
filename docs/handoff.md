@@ -33,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 10, 20:25 UTC (Thu Dec 10, 2:25 pm CT).
+Updated Thu Dec 10, 20:30 UTC (Thu Dec 10, 2:30 pm CT).
 
 ### Read first
 
@@ -153,7 +153,12 @@ needs them.
     `inj_q` WR, p = 0.07). No dev run.
   - Seen after the screen (descriptive): ESPN's miss on 2018–2021 Questionable players
     lines up with practice (full −0.4, limited −1.7, did not practice −2.8). 2016–2017
-    doesn't back it. Whether to test it is his call (Open).
+    doesn't back it.
+  - **Practice status as its own input (his "yes test q players' status as its own input
+    on 22-24"): fails.** `candidate-fp-open-qprac` was registered before the run (`1efc209`;
+    logged as defined after a look). Against the frozen rule on 2022–2024: −0.16 points per
+    disagreement (−1.26 to +0.94), right on 50.3% of 792 (`257f73f`). The rule is
+    unchanged; nothing in the app reads practice status.
 - **Two accuracy questions (Dec 10, his request): both answered, nothing added to the rule.**
   Details: `docs/research.md`, "Two questions from Luis (Dec 10)"; `DESIGN.md` Signals,
   "Tested (Dec 10)".
@@ -483,9 +488,6 @@ The course items below (Dec 1–6) are done or expired; kept for history.
     anywhere now; 2027 would be the clean test.
   - The props month ($59) and testing the next inputs as one bundle (asked Dec 10, not
     answered).
-  - Whether to test Questionable players' practice status as its own input. It was seen
-    after the screen on 2018–2021, so 2022–2024 would be its only clean test, with few
-    picks changed. I lean against it (asked Dec 10).
   - where a future input gets judged, if one passes on the tuning seasons; nothing needs it
     now. His idea: 2025 + 2026 weeks 1–13, or data he sources. The pre-2018 files he found
     (Dec 10) can't serve: only 2014 is weekly, in whole numbers, from a different ESPN.
@@ -494,8 +496,9 @@ The course items below (Dec 1–6) are done or expired; kept for history.
   - the market graphs, pinned.
   - **Pushed** Dec 10, ~20:05 UTC (his "push but dont merge"): `cross-position` on GitHub is
     at `f4b99c8`; `main` is untouched at `21ef854`. Later commits are local until his next
-    "push": the push note `69320d0` and the injury work (`a41e998`, `8691f30`, `2add256`
-    and its handoff). The merge waits for grades.
+    "push": the push note `69320d0`, the injury work (`a41e998`, `8691f30`, `2add256`),
+    the practice test (`1efc209`, `257f73f`) and their handoff notes. The merge waits for
+    grades.
   - Whether to capture ESPN's whole pool on a schedule (a server change and a deploy), and
     whether to look at the trails as a graph (Dec 10 offer).
 - **Dec 10, answered:** his pre-2018 ESPN sources (three GitHub repos), all checked: only
