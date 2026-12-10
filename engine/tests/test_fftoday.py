@@ -213,3 +213,11 @@ def test_the_screen_leaves_out_positions_the_source_never_covers():
     ]  # fmt: skip
     res = endpoint.screen(pl.DataFrame(rows), Rule("t", {"WR": (), "K": ()}), "fft_gap", B=50)
     assert [r.position for r in res] == ["WR"]
+
+
+def test_the_registered_fft_rule_adds_fft_gap_at_qb_only():
+    r = endpoint.RULES["candidate-fp-open-fft"]
+    base = endpoint.CANDIDATE_FP_OPEN
+    assert r.features["QB"] == (*base.features["QB"], "fft_gap")
+    assert all(r.features[p] == base.features[p] for p in base.positions if p != "QB")
+    assert r.fallback == base.fallback

@@ -150,9 +150,26 @@ CANDIDATE_FP_OPEN_WRWIND = with_input(
     CANDIDATE_FP_OPEN, "fc_wind", ("WR",), "candidate-fp-open-wrwind"
 )
 
+# Registered Dec 10, before any 2022-2024 result (Luis: "yes run the qb test"): the frozen
+# rule plus FFToday's projection minus ESPN's at QB, the one position that survived the
+# 2018-2021 screen over candidate-fp-open (+0.222 [+0.082, +0.349] a point; RB, WR and TE
+# out). It is judged on points against candidate-fp-open on the same 2022-2024 pairs (`endpoint
+# dev --rule candidate-fp-open-fft --base candidate-fp-open`). Bar, set Dec 10 before the
+# screen (docs/research.md, "The screen, defined before any result"): the week-bootstrap 95%
+# lower bound of points gained per disagreement above 0. A pass only sends it on to a judged
+# run on seasons it hasn't seen.
+CANDIDATE_FP_OPEN_FFT = with_input(CANDIDATE_FP_OPEN, "fft_gap", ("QB",), "candidate-fp-open-fft")
+
 RULES = {
     r.name: r
-    for r in (CANDIDATE, CANDIDATE_OPEN, CANDIDATE_FP, CANDIDATE_FP_OPEN, CANDIDATE_FP_OPEN_WRWIND)
+    for r in (
+        CANDIDATE,
+        CANDIDATE_OPEN,
+        CANDIDATE_FP,
+        CANDIDATE_FP_OPEN,
+        CANDIDATE_FP_OPEN_WRWIND,
+        CANDIDATE_FP_OPEN_FFT,
+    )
 }
 
 
