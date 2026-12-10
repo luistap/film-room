@@ -1021,6 +1021,54 @@ In 2018–2024 the next projection moved +0.07 to +0.12. Even reacting three tim
   decimals, for 300+ players a week, saved before kickoff. For example, a weekend scrape of
   `games.espn.com/ffl/tools/projections?scoringPeriodId=…`.
 
+### How ESPN's projection moves before a game (Dec 10)
+
+Luis: "is there any way for us to look at how the projection moved", since ESPN's number
+changes as the week goes on. This is descriptive only: no outcomes were joined, so no
+judged data was used. *Checked*
+
+**What exists.**
+- **Hourly, rostered players:** the stored payloads (`data/raw/week_payloads`, pulled with
+  `ops/railway/pull`). Each writer run keeps every rostered player's ESPN and Sleeper
+  projection, about 169 per league. Coverage: weeks 12 and 13 in full (about 200 players a
+  week, roughly 110 readings each), and week 14 from Dec 8 on.
+- **Every player, 2–3 times a day, from Nov 12:** the ESPN default-league reads
+  (`data/raw/espn_defaults`). Each read carries the upcoming weeks too, so a week's number
+  can be followed from two or more weeks out.
+- **Sleeper's projections:** about 25 reads a day from Nov 17 (`data/raw/sleeper`).
+- **Nothing before Nov 12:** ESPN keeps only its last projection before each game, and 2026
+  weeks 1–10 and every earlier season weren't captured.
+
+**What weeks 12–13 show.**
+- **Within the game week** (hourly payloads; 348 player-weeks still projected at kickoff):
+  - the median player changes once;
+  - the net change from first reading to kickoff is 0.09 points at the median and 0.45 on
+    average;
+  - 25% move 0.5+ points, 10% move 1+, and 4% move 2+;
+  - 16 players went to 0 before kickoff (ruled out).
+- **When the movement comes** (share of all points moved):
+  - Friday 35%, the final injury reports;
+  - Wednesday 20%;
+  - Sunday 16%, mostly around 8 AM ET;
+  - Tuesday 13%, mostly around 1 PM ET;
+  - Saturday 9%;
+  - Thursday 6%.
+- **The biggest moves are injury news and role changes:** Emmett Johnson (KC) 7.7 → 17.6,
+  Chris Rodriguez Jr. (JAX) 6.6 → 15.6, Romeo Doubs (NE) 0 → 8.2, Rachaad White (WAS)
+  8.3 → 1.7.
+- **Before the Tuesday rebuild** (default reads; QB/RB/WR/TE projected 5+ at the end):
+  - 7–10 days before that Sunday, the number is 1.3–1.6 points from the final on average,
+    and 36–46% are off by 1+;
+  - after the rebuild that follows the previous week's games, the gap is 0.7–0.8 points,
+    and 12–16% are off by 1+.
+  - Diggs's week 14 cut (−0.82) came at that rebuild. It hasn't moved since (10.54 every
+    hour from Dec 8).
+- **Limits:**
+  - rostered players only for the hourly trails;
+  - the default reads are uneven in time (some days have none);
+  - nothing here says whether the movement predicts the miss. Testing that needs outcomes,
+    and these weeks are the fresh 2026 weeks a future input may be judged on.
+
 ### Other sources looked at (Nov 17, research agent)
 
 *Researched* by a research agent; the xlsx facts above were re-checked here.

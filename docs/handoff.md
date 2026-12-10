@@ -33,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 10, 05:30 UTC (Wed Dec 9, 11:30 pm CT).
+Updated Thu Dec 10, 06:10 UTC (Thu Dec 10, 12:10 am CT).
 
 ### Read first
 
@@ -158,6 +158,17 @@ needs them.
   - 2015–2017 checked: ESPN's API returns 404; the Wayback Machine has only 6 weeks with 80+
     WRs saved before kickoff; FantasyPros' projection pages ignore the year.
     FantasyPros' ranking pages do go back (2014: 10 experts).
+- **How ESPN's projection moves before a game (Dec 10, his question):** we have it from Nov
+  12 on, from our own captures. Details: `docs/research.md`, "How ESPN's projection moves
+  before a game (Dec 10)".
+  - Sources: hourly payloads (rostered players, weeks 12–14); default reads (every player,
+    2–3 a day, upcoming weeks included); Sleeper reads. Nothing exists before Nov 12, because
+    ESPN keeps only the final number.
+  - Within the week, little moves: 10% of players move 1+ point. Most of the movement comes
+    Friday (injury reports), then Wednesday and Sunday morning.
+  - A week or more out, the number is about 1.5 points from the final; the Tuesday rebuild
+    after the previous week's games halves that.
+  - Descriptive only: no outcomes were joined, so the fresh 2026 weeks stay unused.
 - **`ops/railway/pull` fixed** (`b90daf8`): from Dec 3 on, each download nested a second
   copy that the merge never read. The fixed pull brought in 176 odds, 20 ESPN-defaults,
   426 Sleeper and 262 payload records.
@@ -397,9 +408,11 @@ The course items below (Dec 1–6) are done or expired; kept for history.
     What would help: ESPN's weekly 2015–2017 projections with decimals, 300+ players a
     week, saved before kickoff.
   - the market graphs, pinned.
-  - Local and not pushed: five commits on `cross-position` (the handoff notes, the
-    approval, the wind registration and its result, the pre-2018 sources). They go up with
-    his next "push".
+  - Local and not pushed: six commits on `cross-position` (the handoff notes, the
+    approval, the wind registration and its result, the pre-2018 sources, the projection
+    trails). They go up with his next "push".
+  - Whether to capture ESPN's whole pool on a schedule (a server change and a deploy), and
+    whether to look at the trails as a graph (Dec 10 offer).
 - **Dec 10, answered:** his pre-2018 ESPN sources (three GitHub repos), all checked: only
   2014 is weekly, and it can't be the fair test (`docs/research.md`).
 - **Dec 10, answered:** the bad week, his example Diggs (traced); "yes retest for WR only on
