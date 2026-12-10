@@ -33,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 10, 02:15 UTC (Wed Dec 9, 8:15 pm CT).
+Updated Thu Dec 10, 02:30 UTC (Wed Dec 9, 8:30 pm CT).
 
 ### Read first
 
@@ -95,8 +95,10 @@ needs them.
 - **Design canvas (Dec 10, his request):** ideas for the market graphs, the league switcher
   (before and after the tap) and the back button, in the app's look:
   https://claude.ai/artifact/Pg6mUUs54MPHJpnzZt4x5Z (private; not in the repo). The game
-  line artboard is live (tabs, scrubber) on week 12's real SEA at SF lines. My picks are on
-  each board; nothing is built from it until he picks.
+  line artboard is live (tabs, scrubber) on week 12's real SEA at SF lines. **His picks
+  (Dec 10):** the back button 2 + 5 + 6 and the league pill B + C with D's dot, menu A
+  (`DESIGN.md` Visual design, Leagues and access); the market graphs are **pinned**. Nothing
+  is built yet.
 - **`ops/railway/pull` fixed** (`b90daf8`): from Dec 3 on, each download nested a second
   copy that the merge never read. The fixed pull brought in 176 odds, 20 ESPN-defaults,
   426 Sleeper and 262 payload records.
@@ -163,20 +165,25 @@ needs them.
 
 Now (Dec 9, on `cross-position`):
 
-1. **Thursday's MIN at NE is the first game read the new way** (inactives 23:45 UTC Dec 10,
+1. **Build the picks on his go** (not asked yet): the back button (`BackPill`/`PageHeader` in
+   `FilmRoomKit/.../PageParts.swift`, every page) and the league pill and menu
+   (`FilmRoom/FilmRoom/LeaguePill.swift`). The pill's "WK 14 · 8-5 · 2ND" comes from the
+   payload's `teams` (`record`, `seed`); the menu's margins need each league's kept week, which
+   `WeekModel` already holds. Ask before starting.
+2. **Thursday's MIN at NE is the first game read the new way** (inactives 23:45 UTC Dec 10,
    lock 00:15 UTC Dec 11). Nothing to do unless a call has a Q player on those teams; then
    check his Health row says "questionable on the final report, active today".
-2. **Every Wednesday, the Q check** for the week just graded: `ops/railway/pull`, `cd engine
+3. **Every Wednesday, the Q check** for the week just graded: `ops/railway/pull`, `cd engine
    && uv run filmroom nflverse pull --seasons 2026`, then `uv run filmroom writer q-check
    --week N`. Exit 2 means nflverse doesn't have the report yet. Any tag that differs goes to
    Luis (NFL players only).
-3. **Watch week 14's cross-position calls.** They freeze at their locks; the first grades
+4. **Watch week 14's cross-position calls.** They freeze at their locks; the first grades
    come Tue Dec 15, 22:00 UTC. Read them from `week_payloads` (counts and NFL players only;
    Gotchas, "Reading grades"). The simulator (iPhone 14 Pro Max) runs the branch's build
    (`740cea7`, installed Dec 9 22:42 UTC, his session kept), so it shows "FLEX · WR vs RB".
-4. **After grades post** (Luis says when): merge `cross-position` into `main` and push, only
+5. **After grades post** (Luis says when): merge `cross-position` into `main` and push, only
    on his word.
-5. Then his pick of what's next: README "What's next" (publishing after the Apple renewal,
+6. Then his pick of what's next: README "What's next" (publishing after the Apple renewal,
    Sleeper and Yahoo), widgets and the Live Activity (his Dec 2 order), or the pinned injury
    inputs (`DESIGN.md` Platform: injury type, first game back).
 
@@ -321,8 +328,11 @@ The course items below (Dec 1–6) are done or expired; kept for history.
 
 ### Waiting on Luis
 
-- **Open (Dec 10):** his picks from the design canvas (market graphs, league switcher, back
-  button). This handoff's own commit is local; it goes up with his next "push".
+- **Open (Dec 10):** whether to build the back button and league pill picks now; the
+  market graphs, pinned. The two handoff/decision commits are local; they go up with his
+  next "push".
+- **Dec 10, answered:** his picks from the design canvas (back button 2 + 5 + 6; league
+  pill B + C with D's dot, menu A; market graphs pinned).
 - **Dec 10, answered:** "deploy" and "push" for the Q tag fix (done, `3b229cb`).
 - **Dec 9, answered:** the PDF was resubmitted; the demo turned up nothing; the repo stays public
   as it is (no scrub, no rewrite); cross-position calls built, deployed and the branch pushed.

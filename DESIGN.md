@@ -463,6 +463,29 @@ Facts and sources behind these choices are in `docs/research.md`.
 
   Chain orange is brand only, never a signal (the app's amber `#FF9F0A`
   means stale). Supersedes b1's recommendation (End Zone).
+- **Decided (Dec 10, Luis): the back button**, ideas 2, 5 and 6 on the design canvas's
+  "Back button" page (https://claude.ai/artifact/Pg6mUUs54MPHJpnzZt4x5Z, private). It
+  replaces the `BackPill` capsule ("‹ Week").
+  - At rest (2): a 44 pt glass circle with the chevron, and beside it the trail in mono labels
+    (WEEK / CASE / GAME LINE), the page you're on in ink. Each crumb is tappable, and the
+    trail takes the eyebrow's place.
+  - Scrolled (5): the big title folds into one floating glass bar: back on the left, the
+    page's short name in the middle (a mono label over the condensed name), an action on the
+    right. Back never scrolls away.
+  - On hold (6): press and hold back for the trail as a menu ("Player case · 1 back", "This
+    Week · 2 back").
+  - Pressed: 92%, brighter glass, the chevron nudges left, a light haptic. Edge swipe stays.
+  - Rejected for now: today's capsule (1); the previous page's face in the pill (3, the
+    runner-up); the rewind key on a film strip (4), whose motion could come back as the
+    press feedback.
+  - Open: the bar's right-hand action on each page (the drawing shows Share).
+- **Pinned (Dec 10, Luis): the market graphs**, to revisit. The canvas's "Market graphs"
+  page holds the proposal, drawn on week 12's real SEA at SF lines: the game line as one card
+  with three tabs (team totals, spread, total), end values tagged at the right, dots only where
+  the line moved, a real time axis, NOW, the lock and a hatched future, a scrubber with a
+  readout, moves biggest first, built on Swift Charts. Two more ideas there: tiles (B) and
+  the props gap shaded against ESPN (C). Nothing is decided; the pages stay as round 18 drew
+  them.
 
 ## Leagues and access
 
@@ -547,6 +570,23 @@ Facts and sources behind these choices are in `docs/research.md`.
     the first run's steps with a way back to This Week, and shows the league
     added. `LeaguePillUITests` switches his two leagues. r20b rows 2–3 (Settings ›
     Account, the trouble states) stay open.
+  - **Decided (Dec 10, Luis): the league pill and its menu** (the design canvas's "League
+    switcher" page, https://claude.ai/artifact/Pg6mUUs54MPHJpnzZt4x5Z, private).
+    - Before the tap: B + C with D's dot (my pick). Two lines: the league's name in condensed
+      type, your week under it in mono ("WK 14 · 8-5 · 2ND"), and iOS's up-down chevron. The
+      other leagues' marks peek out behind yours (one league: one mark; three: two marks and
+      "+1"). An orange dot on your mark, with a line under the pill, only while a league you
+      aren't looking at has a call locking within a day. That adds a heads-up to orange's
+      list (Visual design, Nov 17: questionable tag, bye, moved line, stale data).
+    - After the tap: A. The pill's glass grows into a card (a Liquid Glass morph). Your
+      leagues are rows: the mark, record and rank, clips to review (or, in orange, calls
+      locking soon), and this week's projected margin in the signal colors, with a check on
+      the one shown. Then "Add a league" (ESPN now, Sleeper and Yahoo soon), and Settings at
+      the bottom, as today.
+    - With the pick: a light haptic on tap, long-press on the pill jumps back to the last
+      league, and This Week cross-fades when you switch.
+    - Rejected: today's pill (A), swiping the pill (E; maybe later, as an extra gesture),
+      and the sheet of league cards (B after the tap).
   - **Decided (Nov 30, Luis): r20b row 2 and row 3B as drawn**, adapted to what is
     built: the Google account in place of Apple's, the kept sign-in's "Remove" reads
     "Sign out of ESPN", and 3A (a pasted link is private) and 3C (a Sleeper username

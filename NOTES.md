@@ -137,6 +137,9 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
   - Next (Dec 9): the live Q tag. ESPN clears it at inactives, so the writer now reads
     ESPN's status from before them. A weekly check compares that with the NFL's final
     report (`DESIGN.md` Platform).
+  - Dec 10, from the design canvas: the back button (2 at rest, 5 when scrolled, 6 on
+    hold) and the league pill (B + C with D's dot) with its menu (A) are decided; the market
+    graphs are pinned to revisit (`DESIGN.md` Visual design, Leagues and access).
 
 ### The final writeup: a slide deck (Luis, Nov 30)
 
