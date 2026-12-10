@@ -168,6 +168,10 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
     try to account for this": he chose both situations (Q and first game back), costs
     learned on 2009–2017, fixed body-part groups, and practice status as severity
     (`DESIGN.md`, the pinned injury item).
+    - Result: out at the screen; the rule is unchanged. A hamstring costs no more than an
+      ankle for players who play Questionable; head/neck players do better than average.
+      One pattern after the screen (ESPN misses more for Questionable players who didn't
+      practice) is his call to test.
 
 ### The final writeup: a slide deck (Luis, Nov 30)
 

@@ -1516,6 +1516,73 @@ status counts as the average.
 before each lock. nflverse's current-season reports lag (the Wednesday Q check sometimes
 waits on them), so a live source would have to be found first.
 
+**Results (Dec 10).** Learned table: `filmroom backtest endpoint injury-costs`; output in
+`data/derived/injury_costs_2009_2017.txt` and `endpoint_screen_injury_2018_2021.txt`.
+
+*Step 1, 2009–2017.* Points against expected, as a share of the expected points.
+Deviations are from the average and are shown with their shrunk values.
+
+| Playing while listed (3,748) | Deviation | Shrunk |
+|---|---|---|
+| average: Probable before 2016 (2,537) | −2.6% (se 1.5) | |
+| average: Questionable before 2016 (790) | −10.4% (se 2.8) | |
+| average: Questionable 2016–2017 (421) | −4.3% (se 3.8) | |
+| leg muscle (811) | −0.3% | 0 |
+| ankle/foot (953) | −0.7% | 0 |
+| knee/lower leg (645) | −4.2% (se 2.3) | −2.9% |
+| upper body (940) | +0.9% | 0 |
+| head/neck (171) | +13.5% (se 5.2) | +11.6% |
+| illness/other (228) | +1.7% | 0 |
+| did not practice / limited / full | −1.0% / −1.4% / +0.9% | 0 / 0 / 0 |
+
+| First game back (826) | Deviation | Shrunk |
+|---|---|---|
+| average | −21.0% (se 2.5) | |
+| leg muscle (159) | +3.6% | 0 |
+| ankle/foot (130) | −7.5% (se 4.6) | −4.7% |
+| knee/lower leg (100) | +3.0% | 0 |
+| upper body (121) | −1.3% | 0 |
+| head/neck (94) | +36.8% (se 6.8) | +35.6% |
+| illness/other (13) | −6.5% | 0 |
+| not listed (209) | −14.9% (se 5.1) | −13.1% |
+| did not practice / limited / full | ≈ 0 | 0 |
+
+- **A hamstring doesn't cost more than an ankle**, for players who play Questionable
+  (leg muscle −0.3%, ankle/foot −0.7%). Only knee leans worse.
+- **Head and neck run the other way.** A concussed player who is cleared and listed
+  Questionable plays like a healthy one.
+  - The head/neck return number is partly an artifact of the baseline. The baseline counts
+    the game he got hurt in, and a concussed player usually leaves that game early, so his
+    baseline is too low. This was fixed in the definition before any result, so it stands
+    as defined; it only weakens the input.
+- **Returning without a listed injury** (injured reserve, suspension) costs more than the
+  average return.
+
+*Step 2, the screen on 2018–2021 over `candidate-fp-open` (logged): all eight out.*
+
+| Input | QB | RB | WR | TE |
+|---|---|---|---|---|
+| `inj_q` | p = 0.99 | p = 0.88 | +2.99 (−0.70 to +5.79), p = 0.07 | p = 0.77 |
+| `inj_back` | p = 0.97 | p = 0.53 | p = 0.50 | p = 0.51 |
+
+- No survivors, so there's no dev run. The rule is unchanged.
+- The inputs barely vary: after shrinkage, only head/neck and knee move `inj_q` (SD 0.06–0.08
+  points).
+
+**Looked at after the screen (descriptive, not a test).** On 2018–2021, ESPN's mean miss
+for the 805 Questionable players who played:
+- **By group:** leg muscle −1.2 (246), ankle/foot −1.8 (188), upper body −0.9 (177),
+  knee −2.2 (124), illness/other −3.5 (36), head/neck −1.4 (34). Nothing stands apart
+  given the se (0.5–1.2).
+- **By last practice:** full −0.4 (134, se 0.65), limited −1.7 (585, se 0.27),
+  did not practice −2.8 (75, se 0.86).
+  - The gap between full and none is about 2.2 se, the one pattern that looks like
+    something. But 2009–2017 doesn't back it: in 2016–2017, after Probable ended,
+    Questionable players lost 4–6% at every practice level (34–275 each, se 4–16%).
+  - Testing it fairly would need a new input defined now. 2018–2021 is already seen for
+    it, so 2022–2024 would be its only clean test, and few picks would change (Questionable
+    players are about 5% of the rows). Luis's call.
+
 ### Other sources looked at (Nov 17, research agent)
 
 *Researched* by a research agent; the xlsx facts above were re-checked here.

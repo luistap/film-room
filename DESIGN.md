@@ -1378,6 +1378,15 @@ Not used: home/away defensive splits, public betting percentages, ADP.
       - Defined before any result (`docs/research.md`, "The injury itself"). Two inputs,
         `inj_q` and `inj_back`, measure how far one injury's cost is from the average,
         screened at QB/RB/WR/TE on 2018–2021 with the usual bar after.
+      - **Result: out, nothing added.**
+        - On 2009–2017, the body part barely changes the cost of playing Questionable (a
+          hamstring costs no more than an ankle). Only head/neck stands out, and the other
+          way: cleared concussion players play like healthy ones.
+        - Practice status adds nothing there.
+        - On 2018–2021, all eight screens are out (best: `inj_q` at WR, p = 0.07).
+        - After the screen, ESPN's miss on 2018–2021 Questionable players does line up with
+          practice (full −0.4, limited −1.7, did not practice −2.8). 2016–2017 doesn't
+          back it. Testing it is Luis's call (`docs/research.md`).
   - **Decided (Dec 9, Luis): the live Q tag is ESPN's from before inactives.**
     - The problem: the rule was fit on the final injury report's Questionable, for players
       who then played. ESPN shows that tag until inactives (kickoff − 90 min), then clears
