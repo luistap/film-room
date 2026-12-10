@@ -139,7 +139,21 @@ FP_POSITIONS = ("QB", "RB", "WR", "TE")
 CANDIDATE_FP = with_input(CANDIDATE, "fp_gap", FP_POSITIONS, "candidate-fp")
 CANDIDATE_FP_OPEN = with_open_lines(CANDIDATE_FP, "candidate-fp-open")
 
-RULES = {r.name: r for r in (CANDIDATE, CANDIDATE_OPEN, CANDIDATE_FP, CANDIDATE_FP_OPEN)}
+# Registered Dec 10, before any 2022-2024 result (Luis: "retest for WR only on top of the
+# current rule"): the frozen rule plus the day-ahead forecast wind at WR. On Nov 17 wind was
+# judged for WR and TE pooled, beside the line, on the share right (51.8%, not kept). Here
+# it is judged on points against candidate-fp-open on the same 2022-2024 pairs (`endpoint
+# dev --rule candidate-fp-open-wrwind --base candidate-fp-open`). Bar, set before the run:
+# the week-bootstrap 95% lower bound of points gained per disagreement above 0. A pass only
+# sends it on to a judged run on seasons it hasn't seen.
+CANDIDATE_FP_OPEN_WRWIND = with_input(
+    CANDIDATE_FP_OPEN, "fc_wind", ("WR",), "candidate-fp-open-wrwind"
+)
+
+RULES = {
+    r.name: r
+    for r in (CANDIDATE, CANDIDATE_OPEN, CANDIDATE_FP, CANDIDATE_FP_OPEN, CANDIDATE_FP_OPEN_WRWIND)
+}
 
 
 # ---------- inputs ----------
