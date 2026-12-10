@@ -1187,6 +1187,53 @@ screen").**
 - **One input only.** A touchdown-free gap (yards and catches only) would be a second look
   at the same data, so it isn't screened.
 
+**The download and the matching (Dec 10).**
+- 773 pages, every one a normal response, none unreadable; 28,605 rows.
+- The run paused 37 times, 9.1 hours in all, mostly in 2023–2024 (08:00–16:40 UTC). There
+  were no refusals. Either the site stopped answering or the Mac slept.
+- **Coverage:** FFToday has a number for 88–100% of the backtest's player-weeks (ESPN
+  projected 5+), depending on season and position: QB 99–100%, RB 96–98%, TE 93–98%, WR
+  88–95%.
+  - The ESPN players left unmatched are mostly late changes FFToday didn't project: backup
+    QBs (Colt McCoy, Cooper Rush) and players ruled out (Todd Gurley, 2019 week 7).
+  - No unmatched row has its name on another team that week.
+- **Matches:** 22,669 on the name, 102 on initial and last name. The seven pairs matched
+  on initial and last name are all the same player (Gabe/Gabriel Davis, Mitch/Mitchell
+  Trubisky, Will Fuller/William Fuller V and others).
+- **Three renames** (`fftoday.RENAMES`): Robbie Chosen/Robby Anderson, Deonte
+  Harty/Harris, Olabisi/Bisi Johnson. They were found by pairing unmatched rows with
+  unmatched players on the same team, position and week.
+- **FFToday against ESPN** (projections only, no results):
+  - 2018–2022: 1.9–3.6 points apart on average (correlation 0.78–0.89);
+  - 2023–2024, when FFToday's TDs gain a decimal: 1.3–1.7 points apart (0.83–0.92).
+
+**The screen's result (Dec 10): QB survives; RB, WR and TE don't.**
+`endpoint screen --rule candidate-fp-open --input fft_gap --log`, 2018–2021. These are
+points of ESPN's miss per point of `fft_gap`, beyond the frozen rule's inputs:
+
+| | n | Slope [95%] | Per 1 SD | p | |
+|---|---|---|---|---|---|
+| QB | 2,081 | +0.222 [+0.082, +0.349] | +0.56 pts | 0.0011 | survives |
+| RB | 3,695 | +0.048 [−0.025, +0.118] | +0.16 | 0.19 | out |
+| WR | 5,583 | +0.045 [−0.023, +0.105] | +0.18 | 0.17 | out |
+| TE | 1,920 | +0.016 [−0.082, +0.112] | +0.05 | 0.75 | out |
+
+- At RB, WR and TE, FantasyPros' consensus already in the rule seems to carry what
+  FFToday knows. On Nov 17, FantasyPros' slopes there were +0.39 to +0.66.
+- **Two exploratory looks at QB, after the screen** (logged; they change nothing):
+  - by season: 2018 +0.20, 2019 +0.34, 2021 +0.30, and 2020 about 0 (+0.05);
+  - without the 81 gaps beyond 5 points: +0.21 [+0.06, +0.36].
+- **What's next, as registered:** `candidate-fp-open-fft` (the frozen rule plus `fft_gap`
+  at QB), judged against `candidate-fp-open` on 2022–2024 with the bar above. Not run yet:
+  that waits on Luis.
+- **Two things to weigh before that run:**
+  - **The format changes inside the dev seasons.** The slope is fit on whole-TD years.
+    2023–2024's gaps are about a third smaller, so the weight may not carry over; the dev
+    run would show it.
+  - **Live use is a separate question.** The app would have to read FFToday's QB page
+    before each lock. Its terms are unclear (no terms page, "All rights reserved"), so a
+    pass on 2022–2024 wouldn't put it in the app without his decision on that.
+
 ### Other sources looked at (Nov 17, research agent)
 
 *Researched* by a research agent; the xlsx facts above were re-checked here.

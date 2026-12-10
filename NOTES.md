@@ -147,6 +147,12 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
       reflects Washington's lower team total.
     - "retest for WR only on top of the current rule": forecast wind at WR fails the bar it
       was registered with, so the rule is unchanged.
+  - Dec 10, his FFToday find (`DESIGN.md` Signals, "Screened (Dec 10)"):
+    - These are FFToday's own projections in ESPN PPR scoring, not ESPN's, so they can't
+      replace ESPN's history.
+    - He said "yes start the download and the screen". The 2018–2021 screen keeps QB
+      (+0.22 a point of the gap), not RB, WR or TE.
+    - Whether to run QB against the frozen rule on 2022–2024 is up to him.
 
 ### The final writeup: a slide deck (Luis, Nov 30)
 

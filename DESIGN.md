@@ -838,6 +838,19 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     the next projection 0.07–0.12 points per point of the miss. Players don't beat the
     lowered number afterwards: QB and RB do slightly worse, WR and TE about the same. No
     input proposed.
+- **Screened (Dec 10, Luis's find; `docs/research.md`, "FFToday's weekly projections").**
+  FFToday publishes its own weekly projections, not ESPN's. Luis: "yes start the download
+  and the screen".
+  - The input `fft_gap`: FFToday's stat line in ESPN PPR points minus ESPN's projection.
+  - It was screened on 2018–2021 on top of `candidate-fp-open`, defined in `9a2815a`
+    before any result.
+  - **QB survives:** +0.22 points of ESPN's miss per point of the gap (+0.08 to +0.35).
+    RB, WR and TE are out, which suggests FantasyPros already carries FFToday's view there.
+  - **Next, waiting on Luis:** register `candidate-fp-open-fft` (`fft_gap` at QB) and judge
+    it against `candidate-fp-open` on 2022–2024. The bar is already set: the week-bootstrap
+    lower bound of points per disagreement must be above 0.
+  - Live use would need a reader for FFToday's QB page and his decision on its terms (Data
+    rules).
 
 ## Evaluation
 
@@ -1115,6 +1128,14 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     Rejected: reading coefficients fit on the file as outside its terms; keeping
     sign-ups off until a refit on The Odds API's snapshots (they start mid-November,
     too little before Dec 5).
+- **Proposed (Dec 10): FFToday's weekly projections** (`fftoday.py`).
+  - What the site shows: robots.txt holds only comments, there's no terms page, and the
+    footer reads "All rights reserved".
+  - So the pages stay in `data/raw` (gitignored) for backtests only; the tests use made-up
+    pages. Nothing in the app reads FFToday.
+  - Live use waits on Luis's decision on its terms.
+  - **Decided (Dec 10, Luis):** download 2018–2024 and screen it ("yes start the download
+    and the screen").
 - **Proposed (Claude, Nov 30): no people in committed data** (the course guide: fixtures
   "synthetic or scrubbed, never real personal data"). In the replay (`engine/replay/`), the
   contract fixture and the app's bundled sample, each manager is "Manager <team id>" and each

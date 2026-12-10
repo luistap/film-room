@@ -33,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 10, 06:45 UTC (Thu Dec 10, 12:45 am CT).
+Updated Thu Dec 10, 17:05 UTC (Thu Dec 10, 11:05 am CT).
 
 ### Read first
 
@@ -188,13 +188,19 @@ needs them.
   - The archive keeps its pre-game numbers (Wayback captures match today's pages).
   - Use: not a replacement for ESPN's history. It can be tested as a new input ("FFToday
     minus ESPN"), screened on 2018–2021 and run against `candidate-fp-open`.
-  - **His go-ahead (Dec 10): "yes start the download and the screen".** The crawler and the
-    input `fft_gap` are committed (`9a2815a`, `filmroom fftoday pull/check`). The screen
-    and the bar for any dev run were written in `docs/research.md` before any result.
-    The 2018–2024 download started 06:36 UTC and runs about 70 minutes (5 s a page) into
-    `data/raw/fftoday`. It's resumable: rerun `uv run filmroom fftoday pull` if it stopped.
-    Next: `filmroom fftoday check` (name matches; add renames to `fftoday.RENAMES`), then
-    `filmroom backtest endpoint screen --rule candidate-fp-open --input fft_gap --log`.
+  - **His go-ahead (Dec 10): "yes start the download and the screen".**
+    - The crawler and the input `fft_gap` are in `9a2815a` (`filmroom fftoday pull/check`).
+      The screen and the bar for any dev run were written down before any result.
+    - The download is complete: 773 pages from 2018–2024 in `data/raw/fftoday`. FFToday
+      has a number for 88–100% of the backtest's player-weeks; three renames are in
+      `fftoday.RENAMES`.
+    - **Screen (2018–2021, over `candidate-fp-open`): QB survives** (+0.22 [+0.08, +0.35]);
+      RB, WR and TE are out.
+    - Next, if he says so: register `candidate-fp-open-fft` (`fft_gap` at QB) in
+      `endpoint.RULES` and run `endpoint dev --rule candidate-fp-open-fft --base
+      candidate-fp-open --log`. The bar is in `docs/research.md`.
+    - Live use would also need a reader for FFToday's QB page and his decision on its
+      terms.
 - **`ops/railway/pull` fixed** (`b90daf8`): from Dec 3 on, each download nested a second
   copy that the merge never read. The fixed pull brought in 176 odds, 20 ESPN-defaults,
   426 Sleeper and 262 payload records.
@@ -434,10 +440,12 @@ The course items below (Dec 1–6) are done or expired; kept for history.
     What would help: ESPN's weekly 2015–2017 projections with decimals, 300+ players a
     week, saved before kickoff.
   - the market graphs, pinned.
-  - Local and not pushed: nine commits on `cross-position` (the handoff notes, the
+  - Local and not pushed: eleven commits on `cross-position` (the handoff notes, the
     approval, the wind registration and its result, the pre-2018 sources, the projection
-    trails, the Gibbs trace and the post-kickoff check, FFToday and its crawler). They go
-    up with his next "push".
+    trails, the Gibbs trace and the post-kickoff check, FFToday, its crawler and its
+    screen). They go up with his next "push".
+  - FFToday at QB (Dec 10): whether to register `candidate-fp-open-fft` and run it on
+    2022–2024 against the frozen rule.
   - Whether to capture ESPN's whole pool on a schedule (a server change and a deploy), and
     whether to look at the trails as a graph (Dec 10 offer).
 - **Dec 10, answered:** his pre-2018 ESPN sources (three GitHub repos), all checked: only

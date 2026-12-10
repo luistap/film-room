@@ -302,9 +302,15 @@ def nflverse_team(team: pl.Expr, season: pl.Expr) -> pl.Expr:
 
 
 _SUFFIX = r"\s+(jr|sr|ii|iii|iv|v)$"
-# Players FFToday lists under a later name on every season's pages (normalized names; both
-# sides map to the left-hand one). Found by ``filmroom fftoday check``, which reads no results.
-RENAMES = {"robbie chosen": "robby anderson", "robbie anderson": "robby anderson"}
+# Players listed under another name on one side (normalized names; FFToday's and ESPN's
+# both map to the right-hand one). Found Dec 10 by pairing unmatched rows with unmatched
+# players on the same team, position and week; that pairing reads no results.
+RENAMES = {
+    "robbie chosen": "robby anderson",  # FFToday uses his later name on every season's pages
+    "robbie anderson": "robby anderson",
+    "deonte harty": "deonte harris",
+    "olabisi johnson": "bisi johnson",
+}
 
 
 def norm_name(name: pl.Expr) -> pl.Expr:
