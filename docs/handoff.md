@@ -33,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 10, 02:50 UTC (Wed Dec 9, 8:50 pm CT).
+Updated Thu Dec 10, 02:55 UTC (Wed Dec 9, 8:55 pm CT).
 
 ### Read first
 
@@ -98,7 +98,8 @@ needs them.
   line artboard is live (tabs, scrubber) on week 12's real SEA at SF lines. **His picks
   (Dec 10):** the back button 2 + 5 + 6 and the league pill B + C with D's dot, menu A
   (`DESIGN.md` Visual design, Leagues and access); the market graphs are **pinned**.
-  **Built Dec 10** (his "start building"), committed locally, not pushed:
+  **Built Dec 10** (his "start building"), **pushed** (his "push"): `cross-position` on
+  GitHub is at `6a62f6c`. The app is running on the simulator for him (DeviceHub open):
   - Back: a glass circle, the trail beside it (WEEK / CASE / GAME LINE, each crumb goes back
     there), hold for the stack as a menu, and a floating bar once a page scrolls past its
     header (`PageParts.swift`, `Navigation.swift`'s `FullPage` and `Route.crumb`).
@@ -344,8 +345,7 @@ The course items below (Dec 1–6) are done or expired; kept for history.
 ### Waiting on Luis
 
 - **Open (Dec 10):** his look at the built back button and league pill (Next, 1); the
-  market graphs, pinned. Three commits are local (the handoff, his picks, the build); they
-  go up with his next "push".
+  market graphs, pinned. Only this handoff note is local; it goes up with his next "push".
 - **Dec 10, answered:** his picks from the design canvas (back button 2 + 5 + 6; league
   pill B + C with D's dot, menu A; market graphs pinned).
 - **Dec 10, answered:** "deploy" and "push" for the Q tag fix (done, `3b229cb`).
