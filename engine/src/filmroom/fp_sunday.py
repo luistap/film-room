@@ -55,6 +55,10 @@ PAGES = {"QB": "qb", "RB": "ppr-rb", "WR": "ppr-wr", "TE": "ppr-te", "K": "k", "
 LIVE_POSITIONS = ("QB", "RB", "WR", "TE")  # the frozen rule's fp_gap positions
 PAGE_POSITION = {"QB": "QB", "RB": "RB", "WR": "WR", "TE": "TE", "K": "K", "DST": "D/ST"}
 KIND = "fantasypros_weekly"
+# Mid-week copies (Dec 10): saved at Thursday, Friday and Saturday locks for a future
+# fallback fit (docs/research.md, "Where accuracy could still come from"). A separate kind,
+# so ``week_pages`` and the writer never read them as the Sunday page.
+MIDWEEK_KIND = "fantasypros_weekly_midweek"
 CRAWL_DELAY = 5.0  # robots.txt, read Nov 17
 USER_AGENT = "film-room"
 STOP = (403, 429)
@@ -130,10 +134,11 @@ def fetch(
     clock: Callable[[], float] = time.monotonic,
     progress: Callable[[str], None] | None = None,
     refetch: Iterable[tuple[int, int, str]] = (),
+    kind: str = KIND,
 ) -> int:
     """Store each page not yet stored (resumable), plus any in ``refetch`` (a new copy;
     the newest wins). Requests start at least ``delay`` seconds apart (the robots.txt
-    crawl delay unless given). Stops on 403/429."""
+    crawl delay unless given). Stops on 403/429. ``kind`` is the store's record kind."""
     again = set(refetch)
     have = stored(store) - again
     todo = [pg for pg in pages if pg not in have]
@@ -157,7 +162,7 @@ def fetch(
             last = clock()
             store.put(
                 resp.content,
-                kind=KIND,
+                kind=kind,
                 url=u,
                 status=resp.status_code,
                 meta={"season": season, "week": week, "position": pos},
@@ -314,6 +319,28 @@ def read_now(
     wins). The archive's manners: robots.txt first, the crawl delay apart, stop on 403/429."""
     pages = [(season, week, p) for p in LIVE_POSITIONS]
     return fetch(store, pages, client=client, sleep=sleep, clock=clock, refetch=pages)
+
+
+def is_midweek(lock: datetime) -> bool:
+    """A lock on Thursday, Friday or Saturday, Eastern time: the tick saves a mid-week copy."""
+    return lock.astimezone(EASTERN).weekday() in (3, 4, 5)
+
+
+def read_midweek(
+    store: RawStore,
+    season: int,
+    week: int,
+    *,
+    client: httpx.Client | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+    clock: Callable[[], float] = time.monotonic,
+) -> int:
+    """``read_now``, stored as a mid-week copy (``MIDWEEK_KIND``) that the live rule doesn't
+    read. Collected so a Thursday-lock fallback can be fit later; nothing uses it yet."""
+    pages = [(season, week, p) for p in LIVE_POSITIONS]
+    return fetch(
+        store, pages, client=client, sleep=sleep, clock=clock, refetch=pages, kind=MIDWEEK_KIND
+    )
 
 
 def week_pages(store: RawStore, season: int, week: int) -> tuple[pl.DataFrame, list[str]]:

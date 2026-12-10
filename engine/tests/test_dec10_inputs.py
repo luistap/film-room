@@ -143,7 +143,9 @@ def test_a_family_screen_corrects_over_every_input_and_keeps_the_planted_one():
         ("planted", True), ("noise", False), ("noise2", False)
     ]  # fmt: skip
     [one] = endpoint.screen(synthetic(), Rule("t", {"WR": ()}), "planted", B=200)
-    assert one.slope == res[0].slope
+    # the same slope as a one-input screen (to rounding: polars may sum in another order)
+    a, b = one.slope, res[0].slope
+    assert (a.est, a.lo, a.hi) == pytest.approx((b.est, b.lo, b.hi))
 
 
 def test_sleepers_gap_is_known_at_the_players_own_lock():

@@ -1293,21 +1293,28 @@ def cmd_tick(args: argparse.Namespace) -> int:
 
 def fp_snapshot(due: pl.DataFrame, games: pl.DataFrame, now) -> int:
     """At a Sunday lock: FantasyPros' consensus for the coming week as it stands now, the
-    frozen rule's fp_gap (``fp_sunday.read_now``; the writer reads it after the tick)."""
+    frozen rule's fp_gap (``fp_sunday.read_now``; the writer reads it after the tick). At a
+    Thursday, Friday or Saturday lock: a mid-week copy, saved apart and not read by the live
+    rule (``fp_sunday.read_midweek``; Dec 10)."""
     import httpx
 
     from filmroom import fp_sunday
 
-    if not any(fp_sunday.is_sunday(lock) for lock in due["lock"]):
+    locks = list(due["lock"])
+    if any(fp_sunday.is_sunday(lock) for lock in locks):
+        read, label = fp_sunday.read_now, "FantasyPros consensus"
+    elif any(fp_sunday.is_midweek(lock) for lock in locks):
+        read, label = fp_sunday.read_midweek, "FantasyPros mid-week copy (not used by the rule)"
+    else:
         return 0
     season = current_season()
     week = coming_week(games, season, now)
     try:
-        n = fp_sunday.read_now(fp_sunday_store(), season, week)
+        n = read(fp_sunday_store(), season, week)
     except (httpx.HTTPError, RuntimeError, PermissionError) as e:
         print(f"fantasypros read failed: {e}", file=sys.stderr)
         return 1
-    print(f"{season} week {week}: FantasyPros consensus saved ({n} of 4 pages)")
+    print(f"{season} week {week}: {label} saved ({n} of 4 pages)")
     return 0 if n == len(fp_sunday.LIVE_POSITIONS) else 1
 
 

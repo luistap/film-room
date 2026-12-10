@@ -313,3 +313,28 @@ def test_each_sunday_lock_reads_the_four_pages_again(tmp_path):
     rows, bad = fp_sunday.week_pages(store, 2022, 5)
     assert rows["position"].unique().to_list() == ["WR"] and len(bad) == 3
     assert fp_sunday.week_pages(store, 2022, 6)[0].is_empty()
+
+
+def test_thursday_friday_and_saturday_locks_save_a_midweek_copy():
+    assert fp_sunday.is_midweek(datetime(2026, 11, 27, 0, 15, tzinfo=UTC))  # Thursday 7:15 PM ET
+    assert fp_sunday.is_midweek(datetime(2026, 12, 19, 20, 30, tzinfo=UTC))  # Saturday
+    assert not fp_sunday.is_midweek(datetime(2026, 11, 29, 17, tzinfo=UTC))  # Sunday noon ET
+    assert not fp_sunday.is_midweek(datetime(2026, 12, 1, 0, 15, tzinfo=UTC))  # Monday night
+
+
+def test_a_midweek_copy_is_never_read_as_the_sunday_page(tmp_path):
+    clock = Clock()
+
+    def h(req):
+        if req.url.path == "/robots.txt":
+            return httpx.Response(200, text=ROBOTS)
+        return httpx.Response(200, content=FIXTURE.read_bytes())
+
+    store = RawStore(tmp_path / "fp")
+    client = httpx.Client(transport=httpx.MockTransport(h))
+    n = fp_sunday.read_midweek(store, 2022, 5, client=client, sleep=clock.sleep, clock=clock.now)
+    assert n == 4
+    assert len(list(store.records(fp_sunday.MIDWEEK_KIND, ok_only=True))) == 4
+    # the writer's read sees nothing, so fp_gap stays unknown until the Sunday read
+    assert fp_sunday.week_pages(store, 2022, 5)[0].is_empty()
+    assert fp_sunday.stored(store) == set()
