@@ -489,6 +489,8 @@ Facts and sources behind these choices are in `docs/research.md`.
       nudge isn't built.
     - Past three crumbs the trail shows "…" and the last two. Settings and Account, outside
       This Week's stack, show "THIS WEEK / SETTINGS" with no hold menu.
+  - **Approved as built (Dec 10, Luis):** "they looked fine. leave them as they are for
+    now" (the back button and the league pill, after trying the build on the simulator).
 - **Pinned (Dec 10, Luis): the market graphs**, to revisit. The canvas's "Market graphs"
   page holds the proposal, drawn on week 12's real SEA at SF lines: the game line as one card
   with three tabs (team totals, spread, total), end values tagged at the right, dots only where
@@ -602,6 +604,7 @@ Facts and sources behind these choices are in `docs/research.md`.
       out of the pill's corner (scale and fade), not a glass morph; VoiceOver stays in the
       card while it's open. "Locking within a day" means a call whose lock is in the next 24
       hours. The long press goes to the league shown before the last switch.
+    - **Approved as built (Dec 10, Luis):** left as it is for now, with the back button.
   - **Decided (Nov 30, Luis): r20b row 2 and row 3B as drawn**, adapted to what is
     built: the Google account in place of Apple's, the kept sign-in's "Remove" reads
     "Sign out of ESPN", and 3A (a pasted link is private) and 3C (a Sleeper username

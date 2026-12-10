@@ -140,7 +140,8 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
   - Dec 10, from the design canvas: the back button (2 at rest, 5 when scrolled, 6 on
     hold) and the league pill (B + C with D's dot) with its menu (A) are decided; the market
     graphs are pinned to revisit (`DESIGN.md` Visual design, Leagues and access). The back
-    button and the pill are built (Dec 10, on the branch).
+    button and the pill are built (Dec 10, on the branch). He tried them on the simulator
+    the same night: "they looked fine. leave them as they are for now".
 
 ### The final writeup: a slide deck (Luis, Nov 30)
 
