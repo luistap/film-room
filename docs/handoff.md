@@ -33,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 10, 18:20 UTC (Thu Dec 10, 12:20 pm CT).
+Updated Thu Dec 10, 20:20 UTC (Thu Dec 10, 2:20 pm CT).
 
 ### Read first
 
@@ -134,7 +134,10 @@ needs them.
   - D/ST inputs on the opponent's offense and the first game back are **out** at the screen.
   - FFToday can't serve Thursday locks (lookahead). The tick now saves a **mid-week
     FantasyPros copy** at Thursday, Friday and Saturday locks, stored apart so the live
-    rule can't read it (`668da0e`). **Not deployed.**
+    rule can't read it (`668da0e`). **Deployed** Dec 10, 20:01 UTC (his "deploy"; no lock at
+    20:15 or 20:30); `/healthz` 200. The first copy is due at tonight's 00:15 UTC lock (MIN at
+    NE). He asked whether I recommend it: yes, because the copies can't be collected later
+    and it can't change a call.
   - Commits `edc0d75`, `3d8901f`, `4eb27a9`, `4682ffc`, `668da0e`; `ops/check` passes (269,
     Swift 16 + 34).
 - **Two accuracy questions (Dec 10, his request): both answered, nothing added to the rule.**
@@ -296,9 +299,10 @@ Now (Dec 9, on `cross-position`):
    check his Health row says "questionable on the final report, active today". As of the
    17:00 UTC Dec 10 rows, no week 14 call (5 in one league, 13 in the other, 2 of them
    cross-position) has a MIN or NE player.
-2a. **Deploy the mid-week FantasyPros copy** (`668da0e`) on his "deploy", with the usual
-   lock check. Until then no Thursday or Saturday copies are saved. The next Saturday locks
-   are week 15's.
+2a. **Check the first mid-week FantasyPros copy** after tonight's 00:15 UTC lock: the
+   Railway log should show "FantasyPros mid-week copy (not used by the rule) saved (4 of 4
+   pages)", and the week 14 rows' calls must be unchanged by it. Saturday copies start with
+   week 15's Saturday games.
 3. **Every Wednesday, the Q check** for the week just graded: `ops/railway/pull`, `cd engine
    && uv run filmroom nflverse pull --seasons 2026`, then `uv run filmroom writer q-check
    --week N`. Exit 2 means nflverse doesn't have the report yet. Any tag that differs goes to
@@ -456,10 +460,11 @@ The course items below (Dec 1–6) are done or expired; kept for history.
 ### Waiting on Luis
 
 - **Open (Dec 10):**
-  - "deploy" for the mid-week FantasyPros copy (`668da0e`). He asked why deploys need his
-    OK each time: it's his standing rule here (and the global one for actions others see).
-    He can replace it with a standing OK, for example "deploy when `ops/check` passes and
-    no lock is due", and that gets recorded under Standing rules.
+  - A standing OK for deploys, if he wants one. He asked why each deploy needs his word:
+    it's his standing rule here, and the global one for actions others see. He was confused
+    by "deploy" (Dec 10) and got a plain explanation: the server's quarter-hour job runs every
+    game; only the FantasyPros read is Sunday-only, and Monday night uses Sunday's read. He
+    said "yes deploy" for the mid-week copy (done), but gave no standing OK.
   - `candidate-fp-open-fri` passed its dev bar: whether and where to judge it. Little power
     anywhere now; 2027 would be the clean test.
   - The props month ($59) and testing the next inputs as one bundle (asked Dec 10, not

@@ -163,7 +163,7 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
       isn't live; a judged run comes first.
     - D/ST inputs on the opponent's offense and the first game back are out.
     - The tick now saves a mid-week FantasyPros copy at Thursday, Friday and Saturday locks
-      (not deployed; the live rule doesn't read it).
+      (the live rule doesn't read it). Deployed Dec 10, 20:01 UTC (his "yes deploy").
 
 ### The final writeup: a slide deck (Luis, Nov 30)
 
