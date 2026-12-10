@@ -1,7 +1,7 @@
 import XCTest
 
-/// Switches leagues from the league pill on an account with two (r20b row 1 A) and saves a
-/// screenshot of each. Runs only when asked:
+/// Switches leagues from the league pill's card on an account with two (r20b row 1 A; the
+/// card, Dec 10) and saves a screenshot of each. Runs only when asked:
 ///   TEST_RUNNER_FR_UITEST_PILL=1 TEST_RUNNER_FR_UITEST_SHOTS=<folder> xcodebuild test …
 ///   -only-testing:FilmRoomUITests/LeaguePillUITests
 final class LeaguePillUITests: XCTestCase {
@@ -22,11 +22,11 @@ final class LeaguePillUITests: XCTestCase {
         let before = pill.label
         shot("1-before")
         pill.tap()
-        shot("2-menu")
-        let other = app.buttons.matching(NSPredicate(format: "NOT (label CONTAINS %@) AND label != %@", String(before.dropFirst("League: ".count)), "Add a league"))
-            .matching(NSPredicate(format: "label != ''")).allElementsBoundByIndex
-            .first { $0.isHittable && !$0.label.hasPrefix("League:") && !["This Week", "Roster", "League", "Receipts", "Notifications", "Settings"].contains($0.label) }
-        try XCTUnwrap(other, "no other league in the menu").tap()
+        let other = app.buttons["leagueRow"].firstMatch
+        XCTAssertTrue(other.waitForExistence(timeout: 5), "no other league in the card")
+        XCTAssertTrue(app.buttons["leagueRow.shown"].exists, "the league shown isn't checked")
+        shot("2-card")
+        other.tap()
         let switched = NSPredicate(format: "label != %@", before)
         expectation(for: switched, evaluatedWith: pill)
         waitForExpectations(timeout: 10)

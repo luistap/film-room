@@ -33,8 +33,17 @@ struct FilmRoomApp: App {
                     // The user's week from Supabase (WeekModel: saved copy, then a fresh read).
                     RootView(payload: model.payload, notice: model.notice)
                         .id(model.weekKey)
+                        .transition(.opacity) // a league switch cross-fades (LeagueChoice.fade)
                         .environment(\.leagueChoice, model.leagueChoice)
                         .environment(\.espnNotice, model.espnNotice)
+                        // the league pill's card, over the tabs (Dec 10, Luis: A)
+                        .overlay {
+                            if model.showingLeagues, let choice = model.leagueChoice {
+                                LeagueCard(choice: choice, payload: model.payload) {
+                                    withAnimation(.spring(duration: 0.3, bounce: 0.1)) { model.showingLeagues = false }
+                                }
+                            }
+                        }
                         // ESPN's page again, from This Week's signed-out notice
                         .sheet(isPresented: Binding(get: { model.showingESPN && !model.showingSettings },
                                                     set: { model.showingESPN = $0 })) {

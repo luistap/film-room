@@ -3,22 +3,195 @@ import SwiftUI
 // The parts every full page uses (round 17-18): the header with its back pill, modules
 // (glass cards with a tag), stat trios, a signal line, collapsed rows and the note box.
 
-/// "‹ Case": back to the page before (full-page navigation, Luis, Nov 21).
-public struct BackPill: View {
-    let title: String
-    @Environment(\.dismiss) private var dismiss
-    public init(_ title: String) { self.title = title }
-    public var body: some View {
-        Button { dismiss() } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "chevron.left").font(.system(size: 15, weight: .semibold))
-                Text(title).font(.system(size: 16, weight: .semibold))
-            }
-            .foregroundStyle(FR.ink)
-            .padding(.horizontal, 14).frame(height: 40)
+// MARK: - Back (Dec 10, Luis: the design canvas's ideas 2, 5 and 6)
+
+/// Where a full page sits in its stack: the pages before it (the root first), its own
+/// crumb, and `pop(k)`, back to level k (0: the root). Set by the stack's owner.
+public struct NavTrail {
+    public struct Crumb: Sendable, Equatable {
+        /// In the trail: "Case".
+        public var short: String
+        /// In the hold menu: "Player case".
+        public var name: String
+        public init(_ short: String, name: String? = nil) {
+            self.short = short
+            self.name = name ?? short
         }
-        .glassEffect(.regular.interactive(), in: .capsule)
-        .accessibilityLabel("Back to \(title)")
+    }
+
+    public var before: [Crumb]
+    public var current: String
+    public var pop: (Int) -> Void
+
+    public init(before: [Crumb], current: String, pop: @escaping (Int) -> Void) {
+        self.before = before
+        self.current = current
+        self.pop = pop
+    }
+
+    /// The levels the trail shows: every one up to three, else the last two after "…".
+    public var shownLevels: [Int] { before.count <= 3 ? Array(before.indices) : [before.count - 2, before.count - 1] }
+    public var clipped: Bool { before.count > 3 }
+}
+
+extension EnvironmentValues {
+    @Entry public var navTrail: NavTrail? = nil
+}
+
+/// A page's title and where back goes, for the bar it folds into once it scrolls.
+public struct PageHeading: Sendable, Equatable {
+    public var title: String
+    public var back: String
+    public init(title: String, back: String) {
+        self.title = title
+        self.back = back
+    }
+}
+
+public struct PageHeadingKey: PreferenceKey {
+    public static let defaultValue: PageHeading? = nil
+    public static func reduce(value: inout PageHeading?, nextValue: () -> PageHeading?) { value = value ?? nextValue() }
+}
+
+extension View {
+    /// Names the page for its scrolled bar (PageHeader does this itself).
+    public func pageHeading(_ title: String, back: String) -> some View {
+        preference(key: PageHeadingKey.self, value: PageHeading(title: title, back: back))
+    }
+}
+
+/// The back button: a glass circle. A tap goes back one page; touch and hold lists the
+/// pages before it, as iOS's own back button does.
+public struct BackCircle: View {
+    let fallback: String
+    let glass: Bool
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.navTrail) private var trail
+    @State private var taps = 0
+
+    /// `fallback` names where back goes when there's no trail (Settings).
+    public init(_ fallback: String, glass: Bool = true) {
+        self.fallback = fallback
+        self.glass = glass
+    }
+
+    public var body: some View {
+        Group {
+            if let trail, !trail.before.isEmpty {
+                Menu {
+                    ForEach(Array(trail.before.enumerated().reversed()), id: \.offset) { i, crumb in
+                        Button { trail.pop(i) } label: {
+                            Text(crumb.name)
+                            Text("\(trail.before.count - i) back")
+                        }
+                    }
+                } label: { chevron } primaryAction: { back() }
+            } else {
+                Button(action: back) { chevron }
+            }
+        }
+        .modifier(CircleSurface(glass: glass))
+        .sensoryFeedback(.impact(weight: .light), trigger: taps)
+        .accessibilityLabel("Back to \(trail?.before.last?.name ?? fallback)")
+        .accessibilityHint((trail?.before.count ?? 0) > 1 ? "Touch and hold to go back further" : "")
+    }
+
+    func back() {
+        taps += 1
+        dismiss()
+    }
+
+    var chevron: some View {
+        Image(systemName: "chevron.left").font(.system(size: 17, weight: .semibold)).foregroundStyle(FR.ink)
+            .frame(width: 44, height: 44).contentShape(Circle())
+    }
+}
+
+private struct CircleSurface: ViewModifier {
+    let glass: Bool
+    func body(content: Content) -> some View {
+        if glass {
+            content.glassEffect(.regular.interactive(), in: .circle)
+        } else {
+            content.background(Circle().fill(Color.white.opacity(0.08)))
+        }
+    }
+}
+
+/// "‹  WEEK / CASE / GAME LINE": the back circle and where you are, in mono labels, this
+/// page in ink. Each crumb before it goes back there. Without a trail (Settings), `back` and
+/// `current` name the two pages. Replaces the "‹ Case" capsule (Nov 21).
+public struct BackPill: View {
+    let back: String
+    let current: String?
+    @Environment(\.navTrail) private var trail
+    @Environment(\.dismiss) private var dismiss
+
+    public init(_ back: String, current: String? = nil) {
+        self.back = back
+        self.current = current
+    }
+
+    public var body: some View {
+        HStack(spacing: 10) {
+            BackCircle(back)
+            if let trail {
+                HStack(spacing: 0) {
+                    if trail.clipped { Text("…").monoLabel(10.5); slash }
+                    ForEach(trail.shownLevels, id: \.self) { i in
+                        crumb(trail.before[i].short, name: trail.before[i].name) { trail.pop(i) }
+                        slash
+                    }
+                    Text(trail.current).monoLabel(10.5, color: FR.ink)
+                }
+            } else {
+                HStack(spacing: 0) {
+                    crumb(back, name: back) { dismiss() }
+                    if let current {
+                        slash
+                        Text(current).monoLabel(10.5, color: FR.ink)
+                    }
+                }
+            }
+        }
+        .lineLimit(1)
+    }
+
+    func crumb(_ text: String, name: String, go: @escaping () -> Void) -> some View {
+        Button(action: go) { Text(text).monoLabel(10.5).frame(minHeight: 44).contentShape(Rectangle()) }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Back to \(name)")
+    }
+
+    var slash: some View { Text(" / ").monoLabel(10.5, color: FR.faint).accessibilityHidden(true) }
+}
+
+/// The bar a page folds into once it scrolls: back on the left, the page's crumb over its
+/// title in the middle, so back never scrolls away. The right-hand action is still open
+/// (DESIGN.md, Dec 10), so its place stays empty.
+public struct PageBar: View {
+    let heading: PageHeading
+    let crumb: String?
+
+    public init(heading: PageHeading, crumb: String?) {
+        self.heading = heading
+        self.crumb = crumb
+    }
+
+    public var body: some View {
+        HStack(spacing: 8) {
+            BackCircle(heading.back, glass: false)
+            VStack(spacing: 2) {
+                if let crumb { Text(crumb).monoLabel(8.5) }
+                Text(heading.title.uppercased()).font(FR.cond(18, .bold)).foregroundStyle(FR.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine)
+            Color.clear.frame(width: 44, height: 44)
+        }
+        .padding(6)
+        .glassEffect(.regular, in: .capsule)
     }
 }
 
@@ -32,13 +205,14 @@ public struct PageHeader: View {
     }
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            BackPill(back).padding(.bottom, 10)
+            BackPill(back).padding(.bottom, 8)
             Text(eyebrow).monoLabel()
             Text(title.uppercased()).font(FR.cond(34, .bold)).foregroundStyle(FR.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let sub { Text(sub).font(.system(size: 14.5)).foregroundStyle(FR.sub).fixedSize(horizontal: false, vertical: true) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .pageHeading(title, back: back)
     }
 }
 

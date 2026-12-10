@@ -33,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 10, 02:30 UTC (Wed Dec 9, 8:30 pm CT).
+Updated Thu Dec 10, 02:50 UTC (Wed Dec 9, 8:50 pm CT).
 
 ### Read first
 
@@ -97,8 +97,23 @@ needs them.
   https://claude.ai/artifact/Pg6mUUs54MPHJpnzZt4x5Z (private; not in the repo). The game
   line artboard is live (tabs, scrubber) on week 12's real SEA at SF lines. **His picks
   (Dec 10):** the back button 2 + 5 + 6 and the league pill B + C with D's dot, menu A
-  (`DESIGN.md` Visual design, Leagues and access); the market graphs are **pinned**. Nothing
-  is built yet.
+  (`DESIGN.md` Visual design, Leagues and access); the market graphs are **pinned**.
+  **Built Dec 10** (his "start building"), committed locally, not pushed:
+  - Back: a glass circle, the trail beside it (WEEK / CASE / GAME LINE, each crumb goes back
+    there), hold for the stack as a menu, and a floating bar once a page scrolls past its
+    header (`PageParts.swift`, `Navigation.swift`'s `FullPage` and `Route.crumb`).
+  - The pill: two lines (name; "WK 14 · 11–2 · 1ST"), the other league's mark peeking out,
+    the orange dot and line while another league has a call locking within 24 h; a tap
+    opens the card over the tabs (rows with standing, clips, projected margin; Add a league;
+    Settings); a long press goes back to the last league; the tabs cross-fade on a switch
+    (`LeaguePill.swift`, `LeagueSummary.swift`, `WeekModel.leagueChoice`).
+  - Where it differs from the drawings (eyebrow kept, the bar's right side empty, no
+    chevron nudge, no glass morph): `DESIGN.md`, the two "Built (Dec 10)" bullets.
+  - Checked: `ops/check` passes (244 locally, Swift 16 + 34); `LeaguePillUITests` passes
+    (card, then a switch, run twice); simulator screenshots of the trail, the scrolled bar,
+    the pill on all three tabs and the card, on his live weeks. Not seen on screen: the
+    orange heads-up (no league had a call within 24 h at build; unit-tested), the hold
+    menu and the long press.
 - **`ops/railway/pull` fixed** (`b90daf8`): from Dec 3 on, each download nested a second
   copy that the merge never read. The fixed pull brought in 176 odds, 20 ESPN-defaults,
   426 Sleeper and 262 payload records.
@@ -165,11 +180,10 @@ needs them.
 
 Now (Dec 9, on `cross-position`):
 
-1. **Build the picks on his go** (not asked yet): the back button (`BackPill`/`PageHeader` in
-   `FilmRoomKit/.../PageParts.swift`, every page) and the league pill and menu
-   (`FilmRoom/FilmRoom/LeaguePill.swift`). The pill's "WK 14 · 8-5 · 2ND" comes from the
-   payload's `teams` (`record`, `seed`); the menu's margins need each league's kept week, which
-   `WeekModel` already holds. Ask before starting.
+1. **Luis tries the build** on the simulator (installed Dec 10, 02:45 UTC, signed in, on his
+   first league): the back trail and its hold menu, the scrolled bar, the pill, its card, the
+   long press. His changes come next; the orange heads-up shows on its own once a league
+   you aren't looking at has a call within 24 h (Thursday's MIN at NE, if one has a call).
 2. **Thursday's MIN at NE is the first game read the new way** (inactives 23:45 UTC Dec 10,
    lock 00:15 UTC Dec 11). Nothing to do unless a call has a Q player on those teams; then
    check his Health row says "questionable on the final report, active today".
@@ -180,7 +194,8 @@ Now (Dec 9, on `cross-position`):
 4. **Watch week 14's cross-position calls.** They freeze at their locks; the first grades
    come Tue Dec 15, 22:00 UTC. Read them from `week_payloads` (counts and NFL players only;
    Gotchas, "Reading grades"). The simulator (iPhone 14 Pro Max) runs the branch's build
-   (`740cea7`, installed Dec 9 22:42 UTC, his session kept), so it shows "FLEX · WR vs RB".
+   (installed Dec 10 02:45 UTC with the Dec 10 picks, his session kept), so it shows "FLEX ·
+   WR vs RB".
 5. **After grades post** (Luis says when): merge `cross-position` into `main` and push, only
    on his word.
 6. Then his pick of what's next: README "What's next" (publishing after the Apple renewal,
@@ -328,9 +343,9 @@ The course items below (Dec 1–6) are done or expired; kept for history.
 
 ### Waiting on Luis
 
-- **Open (Dec 10):** whether to build the back button and league pill picks now; the
-  market graphs, pinned. The two handoff/decision commits are local; they go up with his
-  next "push".
+- **Open (Dec 10):** his look at the built back button and league pill (Next, 1); the
+  market graphs, pinned. Three commits are local (the handoff, his picks, the build); they
+  go up with his next "push".
 - **Dec 10, answered:** his picks from the design canvas (back button 2 + 5 + 6; league
   pill B + C with D's dot, menu A; market graphs pinned).
 - **Dec 10, answered:** "deploy" and "push" for the Q tag fix (done, `3b229cb`).
@@ -406,6 +421,11 @@ The course items below (Dec 1–6) are done or expired; kept for history.
 
 ### Gotchas
 
+- **`swift test` needs Xcode's toolchain** (Dec 10): FilmRoomKit now uses SwiftUI's macros
+  (`@Entry`, `@State` in `PageParts.swift`), which the Command Line Tools can't expand. Run
+  it as `ops/check` does: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift
+  test`. UI tests: pass `-parallel-testing-enabled NO`, or they run on a clone of the
+  simulator.
 - **The Q check reads the local store.** Run `ops/railway/pull` first. Before `b90daf8` the pull
   merged nothing new after its first run; an empty-looking week means the pull didn't land.
 

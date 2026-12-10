@@ -36,7 +36,7 @@ struct ReceiptsView: View {
 
     // League pill and notifications, as on This Week (round 12 row 1 A).
     var header: some View {
-        HStack {
+        HStack(alignment: .top) {
             LeaguePill(payload: payload)
             Spacer()
             Button {} label: {

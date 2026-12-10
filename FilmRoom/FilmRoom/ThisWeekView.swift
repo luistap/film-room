@@ -10,7 +10,7 @@ struct ThisWeekView: View {
     /// `-FRMode matchup` starts on Matchup (simulator screenshots).
     @State private var mode: Mode = ProcessInfo.processInfo.arguments.contains("matchup") &&
         ProcessInfo.processInfo.arguments.contains("-FRMode") ? .matchup : .calls
-    @State private var path = NavigationPath()
+    @State private var path: [Route] = []
     @Environment(\.dataNotice) private var notice
     @Environment(\.espnNotice) private var espnNotice
 
@@ -54,13 +54,13 @@ struct ThisWeekView: View {
             .background(FilmBackground())
             .topFade()
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: Route.self) { RouteView(route: $0, payload: payload) }
+            .navigationDestination(for: Route.self) { TrailedRoute(route: $0, path: $path, payload: payload) }
         }
     }
 
     // League pill (opens the league menu, round 12 row 1 A) and notifications.
     var header: some View {
-        HStack {
+        HStack(alignment: .top) {
             LeaguePill(payload: payload)
             Spacer()
             Button {} label: {

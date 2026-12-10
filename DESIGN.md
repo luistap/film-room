@@ -479,6 +479,16 @@ Facts and sources behind these choices are in `docs/research.md`.
     runner-up); the rewind key on a film strip (4), whose motion could come back as the
     press feedback.
   - Open: the bar's right-hand action on each page (the drawing shows Share).
+  - Built (Dec 10, on `cross-position`): `BackCircle`, `BackPill` and `PageBar` in
+    `PageParts.swift`; the trail comes from This Week's stack (`Route.crumb`). Where it
+    differs from the drawing:
+    - The eyebrow stays under the trail ("MARKET · THE GAME LINE"): eyebrows carry facts the
+      trail doesn't, and the Main artboard drew both.
+    - The bar's right-hand place is empty until that action is decided.
+    - The press is Liquid Glass's own (interactive glass) plus the haptic; the chevron's
+      nudge isn't built.
+    - Past three crumbs the trail shows "…" and the last two. Settings and Account, outside
+      This Week's stack, show "THIS WEEK / SETTINGS" with no hold menu.
 - **Pinned (Dec 10, Luis): the market graphs**, to revisit. The canvas's "Market graphs"
   page holds the proposal, drawn on week 12's real SEA at SF lines: the game line as one card
   with three tabs (team totals, spread, total), end values tagged at the right, dots only where
@@ -587,6 +597,11 @@ Facts and sources behind these choices are in `docs/research.md`.
       league, and This Week cross-fades when you switch.
     - Rejected: today's pill (A), swiping the pill (E; maybe later, as an extra gesture),
       and the sheet of league cards (B after the tap).
+    - Built (Dec 10, on `cross-position`): `LeaguePill` and `LeagueCard` in `LeaguePill.swift`,
+      each league's line from `LeagueSummary` (FilmRoomKit). Where it differs: the card grows
+      out of the pill's corner (scale and fade), not a glass morph; VoiceOver stays in the
+      card while it's open. "Locking within a day" means a call whose lock is in the next 24
+      hours. The long press goes to the league shown before the last switch.
   - **Decided (Nov 30, Luis): r20b row 2 and row 3B as drawn**, adapted to what is
     built: the Google account in place of Apple's, the kept sign-in's "Remove" reads
     "Sign out of ESPN", and 3A (a pasted link is private) and 3C (a Sleeper username

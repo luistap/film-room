@@ -45,6 +45,8 @@ final class WeekModel {
     private(set) var espn: ESPNStatus?
     /// Settings (a full-screen cover over the tabs).
     var showingSettings = false
+    /// The league pill's card (Dec 10: it opens over the tabs).
+    var showingLeagues = false
     /// ESPN's page in a sheet, to sign in again (the notice, Settings).
     var showingESPN = false
     /// Signing in to ESPN again (the server rewrites the weeks that stopped, ~7 s each) or out.
@@ -60,8 +62,12 @@ final class WeekModel {
 
     @ObservationIgnored private let live: WeekSource?
     @ObservationIgnored private var weeks: [String: LiveWeek] = [:]
+    /// Each league's saved week, read once, for the pill until this launch reads it.
+    @ObservationIgnored private var savedPayloads: [String: WeekPayload?] = [:]
     @ObservationIgnored private var adopted = false
     private static let pickKey = "FRLeagueID"
+    /// The league shown before the last switch (a long press on the pill goes back to it).
+    private static let previousKey = "FRPreviousLeagueID"
     /// Debug builds: a demo session is waiting to be taken over (ops/sim/signin), so the welcome
     /// doesn't flash first. `-FRWelcome` shows the welcome even when signed in (screenshots,
     /// trying Google over the demo session).
@@ -94,6 +100,7 @@ final class WeekModel {
         forceOnboarding = live != nil && arguments.contains("-FROnboarding")
         forceSignedOut = live != nil && arguments.contains("-FRESPNSignedOut")
         showingSettings = live != nil && (arguments.contains("-FRSettings") || arguments.contains("-FRAccount"))
+        showingLeagues = live != nil && arguments.contains("-FRLeagues") // the pill's card (screenshots)
         #endif
         if let loaded {
             payload = loaded.payload
@@ -113,12 +120,29 @@ final class WeekModel {
     /// The league pill's menu, once the account's leagues are known.
     var leagueChoice: LeagueChoice? {
         guard !leagues.isEmpty else { return nil }
+        let previous = UserDefaults.standard.string(forKey: Self.previousKey)
         return LeagueChoice(
             leagues: leagues, selected: leagueID,
+            summaries: leagues.map { lg in
+                LeagueSummary(id: lg.id, name: lg.name ?? "A league",
+                              payload: lg.id == leagueID ? payload : lastRead(lg.id), now: .now)
+            },
+            previous: previous != leagueID && leagues.contains { $0.id == previous } ? previous : nil,
             select: { [weak self] id in self?.select(id) },
+            open: { [weak self] in self?.showingLeagues = true },
             add: { [weak self] in self?.addLeague() },
             settings: { [weak self] in self?.showingSettings = true }
         )
+    }
+
+    /// Another league's week for the pill: this launch's read, else its saved copy (read from
+    /// disk once: the pill asks on every draw).
+    private func lastRead(_ league: String) -> WeekPayload? {
+        if let p = weeks[league]?.payload { return p }
+        if let p = savedPayloads[league] { return p }
+        let p = Self.saved(league).load()?.payload
+        savedPayloads[league] = p
+        return p
     }
 
     /// A league's newest week as last read (Settings' list draws your team from it).
@@ -132,6 +156,7 @@ final class WeekModel {
     /// Show another of the account's leagues: its last read at once, then a fresh one.
     func select(_ id: String) {
         guard id != leagueID, leagues.contains(where: { $0.id == id }) else { return }
+        if let leagueID { UserDefaults.standard.set(leagueID, forKey: Self.previousKey) }
         leagueID = id
         UserDefaults.standard.set(id, forKey: Self.pickKey)
         if let week = weeks[id] ?? Self.saved(id).load() {

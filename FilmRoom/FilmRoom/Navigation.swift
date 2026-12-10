@@ -12,6 +12,19 @@ enum Route: Hashable {
     case game(game: String, back: String)
 }
 
+/// A page under This Week with its back trail, read from `path` in this view's own body, so
+/// the trail redraws whenever the stack changes (a destination closure isn't redrawn then).
+struct TrailedRoute: View {
+    let route: Route
+    @Binding var path: [Route]
+    let payload: WeekPayload
+
+    var body: some View {
+        RouteView(route: route, payload: payload)
+            .environment(\.navTrail, Route.trail(for: route, in: $path))
+    }
+}
+
 struct RouteView: View {
     let route: Route
     let payload: WeekPayload
@@ -47,11 +60,41 @@ extension WeekPayload {
     func call(_ id: String) -> Call? { calls.first { $0.id == id } }
 }
 
-/// A full page: the film base, a scroll of content, the back pill in its header, the fade
-/// under the clock.
+extension Route {
+    /// This Week, the root of the stack, in the back trail.
+    static let root = NavTrail.Crumb("Week", name: "This Week")
+
+    /// The page in the back trail ("Case") and in the hold menu ("Player case").
+    var crumb: NavTrail.Crumb {
+        switch self {
+        case .playerCase: NavTrail.Crumb("Case", name: "Player case")
+        case .matchup: NavTrail.Crumb("Matchup")
+        case .gameLine: NavTrail.Crumb("Game line")
+        case .props: NavTrail.Crumb("Props")
+        case .injury: NavTrail.Crumb("Injury")
+        case .game: NavTrail.Crumb("Game")
+        }
+    }
+
+    /// A page's place in `path`: the pages before it, and back to any of them (Dec 10, Luis).
+    static func trail(for route: Route, in path: Binding<[Route]>) -> NavTrail {
+        let level = path.wrappedValue.lastIndex(of: route) ?? path.wrappedValue.count
+        let before = [root] + path.wrappedValue.prefix(level).map(\.crumb)
+        return NavTrail(before: before, current: route.crumb.short) { k in
+            path.wrappedValue = Array(path.wrappedValue.prefix(k))
+        }
+    }
+}
+
+/// A full page: the film base, a scroll of content, the back circle and trail in its header,
+/// the fade under the clock. Scrolled past its header, the page folds into a floating bar
+/// with back on it (Dec 10, Luis: the design canvas's idea 5).
 struct FullPage<Content: View>: View {
     let content: Content
     @State private var position = ScrollPosition(edge: .top)
+    @State private var heading: PageHeading?
+    @State private var folded = false
+    @Environment(\.navTrail) private var trail
     init(@ViewBuilder _ content: () -> Content) { self.content = content() }
     var body: some View {
         ScrollView {
@@ -69,7 +112,18 @@ struct FullPage<Content: View>: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { position.scrollTo(y: y) }
             }
         }
+        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 110 } action: { _, past in
+            withAnimation(.snappy(duration: 0.25)) { folded = past }
+        }
+        .onPreferenceChange(PageHeadingKey.self) { value in MainActor.assumeIsolated { heading = value } }
         .background(FilmBackground())
         .topFade()
+        .overlay(alignment: .top) {
+            if folded, let heading {
+                PageBar(heading: heading, crumb: trail?.current)
+                    .padding(.horizontal, 12)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
     }
 }

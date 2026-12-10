@@ -16,8 +16,9 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack(path: $path) {
             FullPage {
-                BackPill(model.showsOnboarding ? "Add a league" : "This Week").padding(.bottom, 4)
+                BackPill(model.showsOnboarding ? "Add a league" : "This Week", current: "Settings").padding(.bottom, 4)
                 Text("SETTINGS").font(FR.cond(44, .heavy)).foregroundStyle(FR.ink)
+                    .pageHeading("Settings", back: model.showsOnboarding ? "Add a league" : "This Week")
                 SettingsGroup(title: "Account") {
                     NavigationLink(value: "account") {
                         SettingsRow(
@@ -51,8 +52,9 @@ struct AccountView: View {
 
     var body: some View {
         FullPage {
-            BackPill("Settings").padding(.bottom, 4)
+            BackPill("Settings", current: "Account").padding(.bottom, 4)
             Text("ACCOUNT").font(FR.cond(44, .heavy)).foregroundStyle(FR.ink)
+                .pageHeading("Account", back: "Settings")
 
             SettingsGroup(title: "Signed in", foot: "The email is whatever Google shares. Film Room never asks for one.") {
                 SettingsRow(

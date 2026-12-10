@@ -242,7 +242,7 @@ struct LeagueMapView: View {
 
     var topButtons: some View {
         HStack(alignment: .top) {
-            LeaguePill(payload: payload, font: FR.cond(18, .bold), height: 40)
+            LeaguePill(payload: payload, compact: true)
             Spacer()
             VStack(spacing: 10) {
                 Text(String(season))
