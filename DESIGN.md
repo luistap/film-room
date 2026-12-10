@@ -1369,6 +1369,15 @@ Not used: home/away defensive splits, public betting percentages, ADP.
       `candidate-fp-open`; RB +0.95 points of ESPN's miss, p = 0.09, not significant over
       four tests). The injury type isn't screened: split by injury, the Q-tagged players
       who played leave tens per group.
+    - **Decided (Dec 10, Luis): test the injury itself after all** ("i do want to at least
+      try to account for this"). His answers:
+      - Both situations: playing while Questionable, and the first game back.
+      - Learn each injury group's cost on 2009–2017.
+      - Fixed body-part groups.
+      - The last practice of the week as the severity stand-in.
+      - Defined before any result (`docs/research.md`, "The injury itself"). Two inputs,
+        `inj_q` and `inj_back`, measure how far one injury's cost is from the average,
+        screened at QB/RB/WR/TE on 2018–2021 with the usual bar after.
   - **Decided (Dec 9, Luis): the live Q tag is ESPN's from before inactives.**
     - The problem: the rule was fit on the final injury report's Questionable, for players
       who then played. ESPN shows that tag until inactives (kickoff − 90 min), then clears

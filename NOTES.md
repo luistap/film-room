@@ -164,6 +164,10 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
     - D/ST inputs on the opponent's offense and the first game back are out.
     - The tick now saves a mid-week FantasyPros copy at Thursday, Friday and Saturday locks
       (the live rule doesn't read it). Deployed Dec 10, 20:01 UTC (his "yes deploy").
+  - Dec 10, "not all injuries or Q designations are created equal… i do want to at least
+    try to account for this": he chose both situations (Q and first game back), costs
+    learned on 2009–2017, fixed body-part groups, and practice status as severity
+    (`DESIGN.md`, the pinned injury item).
 
 ### The final writeup: a slide deck (Luis, Nov 30)
 

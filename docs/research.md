@@ -1434,6 +1434,88 @@ is judged against `candidate-fp-open` on the same pairs, with its picks in place
   the picks it changes don't gain reliably.
 - **The rule is unchanged.**
 
+### The injury itself: a cost for each kind of injury (Dec 10, defined before any result)
+
+Luis: "not all injuries or Q designations are created equal… a qb coming off a hamstring
+strain might fare a little worse than… a mild ankle sprain". The rule has one Questionable
+weight for every injury. This morning's plain first-game-back flag was out at the screen.
+
+**His answers (Dec 10, one round):**
+- Test both situations: playing while Questionable, and the first game back.
+- Learn each injury's cost on 2009–2017, before ESPN's projections are stored.
+- Use fixed body-part groups.
+- Use the last practice of the week as the severity stand-in.
+
+**What the data allows (coverage only, no outcomes):**
+- nflverse's reports for 2009–2017 name the injury on every Questionable row and the
+  practice status on every row.
+- **Up to 2015 there was also a "Probable" status.** Today's Questionable covers what were
+  then Questionable and part of Probable, so the 2009–2015 learning set takes both, with a
+  separate average cost for each status and era.
+- **"Played":** an offensive snap from 2012 (snap counts start then). For 2009–2011, a
+  stats row. On 2012–2017 that row is missing for 2.4% of player-games with 20+ snaps.
+
+**The groups (fixed now).** The label's first body part, with left/right dropped:
+
+| Group | Labels |
+|---|---|
+| leg muscle | hamstring, calf, groin, quadricep, thigh, hip, glute, pelvis |
+| ankle/foot | ankle, foot, toe, heel, arch, achilles |
+| knee/lower leg | knee, shin, fibula, tibia, lower leg |
+| upper body | shoulder, back, ribs, chest, pectoral, abdomen, oblique, core, hernia, hand, finger, thumb, wrist, elbow, forearm, arm, biceps, triceps, collarbone, sternoclavicular, kidney, spleen, stomach |
+| head/neck | concussion, head, neck, stinger, eye, jaw, nose, ear, face, cheek, chin, teeth |
+| illness/other | illness, not injury related (rest, personal, coach's decision), covid, anything else |
+
+**Practice:** the report's last practice status (did not practice, limited, full). A blank
+status counts as the average.
+
+**Step 1: learn the costs on 2009–2017 (regular season; QB, RB, WR and TE).**
+- **Baseline:** his average PPR points in the games he played earlier that season (at least
+  two). Only baselines of 5 or more points count.
+- **Expected points:** baseline plus a per-position straight line in the baseline (for
+  regression to the mean). It's fit on players with no game status that week who weren't
+  returning.
+- **The cost:** points minus expected, divided by expected (a share of the expected
+  points).
+- **Playing while listed** (Questionable, or Probable before 2016, and played): the cost is
+  fit on a separate average for each status and era (Probable before 2016, Questionable
+  before 2016, Questionable 2016–2017). Each injury group and practice level adds a
+  deviation from the weighted average.
+- **First game back** (as this morning: played for the team earlier this season, not in its
+  last game):
+  - The injury is the label on his last report row between his last game and this one.
+    None found counts as "not listed" (injured reserve, suspension and the like).
+  - Practice is the status on this week's report. Not on the report counts as full.
+  - The model is an overall average plus group and practice deviations.
+- **Shrinkage:** each deviation is shrunk like the rule's weights, by 1 − se²/deviation²
+  (week bootstrap, 500 draws; floor 0).
+
+**Step 2: the two inputs, in points, for 2018 on.**
+- **`inj_q`:** for a Questionable player, (his group's deviation + his practice level's
+  deviation) × ESPN's projection. 0 if he isn't Questionable; null at K and D/ST. Known with
+  `q_tag` (kickoff − 24 h).
+- **`inj_back`:** for a first-game-back player, the same from the first-game-back costs.
+  0 otherwise. Known at the later of the week's first lock and kickoff − 24 h.
+- Both measure only how much one injury differs from the average. The rule already has the
+  average: `q_tag` for Questionable, and the first-back flag was null.
+
+**The bar, as always:**
+- Screen `inj_q` and `inj_back` at QB, RB, WR and TE on 2018–2021 over
+  `candidate-fp-open`: eight tests in one Benjamini-Hochberg family at q = 0.10.
+- Survivors are registered as `candidate-fp-open-inj` before a dev run on 2022–2024
+  against `candidate-fp-open` on the same pairs. Bar: the week-bootstrap lower bound of
+  points per disagreement above 0.
+- A pass only sends it to a judged run, as with the Friday fallback.
+
+**Expected power is low.**
+- 2018–2021 has about 790 Questionable players who played, about 55 of them QBs. A
+  QB-only effect like Luis's hamstring example can't be seen at QB alone.
+- The groups are pooled across positions in step 1 for that reason.
+
+**Live use, if it ever passes:** the app would need the body part and practice status
+before each lock. nflverse's current-season reports lag (the Wednesday Q check sometimes
+waits on them), so a live source would have to be found first.
+
 ### Other sources looked at (Nov 17, research agent)
 
 *Researched* by a research agent; the xlsx facts above were re-checked here.
