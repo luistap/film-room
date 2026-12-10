@@ -33,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 10, 17:10 UTC (Thu Dec 10, 11:10 am CT).
+Updated Thu Dec 10, 18:20 UTC (Thu Dec 10, 12:20 pm CT).
 
 ### Read first
 
@@ -117,6 +117,26 @@ needs them.
     menu and the long press.
   - **He tried it (Dec 10): approved as built**, "leave them as they are for now"
     (`DESIGN.md`, both "Built (Dec 10)" bullets).
+- **Accuracy review and free items 1–3 (Dec 10, his request, then "yes start the free items
+  1-3"): one input passes its dev bar, nothing live changes.** Details: `docs/research.md`,
+  "Where accuracy could still come from"; `DESIGN.md` Signals, "Free items 1–3".
+  - The review (in chat): football stats are priced into ESPN; consensus, market prices
+    and late news are what beat it. A fifth of close pairs lock Wed–Sat, before the Sunday
+    FantasyPros read, so those RB/WR/TE calls are mostly ESPN's own pick. The Q penalty is
+    for players who play, so the Dec 9 Q fix stands.
+  - Sleeper's archive passes the rewrite check (69% identical to our pre-kickoff copies).
+    Sleeper on top of the rule **fails** (+0.19, −0.20 to +0.59, 5,397).
+  - **`candidate-fp-open-fri` passes its dev bar, barely**: FantasyPros' Friday scrape
+    standing in for the Sunday page at early locks, +0.88 (+0.03 to +1.67) on 1,170 changed
+    picks against the frozen rule. Not live. A judged run on unseen seasons comes first,
+    and it has little power anywhere we have now (about one in three on 2025 + 2026
+    weeks 1–13).
+  - D/ST inputs on the opponent's offense and the first game back are **out** at the screen.
+  - FFToday can't serve Thursday locks (lookahead). The tick now saves a **mid-week
+    FantasyPros copy** at Thursday, Friday and Saturday locks, stored apart so the live
+    rule can't read it (`668da0e`). **Not deployed.**
+  - Commits `edc0d75`, `3d8901f`, `4eb27a9`, `4682ffc`, `668da0e`; `ops/check` passes (269,
+    Swift 16 + 34).
 - **Two accuracy questions (Dec 10, his request): both answered, nothing added to the rule.**
   Details: `docs/research.md`, "Two questions from Luis (Dec 10)"; `DESIGN.md` Signals,
   "Tested (Dec 10)".
@@ -274,8 +294,11 @@ Now (Dec 9, on `cross-position`):
 2. **Thursday's MIN at NE is the first game read the new way** (inactives 23:45 UTC Dec 10,
    lock 00:15 UTC Dec 11). Nothing to do unless a call has a Q player on those teams; then
    check his Health row says "questionable on the final report, active today". As of the
-   03:00 UTC Dec 10 rows, no week 14 call (5 in one league, 13 in the other) has a MIN or NE
-   player.
+   17:00 UTC Dec 10 rows, no week 14 call (5 in one league, 13 in the other, 2 of them
+   cross-position) has a MIN or NE player.
+2a. **Deploy the mid-week FantasyPros copy** (`668da0e`) on his "deploy", with the usual
+   lock check. Until then no Thursday or Saturday copies are saved. The next Saturday locks
+   are week 15's.
 3. **Every Wednesday, the Q check** for the week just graded: `ops/railway/pull`, `cd engine
    && uv run filmroom nflverse pull --seasons 2026`, then `uv run filmroom writer q-check
    --week N`. Exit 2 means nflverse doesn't have the report yet. Any tag that differs goes to
@@ -433,16 +456,25 @@ The course items below (Dec 1–6) are done or expired; kept for history.
 ### Waiting on Luis
 
 - **Open (Dec 10):**
+  - "deploy" for the mid-week FantasyPros copy (`668da0e`). He asked why deploys need his
+    OK each time: it's his standing rule here (and the global one for actions others see).
+    He can replace it with a standing OK, for example "deploy when `ops/check` passes and
+    no lock is due", and that gets recorded under Standing rules.
+  - `candidate-fp-open-fri` passed its dev bar: whether and where to judge it. Little power
+    anywhere now; 2027 would be the clean test.
+  - The props month ($59) and testing the next inputs as one bundle (asked Dec 10, not
+    answered).
   - where a future input gets judged, if one passes on the tuning seasons; nothing needs it
     now. His idea: 2025 + 2026 weeks 1–13, or data he sources. The pre-2018 files he found
     (Dec 10) can't serve: only 2014 is weekly, in whole numbers, from a different ESPN.
     What would help: ESPN's weekly 2015–2017 projections with decimals, 300+ players a
     week, saved before kickoff.
   - the market graphs, pinned.
-  - Local and not pushed: thirteen commits on `cross-position` (the handoff notes, the
+  - Local and not pushed: nineteen commits on `cross-position` (the handoff notes, the
     approval, the wind registration and its result, the pre-2018 sources, the projection
     trails, the Gibbs trace and the post-kickoff check, FFToday: its crawler, screen, QB
-    registration and QB result). They go up with his next "push".
+    registration and QB result; free items 1–3: inputs, screens, the Sleeper registration,
+    the dev results, the mid-week copy). They go up with his next "push".
   - Whether to capture ESPN's whole pool on a schedule (a server change and a deploy), and
     whether to look at the trails as a graph (Dec 10 offer).
 - **Dec 10, answered:** his pre-2018 ESPN sources (three GitHub repos), all checked: only
