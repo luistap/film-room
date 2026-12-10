@@ -451,6 +451,91 @@ def cmd_fp_sunday_pull(args: argparse.Namespace) -> int:
     return 0
 
 
+def fftoday_store() -> RawStore:
+    return RawStore(data_dir() / "raw" / "fftoday")
+
+
+def cmd_fftoday_pull(args: argparse.Namespace) -> int:
+    """Crawl FFToday's past weekly projection pages (5 s apart, resumable)."""
+    from filmroom import fftoday
+
+    games = nflverse.games(nflverse_store())
+    pages = fftoday.pages_for(games, parse_seasons(args.seasons), csv_list(args.positions))
+    store = fftoday_store()
+    have = {pg[:3] for pg in fftoday.stored(store) if pg[3] == 0}
+    print(
+        f"{len(pages)} weeks x positions, {len([p for p in pages if p not in have])} not started",
+        flush=True,
+    )
+    n = fftoday.fetch(store, pages, progress=lambda m: print(m, flush=True))
+    print(f"stored {n} pages")
+    return 0
+
+
+def cmd_fftoday_check(args: argparse.Namespace) -> int:
+    """Pages, rows, name matches and how far FFToday sits from ESPN. Reads no results."""
+    from filmroom import fftoday
+
+    rows, bad = fftoday.projections(fftoday_store())
+    seasons = parse_seasons(args.seasons)
+    rows = rows.filter(pl.col("season").is_in(seasons))
+    print(f"rows: {rows.height}; unreadable pages: {len(bad)}")
+    for b in bad[:20]:
+        print(f"  {b}")
+    frame = (
+        pl.read_parquet(args.endpoint_frame)
+        .filter(pl.col("season").is_in(seasons) & pl.col("position").is_in(list(fftoday.POS_IDS)))
+        .select("season", "week", "espn_id", "name", "team", "position", "projected")
+        .join(rows.select("season", "week", "position").unique(), on=["season", "week", "position"])
+    )  # weeks with that position's pages stored
+    m = fftoday.match(rows, frame)
+    cfg = pl.Config(tbl_rows=-1, tbl_cols=-1, tbl_width_chars=160, float_precision=2)
+    with cfg:
+        print("\nFFToday rows matched to a backtest player-week (ESPN projected 5+), by how:")
+        print(
+            m.group_by("season", "how")
+            .len()
+            .sort("season", "how")
+            .pivot("how", index="season", values="len")
+        )
+        same_name = (
+            m.filter(pl.col("espn_id").is_null())
+            .with_columns(nm=fftoday.norm_name(pl.col("name")))
+            .join(
+                frame.with_columns(nm=fftoday.norm_name(pl.col("name"))).select(
+                    "season", "week", "nm", f_team="team"
+                ),
+                on=["season", "week", "nm"],
+            )
+        )
+        print(f"unmatched rows whose name is in the week on another team: {same_name.height}")
+        print(same_name.select("season", "week", "name", "team", "f_team").head(10))
+        got = frame.join(
+            m.drop_nulls("espn_id").select("season", "week", "espn_id", "fft_pts"),
+            on=["season", "week", "espn_id"], how="left",
+        )  # fmt: skip
+        print("\nbacktest player-weeks with an FFToday number, and FFToday minus ESPN:")
+        print(
+            got.group_by("season", "position")
+            .agg(
+                n=pl.len(),
+                share=pl.col("fft_pts").is_not_null().mean(),
+                mean_gap=(pl.col("fft_pts") - pl.col("projected")).mean(),
+                mean_abs_gap=(pl.col("fft_pts") - pl.col("projected")).abs().mean(),
+                corr=pl.corr("fft_pts", "projected"),
+            )
+            .sort("season", "position")
+        )
+        print("\nhighest ESPN projections with no FFToday number:")
+        print(
+            got.filter(pl.col("fft_pts").is_null())
+            .sort("projected", descending=True)
+            .select("season", "week", "name", "team", "position", "projected")
+            .head(15)
+        )
+    return 0
+
+
 def playerids_record(sha256: str | None = None):
     """DynastyProcess's db_playerids as stored: the newest, or the one with ``sha256``."""
     dp = RawStore(data_dir() / "raw" / "dynastyprocess")
@@ -682,6 +767,21 @@ def with_fp_inputs(df: pl.DataFrame, ids_sha256: str | None = None) -> pl.DataFr
     return endpoint.with_fp(df, cons, stored_player_weeks(defaults_store(), games))
 
 
+def with_fft_inputs(df: pl.DataFrame) -> pl.DataFrame:
+    """Add ``fft_gap`` (FFToday's projection minus ESPN's) to an endpoint frame; null
+    columns when no FFToday page is stored."""
+    from filmroom import fftoday
+    from filmroom.backtest import endpoint
+
+    rows, _ = fftoday.projections(fftoday_store())
+    if rows.height == 0:
+        return df.with_columns(
+            fft_gap=pl.lit(None, pl.Float64), fft_gap_at=pl.lit(None, pl.Datetime("us", "UTC"))
+        )
+    players = df.select("season", "week", "espn_id", "name", "team", "position")
+    return endpoint.with_fft(df, fftoday.match(rows, players))
+
+
 def ausbet_store() -> RawStore:
     return RawStore(data_dir() / "raw" / "aussportsbetting")
 
@@ -774,14 +874,16 @@ def _endpoint_dev_frame(args: argparse.Namespace) -> pl.DataFrame:
     from filmroom.backtest import explore
 
     if args.endpoint_frame and Path(args.endpoint_frame).exists():
-        return with_line_inputs(with_fp_inputs(pl.read_parquet(args.endpoint_frame)))
+        return with_fft_inputs(
+            with_line_inputs(with_fp_inputs(pl.read_parquet(args.endpoint_frame)))
+        )
     pf = pl.read_parquet(args.frame)
     seasons = sorted(pf["season"].unique().to_list())
     explore.check_tuning(seasons)
     df = endpoint_frame(pf, seasons)
     if args.endpoint_frame:
         df.write_parquet(args.endpoint_frame)
-    return with_line_inputs(with_fp_inputs(df))
+    return with_fft_inputs(with_line_inputs(with_fp_inputs(df)))
 
 
 def _log_recorder(args: argparse.Namespace, **fixed):
@@ -904,6 +1006,12 @@ def cmd_endpoint_transfer(args: argparse.Namespace) -> int:
     return 0
 
 
+SCREENED = {
+    "fp_gap": "FantasyPros Sunday consensus",
+    "fft_gap": "FFToday's projection minus ESPN's",
+}
+
+
 def cmd_endpoint_screen(args: argparse.Namespace) -> int:
     """A new input on 2018-2021 only: ESPN's miss slope per position, BH q=0.10."""
     from filmroom.backtest import endpoint
@@ -935,12 +1043,15 @@ def cmd_endpoint_screen(args: argparse.Namespace) -> int:
         print(line)
         if record:
             record(
-                hypothesis=f"FantasyPros Sunday consensus adds to {base.name}",
+                hypothesis=f"{SCREENED.get(args.input, args.input)} adds to {base.name}",
                 positions=r.position,
                 result=f"{r.slope} per point; p={r.p:.4f}; "
                 + ("survives" if r.survives else "out"),
                 n=r.n,
             )
+    skipped = [p for p in base.positions if p not in {r.position for r in res}]
+    if skipped:
+        print(f"  not screened ({args.input} never known): {', '.join(skipped)}")
     print("survivors: " + (", ".join(r.position for r in res if r.survives) or "none"))
     return 0
 
@@ -1460,6 +1571,19 @@ def build_parser() -> argparse.ArgumentParser:
     sp = fsun.add_parser("check", help="pages, stamps, experts, ID matches (no results read)")
     sp.add_argument("--seasons", default="2018-2026")
     sp.set_defaults(func=cmd_fp_sunday_check)
+
+    ft = sub.add_parser("fftoday", help="FFToday's weekly projections (a second forecaster)")
+    fts = ft.add_subparsers(dest="fftoday_cmd", required=True)
+    sp = fts.add_parser("pull", help="crawl past weekly projection pages (5 s apart, resumable)")
+    sp.add_argument("--seasons", default="2018-2024")
+    sp.add_argument("--positions", default="QB,RB,WR,TE")
+    sp.set_defaults(func=cmd_fftoday_pull)
+    sp = fts.add_parser("check", help="rows, name matches, distance from ESPN (no results read)")
+    sp.add_argument("--seasons", default="2018-2024")
+    sp.add_argument(
+        "--endpoint-frame", default=str(data_dir() / "derived" / "endpoint_2018_2024.parquet")
+    )
+    sp.set_defaults(func=cmd_fftoday_check)
 
     ab = sub.add_parser("ausbet", help="AusSportsBetting historical odds (browser download)")
     abs_ = ab.add_subparsers(dest="ausbet_cmd", required=True)

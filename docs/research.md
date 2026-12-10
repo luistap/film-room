@@ -1150,6 +1150,43 @@ reading was that they are ESPN's final pre-kickoff projections. They aren't. *Ch
 - **2010–2017 adds nothing for the rule.** There are no ESPN numbers to pair with those
   seasons, apart from datascope's whole-number 2014 file.
 
+**The screen, defined before any result (Dec 10; Luis: "yes start the download and the
+screen").**
+- **Data:** FFToday's QB, RB, WR and TE pages for 2018–2024, every page of each week
+  (`filmroom fftoday pull`, `engine/src/filmroom/fftoday.py`). They're stored in
+  `data/raw/fftoday`; the tests use made-up pages.
+- **Input `fft_gap`:**
+  - FFToday's stat line in ESPN's default PPR scoring, minus ESPN's projection.
+  - The scoring: 0.04 a passing yard, 4 a passing TD, −2 an interception, 0.1 a rushing or
+    receiving yard, 6 a rushing or receiving TD, 1 a catch.
+  - Fumbles and two-point conversions are left out because FFToday doesn't project them.
+  - FFToday's own points column isn't used: its PPR preset gives 0.05 a passing yard. For
+    RB, WR and TE the recomputed points equal the column.
+- **Timing:** known at the player's own lock and not before, as ESPN's stored projection
+  is.
+- **Matching:**
+  - same week and team, same name (case, punctuation and Jr./II ignored); then
+  - same week, team and position, with the same first initial and last name;
+  - one row to one player;
+  - plus a short table of renamed players, built from the coverage check, which reads no
+    results.
+- **Screen:**
+  - `endpoint screen --rule candidate-fp-open --input fft_gap`, on 2018–2021 only;
+  - per position, ESPN's miss regressed on `fft_gap`, holding ESPN's projection and the
+    frozen rule's inputs fixed (`fp_gap` included);
+  - Benjamini-Hochberg at q = 0.10 over QB, RB, WR and TE. FFToday has no K or D/ST pages,
+    so those positions are left out of the screen.
+- **If a position survives:** register `candidate-fp-open-fft`, the frozen rule plus
+  `fft_gap` at the surviving positions. Judge it with `endpoint dev --rule
+  candidate-fp-open-fft --base candidate-fp-open` on 2022–2024.
+- **Bar for that run, set now:** the week-bootstrap 95% lower bound of points gained per
+  disagreement must be above 0, the same bar as the WR wind retest. A pass only sends it on
+  to a judged run on seasons it hasn't seen.
+- **If nothing survives:** FFToday adds nothing beyond the current rule, and it stops
+  there.
+- **One input only.** A touchdown-free gap (yards and catches only) would be a second look
+  at the same data, so it isn't screened.
+
 ### Other sources looked at (Nov 17, research agent)
 
 *Researched* by a research agent; the xlsx facts above were re-checked here.

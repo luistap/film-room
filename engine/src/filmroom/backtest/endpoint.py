@@ -356,6 +356,39 @@ def with_fp(df: pl.DataFrame, fp: pl.DataFrame, pw: pl.DataFrame) -> pl.DataFram
     ).drop("rank_ecr", "fp_pts")
 
 
+def with_fft(df: pl.DataFrame, fft: pl.DataFrame) -> pl.DataFrame:
+    """``fft_gap``: FFToday's projection (its stat line in ESPN PPR points, ``fftoday.py``)
+    minus ESPN's; ``fft_gap_at``: the player's lock, since FFToday's archived number is its
+    last before the games and stands in for the one at the lock (``fftoday.ALLOWANCE``).
+    Null when FFToday didn't list the player or the name didn't match (``fftoday.match``)."""
+    from filmroom.fftoday import ALLOWANCE
+
+    keys = ["season", "week", "espn_id"]
+    f = (
+        fft.drop_nulls("espn_id")
+        .select(
+            pl.col("season").cast(pl.Int32),
+            pl.col("week").cast(pl.Int64),
+            pl.col("espn_id").cast(pl.Int64),
+            "fft_pts",
+        )  # fmt: skip
+        .unique(keys, keep="none")
+    )
+    out = (
+        df.drop("fft_gap", "fft_gap_at", strict=False)
+        .with_columns(
+            pl.col("season").cast(pl.Int32),
+            pl.col("week").cast(pl.Int64),
+            pl.col("espn_id").cast(pl.Int64),
+        )  # fmt: skip
+        .join(f, on=keys, how="left")
+    )
+    return out.with_columns(
+        fft_gap=pl.col("fft_pts") - pl.col("projected").cast(pl.Float64),
+        fft_gap_at=pl.col("kickoff") - ALLOWANCE.after_lock,
+    ).drop("fft_pts")
+
+
 def with_opens(df: pl.DataFrame, opens: pl.DataFrame) -> pl.DataFrame:
     """The team's opening lines as the closes they predict (``ausbet.expected_close``),
     each stamped ``{input}_at`` = ``open_at``. Null where the file has no open."""
@@ -425,7 +458,9 @@ def screen(
     """A new input, on the fit seasons only (edge-research §3.6): per position, ESPN's
     miss on the input, holding ESPN's projection and the rule's inputs at that position
     fixed (unknown ones at their mean), on player-weeks where the input is known at the
-    player's lock. Benjamini-Hochberg at ``q`` over the positions decides which survive."""
+    player's lock. Benjamini-Hochberg at ``q`` over the positions decides which survive.
+    Positions where the input is never known (a source without kickers) are left out of
+    the screen and of the Benjamini-Hochberg family."""
     from filmroom.backtest.coverage import _p, bh
 
     if not set(seasons) <= set(FIT):
@@ -435,6 +470,8 @@ def screen(
     for pos, feats in rule.features.items():
         allp = d0.filter(pl.col("position") == pos)
         d = allp.filter(pl.col(feature).is_not_null())
+        if d.height == 0:
+            continue
         means = {f: float(d[f].cast(pl.Float64).mean() or 0.0) for f in feats}
         d = d.with_columns(pl.col(f).cast(pl.Float64).fill_null(means[f]) for f in feats)
         d = centered(d, ["projected", *feats, feature])
