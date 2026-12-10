@@ -1391,6 +1391,9 @@ Not used: home/away defensive splits, public betting percentages, ADP.
         on 22-24"). `candidate-fp-open-qprac` adds `q_prac` (full +1, limited 0, did not
         practice −1, for Questionable players) at QB/RB/WR/TE. It's judged against
         `candidate-fp-open` on 2022–2024 with the usual bar, and registered before the run.
+      - **Result: fails, not added.** −0.16 points per disagreement (−1.26 to +0.94),
+        right on 50.3% of 792. The weights fit on 2018–2021 roughly halve on 2018–2024.
+        Nothing in the app reads practice status.
   - **Decided (Dec 9, Luis): the live Q tag is ESPN's from before inactives.**
     - The problem: the rule was fit on the final injury report's Questionable, for players
       who then played. ESPN shows that tag until inactives (kickoff − 90 min), then clears

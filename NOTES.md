@@ -173,7 +173,8 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
       One pattern after the screen (ESPN misses more for Questionable players who didn't
       practice) is his call to test.
     - "yes test q players' status as its own input on 22-24": `candidate-fp-open-qprac`,
-      registered before the run.
+      registered before the run. It fails: −0.16 points per disagreement (−1.26 to +0.94)
+      against the frozen rule. The rule is unchanged.
 
 ### The final writeup: a slide deck (Luis, Nov 30)
 

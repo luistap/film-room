@@ -1603,6 +1603,18 @@ input on 22-24"). Registered before any 2022–2024 result.**
 - **Live use, if it passes:** the app would need each Questionable player's last practice
   before his lock (the same open question as for the injury groups).
 
+**Result (Dec 10, logged; output in `data/derived/endpoint_dev_fp-open-qprac_2018_2024.txt`):
+fails, not added.**
+- Against `candidate-fp-open` on the same 2022–2024 pairs: **−0.16 points per disagreement
+  (−1.26 to +0.94), right on 50.3% of 792.**
+- Fit on 2018–2021, where the pattern was seen, the weights are large: QB +1.51, RB +1.84,
+  WR +0.59 and TE +2.42 points a step.
+- Refit on 2018–2024, the raw slopes roughly halve: QB +0.89 (se 1.53), RB +0.99 (se 0.66),
+  WR +0.82 (se 0.42), TE +1.11 (se 0.84). Practice still leans the expected way at WR, but
+  most of what 2018–2021 showed doesn't hold.
+- It's the same pattern as WR wind, FFToday and Sleeper: a slope, but the picks it changes
+  don't gain. The rule is unchanged.
+
 ### Other sources looked at (Nov 17, research agent)
 
 *Researched* by a research agent; the xlsx facts above were re-checked here.
