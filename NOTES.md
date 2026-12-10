@@ -142,6 +142,11 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
     graphs are pinned to revisit (`DESIGN.md` Visual design, Leagues and access). The back
     button and the pill are built (Dec 10, on the branch). He tried them on the simulator
     the same night: "they looked fine. leave them as they are for now".
+  - Dec 10, his two accuracy questions (`DESIGN.md` Signals, "Tested (Dec 10)"):
+    - Does ESPN overcorrect after a bad week? Not on 2018–2024. His example, Diggs, mostly
+      reflects Washington's lower team total.
+    - "retest for WR only on top of the current rule": forecast wind at WR fails the bar it
+      was registered with, so the rule is unchanged.
 
 ### The final writeup: a slide deck (Luis, Nov 30)
 

@@ -832,6 +832,67 @@ that goes forward. *Checked*
   - `fp_gap` QB +0.44, RB +0.38, WR +0.64, TE +0.45;
   - the QB line +0.33 on the close, +0.08 on the open.
 
+### Two questions from Luis (Dec 10)
+
+**Does ESPN overcorrect after a bad week?** Luis: after a player underperforms, the next
+projection "might overcorrect". Exploratory, on the tuning seasons only; not a judged test,
+so not in `docs/experiment-log.csv`.
+- Method: `data/derived/pf_2018_2024.parquet` (QB/RB/WR/TE player-weeks projected 5+). Each
+  row is paired with the player's previous row in the same season, at most two weeks back:
+  19,850 rows. Slopes come from `explore.ols`, holding this week's projection fixed;
+  intervals resample weeks. The script was a one-off (session scratch, not committed).
+- ESPN moves next week's projection by +0.07 (QB), +0.12 (RB), +0.09 (WR) and +0.09 (TE)
+  points per point of last week's miss. A 10-point bust costs about a point.
+- ESPN's miss this week, per point of last week's miss:
+
+  | Position | Slope | 95% interval |
+  |---|---|---|
+  | QB | +0.050 | +0.010 to +0.092 |
+  | RB | +0.041 | +0.015 to +0.068 |
+  | WR | −0.007 | −0.029 to +0.015 |
+  | TE | +0.002 | −0.035 to +0.037 |
+
+  Overcorrection would make these negative. QB and RB under-react slightly; WR and TE
+  don't move. *Checked*
+- After a week 25%+ under projection, the biggest cuts aren't followed by a bounce. Below is
+  the mean miss after the cut against the position's usual miss, with a rough ±2 SE (not
+  week-resampled):
+  - WR cuts of 2–3 points: +0.68 ± 0.78 (n = 290), the one lean toward a bounce;
+  - cuts of 3+ go the other way: RB −1.08 ± 0.90 (n = 193), WR −0.82 ± 1.11 (n = 120).
+- Blind spot: a player projected under 5 in either week drops out, so the steepest cuts
+  are missing.
+- This agrees with the trailing-average test (Nov 12) and expected points (Nov 17): ESPN
+  isn't fooled by last week's luck.
+- **The case behind the question: Stefon Diggs (WAS), 2026 weeks 13–14.** Sources: the
+  stored ESPN default-league reads and nflverse.
+  - **Week 13:** projected 12.81; he scored 6.0 (3 catches, 30 yards, 5 targets). Daniels
+    left after 9 snaps and Mariota played the rest.
+  - **Week 14:** projected 10.54. It was already 11.55 on Dec 1, before week 13 kicked off.
+    Washington's implied total was about 21 (a home underdog to HOU). Week 13's opening
+    line, at TEN, had it at 26.5.
+  - **Where the 2.27 points went:** expected TDs fell from 0.47 to 0.25 (−1.3 points),
+    yards from 53.7 to 47.4 (−0.6) and catches from 4.67 to 4.30 (−0.4). Projected targets
+    rose, from 6.07 to 6.40.
+  - **The cut after week 13** was −0.82, the same night Daniels was hurt. ESPN had him
+    Questionable for week 14 but still projected him to start.
+  - **His season:** projected 11.6 a game on average, scored 12.6. The four weeks with
+    Washington's lowest implied totals (16 to 20.75) are four of his six lowest projections.
+
+**Forecast wind for WRs, on top of the frozen rule.**
+- The rule: `candidate-fp-open-wrwind`, registered in `2aa80dd` before the run. Command:
+  `filmroom backtest endpoint dev --rule candidate-fp-open-wrwind --base candidate-fp-open
+  --log`; output in `data/derived/endpoint_dev_wrwind_2018_2024.txt`.
+- WR wind weight beside the Q tag and the FantasyPros gap: −0.071 a mph fit on 2018–2021,
+  and −0.063 (se 0.015) refit on 2018–2024. Wind costs WRs points beyond ESPN and the
+  experts. *Checked*
+- Against `candidate-fp-open` on the same 2022–2024 pairs: +0.33 points per disagreement
+  (week bootstrap −0.19 to +0.83), right on 53.0% of 3,839 (50.5–55.5%). **It fails the bar**
+  set before the run (a lower bound above 0), so it isn't kept. The share right clears 50%
+  narrowly, but the decided goal is points (Nov 17). *Checked*
+- One gap stands either way: the held-out frame (2025 + 2026 weeks 1–9) has no forecast for
+  any outdoor game. So QB and K wind, which are in the frozen rule, were never tested
+  there on an outdoor game.
+
 ### Other sources looked at (Nov 17, research agent)
 
 *Researched* by a research agent; the xlsx facts above were re-checked here.

@@ -826,6 +826,18 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     2024 wk 7). Before Sunday's first lock the gap is unknown and adds 0, so
     Thursday, Friday, Saturday and morning international calls never use it,
     as in the backtest. Monday's players use Sunday's last read.
+- **Tested (Dec 10, Luis's two questions; `docs/research.md`, "Two questions from Luis").**
+  - **Forecast wind at WR, on top of the frozen rule: not added.** Luis: "retest for WR
+    only on top of the current rule". `candidate-fp-open-wrwind` was registered before
+    the run (`2aa80dd`; bar: the week-bootstrap lower bound of points per disagreement
+    against `candidate-fp-open` above 0). On the same 2022–2024 pairs: +0.33 points per
+    disagreement (−0.19 to +0.83), right on 53.0% of 3,839. It fails the bar. Wind does
+    cost WRs points beyond ESPN and the experts (−0.063 a mph, se 0.015), but picking on
+    it doesn't gain reliably. The app keeps wind as context at WR.
+  - **ESPN after a bad week: no overcorrection found** (exploratory, 2018–2024). ESPN moves
+    the next projection 0.07–0.12 points per point of the miss. Players don't beat the
+    lowered number afterwards: QB and RB do slightly worse, WR and TE about the same. No
+    input proposed.
 
 ## Evaluation
 

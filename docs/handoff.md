@@ -33,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 10, 03:10 UTC (Wed Dec 9, 9:10 pm CT).
+Updated Thu Dec 10, 03:25 UTC (Wed Dec 9, 9:25 pm CT).
 
 ### Read first
 
@@ -117,32 +117,32 @@ needs them.
     menu and the long press.
   - **He tried it (Dec 10): approved as built**, "leave them as they are for now"
     (`DESIGN.md`, both "Built (Dec 10)" bullets).
-- **Two accuracy questions (Dec 10, his request; nothing built, nothing logged yet).** His
-  answers are pending (Waiting on Luis).
-  - *Does ESPN overcorrect after a bad week?* An exploratory look on the tuning seasons
-    only: 2018–2024 player-weeks projected 5+ in both weeks
-    (`data/derived/pf_2018_2024.parquet`; scratch `badweek.py` and `badweek2.py` in
-    `/private/tmp/claude-501/s/296638206015/scratchpad/`).
-    - ESPN moves next week's projection by 0.07 (QB) to 0.12 (RB) points per point of last
-      week's miss.
-    - With the projection held fixed, this week's miss per point of last week's: QB +0.05
-      (+0.01 to +0.09), RB +0.04 (+0.02 to +0.07), WR and TE about 0. No overcorrection;
-      QB and RB under-react slightly.
-    - After a 25%+ miss, cuts of 2+ points aren't followed by beating the new number either
-      (the intervals include 0).
-    - Blind spot: players whose projection fell under 5 drop out of the frame.
-    - Related, earlier: the trailing average and expected points didn't beat ESPN
-      (`docs/research.md`, Nov 12 and Nov 17).
-  - *Wind for WRs* was tested on Nov 17 (`docs/research.md`, "Free-data signal tests,
-    second batch").
-    - Beyond ESPN, forecast wind costs a WR −0.065 points per mph (−0.09 to −0.04), about
-      −1 point at 15 mph.
-    - As a close-call nudge with the line, WR and TE pooled, it was right on 51.8% of
-      disagreements (49.9–53.7), so it wasn't kept. The frozen WR rule is the Q tag plus
-      the FantasyPros gap.
-    - A retest would be WR only, on top of the frozen rule, judged on points.
-    - The held-out frame had no outdoor forecast for 2025–26 (the Dec 3 finding), so a
-      judged run there needs those forecasts pulled first.
+- **Two accuracy questions (Dec 10, his request): both answered, nothing added to the rule.**
+  Details: `docs/research.md`, "Two questions from Luis (Dec 10)"; `DESIGN.md` Signals,
+  "Tested (Dec 10)".
+  - *ESPN after a bad week:* no overcorrection on 2018–2024 (exploratory; one-off scratch
+    script, not committed). ESPN moves the next projection 0.07–0.12 points per point of
+    the miss. Afterwards QB and RB do slightly worse than the lowered number, and WR and TE
+    about the same. Blind spot: players projected under 5 drop out.
+  - *His example, Stefon Diggs:* week 13 projected 12.81, scored 6.0 (Daniels left after 9
+    snaps). Week 14 is 10.54, but it was already 11.55 on Dec 1, before week 13 kicked off:
+    Washington's implied total is about 21 as a home underdog to HOU. Most of the drop is
+    expected TDs (0.47 to 0.25). The cut after week 13 was −0.82, the night Daniels was hurt
+    (ESPN: Questionable). Sleeper has Diggs at 11.97, Film Room at 10.63. He's in five
+    close WR calls in the second league; FantasyPros' Sunday read can still move them.
+  - *Forecast wind at WR on top of the frozen rule* (his "yes"): `candidate-fp-open-wrwind`
+    was registered with its bar before the run (`2aa80dd`). It **fails**: +0.33 points per
+    disagreement against `candidate-fp-open` (−0.19 to +0.83), right on 53.0% of 3,839.
+    13 rows are in `docs/experiment-log.csv`; the output is in
+    `data/derived/endpoint_dev_wrwind_2018_2024.txt`. `ops/check` passes (244, Swift
+    16 + 34).
+  - *Where a future input is judged* (his question; nothing needs it now):
+    - 2026 weeks 10–13 are fresh, and grow each week.
+    - 2025 + 2026 weeks 1–9 were judged twice already, so a third look there is weaker
+      evidence.
+    - ESPN's past projections start in 2018 (2016–17 return 404), so there's no older ESPN
+      data to source.
+    - Any wind test on 2025–26 needs that season's outdoor forecasts pulled first.
 - **`ops/railway/pull` fixed** (`b90daf8`): from Dec 3 on, each download nested a second
   copy that the merge never read. The fixed pull brought in 176 odds, 20 ESPN-defaults,
   426 Sleeper and 262 payload records.
@@ -209,10 +209,11 @@ needs them.
 
 Now (Dec 9, on `cross-position`):
 
-1. **His picks on the two accuracy questions** (Waiting on Luis), then the work they call for.
-   Set the pass bar and the judged data before any 2022–2024 result, as on Nov 17. (Done Dec
-   10: he tried the build and approved it as built. The orange heads-up first shows Sat Dec 12,
-   11 am CT: no week 14 call is in Thursday's game.)
+1. **Done Dec 10:** both accuracy questions (nothing added to the rule), and his approval of
+   the build. The orange heads-up first shows Sat Dec 12, 11 am CT: no week 14 call is in
+   Thursday's game. A new input follows the same order: register it with its bar, run
+   `endpoint dev` against `candidate-fp-open`, and choose the judged data before any judged
+   run (Where things stand).
 2. **Thursday's MIN at NE is the first game read the new way** (inactives 23:45 UTC Dec 10,
    lock 00:15 UTC Dec 11). Nothing to do unless a call has a Q player on those teams; then
    check his Health row says "questionable on the final report, active today". As of the
@@ -374,16 +375,14 @@ The course items below (Dec 1–6) are done or expired; kept for history.
 
 ### Waiting on Luis
 
-- **Open (Dec 10, asked 03:10 UTC in one round):** the two accuracy questions (Where things
-  stand):
-  1. the bad week: drop it, trace the players he noticed, or rebuild from ESPN's full store
-     (the frame's blind spot) first;
-  2. a WR wind retest on the tuning seasons, yes or no;
-  3. where a passing input gets judged: the rest of 2026 as weeks finish, a second look at
-     2025 + 2026 weeks 1–9, or shown as context only until 2027.
-
-  Also open: the market graphs, pinned. Local and not pushed: the Dec 10 handoff note and
-  the approval commit; they go up with his next "push".
+- **Open (Dec 10):**
+  - where a future input gets judged, if one passes on the tuning seasons; nothing needs it
+    now. His idea: 2025 + 2026 weeks 1–13, or data he sources.
+  - the market graphs, pinned.
+  - Local and not pushed: four commits on `cross-position` (the handoff notes, the
+    approval, the wind registration and its result). They go up with his next "push".
+- **Dec 10, answered:** the bad week, his example Diggs (traced); "yes retest for WR only on
+  top of the current rule" (done: it fails).
 - **Dec 10, answered:** the back button and the league pill look fine; leave them as built.
 - **Dec 10, answered:** his picks from the design canvas (back button 2 + 5 + 6; league
   pill B + C with D's dot, menu A; market graphs pinned).
