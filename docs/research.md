@@ -893,6 +893,134 @@ so not in `docs/experiment-log.csv`.
   any outdoor game. So QB and K wind, which are in the frozen rule, were never tested
   there on an outdoor game.
 
+### ESPN projections before 2018, from Luis's sources (Dec 10)
+
+Luis found three GitHub repos with ESPN projections from before 2018 and asked what can be
+used, for backtests or anything else. This was exploratory: nothing here is a judged test,
+and nothing touches 2025–26. Downloads and scripts stayed in session scratch; the files can
+be fetched again from the commits named below.
+
+**The sources.** *Checked*
+- **`datascopeanalytics/fantasy-football-projections`** (master, last pushed Jul 2022). It
+  was written for two Dec 2014 blog posts on projection accuracy.
+  - `scrape-espn.py` read ESPN's old weekly projections page,
+    `games.espn.go.com/ffl/tools/projections?scoringPeriodId=&seasonId=`.
+  - It took the top 440 by projection, 40 rows a page, with no scoring setting.
+- **`FantasyFootballAnalytics/FantasyFootballAnalyticsR`** at `3cb6238` (May 2026).
+  - Files: `Data/Historical Projections/ESPN-Projections-2012/2013/2014.csv`.
+  - Made by `R Scripts/Projections/ESPN Projections.R`, with `seasonTotals=true`.
+- **`BenikaH/FantasyFootball`** at `a485a65`, a fork of `neeasthana/FantasyFootball` (last
+  pushed Jun 2017).
+  - Files: `data/projections_espn/2015/2016espnprojstats(ppr).csv`.
+  - Made by scripts with `seasonTotals=true`.
+- None of the three has a license. Like the AusSportsBetting file, anything kept goes in
+  `data/raw` (gitignored) and never reaches the app.
+
+| File | What it is | Use |
+|---|---|---|
+| datascope `projections-espn.csv` | ESPN's weekly projections, 2014 weeks 1–15: 280–346 players a week with ESPN IDs, K and D/ST included | The only weekly file; limits below |
+| datascope `fantasypros-projections-*.csv` | 2014 weekly projections from 7 sources, as FantasyPros stored them (`71` = ESPN) | ESPN's copy is worse than the direct scrape, because FantasyPros re-scored the rounded stats; the other sources aren't inputs we use |
+| datascope `scoring-espn.csv` | ESPN's 2014 weekly actuals, standard scoring | nflverse has the same, except D/ST and K points |
+| FFA `ESPN-Projections-2012/13/14.csv` | Preseason season totals, about 320 players, standard scoring; 2012–13 have no receptions | None: one number a season, and Film Room's calls are weekly |
+| BenikaH `2015/2016espnprojstats.csv` | Preseason season totals, 440 players, standard scoring | None, for the same reason |
+| BenikaH `…ppr.csv` | The author's own conversion: standard points plus projected catches | None; not ESPN's PPR projection |
+| The scrapers | ESPN's old site, shut down in 2018 | Can't be rerun |
+
+FFA's other folders add nothing usable: its actual points (1986–2013) are covered by
+nflverse, and its ADP and other sites' season totals aren't weekly.
+
+**The 2014 weekly file.** *Checked*
+- **Whole numbers only.**
+  - Every stat is rounded to a whole number. The points are ESPN's 2014 standard scoring
+    applied to those stats: 1 point per full 10 yards, nothing for a catch.
+  - That rebuilds the points exactly for 99.6% of 3,941 QB/RB/WR/TE rows; the rest are QBs
+    off by 1.
+  - Every WR is projected for exactly 0 or 1 TD.
+  - PPR is rebuilt as the points plus the rounded catches.
+- **What the format costs.** Measured by showing ESPN's 2018–2024 stat projections the same
+  way (stored reads; the 23,909 rows of the backtest pool):
+
+  | Position | Shift | Spread (SD) | Off by 2+ | r with actual, as published | r, as 2014 showed it |
+  |---|---|---|---|---|---|
+  | QB | −1.8 | 1.5 | 49% | 0.378 | 0.345 |
+  | RB | −2.2 | 1.8 | 67% | 0.534 | 0.506 |
+  | WR | −1.8 | 1.4 | 54% | 0.479 | 0.451 |
+  | TE | −1.8 | 1.1 | 48% | 0.410 | 0.386 |
+
+  In same-position pairs within 3 points, the 2014 format flips ESPN's order in 5% (TE) to
+  18% (QB) of pairs, and ties another 17–26%.
+- **They're the final pre-game numbers.** All 5 players listed Out or Doubtful are at 0. The
+  scrape ran in December, after the games.
+- **Joins.**
+  - 98.2% of QB/RB/WR/TE rows map to nflverse through DynastyProcess's ID map.
+  - ESPN later gave 13 players new IDs, mostly 2014 rookies (Adam Thielen was 17178 and is
+    16460 now). All but one are in the map under the new ID, so a name match fixes them.
+  - ESPN's own 2014 actuals match nflverse PPR within 1 point 88% of the time; the gap
+    comes from whole-point scoring.
+- **Coverage.** The file is sorted by projection and ends in zeros, so every player ESPN
+  projected is in it. That's 172 QB/RB/WR/TE projected 5+ a week (194 in 2018–2024). Weeks
+  16–17 are missing.
+- **It's a different ESPN.** 2014 ESPN was less accurate even allowing for the format (r with
+  actual: QB 0.28, RB 0.48, WR 0.37, TE 0.26). It also reacted to a bad week about three
+  times as much (next table).
+- **The rule's inputs for 2014:**
+  - closing lines exist (nflverse), and so do Pinnacle's openers (the AusSportsBetting
+    file);
+  - red-zone use exists;
+  - the forecast wind doesn't: JMA's archive starts in 2018;
+  - the Q tag exists but meant something else. Until 2016 the report had Probable, and
+    Questionable meant about even odds to play;
+  - FantasyPros' ranking pages go back. 2014 week 5's PPR WR page has 104 players from 10
+    experts, stamped Sun Oct 5, 2014, about 5 AM ET. 2016 week 5 has 16 experts.
+  - D/ST is the only position whose whole rule has 2014 inputs, and the file has 401 D/ST
+    rows.
+
+**The bad-week check, rerun on 2014.** Same method and pool rule as above; 2,131 rows have
+last week's game in the frame. *Checked*
+
+| Position | Next projection moves, per point of last week's miss | This week's miss, per point of last week's |
+|---|---|---|
+| QB | +0.23 (+0.18 to +0.28) | −0.06 (−0.16 to +0.06) |
+| RB | +0.24 (+0.18 to +0.29) | +0.13 (+0.05 to +0.21) |
+| WR | +0.26 (+0.24 to +0.29) | −0.04 (−0.09 to +0.02) |
+| TE | +0.28 (+0.22 to +0.36) | −0.01 (−0.12 to +0.09) |
+
+In 2018–2024 the next projection moved +0.07 to +0.12. Even reacting three times as much,
+2014 ESPN didn't clearly overcorrect, and RB still under-reacted.
+
+**Other routes to 2015–2017.** *Checked*
+- **ESPN's API:** `leaguedefaults/1` and `/3` return 404 for 2015, 2016 and 2017; 2018
+  returns 200.
+- **The Wayback Machine:**
+  - It holds 7,584 captures of the old projections page from Sep 2014 to Jan 2018.
+  - A 2017 page shows decimal PPR projections, the format we use (Le'Veon Bell, week 3:
+    22.6).
+  - Coverage is thin. Counting captures from Saturday to Sunday 1 PM ET with no league or
+    team filter, only 6 weeks of 2015–2017 have 80+ WRs (2015 weeks 2–4 and 17, 2016 week
+    2, 2017 week 9). Most weeks have only the overall top 40.
+  - Not worth building.
+- **FantasyPros' projection pages** ignore the year and the one-source filter: 2016 week 5
+  with ESPN's filter came back as this season's consensus. Its ranking pages do honor the
+  year.
+
+**What it means.**
+- **Not the fair test.** A 2014 result would measure a different instrument:
+  - whole-number ESPN, with no expected-TD information. The FantasyPros gap and implied
+    totals partly carry that information, so they'd look better on 2014 than on today's
+    ESPN;
+  - a more reactive, less accurate ESPN;
+  - the old Q tag;
+  - no forecast wind;
+  - 10 FantasyPros experts instead of 26–45.
+
+  A pass or a fail there says little about the rule on today's ESPN.
+- **No new input.** Nothing in these files tells us anything new about today's ESPN.
+- **What it is good for:** checking whether an ESPN habit holds across eras, as the bad-week
+  rerun did.
+- **What would help, if it turns up:** ESPN's weekly projections for 2015–2017, with
+  decimals, for 300+ players a week, saved before kickoff. For example, a weekend scrape of
+  `games.espn.com/ffl/tools/projections?scoringPeriodId=…`.
+
 ### Other sources looked at (Nov 17, research agent)
 
 *Researched* by a research agent; the xlsx facts above were re-checked here.

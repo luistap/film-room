@@ -33,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 10, 03:25 UTC (Wed Dec 9, 9:25 pm CT).
+Updated Thu Dec 10, 05:30 UTC (Wed Dec 9, 11:30 pm CT).
 
 ### Read first
 
@@ -141,8 +141,23 @@ needs them.
     - 2025 + 2026 weeks 1–9 were judged twice already, so a third look there is weaker
       evidence.
     - ESPN's past projections start in 2018 (2016–17 return 404), so there's no older ESPN
-      data to source.
+      data to source. The pre-2018 files Luis found don't change that (next bullet).
     - Any wind test on 2025–26 needs that season's outdoor forecasts pulled first.
+- **ESPN projections before 2018, from Luis's GitHub finds (Dec 10, his request): checked;
+  none can be the fair test.** Details: `docs/research.md`, "ESPN projections before 2018,
+  from Luis's sources (Dec 10)". Nothing was added to the repo's data or code.
+  - Only datascope's file is weekly: 2014 weeks 1–15. The FFA (2012–14) and BenikaH
+    (2015–16) files are preseason season totals; BenikaH's "ppr" file is standard points
+    plus catches.
+  - The 2014 file is ESPN's final pre-game numbers, but in whole numbers (0 or 1 TD for
+    every WR). On 2018–2024, showing ESPN that way moves 48–67% of projections by 2+ points.
+  - 2014 ESPN was also less accurate (WR r 0.37 vs 0.45 in the same format), and it reacted
+    to a bad week three times as much (+0.26 vs +0.09 a point at WR). The Q tag meant
+    something else before 2016, and there's no forecast wind.
+  - Its one use so far: the bad-week check rerun on 2014 again shows no clear overcorrection.
+  - 2015–2017 checked: ESPN's API returns 404; the Wayback Machine has only 6 weeks with 80+
+    WRs saved before kickoff; FantasyPros' projection pages ignore the year.
+    FantasyPros' ranking pages do go back (2014: 10 experts).
 - **`ops/railway/pull` fixed** (`b90daf8`): from Dec 3 on, each download nested a second
   copy that the merge never read. The fixed pull brought in 176 odds, 20 ESPN-defaults,
   426 Sleeper and 262 payload records.
@@ -209,8 +224,8 @@ needs them.
 
 Now (Dec 9, on `cross-position`):
 
-1. **Done Dec 10:** both accuracy questions (nothing added to the rule), and his approval of
-   the build. The orange heads-up first shows Sat Dec 12, 11 am CT: no week 14 call is in
+1. **Done Dec 10:** both accuracy questions (nothing added to the rule), his approval of
+   the build, and his pre-2018 sources (none usable for the fair test). The orange heads-up first shows Sat Dec 12, 11 am CT: no week 14 call is in
    Thursday's game. A new input follows the same order: register it with its bar, run
    `endpoint dev` against `candidate-fp-open`, and choose the judged data before any judged
    run (Where things stand).
@@ -377,10 +392,16 @@ The course items below (Dec 1–6) are done or expired; kept for history.
 
 - **Open (Dec 10):**
   - where a future input gets judged, if one passes on the tuning seasons; nothing needs it
-    now. His idea: 2025 + 2026 weeks 1–13, or data he sources.
+    now. His idea: 2025 + 2026 weeks 1–13, or data he sources. The pre-2018 files he found
+    (Dec 10) can't serve: only 2014 is weekly, in whole numbers, from a different ESPN.
+    What would help: ESPN's weekly 2015–2017 projections with decimals, 300+ players a
+    week, saved before kickoff.
   - the market graphs, pinned.
-  - Local and not pushed: four commits on `cross-position` (the handoff notes, the
-    approval, the wind registration and its result). They go up with his next "push".
+  - Local and not pushed: five commits on `cross-position` (the handoff notes, the
+    approval, the wind registration and its result, the pre-2018 sources). They go up with
+    his next "push".
+- **Dec 10, answered:** his pre-2018 ESPN sources (three GitHub repos), all checked: only
+  2014 is weekly, and it can't be the fair test (`docs/research.md`).
 - **Dec 10, answered:** the bad week, his example Diggs (traced); "yes retest for WR only on
   top of the current rule" (done: it fails).
 - **Dec 10, answered:** the back button and the league pill look fine; leave them as built.
