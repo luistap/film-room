@@ -33,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 10, 06:10 UTC (Thu Dec 10, 12:10 am CT).
+Updated Thu Dec 10, 06:40 UTC (Thu Dec 10, 12:40 am CT).
 
 ### Read first
 
@@ -169,6 +169,17 @@ needs them.
   - A week or more out, the number is about 1.5 points from the final; the Tuesday rebuild
     after the previous week's games halves that.
   - Descriptive only: no outcomes were joined, so the fresh 2026 weeks stay unused.
+  - His example, Jahmyr Gibbs, week 12 (Thanksgiving vs CHI):
+    - 23.23 two weeks out (Nov 12), 24.32 (Nov 17);
+    - 25.59 after his week 11 game (Mon Nov 23);
+    - flat through kickoff: 25.61 at 1 PM ET Thu Nov 26.
+  - **Found on the way: ESPN edits some stored projections after kickoff.** Gibbs went to
+    26.18 three days after his game (he scored 48.2).
+    - Rostered players, last hourly reading vs the stored number: 123 of 395 changed,
+      averaging 0.26 points, toward the result only 53% of the time.
+    - The backtests use the stored numbers, so they carry this small noise. If anything it
+      understates the rule's gains. Live calls aren't affected.
+    - `docs/research.md`, "Forward check, weeks 11–13".
 - **`ops/railway/pull` fixed** (`b90daf8`): from Dec 3 on, each download nested a second
   copy that the merge never read. The fixed pull brought in 176 odds, 20 ESPN-defaults,
   426 Sleeper and 262 payload records.
@@ -408,9 +419,9 @@ The course items below (Dec 1–6) are done or expired; kept for history.
     What would help: ESPN's weekly 2015–2017 projections with decimals, 300+ players a
     week, saved before kickoff.
   - the market graphs, pinned.
-  - Local and not pushed: six commits on `cross-position` (the handoff notes, the
+  - Local and not pushed: seven commits on `cross-position` (the handoff notes, the
     approval, the wind registration and its result, the pre-2018 sources, the projection
-    trails). They go up with his next "push".
+    trails, the Gibbs trace and the post-kickoff check). They go up with his next "push".
   - Whether to capture ESPN's whole pool on a schedule (a server change and a deploy), and
     whether to look at the trails as a graph (Dec 10 offer).
 - **Dec 10, answered:** his pre-2018 ESPN sources (three GitHub repos), all checked: only

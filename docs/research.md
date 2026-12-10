@@ -294,6 +294,32 @@ actual points. The engine's ESPN client should reproduce it. *Checked* Nov 12
     moved (largest 26 points), as Thursday-to-Sunday news would. Those can't
     tell news from rewriting. A Sunday snapshot is needed for that.
     *Checked* (Thursday players only)
+  - **Forward check, weeks 11–13 (Dec 10, found while tracing Gibbs for Luis).** ESPN does
+    change some stored projections after kickoff. The changes are small and barely track
+    the result. *Checked*
+    - `espn defaults compare` against the Dec 8 read, counting players with a snapshot
+      before their kickoff:
+      - week 11: 499 of 524 unchanged; 21 changed, averaging 0.25 points (correlation with
+        actual − snapshot: −0.12);
+      - week 12: 466 of 648 unchanged; 179 changed, averaging 0.30 (+0.13);
+      - week 13: 495 of 574 unchanged; 75 changed, averaging 0.59 (+0.10).
+    - **Clear post-game edits.** In week 12, a Sunday Nov 29 pass around 3 PM ET changed
+      about 90 players whose Wednesday, Thursday or Friday games were already over. Example:
+      Jahmyr Gibbs, 25.61 at Thursday's kickoff, 26.18 from that Sunday; he scored 48.2.
+    - **Sunday games are ambiguous in the default reads.** Their last snapshot is 11:45 AM ET,
+      so a change seen at 3 PM can be late news.
+    - **The hourly payloads settle it for rostered players:** 395 player-weeks, with the last
+      reading a median 59 minutes before kickoff.
+      - ESPN's stored number differs in 123 of them: 47 of 65 Wednesday–Friday games in week
+        12, 45 of 130 Sunday games in week 12, and 22 of 190 in week 13.
+      - The edits average 0.26 points (largest 2.74), with a +0.13 correlation with the
+        result. Only 53% move toward it.
+    - **What it means for the backtests:**
+      - the stored number they use isn't always the one shown at the lock;
+      - the gap is small and mostly noise;
+      - its faint lean toward the result helps ESPN's side of each comparison, so if
+        anything it understates the rule's gains;
+      - the live app reads ESPN before the lock and isn't affected.
   - ESPN `proTeamId` → team: espn-api's map agrees with nflverse's 2026
     weekly rosters for all 32 teams (677 of 681 players; the other 4 moved
     recently). *Checked*
