@@ -33,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 10, 01:45 UTC (Wed Dec 9, 7:45 pm CT).
+Updated Thu Dec 10, 02:15 UTC (Wed Dec 9, 8:15 pm CT).
 
 ### Read first
 
@@ -87,7 +87,16 @@ needs them.
     Weeks 12–13: 306 of 307 agree. The one miss, Kincaid, was added to a roster after his
     inactives.
   - Built in `4fb76bd`. Fresh clone: `ops/check` passes, 243 passed + 1 skipped, Swift
-    16 + 31. **Not deployed, and the two commits aren't pushed:** both wait on his word.
+    16 + 31.
+  - **Deployed** Dec 10, 01:49 UTC (his "deploy"; no lock at 02:00 or 02:15). The 02:00 run
+    rewrote both week 14 rows with 0 contract problems and the same calls, cross-position
+    ones included: nothing changes before a game's inactives. `/healthz` 200. **Pushed**
+    (his "push"): `cross-position` on GitHub is at `3b229cb`.
+- **Design canvas (Dec 10, his request):** ideas for the market graphs, the league switcher
+  (before and after the tap) and the back button, in the app's look:
+  https://claude.ai/artifact/Pg6mUUs54MPHJpnzZt4x5Z (private; not in the repo). The game
+  line artboard is live (tabs, scrubber) on week 12's real SEA at SF lines. My picks are on
+  each board; nothing is built from it until he picks.
 - **`ops/railway/pull` fixed** (`b90daf8`): from Dec 3 on, each download nested a second
   copy that the merge never read. The fixed pull brought in 176 odds, 20 ESPN-defaults,
   426 Sleeper and 262 payload records.
@@ -154,11 +163,9 @@ needs them.
 
 Now (Dec 9, on `cross-position`):
 
-1. **Deploy the Q tag fix on his "deploy"**, before Thu Dec 10, 23:00 UTC (5 pm CT).
-   Thursday's MIN at NE has inactives at 23:45 UTC and its lock at 00:15 UTC Dec 11. Deploy
-   only with no lock at the next two quarter-hour marks. Check the next hourly run as on
-   Dec 9: both rows, 0 contract problems. Before inactives the calls don't change. Then push
-   the branch, only on his "push".
+1. **Thursday's MIN at NE is the first game read the new way** (inactives 23:45 UTC Dec 10,
+   lock 00:15 UTC Dec 11). Nothing to do unless a call has a Q player on those teams; then
+   check his Health row says "questionable on the final report, active today".
 2. **Every Wednesday, the Q check** for the week just graded: `ops/railway/pull`, `cd engine
    && uv run filmroom nflverse pull --seasons 2026`, then `uv run filmroom writer q-check
    --week N`. Exit 2 means nflverse doesn't have the report yet. Any tag that differs goes to
@@ -314,8 +321,9 @@ The course items below (Dec 1–6) are done or expired; kept for history.
 
 ### Waiting on Luis
 
-- **Dec 9, open:** "deploy" for the Q tag fix (before Thu 23:00 UTC), and "push" for
-  `b90daf8`, `4fb76bd` and this handoff.
+- **Open (Dec 10):** his picks from the design canvas (market graphs, league switcher, back
+  button). This handoff's own commit is local; it goes up with his next "push".
+- **Dec 10, answered:** "deploy" and "push" for the Q tag fix (done, `3b229cb`).
 - **Dec 9, answered:** the PDF was resubmitted; the demo turned up nothing; the repo stays public
   as it is (no scrub, no rewrite); cross-position calls built, deployed and the branch pushed.
   The items below about going public, the Dec 5 questions, repo access and the resubmission
