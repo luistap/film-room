@@ -160,6 +160,21 @@ CANDIDATE_FP_OPEN_WRWIND = with_input(
 # run on seasons it hasn't seen.
 CANDIDATE_FP_OPEN_FFT = with_input(CANDIDATE_FP_OPEN, "fft_gap", ("QB",), "candidate-fp-open-fft")
 
+# Registered Dec 10, before any result (Luis: "yes start the free items 1-3"): the frozen rule,
+# with FantasyPros' mid-week consensus (DynastyProcess's scrape, ``fp_fri``) standing in for
+# the Sunday page when that isn't public at a pair's lock, as the opening line stands in for
+# the close. Its own weight is fit on 2018-2021 like the rest. It reaches Saturday locks and
+# Sunday pairs without a Sunday page, not Thursday locks (no scrape is that early). Judged on
+# points against candidate-fp-open on the same 2022-2024 pairs (`endpoint dev --rule
+# candidate-fp-open-fri --base candidate-fp-open`). Bar, set before the run: the
+# week-bootstrap 95% lower bound of points gained per disagreement above 0. A pass only sends
+# it on to a judged run on seasons it hasn't seen.
+CANDIDATE_FP_OPEN_FRI = replace(
+    CANDIDATE_FP_OPEN,
+    name="candidate-fp-open-fri",
+    fallback={**CANDIDATE_FP_OPEN.fallback, "fp_gap": "fp_fri"},
+)
+
 RULES = {
     r.name: r
     for r in (
@@ -169,6 +184,7 @@ RULES = {
         CANDIDATE_FP_OPEN,
         CANDIDATE_FP_OPEN_WRWIND,
         CANDIDATE_FP_OPEN_FFT,
+        CANDIDATE_FP_OPEN_FRI,
     )
 }
 
@@ -373,6 +389,45 @@ def with_fp(df: pl.DataFrame, fp: pl.DataFrame, pw: pl.DataFrame) -> pl.DataFram
     ).drop("rank_ecr", "fp_pts")
 
 
+def with_fp_fri(df: pl.DataFrame, fri: pl.DataFrame, pw: pl.DataFrame) -> pl.DataFrame:
+    """``fp_fri``: FantasyPros' consensus from DynastyProcess's mid-week scrape
+    (``fantasypros.load_weekly``: mostly Fridays from 2021, Thursdays in 2020), read as
+    ``fp_gap`` reads the Sunday page: the scrape's order of ``ecr`` within the week's
+    position page, as ESPN points at that rank (``rank_points``), minus ESPN's projection.
+    ``fp_gap``'s fallback when the Sunday page isn't public at a pair's lock (Dec 10).
+    ``fp_fri_at`` is the end of the scrape day (UTC; the scrape time isn't kept). Null when
+    unscraped, unmapped, or not public by the player's own lock."""
+    keys = ["season", "week", "espn_id", "position"]
+    f = (
+        fri.select(
+            pl.col("season").cast(pl.Int32),
+            pl.col("week").cast(pl.Int64),
+            pl.col("espn_id").cast(pl.Int64),
+            "position",
+            "ecr",
+            fp_fri_at="available_at",
+        )  # fmt: skip
+        .with_columns(
+            rank_ecr=pl.col("ecr").rank("ordinal").over("season", "week", "position").cast(pl.Int64)
+        )
+        .drop("ecr")
+    )
+    out = (
+        df.drop("fp_fri", "fp_fri_at", strict=False)
+        .with_columns(
+            pl.col("season").cast(pl.Int32),
+            pl.col("week").cast(pl.Int64),
+            pl.col("espn_id").cast(pl.Int64),
+        )  # fmt: skip
+        .join(f, on=keys, how="left")
+        .join(rank_points(pw), on=["season", "week", "position", "rank_ecr"], how="left")
+    )
+    known = pl.col("fp_fri_at") <= pl.col("lock")
+    return out.with_columns(
+        fp_fri=pl.when(known).then(pl.col("fp_pts") - pl.col("projected").cast(pl.Float64))
+    ).drop("rank_ecr", "fp_pts")
+
+
 def with_fft(df: pl.DataFrame, fft: pl.DataFrame) -> pl.DataFrame:
     """``fft_gap``: FFToday's projection (its stat line in ESPN PPR points, ``fftoday.py``)
     minus ESPN's; ``fft_gap_at``: the player's lock, since FFToday's archived number is its
@@ -404,6 +459,189 @@ def with_fft(df: pl.DataFrame, fft: pl.DataFrame) -> pl.DataFrame:
         fft_gap=pl.col("fft_pts") - pl.col("projected").cast(pl.Float64),
         fft_gap_at=pl.col("kickoff") - ALLOWANCE.after_lock,
     ).drop("fft_pts")
+
+
+def with_sleeper(df: pl.DataFrame, sl: pl.DataFrame) -> pl.DataFrame:
+    """``sleeper_gap``: Sleeper's PPR projection (Rotowire's numbers, ``sleeper.player_weeks``)
+    minus ESPN's. ``sleeper_gap_at``: the player's own lock, as ESPN's stored projection and
+    FFToday's archived number are read; at an earlier lock in a pair it is unknown. The Dec 10
+    rewrite check found the archive keeps Sleeper's last number before the games
+    (docs/research.md). Null when Sleeper has no row for the player."""
+    keys = ["season", "week", "espn_id"]
+    f = sl.select(
+        pl.col("season").cast(pl.Int32), pl.col("week").cast(pl.Int64),
+        pl.col("espn_id").cast(pl.Int64), "sleeper",
+    ).unique(keys, keep="none")  # fmt: skip
+    out = (
+        df.drop("sleeper_gap", "sleeper_gap_at", strict=False)
+        .with_columns(
+            pl.col("season").cast(pl.Int32),
+            pl.col("week").cast(pl.Int64),
+            pl.col("espn_id").cast(pl.Int64),
+        )  # fmt: skip
+        .join(f, on=keys, how="left")
+    )
+    return out.with_columns(
+        sleeper_gap=pl.col("sleeper") - pl.col("projected").cast(pl.Float64),
+        sleeper_gap_at=pl.col("lock"),
+    ).drop("sleeper")
+
+
+# Play-by-play columns for the opponent's offense (the Dec 10 D/ST inputs).
+OFFENSE_PBP_COLS = [
+    "game_id", "season", "week", "season_type", "posteam", "qb_dropback", "sack",
+    "interception", "fumble_lost", "pass_attempt", "passer_player_id",
+]  # fmt: skip
+DST_INPUTS = ("opp_sack_rate", "opp_to_pg", "opp_qb_out")
+
+
+def offense_table(pbp: pl.DataFrame, g: pl.DataFrame) -> pl.DataFrame:
+    """Per team-game offense: dropbacks, sacks taken, giveaways (interceptions thrown plus
+    fumbles lost) and the starting QB (the passer with the most attempts; ties by id),
+    stamped like stats (kickoff + 1 day)."""
+    p = pbp.filter((pl.col("season_type") == "REG") & pl.col("posteam").is_not_null())
+    keys = ["game_id", "season", "week"]
+    num = lambda c: pl.col(c).cast(pl.Float64).fill_null(0.0)  # noqa: E731
+    team = p.group_by(*keys, team="posteam").agg(
+        dropbacks=num("qb_dropback").sum(),
+        sacks=num("sack").sum(),
+        giveaways=(num("interception") + num("fumble_lost")).sum(),
+    )
+    qb = (
+        p.filter((num("pass_attempt") == 1) & pl.col("passer_player_id").is_not_null())
+        .group_by("game_id", "posteam", "passer_player_id")
+        .agg(att=pl.len())
+        .sort(
+            ["game_id", "posteam", "att", "passer_player_id"],
+            descending=[False, False, True, False],
+        )
+        .group_by("game_id", "posteam", maintain_order=True)
+        .first()
+        .select("game_id", team="posteam", starter="passer_player_id")
+    )
+    team = team.join(qb, on=["game_id", "team"], how="left").with_columns(
+        pl.col("season").cast(pl.Int64), pl.col("week").cast(pl.Int64)
+    )
+    return nflverse.stamp_stats(team, g)
+
+
+def with_dst_inputs(
+    df: pl.DataFrame, offense: pl.DataFrame, injuries: pl.DataFrame
+) -> pl.DataFrame:
+    """D/ST inputs on the opponent's offense (registered Dec 10, docs/research.md):
+
+    - ``opp_sack_rate``: sacks taken per dropback in its earlier games this season;
+    - ``opp_to_pg``: giveaways per game in its earlier games this season;
+      both read at the week's first lock (stats are public at kickoff + 1 day), null
+      before its first game;
+    - ``opp_qb_out``: 1 when the QB who started its most recent game is listed Out or
+      Doubtful on this week's final injury report, else 0; public at kickoff - 24 h (the
+      report, as ``q_tag``); null before its first game. A starter moved to injured reserve
+      before the report isn't on it and reads 0. (Weekly rosters were the first choice, but
+      their game-day inactive status starts only in 2019-2020, so the input would mean
+      different things by season.)
+
+    ``injuries`` is nflverse's injury reports (season, week, team, gsis_id, report_status).
+    Other positions get nulls."""
+    cols = [*DST_INPUTS, *(f"{c}_at" for c in DST_INPUTS)]
+    base = df.drop(cols, strict=False)
+    d = base.filter(pl.col("position") == "D/ST")
+    rest = base.filter(pl.col("position") != "D/ST")
+    off = offense.select("season", "week", "team", "kickoff", "available_at", "dropbacks",
+                         "sacks", "giveaways", "starter")  # fmt: skip
+    out_rep = injuries.filter(pl.col("report_status").is_in(["Out", "Doubtful"])).select(
+        pl.col("season").cast(pl.Int64), pl.col("week").cast(pl.Int64), "team", "gsis_id",
+        listed_out=pl.lit(1),
+    ).unique()  # fmt: skip
+    parts = []
+    for (season, week), wk in d.group_by(list(WEEK), maintain_order=True):
+        first = wk["lock"].min()
+        before = off.filter(
+            (pl.col("season") == season)
+            & (pl.col("week") < week)
+            & (pl.col("available_at") <= first)
+        )
+        agg = before.group_by("team").agg(
+            n_games=pl.len(), db=pl.col("dropbacks").sum(), sk=pl.col("sacks").sum(),
+            gv=pl.col("giveaways").sum(),
+        )  # fmt: skip
+        last = before.sort("kickoff").group_by("team", maintain_order=True).last()
+        last = last.select("team", "starter")
+        today = out_rep.filter((pl.col("season") == season) & (pl.col("week") == week)).select(
+            "team", "gsis_id", "listed_out"
+        )
+        x = (
+            wk.join(agg, left_on="opponent", right_on="team", how="left")
+            .join(last, left_on="opponent", right_on="team", how="left")
+            .join(today, left_on=["opponent", "starter"], right_on=["team", "gsis_id"], how="left")
+        )
+        parts.append(
+            x.with_columns(
+                opp_sack_rate=pl.when(pl.col("db") > 0).then(pl.col("sk") / pl.col("db")),
+                opp_to_pg=pl.when(pl.col("n_games") > 0).then(pl.col("gv") / pl.col("n_games")),
+                opp_qb_out=pl.when(pl.col("starter").is_not_null()).then(
+                    pl.col("listed_out").fill_null(0).cast(pl.Float64)
+                ),
+                opp_sack_rate_at=pl.lit(first),
+                opp_to_pg_at=pl.lit(first),
+                opp_qb_out_at=pl.col("kickoff") - nflverse.INJURY_LEAD,
+            ).drop("n_games", "db", "sk", "gv", "starter", "listed_out")
+        )
+    nulls = [pl.lit(None, pl.Float64).alias(c) for c in DST_INPUTS] + [
+        pl.lit(None, pl.Datetime("us", "UTC")).alias(f"{c}_at") for c in DST_INPUTS
+    ]
+    return pl.concat([*parts, rest.with_columns(nulls)], how="diagonal_relaxed")
+
+
+def with_first_back(df: pl.DataFrame, snaps: pl.DataFrame, g: pl.DataFrame) -> pl.DataFrame:
+    """``first_back`` (QB/RB/WR/TE; registered Dec 10, docs/research.md): 1 when the player
+    took offensive snaps for his team in an earlier game this season but none in its most
+    recent game; 0 when he played in that game or never earlier this season; null in his
+    team's first game. Read at the week's first lock (snap counts are public at kickoff + 1
+    day). ``snaps``: one row per game and player who took an offensive snap (``game_id``,
+    ``team``, ``gsis_id``), from nflverse snap counts mapped to gsis ids."""
+    base = df.drop("first_back", "first_back_at", strict=False)
+    skill = pl.col("position").is_in(list(SKILL)) & pl.col("gsis_id").is_not_null()
+    d, rest = base.filter(skill), base.filter(~skill)
+    tg = nflverse.team_games(g.filter(pl.col("game_type") == "REG")).with_columns(
+        pl.col("season").cast(pl.Int64), pl.col("week").cast(pl.Int64),
+        available_at=pl.col("kickoff") + nflverse.STATS_LAG,
+    ).select("season", "week", "team", "game_id", "kickoff", "available_at")  # fmt: skip
+    played = snaps.select("game_id", "team", "gsis_id").unique()
+    parts = []
+    for (season, week), wk in d.group_by(list(WEEK), maintain_order=True):
+        first = wk["lock"].min()
+        before = tg.filter(
+            (pl.col("season") == season)
+            & (pl.col("week") < week)
+            & (pl.col("available_at") <= first)
+        )
+        last = (
+            before.sort("kickoff")
+            .group_by("team", maintain_order=True)
+            .last()
+            .select("team", last_game="game_id")
+        )
+        mine = played.join(before.select("game_id", "team"), on=["game_id", "team"])
+        ever = mine.group_by("team", "gsis_id").agg(
+            played_any=pl.lit(True), games=pl.col("game_id")
+        )
+        x = wk.join(last, on="team", how="left").join(ever, on=["team", "gsis_id"], how="left")
+        in_last = pl.col("games").list.contains(pl.col("last_game")).fill_null(False)
+        parts.append(
+            x.with_columns(
+                first_back=pl.when(pl.col("last_game").is_null()).then(None)
+                .when(in_last).then(0.0)
+                .when(pl.col("played_any").fill_null(False)).then(1.0)
+                .otherwise(0.0),
+                first_back_at=pl.lit(first),
+            ).drop("last_game", "played_any", "games")
+        )  # fmt: skip
+    return pl.concat(
+        [*parts, rest.with_columns(first_back=pl.lit(None, pl.Float64),
+                                   first_back_at=pl.lit(None, pl.Datetime("us", "UTC")))],
+        how="diagonal_relaxed",
+    )  # fmt: skip
 
 
 def with_opens(df: pl.DataFrame, opens: pl.DataFrame) -> pl.DataFrame:
@@ -478,29 +716,44 @@ def screen(
     player's lock. Benjamini-Hochberg at ``q`` over the positions decides which survive.
     Positions where the input is never known (a source without kickers) are left out of
     the screen and of the Benjamini-Hochberg family."""
+    return screen_family(df, rule, [feature], seasons, B=B, q=q)
+
+
+def screen_family(
+    df: pl.DataFrame,
+    rule: Rule,
+    features: Sequence[str],
+    seasons: Sequence[int] = FIT,
+    *,
+    B: int = 500,
+    q: float = 0.10,
+) -> list[Screened]:
+    """``screen`` for several inputs at once, with one Benjamini-Hochberg family over every
+    (input, position) screened: the Dec 10 D/ST inputs are screened together."""
     from filmroom.backtest.coverage import _p, bh
 
     if not set(seasons) <= set(FIT):
         raise ValueError(f"screens read {FIT[0]}-{FIT[-1]} only; got {sorted(seasons)}")
     d0 = df.filter(pl.col("season").is_in(list(seasons)))
     rows = []
-    for pos, feats in rule.features.items():
-        allp = d0.filter(pl.col("position") == pos)
-        d = allp.filter(pl.col(feature).is_not_null())
-        if d.height == 0:
-            continue
-        means = {f: float(d[f].cast(pl.Float64).mean() or 0.0) for f in feats}
-        d = d.with_columns(pl.col(f).cast(pl.Float64).fill_null(means[f]) for f in feats)
-        d = centered(d, ["projected", *feats, feature])
-        xs = ["projected_c", *(f"{f}_c" for f in feats), f"{feature}_c"]
-        n, co = ols(d, "miss", xs, B=B)
-        c = co[-1]
-        rows.append([pos, n, n / max(allp.height, 1), c, float(d[feature].std() or 0.0),
-                     _p(c.est, c.lo, c.hi)])  # fmt: skip
-    keep = bh([r[5] for r in rows], q)
+    for feature in features:
+        for pos, feats in rule.features.items():
+            allp = d0.filter(pl.col("position") == pos)
+            d = allp.filter(pl.col(feature).is_not_null())
+            if d.height == 0:
+                continue
+            means = {f: float(d[f].cast(pl.Float64).mean() or 0.0) for f in feats}
+            d = d.with_columns(pl.col(f).cast(pl.Float64).fill_null(means[f]) for f in feats)
+            d = centered(d, ["projected", *feats, feature])
+            xs = ["projected_c", *(f"{f}_c" for f in feats), f"{feature}_c"]
+            n, co = ols(d, "miss", xs, B=B)
+            c = co[-1]
+            rows.append([pos, feature, n, n / max(allp.height, 1), c,
+                         float(d[feature].std() or 0.0), _p(c.est, c.lo, c.hi)])  # fmt: skip
+    keep = bh([r[6] for r in rows], q)
     return [
         Screened(pos, feature, n, share, c, sd, p, k)
-        for (pos, n, share, c, sd, p), k in zip(rows, keep, strict=True)
+        for (pos, feature, n, share, c, sd, p), k in zip(rows, keep, strict=True)
     ]
 
 
@@ -564,12 +817,16 @@ def fit(
         main = slopes(d, {f: f for f in feats})
         out[pos] = {f: Weight(*main[f]) for f in feats}
         fbs = [f for f in feats if f in rule.fallback]
-        if fbs:
-            # The fallback's own slopes: same inputs, each fallback read in its input's
-            # place, on player-weeks where every fallback is known.
-            known = pl.all_horizontal(pl.col(rule.fallback[f]).is_not_null() for f in fbs)
-            alt = slopes(d.filter(known), {f: rule.fallback.get(f, f) for f in feats})
-            for f in fbs:
+        # The opening lines stand in together (a game's open replaces its close, implied and
+        # spread at once); any other fallback is fit on its own, so adding one (fp_gap's
+        # mid-week read, Dec 10) leaves the line fallbacks' weights as they were.
+        groups = [[f for f in fbs if f in OPEN_LINES], *([f] for f in fbs if f not in OPEN_LINES)]
+        for grp in (g for g in groups if g):
+            # The fallback's own slopes: same inputs, each fallback in the group read in its
+            # input's place, on player-weeks where every fallback in the group is known.
+            known = pl.all_horizontal(pl.col(rule.fallback[f]).is_not_null() for f in grp)
+            alt = slopes(d.filter(known), {f: rule.fallback[f] if f in grp else f for f in feats})
+            for f in grp:
                 w, raw, se, mean = alt[f]
                 out[pos][f] = replace(out[pos][f], fb_weight=w, fb_raw=raw, fb_se=se,
                                       fb_mean=mean)  # fmt: skip

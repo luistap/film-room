@@ -1256,6 +1256,132 @@ points of ESPN's miss per point of `fft_gap`, beyond the frozen rule's inputs:
 - **What stays:** the frozen rule is unchanged. The FFToday archive and `fft_gap` stay in
   the backtest. Nothing in the app reads FFToday.
 
+### Where accuracy could still come from: free items 1–3 (Dec 10)
+
+Luis asked for an in-depth look at what else could improve accuracy. He said "yes start the
+free items 1-3": (1) a consensus for pairs that lock before the Sunday FantasyPros read,
+(2) the Sleeper rewrite check and then Sleeper as an input, (3) the D/ST and first-game-back
+screens.
+
+**Two exploratory measurements behind the list.** These use 2018–2024 only, from one-off
+scratch scripts that aren't committed. Nothing is logged.
+- **About a fifth of close pairs lock before the Sunday read.** Of the same-position QB/RB/WR/TE
+  close pairs, 26% have no FantasyPros number for either player at the lock: Thursday locks
+  are 12.6% of pairs, Saturday 4.3%. The Sunday player's Q tag isn't out at a Thursday lock
+  either. With `candidate-fp-open` (fit 2018–2021, 2022–2024):
+
+  | RB/WR/TE pairs locking | Share of pairs | Rule disagrees with ESPN | Gain per disagreement |
+  |---|---|---|---|
+  | Sun–Tue | 79.8% | 13.3% of pairs | +0.83 (+0.45 to +1.18) |
+  | Wed–Sat | 20.2% | 3.5% of pairs | +0.91 (−0.92 to +1.73) |
+
+  So the early calls are mostly ESPN's own pick.
+- **The Q penalty isn't coming from inactive players.** ESPN's average miss for
+  Q-tagged players who played, against untagged players:
+
+  | Position | Q-tagged, played | Untagged |
+  |---|---|---|
+  | QB | −2.53 (96) | −0.31 |
+  | RB | −1.41 (366) | −0.46 |
+  | WR | −1.85 (718) | −0.19 |
+  | TE | −1.41 (196) | −0.09 |
+
+  Inactive Q players almost never reach the frame (11 rows): ESPN's stored projection drops
+  them under 5. So the penalty is for players who play, and the Dec 9 reading of the tag
+  from before inactives is right.
+
+**Item 2: the Sleeper rewrite check (planned Nov 24, never run).**
+- Data: 2026 weeks 11–13, Sleeper's archive as served Dec 10, against our own copies.
+  The tick's lock reads and the writer's reads were saved a median 1.0 hour before each
+  player's kickoff. 1,132 player-weeks.
+- Identical (within 0.01): 69.1%. Mean difference 0.07 points, largest 3.99. Among players
+  our copy projected 5+: 62.5% identical, mean difference 0.06.
+- The 345 changed rows that have a result moved toward it 48% of the time. Error against
+  the result: 4.02 for our copy, 4.02 for the archive.
+- **Reading:** the archive is Sleeper's last pre-game number plus small edits that don't
+  follow the results, like ESPN's post-kickoff edits. It hasn't been rewritten with the
+  results. Older seasons are assumed to behave the same, which this check can't show.
+  Sleeper can be screened as an input.
+
+**Item 1: an earlier consensus for early locks.**
+- **FFToday can't be it.** Wayback copies taken 1–3 days before kickoff found 40 of 47 and
+  45 of 49 RBs unchanged in 2026 weeks 11–12. The rest had moved on mid-week news. So
+  FFToday's archived final number wasn't public at a Thursday lock; using it there would be
+  lookahead. Sleeper's archive is the same kind of number. Both stay unknown at an earlier
+  partner's lock, as `fftoday.py` already rules.
+- **FantasyPros' mid-week scrape can, at Saturday locks.** DynastyProcess's scrapes
+  (`fantasypros.load_weekly`) are Thursdays in 2020 (16) and Fridays from 2021 (15–22 a
+  season), with no time of day. Nothing archived is earlier than Friday, so Thursday locks
+  stay without a consensus until we save our own Thursday read.
+- **Input `fp_fri`** (`endpoint.with_fp_fri`):
+  - the scrape's order of `ecr` within the week's position page, as ESPN's points at that
+    rank, minus ESPN's projection, read the same way as the Sunday `fp_gap`;
+  - public at the end of the scrape day (UTC);
+  - the scrape's pages are DynastyProcess's `weekly-*`, whose scoring format isn't stated.
+- **Coverage, no results read:**
+  - known at the player's own lock for 0% of QB/RB/WR/TE player-weeks in 2018–2019, 62% in
+    2020, 86% in 2021, and 69–85% in 2022–2024;
+  - in 2022–2024 it gives at least one player a number in 10.7% of same-position close
+    pairs: 46% of Saturday-lock pairs, and 10% of Sunday pairs whose Sunday page wasn't out;
+  - it reaches no Thursday pairs.
+- **Registered before any result:** `candidate-fp-open-fri`. It's the frozen rule with
+  `fp_fri` as `fp_gap`'s fallback when the Sunday page isn't public at a pair's lock, as
+  the opening line stands in for the close.
+  - The fallback gets its own weight, fit on 2018–2021 (mostly 2020–2021 rows).
+  - `endpoint.fit` now fits a non-line fallback on its own, so the opening lines' weights
+    are unchanged (tested).
+- **Run:** `endpoint dev --rule candidate-fp-open-fri --base candidate-fp-open`.
+  - **Bar, set now:** the week-bootstrap 95% lower bound of points gained per disagreement
+    must be above 0.
+  - A pass only sends it on to a judged run on seasons it hasn't seen.
+- **Thursday:** the server would have to save a Thursday FantasyPros read from now on (a
+  separate server change; it needs a deploy).
+
+**Items 2 and 3: the screens, defined before any result.** Each is
+`endpoint screen --rule candidate-fp-open --input ...` on 2018–2021. It regresses ESPN's
+miss on the input, holding ESPN's projection and the frozen rule's inputs at that position
+fixed.
+- **`sleeper_gap`:**
+  - Sleeper's archived PPR projection minus ESPN's (`endpoint.with_sleeper`);
+  - known at the player's own lock;
+  - screened at QB, RB, WR, TE and K, with Benjamini-Hochberg at q = 0.10 over those
+    positions. Sleeper has no D/ST;
+  - Sleeper's PPR counts an interception −1 against ESPN's −2. That adds noise at QB, not a
+    bias the regression can't absorb;
+  - known for 73% of 2018 player-weeks and 89–100% from 2019 on.
+- **D/ST, three inputs on the opponent's offense** (`endpoint.with_dst_inputs`):
+  - `opp_sack_rate`: sacks taken per dropback in its earlier games this season;
+  - `opp_to_pg`: interceptions thrown plus fumbles lost, per game, in its earlier games this
+    season;
+  - both are read at the week's first lock and null before its first game;
+  - `opp_qb_out`: 1 when the QB with the most attempts in its last game is listed Out or
+    Doubtful on this week's final report. It's public at kickoff − 24 h. A starter moved to
+    injured reserve isn't on the report and reads 0.
+  - Weekly rosters were the first choice for `opp_qb_out`, but their game-day inactive
+    status starts only in 2019–2020: 0.9% of 2018 D/ST weeks against 8–10% later. Changed
+    before any result. On the report it's 1 in 65 of 2,109 D/ST weeks, so it's thin.
+  - The three are screened as one family: Benjamini-Hochberg at q = 0.10 over the three
+    (`endpoint.screen_family`).
+- **`first_back`** (`endpoint.with_first_back`):
+  - 1 when the player took offensive snaps for his team earlier this season but none in its
+    most recent game (a bye doesn't count); 0 otherwise; null in the team's first game;
+  - read at the week's first lock, from nflverse snap counts mapped to gsis ids through
+    weekly rosters;
+  - screened at QB, RB, WR and TE, with Benjamini-Hochberg at q = 0.10 over the four;
+  - 1 for 1,014 player-weeks in 2018–2024 (QB 142, RB 298, WR 449, TE 125).
+- **Injury type isn't screened.** Split by injury, the Q-tagged players who played leave
+  tens per group.
+- **If a position survives:** register `candidate-fp-open-<input>`, the frozen rule plus
+  the input at the surviving positions. Judge it with `endpoint dev --rule ... --base
+  candidate-fp-open` on 2022–2024.
+  - **Bar, set now:** the week-bootstrap 95% lower bound of points gained per disagreement
+    must be above 0.
+  - A pass only sends it on to a judged run on seasons it hasn't seen. Where that run
+    happens is Luis's open call.
+- **If nothing survives:** the input stops there.
+- Up to four dev runs come out of this. Each is judged on its own bar, as before, so one
+  could pass by chance; the judged run is what guards against that.
+
 ### Other sources looked at (Nov 17, research agent)
 
 *Researched* by a research agent; the xlsx facts above were re-checked here.

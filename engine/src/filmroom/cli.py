@@ -782,6 +782,23 @@ def with_fft_inputs(df: pl.DataFrame) -> pl.DataFrame:
     return endpoint.with_fft(df, fftoday.match(rows, players))
 
 
+def with_fp_fri_inputs(df: pl.DataFrame) -> pl.DataFrame:
+    """Add ``fp_fri`` (DynastyProcess's mid-week FantasyPros scrape as a gap to ESPN,
+    ``fp_gap``'s fallback); null columns when the scrapes aren't stored."""
+    from filmroom import fantasypros
+    from filmroom.backtest import endpoint
+    from filmroom.espn.defaults import stored_player_weeks
+
+    games = nflverse.games(nflverse_store())
+    try:
+        fri = fantasypros.load_weekly(RawStore(data_dir() / "raw" / "dynastyprocess"), games)
+    except FileNotFoundError:
+        return df.with_columns(
+            fp_fri=pl.lit(None, pl.Float64), fp_fri_at=pl.lit(None, pl.Datetime("us", "UTC"))
+        )
+    return endpoint.with_fp_fri(df, fri, stored_player_weeks(defaults_store(), games))
+
+
 def ausbet_store() -> RawStore:
     return RawStore(data_dir() / "raw" / "aussportsbetting")
 
@@ -874,7 +891,7 @@ def _endpoint_dev_frame(args: argparse.Namespace) -> pl.DataFrame:
     from filmroom.backtest import explore
 
     if args.endpoint_frame and Path(args.endpoint_frame).exists():
-        return with_fft_inputs(
+        return with_extra_inputs(
             with_line_inputs(with_fp_inputs(pl.read_parquet(args.endpoint_frame)))
         )
     pf = pl.read_parquet(args.frame)
@@ -883,7 +900,66 @@ def _endpoint_dev_frame(args: argparse.Namespace) -> pl.DataFrame:
     df = endpoint_frame(pf, seasons)
     if args.endpoint_frame:
         df.write_parquet(args.endpoint_frame)
-    return with_fft_inputs(with_line_inputs(with_fp_inputs(df)))
+    return with_extra_inputs(with_line_inputs(with_fp_inputs(df)))
+
+
+def with_extra_inputs(df: pl.DataFrame) -> pl.DataFrame:
+    """Inputs screened after the freeze (Dec 10): FFToday, FantasyPros' mid-week scrape,
+    Sleeper, the opponent's offense for D/ST, and the first game back."""
+    df = with_fp_fri_inputs(with_fft_inputs(df))
+    return with_first_back_inputs(with_dst_extra_inputs(with_sleeper_inputs(df)))
+
+
+def with_sleeper_inputs(df: pl.DataFrame) -> pl.DataFrame:
+    """Add ``sleeper_gap`` (Sleeper's archived projection minus ESPN's)."""
+    from filmroom import sleeper
+    from filmroom.backtest import endpoint
+
+    dp = RawStore(data_dir() / "raw" / "dynastyprocess")
+    ids = sleeper.read_ids(dp.read(list(dp.records("dynastyprocess_playerids", ok_only=True))[-1]))
+    return endpoint.with_sleeper(
+        df, sleeper.player_weeks(RawStore(data_dir() / "raw" / "sleeper"), ids)
+    )
+
+
+def _frame_seasons(df: pl.DataFrame) -> list[int]:
+    return sorted(int(s) for s in df["season"].unique().to_list())
+
+
+def with_dst_extra_inputs(df: pl.DataFrame) -> pl.DataFrame:
+    """Add the D/ST inputs on the opponent's offense (``endpoint.with_dst_inputs``)."""
+    from filmroom.backtest import endpoint
+
+    store = nflverse_store()
+    games = nflverse.games(store)
+    seasons = _frame_seasons(df)
+    pbp = nflverse.load(store, "pbp", seasons, columns=endpoint.OFFENSE_PBP_COLS)
+    injuries = nflverse.load(store, "injuries", seasons).select(
+        "season", "week", "team", "gsis_id", "report_status"
+    )
+    return endpoint.with_dst_inputs(df, endpoint.offense_table(pbp, games), injuries)
+
+
+def with_first_back_inputs(df: pl.DataFrame) -> pl.DataFrame:
+    """Add ``first_back``: snap counts (PFR ids) mapped to gsis ids through weekly rosters."""
+    from filmroom.backtest import endpoint
+
+    store = nflverse_store()
+    games = nflverse.games(store)
+    seasons = _frame_seasons(df)
+    ids = (
+        nflverse.load(store, "rosters_weekly", seasons)
+        .select(pfr_player_id="pfr_id", gsis_id="gsis_id")
+        .drop_nulls()
+        .unique("pfr_player_id", keep="first")
+    )
+    snaps = (
+        nflverse.load(store, "snap_counts", seasons)
+        .filter((pl.col("game_type") == "REG") & (pl.col("offense_snaps") > 0))
+        .join(ids, on="pfr_player_id")
+        .select("game_id", "team", "gsis_id")
+    )
+    return endpoint.with_first_back(df, snaps, games)
 
 
 def _log_recorder(args: argparse.Namespace, **fixed):
@@ -1009,6 +1085,11 @@ def cmd_endpoint_transfer(args: argparse.Namespace) -> int:
 SCREENED = {
     "fp_gap": "FantasyPros Sunday consensus",
     "fft_gap": "FFToday's projection minus ESPN's",
+    "sleeper_gap": "Sleeper's projection minus ESPN's",
+    "opp_sack_rate": "D/ST: the opponent's sacks taken per dropback",
+    "opp_to_pg": "D/ST: the opponent's giveaways per game",
+    "opp_qb_out": "D/ST: the opponent's last starting QB not active",
+    "first_back": "first game back after missing his team's last game",
 }
 
 
@@ -1018,11 +1099,13 @@ def cmd_endpoint_screen(args: argparse.Namespace) -> int:
 
     df = _endpoint_dev_frame(args)
     base = endpoint.RULES[args.rule]
-    res = endpoint.screen(df, base, args.input)
+    inputs = csv_list(args.input)
+    res = endpoint.screen_family(df, base, inputs)
     print(
         f"{args.input}: ESPN's miss per unit, 2018-2021 only, holding ESPN's projection and "
-        f"{base.name}'s inputs at each position fixed; player-weeks with {args.input} known "
-        "at their lock; Benjamini-Hochberg q=0.10 over the positions"
+        f"{base.name}'s inputs at each position fixed; player-weeks with the input known "
+        "at their lock; Benjamini-Hochberg q=0.10 over "
+        + ("the positions" if len(inputs) == 1 else "every input and position screened")
     )
     record = _log_recorder(
         args,
@@ -1036,23 +1119,38 @@ def cmd_endpoint_screen(args: argparse.Namespace) -> int:
     )
     for r in res:
         line = (
-            f"  {r.position:4} n={r.n:5} ({r.share:.0%} of the position's player-weeks)  "
+            f"  {r.feature + ' ' if len(inputs) > 1 else ''}"
+            f"{r.position:4} n={r.n:5} ({r.share:.0%} of the position's player-weeks)  "
             f"{r.slope}  per 1 SD ({r.sd:.2f}): {r.slope.est * r.sd:+.2f} pts  p={r.p:.4f}  "
             f"{'SURVIVES' if r.survives else 'out'}"
         )
         print(line)
         if record:
             record(
-                hypothesis=f"{SCREENED.get(args.input, args.input)} adds to {base.name}",
+                hypothesis=f"{SCREENED.get(r.feature, r.feature)} adds to {base.name}",
+                inputs=r.feature,
                 positions=r.position,
                 result=f"{r.slope} per point; p={r.p:.4f}; "
                 + ("survives" if r.survives else "out"),
                 n=r.n,
             )
-    skipped = [p for p in base.positions if p not in {r.position for r in res}]
-    if skipped:
-        print(f"  not screened ({args.input} never known): {', '.join(skipped)}")
-    print("survivors: " + (", ".join(r.position for r in res if r.survives) or "none"))
+    for f in inputs:
+        skipped = [
+            p for p in base.positions if (f, p) not in {(r.feature, r.position) for r in res}
+        ]
+        if skipped:
+            print(f"  not screened ({f} never known): {', '.join(skipped)}")
+    print(
+        "survivors: "
+        + (
+            ", ".join(
+                f"{r.feature} {r.position}" if len(inputs) > 1 else r.position
+                for r in res
+                if r.survives
+            )
+            or "none"
+        )
+    )
     return 0
 
 
