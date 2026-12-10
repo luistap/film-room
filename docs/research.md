@@ -1382,6 +1382,32 @@ fixed.
 - Up to four dev runs come out of this. Each is judged on its own bar, as before, so one
   could pass by chance; the judged run is what guards against that.
 
+**The screens' results (2018–2021, logged).**
+
+| Input | Position | Slope per unit | p | |
+|---|---|---|---|---|
+| `sleeper_gap` | QB | +0.299 [+0.081, +0.500] | 0.005 | survives |
+| | RB | +0.175 [+0.042, +0.314] | 0.012 | survives |
+| | WR | +0.209 [+0.074, +0.343] | 0.002 | survives |
+| | TE | +0.394 [+0.157, +0.603] | 0.0005 | survives |
+| | K | +0.133 [−0.153, +0.393] | 0.34 | out |
+| `opp_sack_rate` | D/ST | −7.7 [−25.6, +8.6] | 0.38 | out |
+| `opp_to_pg` | D/ST | −0.26 [−0.84, +0.40] | 0.42 | out |
+| `opp_qb_out` | D/ST | −0.45 [−2.31, +1.80] | 0.67 | out |
+| `first_back` | QB | −0.18 [−1.95, +1.57] | 0.84 | out |
+| | RB | +0.95 [−0.14, +2.07] | 0.09 | out |
+| | WR | +0.40 [−0.63, +1.34] | 0.42 | out |
+| | TE | +0.03 [−1.47, +1.70] | 0.97 | out |
+
+- **Sleeper sees something FantasyPros and the rest don't**, at all four skill positions:
+  about a fifth to two fifths of a point of ESPN's miss per point of the gap. It goes on to
+  its dev run as `candidate-fp-open-sleeper` (QB, RB, WR, TE).
+- **D/ST:** nothing on the opponent's offense adds to its implied total, which already
+  prices it.
+- **First game back:** no clear effect at any position. RB leans negative for ESPN
+  (+0.95 points of miss, so ESPN under-projects returning RBs) but isn't significant
+  over four tests. The pinned item in `DESIGN.md` can be marked as screened.
+
 ### Other sources looked at (Nov 17, research agent)
 
 *Researched* by a research agent; the xlsx facts above were re-checked here.

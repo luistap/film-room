@@ -1088,7 +1088,7 @@ SCREENED = {
     "sleeper_gap": "Sleeper's projection minus ESPN's",
     "opp_sack_rate": "D/ST: the opponent's sacks taken per dropback",
     "opp_to_pg": "D/ST: the opponent's giveaways per game",
-    "opp_qb_out": "D/ST: the opponent's last starting QB not active",
+    "opp_qb_out": "D/ST: the opponent's last starting QB listed Out or Doubtful",
     "first_back": "first game back after missing his team's last game",
 }
 
