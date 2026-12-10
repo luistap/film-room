@@ -33,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 10, 20:20 UTC (Thu Dec 10, 2:20 pm CT).
+Updated Thu Dec 10, 20:25 UTC (Thu Dec 10, 2:25 pm CT).
 
 ### Read first
 
@@ -137,9 +137,23 @@ needs them.
     rule can't read it (`668da0e`). **Deployed** Dec 10, 20:01 UTC (his "deploy"; no lock at
     20:15 or 20:30); `/healthz` 200. The first copy is due at tonight's 00:15 UTC lock (MIN at
     NE). He asked whether I recommend it: yes, because the copies can't be collected later
-    and it can't change a call.
+    and it can't change a call. The 20:15 UTC run on the new code exited 0.
   - Commits `edc0d75`, `3d8901f`, `4eb27a9`, `4682ffc`, `668da0e`; `ops/check` passes (269,
     Swift 16 + 34).
+- **The injury itself (Dec 10, his request: "not all injuries or Q designations are created
+  equal"): tested, out, nothing added.** Details: `docs/research.md`, "The injury itself";
+  `DESIGN.md`, the pinned injury item. His answers: both situations (playing Questionable,
+  first game back), costs learned on 2009–2017, six body-part groups, practice as severity.
+  - Defined before any result (`a41e998`), built in `backtest/injury.py` (`8691f30`, 27
+    tests), and run (`2add256`, logged). nflverse 2009–2017 stats, injuries, rosters and
+    2012–2017 snaps are now in the raw store.
+  - On 2009–2017, a hamstring costs no more than an ankle for players who play Questionable.
+    Only head/neck stands out, and it runs the other way. Practice adds nothing.
+  - The 2018–2021 screen of `inj_q` and `inj_back` at QB/RB/WR/TE: all eight out (best:
+    `inj_q` WR, p = 0.07). No dev run.
+  - Seen after the screen (descriptive): ESPN's miss on 2018–2021 Questionable players
+    lines up with practice (full −0.4, limited −1.7, did not practice −2.8). 2016–2017
+    doesn't back it. Whether to test it is his call (Open).
 - **Two accuracy questions (Dec 10, his request): both answered, nothing added to the rule.**
   Details: `docs/research.md`, "Two questions from Luis (Dec 10)"; `DESIGN.md` Signals,
   "Tested (Dec 10)".
@@ -469,15 +483,19 @@ The course items below (Dec 1–6) are done or expired; kept for history.
     anywhere now; 2027 would be the clean test.
   - The props month ($59) and testing the next inputs as one bundle (asked Dec 10, not
     answered).
+  - Whether to test Questionable players' practice status as its own input. It was seen
+    after the screen on 2018–2021, so 2022–2024 would be its only clean test, with few
+    picks changed. I lean against it (asked Dec 10).
   - where a future input gets judged, if one passes on the tuning seasons; nothing needs it
     now. His idea: 2025 + 2026 weeks 1–13, or data he sources. The pre-2018 files he found
     (Dec 10) can't serve: only 2014 is weekly, in whole numbers, from a different ESPN.
     What would help: ESPN's weekly 2015–2017 projections with decimals, 300+ players a
     week, saved before kickoff.
   - the market graphs, pinned.
-  - **Pushed** Dec 10, ~20:20 UTC (his "push but dont merge"): `cross-position` on GitHub is
+  - **Pushed** Dec 10, ~20:05 UTC (his "push but dont merge"): `cross-position` on GitHub is
     at `f4b99c8`; `main` is untouched at `21ef854`. Later commits are local until his next
-    "push"; the merge waits for grades.
+    "push": the push note `69320d0` and the injury work (`a41e998`, `8691f30`, `2add256`
+    and its handoff). The merge waits for grades.
   - Whether to capture ESPN's whole pool on a schedule (a server change and a deploy), and
     whether to look at the trails as a graph (Dec 10 offer).
 - **Dec 10, answered:** his pre-2018 ESPN sources (three GitHub repos), all checked: only
