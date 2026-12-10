@@ -475,11 +475,9 @@ The course items below (Dec 1–6) are done or expired; kept for history.
     What would help: ESPN's weekly 2015–2017 projections with decimals, 300+ players a
     week, saved before kickoff.
   - the market graphs, pinned.
-  - Local and not pushed: nineteen commits on `cross-position` (the handoff notes, the
-    approval, the wind registration and its result, the pre-2018 sources, the projection
-    trails, the Gibbs trace and the post-kickoff check, FFToday: its crawler, screen, QB
-    registration and QB result; free items 1–3: inputs, screens, the Sleeper registration,
-    the dev results, the mid-week copy). They go up with his next "push".
+  - **Pushed** Dec 10, ~20:20 UTC (his "push but dont merge"): `cross-position` on GitHub is
+    at `f4b99c8`; `main` is untouched at `21ef854`. Later commits are local until his next
+    "push"; the merge waits for grades.
   - Whether to capture ESPN's whole pool on a schedule (a server change and a deploy), and
     whether to look at the trails as a graph (Dec 10 offer).
 - **Dec 10, answered:** his pre-2018 ESPN sources (three GitHub repos), all checked: only
