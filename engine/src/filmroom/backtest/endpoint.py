@@ -175,6 +175,18 @@ CANDIDATE_FP_OPEN_FRI = replace(
     fallback={**CANDIDATE_FP_OPEN.fallback, "fp_gap": "fp_fri"},
 )
 
+# Registered Dec 10, after the 2018-2021 screen and before any 2022-2024 result (Luis: "yes
+# start the free items 1-3"): the frozen rule plus Sleeper's projection minus ESPN's at QB,
+# RB, WR and TE, the screen's survivors (+0.299, +0.175, +0.209, +0.394 a point; K out).
+# Judged on points against candidate-fp-open on the same 2022-2024 pairs (`endpoint dev
+# --rule candidate-fp-open-sleeper --base candidate-fp-open`). Bar, set before the screen
+# (docs/research.md, "Where accuracy could still come from"): the week-bootstrap 95% lower
+# bound of points gained per disagreement above 0. A pass only sends it on to a judged run
+# on seasons it hasn't seen.
+CANDIDATE_FP_OPEN_SLEEPER = with_input(
+    CANDIDATE_FP_OPEN, "sleeper_gap", FP_POSITIONS, "candidate-fp-open-sleeper"
+)
+
 RULES = {
     r.name: r
     for r in (
@@ -185,6 +197,7 @@ RULES = {
         CANDIDATE_FP_OPEN_WRWIND,
         CANDIDATE_FP_OPEN_FFT,
         CANDIDATE_FP_OPEN_FRI,
+        CANDIDATE_FP_OPEN_SLEEPER,
     )
 }
 

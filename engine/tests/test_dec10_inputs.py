@@ -214,3 +214,12 @@ def test_first_back_counts_the_teams_last_game_not_the_last_week():
     # week 1: the team's first game; week 4 (after a bye): p1 missed week 2's game, p2
     # played it, p3 never played
     assert d["first_back"].to_list() == [None, 1.0, 0.0, 0.0]
+
+
+def test_the_registered_sleeper_rule_adds_the_gap_at_the_screen_survivors_only():
+    r = endpoint.RULES["candidate-fp-open-sleeper"]
+    for pos in ("QB", "RB", "WR", "TE"):
+        assert r.features[pos] == (*endpoint.CANDIDATE_FP_OPEN.features[pos], "sleeper_gap")
+    for pos in ("K", "D/ST"):
+        assert r.features[pos] == endpoint.CANDIDATE_FP_OPEN.features[pos]
+    assert r.fallback == endpoint.CANDIDATE_FP_OPEN.fallback
