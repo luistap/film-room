@@ -33,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 10, 07:20 UTC (Thu Dec 10, 1:20 am CT).
+Updated Thu Dec 10, 06:45 UTC (Thu Dec 10, 12:45 am CT).
 
 ### Read first
 
@@ -187,8 +187,14 @@ needs them.
   - Format: whole numbers 2010–2018, whole TDs 2019–2022, decimal TDs from 2023.
   - The archive keeps its pre-game numbers (Wayback captures match today's pages).
   - Use: not a replacement for ESPN's history. It can be tested as a new input ("FFToday
-    minus ESPN"), screened on 2018–2021 and run against `candidate-fp-open`. Waiting on his
-    go-ahead for the download.
+    minus ESPN"), screened on 2018–2021 and run against `candidate-fp-open`.
+  - **His go-ahead (Dec 10): "yes start the download and the screen".** The crawler and the
+    input `fft_gap` are committed (`9a2815a`, `filmroom fftoday pull/check`). The screen
+    and the bar for any dev run were written in `docs/research.md` before any result.
+    The 2018–2024 download started 06:36 UTC and runs about 70 minutes (5 s a page) into
+    `data/raw/fftoday`. It's resumable: rerun `uv run filmroom fftoday pull` if it stopped.
+    Next: `filmroom fftoday check` (name matches; add renames to `fftoday.RENAMES`), then
+    `filmroom backtest endpoint screen --rule candidate-fp-open --input fft_gap --log`.
 - **`ops/railway/pull` fixed** (`b90daf8`): from Dec 3 on, each download nested a second
   copy that the merge never read. The fixed pull brought in 176 odds, 20 ESPN-defaults,
   426 Sleeper and 262 payload records.
@@ -428,12 +434,10 @@ The course items below (Dec 1–6) are done or expired; kept for history.
     What would help: ESPN's weekly 2015–2017 projections with decimals, 300+ players a
     week, saved before kickoff.
   - the market graphs, pinned.
-  - Local and not pushed: eight commits on `cross-position` (the handoff notes, the
+  - Local and not pushed: nine commits on `cross-position` (the handoff notes, the
     approval, the wind registration and its result, the pre-2018 sources, the projection
-    trails, the Gibbs trace and the post-kickoff check, FFToday). They go up with his next
-    "push".
-  - FFToday (Dec 10): whether to download 2018–2024 (about 900 pages at 5 s, about 75
-    minutes) and screen "FFToday minus ESPN" on 2018–2021 under the usual order.
+    trails, the Gibbs trace and the post-kickoff check, FFToday and its crawler). They go
+    up with his next "push".
   - Whether to capture ESPN's whole pool on a schedule (a server change and a deploy), and
     whether to look at the trails as a graph (Dec 10 offer).
 - **Dec 10, answered:** his pre-2018 ESPN sources (three GitHub repos), all checked: only
