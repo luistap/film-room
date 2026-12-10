@@ -905,9 +905,69 @@ def _endpoint_dev_frame(args: argparse.Namespace) -> pl.DataFrame:
 
 def with_extra_inputs(df: pl.DataFrame) -> pl.DataFrame:
     """Inputs screened after the freeze (Dec 10): FFToday, FantasyPros' mid-week scrape,
-    Sleeper, the opponent's offense for D/ST, and the first game back."""
+    Sleeper, the opponent's offense for D/ST, the first game back, and the injury itself."""
     df = with_fp_fri_inputs(with_fft_inputs(df))
-    return with_first_back_inputs(with_dst_extra_inputs(with_sleeper_inputs(df)))
+    df = with_first_back_inputs(with_dst_extra_inputs(with_sleeper_inputs(df)))
+    return with_injury_inputs(df)
+
+
+def _injury_sources(seasons: list[int]):
+    """The injury report, the games played and the costs learned on 2009-2017, for
+    ``injury.with_injury_inputs`` (docs/research.md, "The injury itself")."""
+    from filmroom.backtest import injury
+
+    store = nflverse_store()
+    games = nflverse.games(store)
+    yrs = sorted({*injury.LEARN, *seasons})
+    rep = injury.report(nflverse.load(store, "injuries", yrs))
+    ids = (
+        nflverse.load(store, "players", [None])
+        .select(pfr_player_id="pfr_id", gsis_id="gsis_id")
+        .drop_nulls()
+        .unique("pfr_player_id", keep="first")
+    )
+    snaps = (
+        nflverse.load(store, "snap_counts", [y for y in yrs if y >= injury.SNAPS_FROM])
+        .filter((pl.col("game_type") == "REG") & (pl.col("offense_snaps") > 0))
+        .join(ids, on="pfr_player_id")
+        .select("game_id", "team", "gsis_id", "position")
+    )
+    cols = ["player_id", "position", "season", "week", "season_type", "game_id", "team",
+            "fantasy_points_ppr"]  # fmt: skip
+    played = injury.played_table(nflverse.load(store, "stats_week", yrs, columns=cols), snaps)
+    cq, cb = injury.learn(played, games, rep)
+    return rep, played, games, cq, cb
+
+
+def with_injury_inputs(df: pl.DataFrame) -> pl.DataFrame:
+    """Add ``inj_q`` and ``inj_back``: one injury's cost against the average, in points."""
+    from filmroom.backtest import injury
+
+    rep, played, _, cq, cb = _injury_sources(_frame_seasons(df))
+    return injury.with_injury_inputs(df, rep, played, cq, cb)
+
+
+def cmd_endpoint_injury_costs(args: argparse.Namespace) -> int:
+    """The costs ``inj_q`` and ``inj_back`` read, learned on 2009-2017."""
+    from filmroom.backtest import injury
+
+    rep, played, games, cq, cb = _injury_sources([])
+    q, back, lines = injury.learning_rows(played, games, rep)
+    print("Expected points = base + a + b * base, on players with no game status, 2009-2017:")
+    for pos, (a, b) in sorted(lines.items()):
+        print(f"  {pos:3} a={a:+.2f}  b={b:+.3f}")
+    for title, c, rows in (
+        ("Playing while listed (Questionable; Probable before 2016)", cq, q),
+        ("First game back", cb, back),
+    ):
+        print(f"\n{title}: {rows.height} player-games. Points against expected, as a share;")
+        print("  averages, then each level's distance from the average (week bootstrap se)")
+        for lv in c.levels:
+            print(
+                f"  {lv.factor:8} {lv.level:26} n={lv.n:5}  {lv.est:+.3f} (se {lv.se:.3f})"
+                + ("" if lv.factor == "average" else f"  shrunk {lv.shrunk:+.3f}")
+            )
+    return 0
 
 
 def with_sleeper_inputs(df: pl.DataFrame) -> pl.DataFrame:
@@ -1090,6 +1150,8 @@ SCREENED = {
     "opp_to_pg": "D/ST: the opponent's giveaways per game",
     "opp_qb_out": "D/ST: the opponent's last starting QB listed Out or Doubtful",
     "first_back": "first game back after missing his team's last game",
+    "inj_q": "Questionable: his injury group and practice, cost against the average (pts)",
+    "inj_back": "first game back: the injury that kept him out, cost against the average (pts)",
 }
 
 
@@ -1825,6 +1887,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="Luis's decision (Nov 17): more_points",
     )
     sp.add_argument("--out", default=str(REPO_ROOT / "docs/preregistration/endpoint-2025.json"))
+    sp = ep.add_parser("injury-costs", help="the injury costs learned on 2009-2017 (Dec 10)")
+    sp.set_defaults(func=cmd_endpoint_injury_costs)
     sp = ep.add_parser("confirm", help="the one held-out run, from a committed freeze")
     sp.add_argument("--prereg", default=str(REPO_ROOT / "docs/preregistration/endpoint-2025.json"))
     sp.set_defaults(func=cmd_endpoint_confirm)
