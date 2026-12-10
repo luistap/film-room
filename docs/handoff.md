@@ -7,7 +7,7 @@ in `~/dotfiles/AGENTS.md`, "Handoffs", and a Stop hook enforces it).
 
 Sessions so far:
 - Dec 9: after the course. Cross-position calls tested (PASS), built, deployed; work on the
-  branch `cross-position`.
+  branch `cross-position`. Then the live Q tag's source, with a weekly check (not deployed).
 - Dec 2 (afternoon): pushed; the signed-out start tested up to Google; no features
   before the demo.
 - Dec 2 (early): slide 4 with week 12's grades for both leagues; the deck rebuilt.
@@ -33,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Wed Dec 9, 23:20 UTC (5:20 pm CT).
+Updated Thu Dec 10, 01:45 UTC (Wed Dec 9, 7:45 pm CT).
 
 ### Read first
 
@@ -74,6 +74,23 @@ needs them.
     cross-position calls (Diggs and Wilson, WR, each vs bench RB Croskey-Merritt; Film Room
     keeps the WR as ESPN does; locks Sun Dec 13 17:00 UTC). `/healthz` is 200.
   - The branch is **pushed** (his "push the branch"). `main` on GitHub is untouched.
+- **The live Q tag's source (Dec 9, his pick "A"; `DESIGN.md` Platform, after "the injury
+  itself").**
+  - The problem: ESPN clears Questionable at inactives (kickoff − 90 min) for a player who is
+    active, but the rule was fit on the final report's Q. In weeks 12–13 the tag was gone at
+    the lock for 11 of the 18 report-Q players who played. One pick would have changed (week
+    13, Tate vs Meyers).
+  - Now the writer reads ESPN's status from its last payload kept between the final report
+    and inactives (`calls.q_tag_status`). The Health row says both ("questionable on the
+    final report, active today"), his pick.
+  - The weekly check: `filmroom writer q-check --week N` (`writer/qcheck.py`, engine README).
+    Weeks 12–13: 306 of 307 agree. The one miss, Kincaid, was added to a roster after his
+    inactives.
+  - Built in `4fb76bd`. Fresh clone: `ops/check` passes, 243 passed + 1 skipped, Swift
+    16 + 31. **Not deployed, and the two commits aren't pushed:** both wait on his word.
+- **`ops/railway/pull` fixed** (`b90daf8`): from Dec 3 on, each download nested a second
+  copy that the merge never read. The fixed pull brought in 176 odds, 20 ESPN-defaults,
+  426 Sleeper and 262 payload records.
 - **Deadlines (all past)** (`NOTES.md`, "The demo and code item"):
   - the repo URL and the slide PDF are due **Tue Dec 1, 3 pm CT (21:00 UTC)**;
   - commits and a resubmitted PDF count until **Dec 6** (the edit close);
@@ -137,13 +154,22 @@ needs them.
 
 Now (Dec 9, on `cross-position`):
 
-1. **Watch week 14's cross-position calls.** They freeze at their locks; the first grades
+1. **Deploy the Q tag fix on his "deploy"**, before Thu Dec 10, 23:00 UTC (5 pm CT).
+   Thursday's MIN at NE has inactives at 23:45 UTC and its lock at 00:15 UTC Dec 11. Deploy
+   only with no lock at the next two quarter-hour marks. Check the next hourly run as on
+   Dec 9: both rows, 0 contract problems. Before inactives the calls don't change. Then push
+   the branch, only on his "push".
+2. **Every Wednesday, the Q check** for the week just graded: `ops/railway/pull`, `cd engine
+   && uv run filmroom nflverse pull --seasons 2026`, then `uv run filmroom writer q-check
+   --week N`. Exit 2 means nflverse doesn't have the report yet. Any tag that differs goes to
+   Luis (NFL players only).
+3. **Watch week 14's cross-position calls.** They freeze at their locks; the first grades
    come Tue Dec 15, 22:00 UTC. Read them from `week_payloads` (counts and NFL players only;
    Gotchas, "Reading grades"). The simulator (iPhone 14 Pro Max) runs the branch's build
    (`740cea7`, installed Dec 9 22:42 UTC, his session kept), so it shows "FLEX · WR vs RB".
-2. **After grades post** (Luis says when): merge `cross-position` into `main` and push, only
+4. **After grades post** (Luis says when): merge `cross-position` into `main` and push, only
    on his word.
-3. Then his pick of what's next: README "What's next" (publishing after the Apple renewal,
+5. Then his pick of what's next: README "What's next" (publishing after the Apple renewal,
    Sleeper and Yahoo), widgets and the Live Activity (his Dec 2 order), or the pinned injury
    inputs (`DESIGN.md` Platform: injury type, first game back).
 
@@ -209,7 +235,7 @@ The course items below (Dec 1–6) are done or expired; kept for history.
      6 he started Kirk Cousins over Caleb Williams, who was back from a grade 2
      hamstring after missing wks 3–5. The formula only took the Q tag (−1.28). Already
      on edge-research's list ("add first game back"), never tested.
-   - **Found Dec 3, not fixed:** the live server's Q tag comes from ESPN's player status
+   - **Found Dec 3; fixed Dec 9 in `4fb76bd`, not deployed (Where things stand):** the live server's Q tag comes from ESPN's player status
      (`writer/build.py`), but the formula was fit and tested on the NFL's final injury
      report. They can disagree: Caleb wk 12 was "questionable" on ESPN but not on the
      report. His example slide (scratch `ex/slide/caleb_slide.py`, Film Room 18.41 vs
@@ -288,6 +314,8 @@ The course items below (Dec 1–6) are done or expired; kept for history.
 
 ### Waiting on Luis
 
+- **Dec 9, open:** "deploy" for the Q tag fix (before Thu 23:00 UTC), and "push" for
+  `b90daf8`, `4fb76bd` and this handoff.
 - **Dec 9, answered:** the PDF was resubmitted; the demo turned up nothing; the repo stays public
   as it is (no scrub, no rewrite); cross-position calls built, deployed and the branch pushed.
   The items below about going public, the Dec 5 questions, repo access and the resubmission
@@ -359,6 +387,9 @@ The course items below (Dec 1–6) are done or expired; kept for history.
   - no course homework material anywhere in the history.
 
 ### Gotchas
+
+- **The Q check reads the local store.** Run `ops/railway/pull` first. Before `b90daf8` the pull
+  merged nothing new after its first run; an empty-looking week means the pull didn't land.
 
 - **The FantasyPros input's ID map moves** (found Dec 9). `with_fp_inputs` reads the newest
   stored DynastyProcess `db_playerids`. Only the Nov 17 copy (`b84b8310`) reproduces
