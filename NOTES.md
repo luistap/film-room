@@ -152,7 +152,8 @@ From `~/Downloads/948_final_project_guide-slides.pdf`:
       replace ESPN's history.
     - He said "yes start the download and the screen". The 2018–2021 screen keeps QB
       (+0.22 a point of the gap), not RB, WR or TE.
-    - Whether to run QB against the frozen rule on 2022–2024 is up to him.
+    - "yes run the qb test": against the frozen rule on 2022–2024, +0.43 points per
+      disagreement (−0.59 to +1.48). That fails the bar, so the rule is unchanged.
 
 ### The final writeup: a slide deck (Luis, Nov 30)
 

@@ -33,7 +33,7 @@ published, how Luis likes to work, slips not to repeat, and the state of work in
 
 ## Start here
 
-Updated Thu Dec 10, 17:05 UTC (Thu Dec 10, 11:05 am CT).
+Updated Thu Dec 10, 17:10 UTC (Thu Dec 10, 11:10 am CT).
 
 ### Read first
 
@@ -196,11 +196,10 @@ needs them.
       `fftoday.RENAMES`.
     - **Screen (2018–2021, over `candidate-fp-open`): QB survives** (+0.22 [+0.08, +0.35]);
       RB, WR and TE are out.
-    - Next, if he says so: register `candidate-fp-open-fft` (`fft_gap` at QB) in
-      `endpoint.RULES` and run `endpoint dev --rule candidate-fp-open-fft --base
-      candidate-fp-open --log`. The bar is in `docs/research.md`.
-    - Live use would also need a reader for FFToday's QB page and his decision on its
-      terms.
+    - **QB run (his "yes run the qb test"): fails its bar, not added.**
+      `candidate-fp-open-fft` was registered in `4477aaa`. Against `candidate-fp-open` on
+      2022–2024: +0.43 points per disagreement (−0.59 to +1.48), 547 disagreements. The
+      rule is unchanged, and nothing in the app reads FFToday.
 - **`ops/railway/pull` fixed** (`b90daf8`): from Dec 3 on, each download nested a second
   copy that the merge never read. The fixed pull brought in 176 odds, 20 ESPN-defaults,
   426 Sleeper and 262 payload records.
@@ -440,12 +439,10 @@ The course items below (Dec 1–6) are done or expired; kept for history.
     What would help: ESPN's weekly 2015–2017 projections with decimals, 300+ players a
     week, saved before kickoff.
   - the market graphs, pinned.
-  - Local and not pushed: eleven commits on `cross-position` (the handoff notes, the
+  - Local and not pushed: thirteen commits on `cross-position` (the handoff notes, the
     approval, the wind registration and its result, the pre-2018 sources, the projection
-    trails, the Gibbs trace and the post-kickoff check, FFToday, its crawler and its
-    screen). They go up with his next "push".
-  - FFToday at QB (Dec 10): whether to register `candidate-fp-open-fft` and run it on
-    2022–2024 against the frozen rule.
+    trails, the Gibbs trace and the post-kickoff check, FFToday: its crawler, screen, QB
+    registration and QB result). They go up with his next "push".
   - Whether to capture ESPN's whole pool on a schedule (a server change and a deploy), and
     whether to look at the trails as a graph (Dec 10 offer).
 - **Dec 10, answered:** his pre-2018 ESPN sources (three GitHub repos), all checked: only

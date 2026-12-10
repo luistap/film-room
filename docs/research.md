@@ -1234,6 +1234,28 @@ points of ESPN's miss per point of `fft_gap`, beyond the frozen rule's inputs:
     before each lock. Its terms are unclear (no terms page, "All rights reserved"), so a
     pass on 2022–2024 wouldn't put it in the app without his decision on that.
 
+**The QB run (Dec 10; Luis: "yes run the qb test"): fails its bar, not added.**
+- `candidate-fp-open-fft` was registered in `4477aaa` before the run. Then: `endpoint dev
+  --rule candidate-fp-open-fft --base candidate-fp-open --log`, fit on 2018–2021, judged
+  on 2022–2024.
+- **Against `candidate-fp-open` on the same pairs:** +0.43 points per disagreement (week
+  bootstrap −0.59 to +1.48), right on 52.1% of 547 disagreements.
+  - The bar was a lower bound above 0, so it fails.
+  - Adding FFToday changes a QB call about 10 times a week across every close QB pair in
+    the league. That's too rarely to show a reliable gain in three seasons.
+- **The input itself holds up:**
+  - fit on 2018–2021, the slope is +0.218;
+  - refit on 2018–2024, it's +0.184 (se 0.055).
+  - So FFToday does see something about QBs that ESPN, FantasyPros and the lines miss,
+    including in the decimal-TD years. Picking on it just doesn't gain measurably.
+  - This is the same pattern as WR wind earlier today.
+- **For reference (the new rule against ESPN):**
+  - pooled, +0.89 points per disagreement (+0.64 to +1.14), right on 54.4%;
+  - at QB, +1.54 (+0.86 to +2.20), right on 56.9% of 2,040;
+  - the frozen rule's QB on the same seasons is +1.41 (+0.68 to +2.07).
+- **What stays:** the frozen rule is unchanged. The FFToday archive and `fft_gap` stay in
+  the backtest. Nothing in the app reads FFToday.
+
 ### Other sources looked at (Nov 17, research agent)
 
 *Researched* by a research agent; the xlsx facts above were re-checked here.

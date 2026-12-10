@@ -846,11 +846,15 @@ Not used: home/away defensive splits, public betting percentages, ADP.
     before any result.
   - **QB survives:** +0.22 points of ESPN's miss per point of the gap (+0.08 to +0.35).
     RB, WR and TE are out, which suggests FantasyPros already carries FFToday's view there.
-  - **Next, waiting on Luis:** register `candidate-fp-open-fft` (`fft_gap` at QB) and judge
-    it against `candidate-fp-open` on 2022–2024. The bar is already set: the week-bootstrap
-    lower bound of points per disagreement must be above 0.
-  - Live use would need a reader for FFToday's QB page and his decision on its terms (Data
-    rules).
+  - **QB run on 2022–2024 (Luis: "yes run the qb test"): fails its bar, not added.**
+    - `candidate-fp-open-fft` was registered in `4477aaa` before the run. The bar was the
+      week-bootstrap lower bound of points per disagreement against `candidate-fp-open`
+      above 0.
+    - On the same pairs: +0.43 points per disagreement (−0.59 to +1.48), right on 52.1% of
+      547.
+    - The QB slope holds (refit on 2018–2024: +0.18, se 0.055), but the picks it changes
+      are too few to gain reliably.
+    - The rule is unchanged, and nothing in the app reads FFToday.
 
 ## Evaluation
 
